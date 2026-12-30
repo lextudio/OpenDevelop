@@ -13071,6 +13071,12 @@ Voeg deze <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> a
         <target>'<mrk id="m1" translate="no">{0}</mrk>' bevat geen <mrk id="m2" translate="no">MSBuild.exe</mrk>. Selecteer een andere Visual Studio in Extra &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Optie</mrk>s &gt; <mrk id="m5" translate="no">.NET</mrk> SDK.</target>
       </segment>
     </unit>
+    <unit id="u-4bcd110e8001" name="Build.VisualStudio.NoFSharp" its:tool="Claude Opus 5.6" lx:written="aeb14808f23e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> cannot build F# <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. Add its F# compiler in the Visual Studio Installer, or select the <mrk id="m3" translate="no">.NET</mrk> CLI in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> kan geen F#-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>en bouwen. Voeg de F#-compiler toe in Visual Studio Installer of kies de <mrk id="m3" translate="no">.NET</mrk> CLI in Extra &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Optie</mrk>s &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</target>
+      </segment>
+    </unit>
     <unit id="u-3b6f428732e3" name="Build.VisualStudio.TooOld" its:tool="Claude Opus 5.6" lx:written="60bdbd18b82d">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> has MSBuild <mrk id="m2" translate="no">{1}</mrk>, but <mrk id="m3" translate="no">.NET</mrk> SDK <mrk id="m4" translate="no">{2}</mrk> needs at least <mrk id="m5" translate="no">{3}</mrk>. Update Visual Studio, or select the <mrk id="m6" translate="no">.NET</mrk> CLI in <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m9" translate="no">.NET</mrk> SDK.</source>

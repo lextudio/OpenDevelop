@@ -13071,6 +13071,12 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Kansiossa <mrk id="m1" translate="no">{0}</mrk> ei ole <mrk id="m2" translate="no">MSBuild.exe</mrk>-tiedostoa. Valitse toinen Visual Studio kohdassa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>kset &gt; <mrk id="m5" translate="no">.NET</mrk> SDK.</target>
       </segment>
     </unit>
+    <unit id="u-4bcd110e8001" name="Build.VisualStudio.NoFSharp" its:tool="Claude Opus 5.6" lx:written="1b173689ceb1">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> cannot build F# <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. Add its F# compiler in the Visual Studio Installer, or select the <mrk id="m3" translate="no">.NET</mrk> CLI in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> ei voi koostaa F#-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eja. Lisää F#-kääntäjä Visual Studion asennusohjelmassa tai valitse <mrk id="m3" translate="no">.NET</mrk> CLI kohdassa <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>kset &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</target>
+      </segment>
+    </unit>
     <unit id="u-3b6f428732e3" name="Build.VisualStudio.TooOld" its:tool="Claude Opus 5.6" lx:written="9fe83d2e6e48">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> has MSBuild <mrk id="m2" translate="no">{1}</mrk>, but <mrk id="m3" translate="no">.NET</mrk> SDK <mrk id="m4" translate="no">{2}</mrk> needs at least <mrk id="m5" translate="no">{3}</mrk>. Update Visual Studio, or select the <mrk id="m6" translate="no">.NET</mrk> CLI in <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m9" translate="no">.NET</mrk> SDK.</source>

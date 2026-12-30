@@ -13416,6 +13416,12 @@ Sonuna bu <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>�
         <target>'<mrk id="m1" translate="no">{0}</mrk>' içinde <mrk id="m2" translate="no">MSBuild.exe</mrk> yok. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Araç</mrk>lar &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Seçenek</mrk>ler &gt; <mrk id="m5" translate="no">.NET</mrk> SDK altında başka bir Visual Studio seçin.</target>
       </segment>
     </unit>
+    <unit id="u-4bcd110e8001" name="Build.VisualStudio.NoFSharp" its:tool="Claude Opus 5.6" lx:written="70ffd8e2a841">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> cannot build F# <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. Add its F# compiler in the Visual Studio Installer, or select the <mrk id="m3" translate="no">.NET</mrk> CLI in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> F# <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>lerini derleyemez. Visual Studio Yükleyicisi'nde F# derleyicisini ekleyin veya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Araç</mrk>lar &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Seçenek</mrk>ler &gt; <mrk id="m3" translate="no">.NET</mrk> SDK altında <mrk id="m6" translate="no">.NET</mrk> CLI'yi seçin.</target>
+      </segment>
+    </unit>
     <unit id="u-3b6f428732e3" name="Build.VisualStudio.TooOld" its:tool="Claude Opus 5.6" lx:written="3fdc0c922b48">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> has MSBuild <mrk id="m2" translate="no">{1}</mrk>, but <mrk id="m3" translate="no">.NET</mrk> SDK <mrk id="m4" translate="no">{2}</mrk> needs at least <mrk id="m5" translate="no">{3}</mrk>. Update Visual Studio, or select the <mrk id="m6" translate="no">.NET</mrk> CLI in <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m9" translate="no">.NET</mrk> SDK.</source>

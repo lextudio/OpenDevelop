@@ -24,6 +24,9 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 
 		/// <summary>Whether it has a C++ compiler.</summary>
 		public bool HasCpp { get; init; }
+
+		/// <summary>Whether it can build F# projects, which is a component of its own in the Build Tools.</summary>
+		public bool HasFSharp { get; init; }
 	}
 
 	/// <summary>
@@ -148,6 +151,9 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 				MSBuild = msbuild,
 				MSBuildVersion = new Version(version.FileMajorPart, version.FileMinorPart, version.FileBuildPart),
 				HasCpp = Directory.Exists(Path.Combine(rootPath, "VC", "Tools", "MSVC")),
+				// The two places where Microsoft.NET.Sdk.FSharpTargetsShim.targets looks; MSBuild.exe does not use the F# compiler of the .NET SDK.
+				HasFSharp = new[] { Path.Combine(Path.GetDirectoryName(msbuild), "FSharp"), Path.Combine(rootPath, "MSBuild", "Microsoft", "VisualStudio", "v" + version.FileMajorPart + ".0", "FSharp") }
+					.Any(folder => File.Exists(Path.Combine(folder, "Microsoft.FSharp.NetSdk.targets"))),
 			};
 		}
 
@@ -178,6 +184,7 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 			if (!BuildsDotNetProjects)
 				return (choice.Sdk.DotnetExecutablePath, dotnetArguments);
 			var tools = Require();
+			CheckLanguages(tools, dotnetArguments);
 			string version = SdkVersionFor(tools, choice, HighestTargetFrameworkMajor);
 			foreach (var variable in EnvironmentFor(choice, version))
 				environment[variable.Key] = variable.Value;
@@ -189,6 +196,22 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 			if (!environment.TryGetValue("DOTNET_CLI_UI_LANGUAGE", out string language) || string.IsNullOrEmpty(language))
 				environment["DOTNET_CLI_UI_LANGUAGE"] = "en";
 			return (tools.MSBuild, ToMSBuildArguments(dotnetArguments));
+		}
+
+		/// <summary>Whether the tools cannot build one of these projects. Each is then built on its own, and that one says why it fails.</summary>
+		internal static bool LacksLanguageOf(IEnumerable<string> projectFiles)
+		{
+			return BuildsDotNetProjects && !Require().HasFSharp && projectFiles.Any(IsFSharpProject);
+		}
+
+		static bool IsFSharpProject(string file) => file.EndsWith(".fsproj", StringComparison.OrdinalIgnoreCase);
+
+		/// <summary>Without the F# component MSBuild.exe only says that the project has no target "Build".</summary>
+		internal static void CheckLanguages(VisualStudioInstallation tools, IReadOnlyList<string> arguments)
+		{
+			if (!tools.HasFSharp && arguments.Any(IsFSharpProject))
+				throw new InvalidOperationException(DotNetSdkService.Localized("Build.VisualStudio.NoFSharp",
+					"{0} cannot build F# projects. Add its F# compiler in the Visual Studio Installer, or select the .NET CLI in Tools > Options > .NET SDK.", tools.Name));
 		}
 
 		internal static IReadOnlyDictionary<string, string> EnvironmentFor(DotNetSdkService.SdkChoice choice, string version)

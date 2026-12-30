@@ -13071,6 +13071,12 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>A(z) „<mrk id="m1" translate="no">{0}</mrk>” mappában nincs <mrk id="m2" translate="no">MSBuild.exe</mrk>. Válasszon másik Visual Studiót itt: <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Beállítás</mrk>ok &gt; <mrk id="m5" translate="no">.NET</mrk> SDK.</target>
       </segment>
     </unit>
+    <unit id="u-4bcd110e8001" name="Build.VisualStudio.NoFSharp" its:tool="Claude Opus 5.6" lx:written="5ed545778806">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> cannot build F# <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>. Add its F# compiler in the Visual Studio Installer, or select the <mrk id="m3" translate="no">.NET</mrk> CLI in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>: nem tud F#-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eket buildelni. Adja hozzá az F#-fordítót a Visual Studio Telepítőben, vagy válassza a <mrk id="m3" translate="no">.NET</mrk> CLI-t itt: <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Beállítás</mrk>ok &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</target>
+      </segment>
+    </unit>
     <unit id="u-3b6f428732e3" name="Build.VisualStudio.TooOld" its:tool="Claude Opus 5.6" lx:written="a1e157ba7a50">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> has MSBuild <mrk id="m2" translate="no">{1}</mrk>, but <mrk id="m3" translate="no">.NET</mrk> SDK <mrk id="m4" translate="no">{2}</mrk> needs at least <mrk id="m5" translate="no">{3}</mrk>. Update Visual Studio, or select the <mrk id="m6" translate="no">.NET</mrk> CLI in <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m9" translate="no">.NET</mrk> SDK.</source>

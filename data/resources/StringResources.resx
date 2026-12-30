@@ -6738,6 +6738,9 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Build.VisualStudio.NoMSBuild" xml:space="preserve">
     <value>'{0}' has no MSBuild.exe. Select another Visual Studio in Tools &gt; Options &gt; .NET SDK.</value>
   </data>
+  <data name="Build.VisualStudio.NoFSharp" xml:space="preserve">
+    <value>{0} cannot build F# projects. Add its F# compiler in the Visual Studio Installer, or select the .NET CLI in Tools &gt; Options &gt; .NET SDK.</value>
+  </data>
   <data name="Build.VisualStudio.TooOld" xml:space="preserve">
     <value>{0} has MSBuild {1}, but .NET SDK {2} needs at least {3}. Update Visual Studio, or select the .NET CLI in Tools &gt; Options &gt; .NET SDK.</value>
   </data>

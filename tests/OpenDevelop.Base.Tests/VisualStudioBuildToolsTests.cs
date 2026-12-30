@@ -45,6 +45,23 @@ public sealed class VisualStudioBuildToolsTests : IDisposable
 		Assert.Throws<InvalidOperationException>(() => VisualStudioBuildTools.Choose(VisualStudioBuildTools.Parse(null), ""));
 	}
 
+	[Fact]
+	public void WithoutTheFSharpComponentAnFSharpProjectIsRefusedAndOthersAreNot()
+	{
+		string folder = Install("Build Tools");
+		var without = VisualStudioBuildTools.Describe(folder);
+		Assert.False(without.HasFSharp);
+		var error = Assert.Throws<InvalidOperationException>(() => VisualStudioBuildTools.CheckLanguages(without, new[] { "build", "/a/App.fsproj", "--nologo" }));
+		Assert.Contains("F#", error.Message);
+		VisualStudioBuildTools.CheckLanguages(without, new[] { "build", "/a/App.csproj", "--nologo" });
+
+		string component = Directory.CreateDirectory(Path.Combine(folder, "MSBuild", "Current", "Bin", "FSharp")).FullName;
+		File.WriteAllText(Path.Combine(component, "Microsoft.FSharp.NetSdk.targets"), "");
+		var with = VisualStudioBuildTools.Describe(folder);
+		Assert.True(with.HasFSharp);
+		VisualStudioBuildTools.CheckLanguages(with, new[] { "build", "/a/App.fsproj" });
+	}
+
 	DotNetSdkService.SdkChoice Choice(string version, bool pinned, params (string Version, string Needs)[] sdks)
 	{
 		foreach (var sdk in sdks) {

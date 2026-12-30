@@ -816,6 +816,12 @@ namespace ICSharpCode.SharpDevelop.Project
 			var included = includedWaves.SelectMany(wave => wave).ToList();
 			if (included.Count == 0)
 				return nothing;
+			try {
+				if (VisualStudioBuildTools.LacksLanguageOf(included.Select(project => project.FileName.ToString())))
+					return nothing;
+			} catch (InvalidOperationException) {
+				return nothing; // No usable MSBuild: each project's own build says so.
+			}
 			// The traversal names each project by its real path (symlinks resolved), and MSBuild reports
 			// diagnostics and results under that name; map both spellings back to the project.
 			var realPathOf = included.ToDictionary(project => project, project => RealPath(project.FileName.ToString()));
