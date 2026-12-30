@@ -103,7 +103,7 @@ internal sealed class ToolsPadViewModel : ToolPaneModel, IToolsPadHost
         else {
             searchBox = null;
             contentControl.Content = hostedContent
-                ?? StringParser.Parse("${res:SharpDevelop.SideBar.NoToolsAvailableForCurrentDocument}");
+                ?? new TextBlock { Text = StringParser.Parse("${res:SharpDevelop.SideBar.NoToolsAvailableForCurrentDocument}"), TextWrapping = TextWrapping.Wrap };
         }
     }
 
