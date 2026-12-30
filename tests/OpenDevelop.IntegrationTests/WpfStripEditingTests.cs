@@ -645,10 +645,8 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 			await ShowSourceAsync();
 			Assert.Equal("21", await LeftAfterRightAsync());
 
-			// Typed source the designer has not seen: the first key only takes it over, the next one edits it.
+			// Typed source the designer has not seen: the key makes the designer the active view, which loads it, and then edits it.
 			await ShowSourceAsync("Canvas.Left=\"21\"", "Canvas.Left=\"60\"");
-			Assert.Equal("60", await LeftAfterRightAsync());
-			await SelectFirstAsync();
 			Assert.Equal("61", await LeftAfterRightAsync());
 			// The Properties pad shows the new position as well, also after Undo and Redo.
 			async Task AssertLeftInPropertiesPadAsync(string expected)
@@ -664,7 +662,7 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 
 			// Typed back to the text the designer was first loaded with, which is not what it shows now.
 			await ShowSourceAsync("Canvas.Left=\"61\"", "Canvas.Left=\"20\"");
-			Assert.Equal("20", await LeftAfterRightAsync());
+			Assert.Equal("21", await LeftAfterRightAsync());
 		} finally {
 			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml);
 		}
