@@ -89,9 +89,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					Style = Application.Current.TryFindResource(typeof(StatusBar)) as Style;
 			};
 
-			cursorStatusBarPanel.Width = 150;
-			selectionStatusBarPanel.Width = 50;
-			modeStatusBarPanel.Width = 25;
+			// Minimum widths: the panels stay put while the caret moves, and grow for a language with longer texts.
+			cursorStatusBarPanel.MinWidth = 150;
+			selectionStatusBarPanel.MinWidth = 50;
+			modeStatusBarPanel.MinWidth = 25;
 			
 			statusProgressBar.Minimum = 0;
 			statusProgressBar.Maximum = 1;
