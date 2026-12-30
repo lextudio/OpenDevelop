@@ -41,6 +41,10 @@ namespace ICSharpCode.SharpDevelop.Logging
 			messageText.Text = message;
 			detailsTextBox.Text = details;
 			continueButton.Visibility = allowContinue ? Visibility.Visible : Visibility.Collapsed;
+			// Escape and the title bar's button put the dialog away; only the button Exit ends the program.
+			ContinueRunning = allowContinue;
+			continueButton.IsCancel = allowContinue;
+			exitButton.IsCancel = !allowContinue;
 			if (dismissOnly) {
 				// Sentences, and no stack whose lines must stay whole.
 				detailsTextBox.TextWrapping = TextWrapping.Wrap;
