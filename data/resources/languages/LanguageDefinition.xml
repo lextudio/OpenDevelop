@@ -29,7 +29,7 @@
 	<Languages name="Norwegian"                     code="no"       icon="norway.png" />
 	<Languages name="Polish"                        code="pl"       icon="poland.png" />
 	<Languages name="Portuguese"                    code="pt"       icon="portugal.png" />
-	<!--<Languages name="Romanian"                      code="ro"       icon="romania.png" />-->
+	<Languages name="Romanian"                      code="ro"       icon="romania.png" />
 	<Languages name="Russian"                       code="ru"       icon="russia.png" />
 	<!--<Languages name="Serbian"                       code="sr"       icon="serbia.png" />-->
 	<!--<Languages name="Slovenian"                     code="sl"       icon="slovenia.png" />-->
