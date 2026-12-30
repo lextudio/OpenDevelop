@@ -47,8 +47,8 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
             nameof(ItemType) => file is null,
             nameof(BuildAction) or nameof(CopyToOutputDirectory) or nameof(CustomTool) => file is not null,
             nameof(CustomToolNamespace) => !string.IsNullOrEmpty(file?.CustomTool),
-            nameof(Extension) or nameof(Size) or nameof(ReadOnly) => _node.IsFileNode,
-            nameof(LastModified) => _node.IsFileNode
+            nameof(Extension) or nameof(Size) or nameof(ReadOnly) => IsFile,
+            nameof(LastModified) => IsFile
                 || _node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder,
             nameof(HintPath) or nameof(Version) or nameof(Private) => ReferenceItemType is not null,
             _ => true,
@@ -63,6 +63,10 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
     private FileProjectItem? EditableFile =>
         _node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile
             && ProjectItem is FileProjectItem { Project: not MSBuildBasedProject { IsBuiltByDotNet: false } } file ? file : null;
+
+    /// <summary>A solution or project is a file too.</summary>
+    private bool IsFile => _node.IsFileNode
+        || _node.Kind is ProjectBrowserNodeKind.Solution or ProjectBrowserNodeKind.Project or ProjectBrowserNodeKind.ReadOnlyProject;
 
     /// <summary>The item type behind a node that stands for a reference.</summary>
     private string? ReferenceItemType => _node.Kind switch
@@ -88,7 +92,7 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
     [LocalizedProperty("${res:ProjectBrowser.Property.Extension}",
         Description = "${res:ProjectBrowser.Property.Extension.Description}", Category = "File")]
     public string Extension =>
-        _node.IsFileNode ? Path.GetExtension(_node.FullPath) : string.Empty;
+        IsFile ? Path.GetExtension(_node.FullPath) : string.Empty;
 
     [LocalizedProperty("${res:ProjectBrowser.Property.Size}",
         Description = "${res:ProjectBrowser.Property.Size.Description}", Category = "File")]
@@ -98,7 +102,7 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         {
             try
             {
-                return _node.IsFileNode && File.Exists(_node.FullPath)
+                return IsFile && File.Exists(_node.FullPath)
                     ? new FileInfo(_node.FullPath).Length
                     : 0;
             }
@@ -138,7 +142,7 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         {
             try
             {
-                return _node.IsFileNode
+                return IsFile
                     && File.Exists(_node.FullPath)
                     && (File.GetAttributes(_node.FullPath) & System.IO.FileAttributes.ReadOnly) == System.IO.FileAttributes.ReadOnly;
             }

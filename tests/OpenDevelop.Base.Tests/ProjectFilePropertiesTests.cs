@@ -152,11 +152,20 @@ public class ProjectFilePropertiesTests
 	[Theory]
 	[InlineData("File", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]
 	[InlineData("SolutionItem", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]
+	[InlineData("Solution", "App.proj", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]
+	[InlineData("Project", "App.proj", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]
 	[InlineData("Folder", ".", new[] { "LastModified" })]
 	[InlineData("PackageReference", "Newtonsoft.Json (13.0.4)", new[] { "HintPath", "Private", "Version" })]
 	[InlineData("DependenciesFolder", "Dependencies", new string[0])]
 	public void OnlyTheRowsOfTheNodeAreShown(string kind, string name, string[] rows) => WithNode(isCpp: false, kind, name, name, (properties, _) =>
 		Assert.Equal(rows, properties.GetProperties().Cast<PropertyDescriptor>().Where(row => row.Category is "File" or "Reference").Select(row => row.Name).Order()), References);
+
+	[Fact]
+	public void TheProjectNodeShowsItsFile() => WithNode(isCpp: false, "Project", "App", "App.proj", (properties, file) => {
+		object? Value(string row) => properties.GetProperties()[row]!.GetValue(properties);
+		Assert.Equal((".proj", new FileInfo(file).Length, false), (Value("Extension"), Value("Size"), Value("ReadOnly")));
+		Assert.NotEqual("", Value("LastModified"));
+	});
 
 	/// <summary>The name and the category of a row, which the pad, DevFlow and the tests look for, are the same in every language; what the
 	/// user reads comes from the resources.</summary>
