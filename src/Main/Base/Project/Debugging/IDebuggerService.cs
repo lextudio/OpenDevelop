@@ -159,6 +159,7 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		void RemoveCurrentLineMarker();
 		
+		/// <summary>Shows the statement where the program is stopped. An <paramref name="endColumn"/> of 0 means that its end is not known: the line's text is marked.</summary>
 		void JumpToCurrentLine(string sourceFullFilename, int startLine, int startColumn, int endLine, int endColumn);
 		
 		/// <summary>

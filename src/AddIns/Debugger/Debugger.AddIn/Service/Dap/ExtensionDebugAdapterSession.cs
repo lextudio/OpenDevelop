@@ -257,7 +257,7 @@ namespace Debugger.AddIn.Service.Dap
 				var top = GetStackFrames().FirstOrDefault(frame => !string.IsNullOrEmpty(frame.FilePath));
 				ExternalDebugSessions.SelectedFrameId = top?.Id;
 				if (top != null)
-					SD.Debugger.JumpToCurrentLine(top.FilePath, top.Line, top.Column, top.Line, top.Column + 1);
+					SD.Debugger.JumpToCurrentLine(top.FilePath, top.Line, 1, top.Line, 0);
 				ExternalDebugSessions.NotifyChanged();
 			});
 		}
@@ -324,7 +324,7 @@ namespace Debugger.AddIn.Service.Dap
 			var all = GetStackFrames();
 			var frame = all.FirstOrDefault(item => item.Id == ExternalDebugSessions.SelectedFrameId) ?? all.FirstOrDefault(item => !string.IsNullOrEmpty(item.FilePath));
 			if (frame != null && !string.IsNullOrEmpty(frame.FilePath))
-				SD.Debugger.JumpToCurrentLine(frame.FilePath, frame.Line, frame.Column, frame.Line, frame.Column + 1);
+				SD.Debugger.JumpToCurrentLine(frame.FilePath, frame.Line, 1, frame.Line, 0);
 		}
 
 		public async Task<IReadOnlyList<ExternalDebugValue>> GetLocalsAsync(string frameId, CancellationToken cancellationToken)

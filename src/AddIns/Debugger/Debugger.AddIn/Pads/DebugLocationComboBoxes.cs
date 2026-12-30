@@ -9,6 +9,7 @@ using Debugger.AddIn;
 using Debugger.AddIn.Service;
 using Debugger.AddIn.Service.Dap;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Services;
 using OpenDevelop.Extensibility;
 
@@ -31,9 +32,23 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 	public sealed class FrameChoice
 	{
 		public DapStackFrameInfo Frame { get; }
-		public string Label => Frame.Name;
 
-		public FrameChoice(DapStackFrameInfo frame) => Frame = frame;
+		/// <summary>The frame of a session outside the debugger service, such as a Node program's; then there is no <see cref="Frame"/>.</summary>
+		public ExternalStackFrame ExternalFrame { get; }
+
+		public string Label { get; }
+
+		public FrameChoice(DapStackFrameInfo frame)
+		{
+			Frame = frame;
+			Label = frame.Name;
+		}
+
+		public FrameChoice(ExternalStackFrame frame)
+		{
+			ExternalFrame = frame;
+			Label = string.IsNullOrEmpty(frame.Name) ? System.IO.Path.GetFileName(frame.FilePath) + ":" + frame.Line : frame.Name;
+		}
 	}
 
 	/// <summary>
@@ -62,16 +77,22 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				WindowsDebugger.TargetsChanged += Refresh;
 				WindowsDebugger.RefreshingPads -= Refresh;
 				WindowsDebugger.RefreshingPads += Refresh;
+				ExternalDebugSessions.Changed -= Refresh;
+				ExternalDebugSessions.Changed += Refresh;
 				Refresh();
 			};
 			Unloaded += (_, _) => {
 				WindowsDebugger.TargetsChanged -= Refresh;
 				WindowsDebugger.RefreshingPads -= Refresh;
+				ExternalDebugSessions.Changed -= Refresh;
 			};
 		}
 
 		/// <summary>The entries for the paused program, and the one to select.</summary>
 		protected abstract Task<(IReadOnlyList<TItem> Items, TItem Current)> LoadAsync(DapSession session);
+
+		/// <summary>The same for a paused session outside the debugger service; none when it has no such list.</summary>
+		protected virtual (IReadOnlyList<TItem> Items, TItem Current) LoadExternal(IExternalDebugInspection session) => (Array.Empty<TItem>(), null);
 
 		/// <summary>Makes the chosen entry the one the debugger windows show.</summary>
 		protected abstract Task ChooseAsync(TItem item);
@@ -108,7 +129,10 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			var session = WindowsDebugger.CurrentSession;
 			IReadOnlyList<TItem> items = Array.Empty<TItem>();
 			TItem selected = null;
-			if (session is { IsPaused: true }) {
+			var external = ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is { IsPaused: true } running ? running as IExternalDebugInspection : null;
+			if (external != null) {
+				(items, selected) = LoadExternal(external);
+			} else if (session is { IsPaused: true }) {
 				try {
 					(items, selected) = await LoadAsync(session).ConfigureAwait(true);
 				} catch (Exception ex) {
@@ -119,7 +143,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			// A later refresh started meanwhile, or the program ran on: that one decides.
 			if (current != version || IsDropDownOpen)
 				return;
-			if (!ReferenceEquals(session, WindowsDebugger.CurrentSession) || session is not { IsPaused: true })
+			if (external == null && (!ReferenceEquals(session, WindowsDebugger.CurrentSession) || session is not { IsPaused: true }))
 				items = Array.Empty<TItem>();
 			refreshing = true;
 			try {
@@ -181,8 +205,22 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			return (items, items.FirstOrDefault(i => i.Frame.Id == currentId));
 		}
 
+		protected override (IReadOnlyList<FrameChoice>, FrameChoice) LoadExternal(IExternalDebugInspection session)
+		{
+			var items = session.GetStackFrames().Select(frame => new FrameChoice(frame)).ToList();
+			return (items, items.FirstOrDefault(i => i.ExternalFrame.Id == ExternalDebugSessions.SelectedFrameId) ?? items.FirstOrDefault());
+		}
+
 		protected override async Task ChooseAsync(FrameChoice item)
 		{
+			if (item.ExternalFrame is { } external) {
+				if (external.Id != ExternalDebugSessions.SelectedFrameId && ExternalDebugSessions.Current is { IsPaused: true } and IExternalDebugInspection session) {
+					ExternalDebugSessions.SelectedFrameId = external.Id;
+					session.ShowSelectedFrame();
+					ExternalDebugSessions.NotifyChanged();
+				}
+				return;
+			}
 			if (item.Frame.Id == (WindowsDebugger.CurrentStackFrame?.Id ?? 0))
 				return;
 			await WindowsDebugger.OpenFrameAsync(item.Frame).ConfigureAwait(true);

@@ -69,7 +69,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 	{
 		var frames = GetStackFrames();
 		var frame = frames.FirstOrDefault(item => item.Id == ExternalDebugSessions.SelectedFrameId) ?? frames.FirstOrDefault(item => !string.IsNullOrEmpty(item.FilePath));
-		if (frame != null && !string.IsNullOrEmpty(frame.FilePath)) SD.Debugger.JumpToCurrentLine(frame.FilePath, frame.Line, frame.Column, frame.Line, frame.Column + 1);
+		if (frame != null && !string.IsNullOrEmpty(frame.FilePath)) SD.Debugger.JumpToCurrentLine(frame.FilePath, frame.Line, 1, frame.Line, 0);
 	}
 	public IReadOnlyList<ExternalStackFrame> GetStackFrames() => client.GetPausedCallFrames().EnumerateArray()
 		.Select(frame => {
@@ -223,7 +223,7 @@ internal sealed class BlazorIdeDebugSession : IExternalDebugSession, IExternalDe
 		SD.MainThread.InvokeAsyncAndForget(() => {
 			if (!ReferenceEquals(ExternalDebugSessions.Current, this) || !client.IsPaused) return;
 			ExternalDebugSessions.SelectedFrameId = GetStackFrames().FirstOrDefault(frame => !string.IsNullOrEmpty(frame.FilePath))?.Id;
-			SD.Debugger.JumpToCurrentLine(location.File, location.Line, location.Column, location.Line, location.Column + 1);
+			SD.Debugger.JumpToCurrentLine(location.File, location.Line, 1, location.Line, 0);
 			ExternalDebugSessions.NotifyChanged();
 		});
 	}

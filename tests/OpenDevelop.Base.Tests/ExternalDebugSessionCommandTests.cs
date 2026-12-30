@@ -1,6 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
+using ICSharpCode.SharpDevelop.Gui.Pads;
 using ICSharpCode.SharpDevelop.Project.Commands;
 using Xunit;
 
@@ -69,6 +74,48 @@ public sealed class ExternalDebugSessionCommandTests : System.IDisposable
 		session.IsPaused = true;
 		new StopDebuggingCommand().Run();
 		Assert.Equal(new[] { "stop", "stop" }, session.Calls);
+	}
+
+	sealed class InspectedSession : IExternalDebugSession, IExternalDebugInspection
+	{
+		public int Shown;
+		public bool IsPaused { get; set; } = true;
+		public long PauseVersion => 1;
+		public IReadOnlyList<ExternalStackFrame> GetStackFrames() => new[] { new ExternalStackFrame("0", "total", "/p/index.js", 4, 9), new ExternalStackFrame("1", "", "/p/index.js", 9, 16) };
+		public void ShowSelectedFrame() => Shown++;
+		public Task<IReadOnlyList<ExternalDebugValue>> GetLocalsAsync(string frameId, CancellationToken cancellationToken) => throw new System.NotSupportedException();
+		public Task<IReadOnlyList<ExternalDebugValue>> GetChildrenAsync(string objectId, CancellationToken cancellationToken) => throw new System.NotSupportedException();
+		public Task<ExternalDebugValue> EvaluateAsync(string frameId, string expression, CancellationToken cancellationToken) => throw new System.NotSupportedException();
+		public void Continue() { }
+		public void StepInto() { }
+		public void StepOver() { }
+		public void StepOut() { }
+		public void Stop() { }
+	}
+
+	[UIFact]
+	public void TheListOfStackFramesShowsAndSwitchesThoseOfAStoppedExternalSession()
+	{
+		var node = new InspectedSession();
+		ExternalDebugSessions.Register(node);
+		var list = new StackFrameComboBox();
+		list.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+		try {
+			Assert.Equal(Visibility.Collapsed, list.Visibility);
+			ExternalDebugSessions.FocusBrowser();
+			Assert.Equal(new[] { "total", "index.js:9" }, list.Items.Cast<FrameChoice>().Select(frame => frame.Label));
+			Assert.Equal((0, Visibility.Visible), (list.SelectedIndex, list.Visibility));
+
+			list.SelectedIndex = 1;
+			Assert.Equal(("1", 1), (ExternalDebugSessions.SelectedFrameId, node.Shown));
+
+			node.IsPaused = false;
+			ExternalDebugSessions.NotifyChanged();
+			Assert.Equal(Visibility.Collapsed, list.Visibility);
+		} finally {
+			list.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
+			ExternalDebugSessions.Unregister(node);
+		}
 	}
 
 	[Fact]

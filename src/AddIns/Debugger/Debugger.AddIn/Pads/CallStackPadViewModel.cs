@@ -97,7 +97,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			if (item?.ExternalFrame is { } external) {
 				ExternalDebugSessions.SelectedFrameId = external.Id;
 				ExternalDebugSessions.NotifyChanged();
-				if (!string.IsNullOrEmpty(external.FilePath)) SD.Debugger.JumpToCurrentLine(external.FilePath, external.Line, external.Column, external.Line, external.Column + 1);
+				if (!string.IsNullOrEmpty(external.FilePath)) SD.Debugger.JumpToCurrentLine(external.FilePath, external.Line, 1, external.Line, 0);
 				return;
 			}
 			if (item == null || item.Frame == null)

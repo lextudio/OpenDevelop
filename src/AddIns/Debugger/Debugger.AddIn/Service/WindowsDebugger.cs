@@ -2491,9 +2491,11 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		public override void HandleToolTipRequest(ToolTipRequestEventArgs e)
 		{
-			if (CurrentSession == null || !CurrentSession.IsPaused)
+			// ValueNode asks a stopped session outside this debugger (Node, a browser, Python) when that is the one shown.
+			bool external = ExternalDebugSessions.BrowserFocused && ExternalDebugSessions.Current is { IsPaused: true } and IExternalDebugInspection;
+			if (!external && (CurrentSession is not { IsPaused: true } || CurrentStackFrame == null))
 				return;
-			if (CurrentStackFrame == null || !e.InDocument)
+			if (!e.InDocument)
 				return;
 
 			int offset = e.Editor.Document.PositionToOffset(e.LogicalPosition.Line, e.LogicalPosition.Column);
@@ -2509,7 +2511,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				if (!await node.Evaluated.ConfigureAwait(true) || cancellationToken.IsCancellationRequested || node.ErrorMessage != null)
 					return null;
 				// Not a value, such as a type or a method: the language service knows what it is.
-				if (node.EvaluationFailed && string.IsNullOrEmpty(node.Type))
+				if (node.EvaluationFailed && string.IsNullOrEmpty(node.Type) || external && node.Type == "function")
 					return null;
 				return new Debugger.AddIn.Tooltips.DebuggerTooltipControl(node) {
 					PinTarget = e.Editor.FileName == null ? null : (e.Editor.FileName.ToString(), e.LogicalPosition.Line, word),
