@@ -3691,10 +3691,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Přepnout zalamování řádků</target>
       </segment>
     </unit>
-    <unit id="u-5835eb10ca15" name="MainWindow.Windows.Debug.Conditional.Breakpoints.Condition" lx:written="b131d9154162" its:tool="Claude Opus 5.5">
+    <unit id="u-5835eb10ca15" name="MainWindow.Windows.Debug.Conditional.Breakpoints.Condition" lx:written="19014d3891b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Conditional</source>
-        <target>Podmíněný</target>
+        <target>Podmíněná</target>
       </segment>
     </unit>
     <unit id="u-6ab6bc2583a4" name="MainWindow.Windows.Debug.ExceptionForm.Break" lx:written="f584f4042aba" its:person="SharpDevelop translators">
@@ -5388,10 +5388,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Odpojit</target>
       </segment>
     </unit>
-    <unit id="u-c15e5190d16c" name="XML.MainMenu.DebugMenu.RemoveAllBreakpoints" lx:written="e78dfc9e9580" its:tool="Claude Opus 5.5">
+    <unit id="u-c15e5190d16c" name="XML.MainMenu.DebugMenu.RemoveAllBreakpoints" lx:written="db9c2bcc27f4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Remove all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk></source>
-        <target>Odebrat všechny body přerušení</target>
+        <target>Odebrat všechny zarážky</target>
       </segment>
     </unit>
     <unit id="u-808bc389eaf9" name="XML.MainMenu.DebugMenu.RunLastBuild" lx:written="98b50d8f51d8" its:tool="Claude Opus 5.5">
@@ -5490,10 +5490,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Ukončí aktuálně laděný program</target>
       </segment>
     </unit>
-    <unit id="u-b3dfc78e0c78" name="XML.MainMenu.DebugMenu.ToggleBreakpoint" lx:written="b1485d20902c" its:person="SharpDevelop translators">
+    <unit id="u-b3dfc78e0c78" name="XML.MainMenu.DebugMenu.ToggleBreakpoint" lx:written="d30d4ada2ce5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Toggle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Breakpoint</mrk></source>
-        <target>Přepnout breakpoint</target>
+        <target>Přepnout zarážku</target>
       </segment>
     </unit>
     <unit id="u-100a7e7186ee" name="XML.MainMenu.EditMenu" lx:written="d60a69eca0d5" its:person="SharpDevelop translators">
@@ -5853,10 +5853,10 @@ Zkuste převod provést v SharpDevelopu 3.2, nebo vytvořte nový <mrk id="m4" t
         <target>Kontextová nápověda</target>
       </segment>
     </unit>
-    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="06121327cc1f" its:person="SharpDevelop translators">
+    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="b138120b6f6c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Help Topics</source>
-        <target>&amp;Témata</target>
+        <target>&amp;Témata nápovědy</target>
       </segment>
     </unit>
     <unit id="u-691124f713b7" name="XML.MainMenu.HelpMenu.WebMenu" lx:written="2975104784a4" its:person="SharpDevelop translators">
@@ -7317,10 +7317,10 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Analyzovat kvalitu kódu</target>
       </segment>
     </unit>
-    <unit id="u-f4da62467f3d" name="Help.Web.Downloads" lx:written="c24b9849a2b7" its:tool="Claude Opus 5.5">
+    <unit id="u-f4da62467f3d" name="Help.Web.Downloads" lx:written="ad1b69b253ee" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Downloads</source>
-        <target>Stažené soubory</target>
+        <target>Ke stažení</target>
       </segment>
     </unit>
     <unit id="u-fc26b4abcf36" name="Help.Web.Home" lx:written="1744d0b4a3c8" its:tool="Claude Opus 5.5">
@@ -10032,10 +10032,10 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Neprobíhá ladění žádného programu.</target>
       </segment>
     </unit>
-    <unit id="u-9b377f6f6865" name="AddIns.Profiler.Capture.DebuggedProcessStopped" lx:written="96910845ed5e" its:tool="Claude Opus 5.5">
+    <unit id="u-9b377f6f6865" name="AddIns.Profiler.Capture.DebuggedProcessStopped" lx:written="7dbc2820791f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> <mrk id="m2" translate="no">{0}</mrk> is stopped at a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>, so the capture records nothing until it runs again. Continue anyway?</source>
-        <target>Proces <mrk id="m2" translate="no">{0}</mrk> je v ladicím programu zastaven na bodu přerušení, takže zachytávání nic nezaznamená, dokud se znovu nespustí. Přesto pokračovat?</target>
+        <target>Proces <mrk id="m2" translate="no">{0}</mrk> je v ladicím programu zastaven na zarážce, takže zachytávání nic nezaznamená, dokud se znovu nespustí. Přesto pokračovat?</target>
       </segment>
     </unit>
     <unit id="u-f841f7523e61" name="AddIns.Profiler.Menu.ProfileProjectAllocations" lx:written="88256568ddd0" its:tool="Claude Opus 5.5">
@@ -10086,10 +10086,10 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Zadejte celé číslo, alespoň 1.</target>
       </segment>
     </unit>
-    <unit id="u-443b3e8d5ef0" name="AddIns.Profiler.Capture.DebuggerStopped" lx:written="0b9fd537cd44" its:tool="Claude Opus 5.5">
+    <unit id="u-443b3e8d5ef0" name="AddIns.Profiler.Capture.DebuggerStopped" lx:written="1a82da31c134" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> is stopped at a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. If the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> you chose is the one being debugged, it is paused, so the capture records nothing until it runs again. Continue anyway?</source>
-        <target>Ladicí program je zastaven na bodu přerušení. Pokud je vybraný proces tím laděným, je pozastaven, takže zachytávání nic nezaznamená, dokud se znovu nespustí. Přesto pokračovat?</target>
+        <target>Ladicí program je zastaven na zarážce. Pokud je vybraný proces tím laděným, je pozastaven, takže zachytávání nic nezaznamená, dokud se znovu nespustí. Přesto pokračovat?</target>
       </segment>
     </unit>
     <unit id="u-67abbf4deced" name="AddIns.Profiler.Report.LargeCapture" lx:written="5ca74d689236" its:tool="Claude Opus 5.5">
@@ -14587,10 +14587,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Přidat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk> sledování</target>
       </segment>
     </unit>
-    <unit id="u-2e451d47e4c1" name="MainWindow.Windows.Debug.Breakpoints" lx:written="785564ef6032" its:person="SharpDevelop translators">
+    <unit id="u-2e451d47e4c1" name="MainWindow.Windows.Debug.Breakpoints" lx:written="9cc830b89937" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Breakpoints</mrk></source>
-        <target>Breakpointy</target>
+        <target>Zarážky</target>
       </segment>
     </unit>
     <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="b51d30ee7d2f" its:person="SharpDevelop translators">
@@ -14635,16 +14635,16 @@ Potom tento krok označte jako hotový.</target>
         <target>Podmínka</target>
       </segment>
     </unit>
-    <unit id="u-5919b7490ce0" name="MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint" lx:written="0d879123531c" its:tool="Claude Opus 5.5">
+    <unit id="u-5919b7490ce0" name="MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint" lx:written="6257c1aff66c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Disable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target>Zakázat bod přerušení</target>
+        <target>Zakázat zarážku</target>
       </segment>
     </unit>
-    <unit id="u-a4fdde628e16" name="MainWindow.Windows.Debug.Conditional.Breakpoints.EnableBreakpoint" lx:written="7ae5d0584ec3" its:tool="Claude Opus 5.5">
+    <unit id="u-a4fdde628e16" name="MainWindow.Windows.Debug.Conditional.Breakpoints.EnableBreakpoint" lx:written="13cdd97ef56a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Enable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target>Povolit bod přerušení</target>
+        <target>Povolit zarážku</target>
       </segment>
     </unit>
     <unit id="u-f65a2110ba79" name="MainWindow.Windows.Debug.Console" lx:written="d2133c76cdde" its:tool="Claude Opus 5.5">
@@ -14941,10 +14941,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Na tomto <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádk</mrk>u není žádný kód, na kterém by bylo možné zastavit.</target>
       </segment>
     </unit>
-    <unit id="u-4c8442b55442" name="MainWindow.Windows.Debug.DeleteAllBreakpoints" lx:written="5e3ea09e41ed" its:tool="Claude Opus 5.5">
+    <unit id="u-4c8442b55442" name="MainWindow.Windows.Debug.DeleteAllBreakpoints" lx:written="082747c71afb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Delete all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk></source>
-        <target>Odstranit všechny body přerušení</target>
+        <target>Odstranit všechny zarážky</target>
       </segment>
     </unit>
     <unit id="u-9b2ddf4a40f8" name="MainWindow.Windows.Debug.ExportBreakpoints" lx:written="97ca3c2f3f8d" its:tool="Claude Opus 5.5">
@@ -15649,16 +15649,16 @@ Potom tento krok označte jako hotový.</target>
         <target>Přerušit</target>
       </segment>
     </unit>
-    <unit id="u-f741827ce5da" name="BreakpointEditor.Conditional" lx:written="b131d9154162" its:tool="Claude Opus 5.5">
+    <unit id="u-f741827ce5da" name="BreakpointEditor.Conditional" lx:written="19014d3891b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Conditional</source>
-        <target>Podmíněný</target>
+        <target>Podmíněná</target>
       </segment>
     </unit>
-    <unit id="u-c345df410254" name="BreakpointEditor.Conditional.ToolTip" lx:written="b131d9154162" its:tool="Claude Opus 5.5">
+    <unit id="u-c345df410254" name="BreakpointEditor.Conditional.ToolTip" lx:written="19014d3891b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Conditional</source>
-        <target>Podmíněný</target>
+        <target>Podmíněná</target>
       </segment>
     </unit>
     <unit id="u-a4c37fe1f5b3" name="BreakpointEditor.HitCount" lx:written="7a5ffb9a7199" its:tool="Claude Opus 5.5">
@@ -16807,10 +16807,10 @@ static int Square(int n)
         <target>Zastavujte jen tehdy, když na tom záleží</target>
       </segment>
     </unit>
-    <unit id="u-cca74bd62733" name="Walkthrough.Debugging.Condition.Text" lx:written="b2404287092d" its:tool="Claude Opus 5.6">
+    <unit id="u-cca74bd62733" name="Walkthrough.Debugging.Condition.Text" lx:written="21be262f1ab1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with total += Square(i) to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then right-click it. Choose Conditional, enter i == 50 and press F5. The program stops in the 50th round only.</source>
-        <target>Kliknutím na okraj vlevo od <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádk</mrk>u s total += Square(i) nastavte zarážku a potom na ni klikněte pravým tlačítkem. Vyberte „Podmíněný“, zadejte i == 50 a stiskněte F5. Program se zastaví jen v 50. kole.</target>
+        <target>Kliknutím na okraj vlevo od <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">řádk</mrk>u s total += Square(i) nastavte zarážku a potom na ni klikněte pravým tlačítkem. Vyberte „Podmíněná“, zadejte i == 50 a stiskněte F5. Program se zastaví jen v 50. kole.</target>
       </segment>
     </unit>
     <unit id="u-db6f0078c133" name="Walkthrough.Debugging.Inspect.Title" lx:written="194dfd422d0b" its:tool="Claude Opus 5.6">
@@ -19850,10 +19850,10 @@ Potom tento krok označte jako hotový.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Možnost</mrk>i</target>
       </segment>
     </unit>
-    <unit id="u-4d24ef283da6" name="AddInManager.Title" lx:written="b641ea255b95" its:person="SharpDevelop translators">
+    <unit id="u-4d24ef283da6" name="AddInManager.Title" lx:written="6f6ce9096495" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIn Manager</source>
-        <target>Správce AddInů.</target>
+        <target>Správce AddInů</target>
       </segment>
     </unit>
     <unit id="u-5a87351db092" name="AddInManager2.AddInsView.InstallFromArchive" lx:written="44130adfc6bf" its:person="SharpDevelop translators">

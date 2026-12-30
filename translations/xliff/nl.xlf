@@ -163,11 +163,11 @@
         <target>OpenDevelop Profileer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Sessie</mrk></target>
       </segment>
     </unit>
-    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="3e5194f7c767" its:tool="Claude Opus 5.6">
+    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="ec0b27e8c6a6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> cannot be started because the executable <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> was not found, please ensure that the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and all its depencies are built correctly!
 </source>
-        <target>Dit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> kan niet gestart worden omdat het uitvoerend <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> niet gevonden werd. Ga aub na, of het <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> en alle afhankelijkheden correct gebouwd werden!
+        <target>Dit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> kan niet gestart worden omdat het uitvoerbare <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> niet gevonden werd. Ga aub na, of het <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> en alle afhankelijkheden correct gebouwd werden!
 </target>
       </segment>
     </unit>
@@ -279,20 +279,20 @@
         <target>Opdrachtregel argumenten:</target>
       </segment>
     </unit>
-    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="8fcca8d17442" its:tool="Claude Opus 5.6">
+    <unit id="u-98aa303285a0" name="AddIns.Profiler.ProfileExecutableForm.DescriptionText" lx:written="c4e3287aa8e6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> of the executable you want to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk>.
 Optionally you can specify a working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> and <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk> arguments.
 </source>
-        <target>Selecteer het <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">pad</mrk> van het te <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profi</mrk>leren uitvoerend bestand.
+        <target>Selecteer het <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">pad</mrk> van het te <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profi</mrk>leren uitvoerbare bestand.
 Optioneel kunnen een werk<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">map</mrk> en opdrachtregel argumenten gespecificeerd worden.
 </target>
       </segment>
     </unit>
-    <unit id="u-3cd124958056" name="AddIns.Profiler.ProfileExecutableForm.ExePathText" lx:written="a570af04312f" its:person="SharpDevelop translators">
+    <unit id="u-3cd124958056" name="AddIns.Profiler.ProfileExecutableForm.ExePathText" lx:written="590697bbddc4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Executable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>:</source>
-        <target>Uitvoerend bestand <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">pad</mrk>:</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Pad</mrk> van uitvoerbaar bestand:</target>
       </segment>
     </unit>
     <unit id="u-bd5e91e5aebf" name="AddIns.Profiler.ProfileExecutableForm.StartText" lx:written="78299c9d47de" its:person="SharpDevelop translators">
@@ -301,10 +301,10 @@ Optioneel kunnen een werk<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-dire
         <target>Start profileren</target>
       </segment>
     </unit>
-    <unit id="u-abaff19aa14d" name="AddIns.Profiler.ProfileExecutableForm.Title" lx:written="72b1f3c307ce" its:person="SharpDevelop translators">
+    <unit id="u-abaff19aa14d" name="AddIns.Profiler.ProfileExecutableForm.Title" lx:written="2f7ad35703c9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profile</mrk> Executable</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profi</mrk>leer uitvoerend bestand</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profi</mrk>leer uitvoerbaar bestand</target>
       </segment>
     </unit>
     <unit id="u-9a9f114d6adb" name="AddIns.Profiler.ProfileExecutableForm.WorkingDirText" lx:written="b76a8b148419" its:person="SharpDevelop translators">
@@ -920,10 +920,10 @@ Wilt u het nieuwe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">besta
         <target>Gebruik &amp;tijdelijk <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> voor opslaan</target>
       </segment>
     </unit>
-    <unit id="u-8283626cbf01" name="Dialog.Options.IDEOptions.LoadSaveOptions.DefaultFileEncoding" lx:written="6e3625d5f8d6" its:person="SharpDevelop translators">
+    <unit id="u-8283626cbf01" name="Dialog.Options.IDEOptions.LoadSaveOptions.DefaultFileEncoding" lx:written="c7d78573576a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Default <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> &amp;encoding:</source>
-        <target>Verstek <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>s  &amp;encodering:</target>
+        <target>Standaard&amp;encodering voor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>en:</target>
       </segment>
     </unit>
     <unit id="u-4b3bc00f776b" name="Dialog.Options.IDEOptions.LoadSaveOptions.DetectExternalChanges" lx:written="7a9cd4534e4e" its:person="SharpDevelop translators">
@@ -956,10 +956,10 @@ Wilt u het nieuwe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">besta
         <target>Opslaan</target>
       </segment>
     </unit>
-    <unit id="u-6efc2946e0e2" name="Dialog.Options.IDEOptions.LoadSaveOptions.UseRecycleBin" lx:written="e3afb8b175c8" its:person="SharpDevelop translators">
+    <unit id="u-6efc2946e0e2" name="Dialog.Options.IDEOptions.LoadSaveOptions.UseRecycleBin" lx:written="a560fe185019" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use &amp;recycle bin when deleting <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Bestand</mrk>en verwijderen via de de p&amp;rullebak</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Bestand</mrk>en verwijderen via de p&amp;rullenbak</target>
       </segment>
     </unit>
     <unit id="u-9286e51b6d7f" name="Dialog.Options.IDEOptions.OutputPanel.Format" lx:written="d4954bbba9a5" its:person="SharpDevelop translators">
@@ -980,10 +980,10 @@ Wilt u het nieuwe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">besta
         <target>woordomslag</target>
       </segment>
     </unit>
-    <unit id="u-abe959ad470a" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" lx:written="d23e0501c0a1" its:person="SharpDevelop translators">
+    <unit id="u-abe959ad470a" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" lx:written="160efd3d3f33" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build and Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Optie</mrk>s bouw en uitvoering</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Optie</mrk>s voor bouwen en uitvoeren</target>
       </segment>
     </unit>
     <unit id="u-ad2eb71f4b16" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.InvalidProjectPathSpecified" lx:written="0ed60de3152d" its:person="SharpDevelop translators">
@@ -1652,10 +1652,10 @@ Wilt u het nieuwe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">besta
         <target>&amp;XML documentatie:</target>
       </segment>
     </unit>
-    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="c8a2d0282ab8" its:person="SharpDevelop translators">
+    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="c38341abac51" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
-        <target>Bouw gebeurtenissen</target>
+        <target>Build-gebeurtenissen</target>
       </segment>
     </unit>
     <unit id="u-40d9f8eee0cc" name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" lx:written="ef746a7e8171" its:tool="Claude Opus 5.5">
@@ -1736,22 +1736,22 @@ Wilt u het nieuwe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">besta
         <target>De <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">waarde</mrk>n staan in de broncode van het <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> (GenerateAssemblyInfo is niet true). Deze <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">pagina</mrk> wijzigt niets.</target>
       </segment>
     </unit>
-    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="07d5ffa39060" its:person="SharpDevelop translators">
+    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="a4eda46903e0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;ost-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target>P&amp;ost-bouw gebeurtenis promptregel:</target>
+        <target>Opdrachtregel voor p&amp;ost-build-gebeurtenis:</target>
       </segment>
     </unit>
-    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="36658a86bcb0" its:tool="Claude Opus 5.6">
+    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="eff1ed906bb6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;re-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target>P&amp;ré-bouw gebeurtenis promptregel:</target>
+        <target>Opdrachtregel voor p&amp;re-build-gebeurtenis:</target>
       </segment>
     </unit>
-    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="38294ccb56e3" its:tool="Claude Opus 5.6">
+    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="8703b95b4ad7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Run the post-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>:</source>
-        <target>&amp;Voer post-bouw gebeurtenis uit:</target>
+        <target>&amp;Voer post-build-gebeurtenis uit:</target>
       </segment>
     </unit>
     <unit id="u-edc798039f02" name="Dialog.ProjectOptions.BuildOptions" lx:written="f7a41049782c" its:person="SharpDevelop translators">
@@ -1958,10 +1958,10 @@ Wilt u het nieuwe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">besta
         <target>Als bij het bouwen de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>uitvoer bijwerkt wordt</target>
       </segment>
     </unit>
-    <unit id="u-d569419268c6" name="Dialog.ProjectOptions.RunPostBuildEvent.OnSuccessfulBuild" lx:written="62c899f06eeb" its:person="SharpDevelop translators">
+    <unit id="u-d569419268c6" name="Dialog.ProjectOptions.RunPostBuildEvent.OnSuccessfulBuild" lx:written="cfce1fc2971b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>On successful build</source>
-        <target>Als de bouw geslaagd is</target>
+        <target>Als de build geslaagd is</target>
       </segment>
     </unit>
     <unit id="u-c9bb393150e8" name="Dialog.ProjectOptions.SelectFolderTitle" lx:written="df29c3007971" its:person="SharpDevelop translators">
@@ -2854,16 +2854,16 @@ has been changed externally. Do you want to reload it?</source>
         <target>Bezig met ontleden</target>
       </segment>
     </unit>
-    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="af863401fdcd" its:person="SharpDevelop translators">
+    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="7bff088b7114" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build action</source>
-        <target>Bouw actie</target>
+        <target>Buildactie</target>
       </segment>
     </unit>
-    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="ee1ce05fc87e" its:person="SharpDevelop translators">
+    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="15657e932dbd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build action of that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>De bouw actie van dat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk></target>
+        <target>De buildactie van dat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk></target>
       </segment>
     </unit>
     <unit id="u-5c7e8884859e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" lx:written="eb8b3dc98132" its:person="SharpDevelop translators">
@@ -2998,10 +2998,10 @@ has been changed externally. Do you want to reload it?</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Referentie</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></target>
       </segment>
     </unit>
-    <unit id="u-be6fc7056eac" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" lx:written="3421360463d4" its:person="SharpDevelop translators">
+    <unit id="u-be6fc7056eac" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" lx:written="d3626442a79f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>If set to false, this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> specifies only a build-order dependency and does not cause the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> to be referenced.</source>
-        <target>Indien false, specificeert deze <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referentie</mrk> enkel een bouw-volgorde afhankelijkheid en heeft niet tot gevolg dat de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> gerefereerd wordt.</target>
+        <target>Indien false, specificeert deze <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referentie</mrk> enkel een afhankelijkheid in de buildvolgorde en heeft niet tot gevolg dat de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> gerefereerd wordt.</target>
       </segment>
     </unit>
     <unit id="u-d86db12cdf65" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.SpecificVersion" lx:written="8bcaf9b96421" its:person="SharpDevelop translators">
@@ -3287,10 +3287,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Laden van configuratie<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> externe toepassing mislukt</target>
       </segment>
     </unit>
-    <unit id="u-fbde8e1855e4" name="MainWindow.CompilerMessages.BuildCancelled" lx:written="497064dfc9a7" its:person="SharpDevelop translators">
+    <unit id="u-fbde8e1855e4" name="MainWindow.CompilerMessages.BuildCancelled" lx:written="f690ef589167" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build was cancelled.</source>
-        <target>Opbouw werd afgebroken.</target>
+        <target>Bouwen is geannuleerd.</target>
       </segment>
     </unit>
     <unit id="u-b768dbbfae0f" name="MainWindow.CompilerMessages.BuildFailed" lx:written="fecc467c3b48" its:person="SharpDevelop translators">
@@ -3965,10 +3965,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>O&amp;penen</target>
       </segment>
     </unit>
-    <unit id="u-a46240c8e9db" name="ProjectComponent.ContextMenu.OpenProjectOutputFolder" lx:written="711c1c982e71" its:person="SharpDevelop translators">
+    <unit id="u-a46240c8e9db" name="ProjectComponent.ContextMenu.OpenProjectOutputFolder" lx:written="c391fca6d5bf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
-        <target>Open de doel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">map</mrk></target>
+        <target>Uitvoer<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">map</mrk> openen</target>
       </segment>
     </unit>
     <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="8b98a736f9f6" its:person="SharpDevelop translators">
@@ -4819,10 +4819,10 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw <mrk id="m4" type=
         <target>WPF-venster</target>
       </segment>
     </unit>
-    <unit id="u-9b1fb7b7d856" name="Templates.File.Xml.AppConfig.Description" lx:written="d28df450faed" its:person="SharpDevelop translators">
+    <unit id="u-9b1fb7b7d856" name="Templates.File.Xml.AppConfig.Description" lx:written="5d3806f5db79" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Generates an <mrk id="m1" translate="no">app.config</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. For your application. MSBuild will rename this to appname.exe.config if this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is an executable.</source>
-        <target>Genereert een <mrk id="m1" translate="no">app.config</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>. MSBuild hernoemt dit naar bestandsnaam.exe.config als het <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> een uitvoerend bestand betreft.</target>
+        <target>Genereert een <mrk id="m1" translate="no">app.config</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>. MSBuild hernoemt dit naar bestandsnaam.exe.config als het <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> een uitvoerbaar bestand betreft.</target>
       </segment>
     </unit>
     <unit id="u-8af2e04725d8" name="Templates.File.Xml.AppConfig.Name" lx:written="bd21d34d9ada" its:person="SharpDevelop translators">
@@ -5041,22 +5041,22 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw <mrk id="m4" type=
         <target>Bo&amp;uwen</target>
       </segment>
     </unit>
-    <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="90a7fda12646" its:person="SharpDevelop translators">
+    <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="554511f744e4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Abort build</source>
-        <target>Bouw afbreken</target>
+        <target>Bouwen afbreken</target>
       </segment>
     </unit>
-    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="95d68322e443" its:person="SharpDevelop translators">
+    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="30402f266533" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>B&amp;uild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target><mrk id="m1" translate="no">${CurrentProjectName}</mrk> Opbo&amp;uwen</target>
+        <target><mrk id="m1" translate="no">${CurrentProjectName}</mrk> bo&amp;uwen</target>
       </segment>
     </unit>
-    <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="547595ac5bc3" its:tool="Claude Opus 5.5">
+    <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="6776880b0d3e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>-Based App</source>
-        <target>Op <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>en gebaseerde app opbouwen</target>
+        <target>Op <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>en gebaseerde app bouwen</target>
       </segment>
     </unit>
     <unit id="u-e0aa7a14042b" name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" lx:written="18cd4220d277" its:tool="Claude Opus 5.5">
@@ -5101,10 +5101,10 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw <mrk id="m4" type=
         <target>(Geen start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profiel</mrk>en)</target>
       </segment>
     </unit>
-    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="d5b376a6f56a" its:person="SharpDevelop translators">
+    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="acea4e45b312" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Oplossing</mrk> op&amp;bouwen</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Oplossing</mrk> &amp;bouwen</target>
       </segment>
     </unit>
     <unit id="u-3e7b6fe0bfb9" name="XML.MainMenu.BuildMenu.CleanProject" lx:written="d0a08ba0d612" its:tool="Claude Opus 5.6">
@@ -5155,10 +5155,10 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw <mrk id="m4" type=
         <target>&amp;Foutopsporing</target>
       </segment>
     </unit>
-    <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="051ac44331ad" its:person="SharpDevelop translators">
+    <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="dc25b31aa331" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Attach to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk>...</source>
-        <target>Aan <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk> koppelen...</target>
+        <target>Koppelen aan <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-03a3ffc7c561" name="XML.MainMenu.DebugMenu.Break" lx:written="3f51dd762e46" its:person="SharpDevelop translators">
@@ -5191,16 +5191,16 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw <mrk id="m4" type=
         <target>Ontkoppel</target>
       </segment>
     </unit>
-    <unit id="u-c15e5190d16c" name="XML.MainMenu.DebugMenu.RemoveAllBreakpoints" lx:written="3077952f9ad1" its:person="SharpDevelop translators">
+    <unit id="u-c15e5190d16c" name="XML.MainMenu.DebugMenu.RemoveAllBreakpoints" lx:written="e662429c7436" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Remove all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk></source>
-        <target>Verwijder alle breekpunten</target>
+        <target>Verwijder alle onderbrekingspunten</target>
       </segment>
     </unit>
-    <unit id="u-808bc389eaf9" name="XML.MainMenu.DebugMenu.RunLastBuild" lx:written="e100bbe19a2c" its:person="SharpDevelop translators">
+    <unit id="u-808bc389eaf9" name="XML.MainMenu.DebugMenu.RunLastBuild" lx:written="0d88d379ebb5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run last build</source>
-        <target>Voer laatste bouw uit.</target>
+        <target>Laatste build uitvoeren</target>
       </segment>
     </unit>
     <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="8231a81125cd" its:person="SharpDevelop translators">
@@ -5293,10 +5293,10 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw <mrk id="m4" type=
         <target>Stop momenteel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk> en beëindig de foutopsporing.</target>
       </segment>
     </unit>
-    <unit id="u-b3dfc78e0c78" name="XML.MainMenu.DebugMenu.ToggleBreakpoint" lx:written="54a725806d22" its:person="SharpDevelop translators">
+    <unit id="u-b3dfc78e0c78" name="XML.MainMenu.DebugMenu.ToggleBreakpoint" lx:written="57a1a11f016b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Toggle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Breakpoint</mrk></source>
-        <target>Breekpunt aan/uit</target>
+        <target>Onderbrekingspunt aan/uit</target>
       </segment>
     </unit>
     <unit id="u-100a7e7186ee" name="XML.MainMenu.EditMenu" lx:written="75b8ee4c625d" its:person="SharpDevelop translators">
@@ -5611,10 +5611,10 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw <mrk id="m4" type=
         <target>Contexthelp</target>
       </segment>
     </unit>
-    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="b945ec2d3879" its:person="SharpDevelop translators">
+    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="97a7351c06de" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Help Topics</source>
-        <target>&amp;Help onderwerpen</target>
+        <target>&amp;Help-onderwerpen</target>
       </segment>
     </unit>
     <unit id="u-691124f713b7" name="XML.MainMenu.HelpMenu.WebMenu" lx:written="2975104784a4" its:person="SharpDevelop translators">
@@ -5647,10 +5647,10 @@ Probeer te converteren met SharpDevelop 3.2 of maak een nieuw <mrk id="m4" type=
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></target>
       </segment>
     </unit>
-    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="312e47ed8039" its:person="SharpDevelop translators">
+    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="f3759ab8c3a1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Builds the current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>Bouwt het momentele <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> op.</target>
+        <target>Bouwt het huidige <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="4f33880acce7" its:person="SharpDevelop translators">
@@ -9661,10 +9661,10 @@ Start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">fout</mrk>:
         <target>Er wordt geen programma gedebugd.</target>
       </segment>
     </unit>
-    <unit id="u-9b377f6f6865" name="AddIns.Profiler.Capture.DebuggedProcessStopped" lx:written="67d1f099d060" its:tool="Claude Opus 5.5">
+    <unit id="u-9b377f6f6865" name="AddIns.Profiler.Capture.DebuggedProcessStopped" lx:written="890ff6395f2a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> <mrk id="m2" translate="no">{0}</mrk> is stopped at a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>, so the capture records nothing until it runs again. Continue anyway?</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Proces</mrk> <mrk id="m2" translate="no">{0}</mrk> is in de debugger gestopt op een breekpunt, dus de opname legt niets vast totdat het weer draait. Toch doorgaan?</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Proces</mrk> <mrk id="m2" translate="no">{0}</mrk> is in de debugger gestopt op een onderbrekingspunt, dus de opname legt niets vast totdat het weer draait. Toch doorgaan?</target>
       </segment>
     </unit>
     <unit id="u-f841f7523e61" name="AddIns.Profiler.Menu.ProfileProjectAllocations" lx:written="4349e61bc3e5" its:tool="Claude Opus 5.5">
@@ -9715,10 +9715,10 @@ Start<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">fout</mrk>:
         <target>Voer een geheel getal van minimaal 1 in.</target>
       </segment>
     </unit>
-    <unit id="u-443b3e8d5ef0" name="AddIns.Profiler.Capture.DebuggerStopped" lx:written="95744078ccf8" its:tool="Claude Opus 5.5">
+    <unit id="u-443b3e8d5ef0" name="AddIns.Profiler.Capture.DebuggerStopped" lx:written="0482fac2b943" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> is stopped at a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. If the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> you chose is the one being debugged, it is paused, so the capture records nothing until it runs again. Continue anyway?</source>
-        <target>De debugger is gestopt op een breekpunt. Als het gekozen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk> het proces is dat wordt gedebugd, is het gepauzeerd en legt de opname niets vast totdat het weer draait. Toch doorgaan?</target>
+        <target>De debugger is gestopt op een onderbrekingspunt. Als het gekozen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk> het proces is dat wordt gedebugd, is het gepauzeerd en legt de opname niets vast totdat het weer draait. Toch doorgaan?</target>
       </segment>
     </unit>
     <unit id="u-67abbf4deced" name="AddIns.Profiler.Report.LargeCapture" lx:written="de6941356e60" its:tool="Claude Opus 5.5">
@@ -14039,10 +14039,10 @@ Markeer deze stap daarna als voltooid.</target>
         <target>Foutopsporing</target>
       </segment>
     </unit>
-    <unit id="u-9c95222a8eb1" name="Dialog.Options.IDEOptions.Debugging.AskForArguments" lx:written="40ff2cc78ce5" its:person="SharpDevelop translators">
+    <unit id="u-9c95222a8eb1" name="Dialog.Options.IDEOptions.Debugging.AskForArguments" lx:written="b2f650e126da" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ask for arguments and working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> on executable launch.</source>
-        <target>Vraag naar argumenten en werk<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">map</mrk> bij starten uitvoerend bestand.</target>
+        <target>Vraag naar argumenten en werk<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">map</mrk> bij het starten van een uitvoerbaar bestand.</target>
       </segment>
     </unit>
     <unit id="u-60c8284817cc" name="Dialog.Options.IDEOptions.Debugging.BreakAtBeginning" lx:written="812744d9a3b6" its:person="SharpDevelop translators">
@@ -14201,10 +14201,10 @@ Markeer deze stap daarna als voltooid.</target>
         <target>Wacht <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressie</mrk> toevoegen</target>
       </segment>
     </unit>
-    <unit id="u-2e451d47e4c1" name="MainWindow.Windows.Debug.Breakpoints" lx:written="5515d911daf8" its:person="SharpDevelop translators">
+    <unit id="u-2e451d47e4c1" name="MainWindow.Windows.Debug.Breakpoints" lx:written="4fceafa34af2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Breakpoints</mrk></source>
-        <target>Breekpunten</target>
+        <target>Onderbrekingspunten</target>
       </segment>
     </unit>
     <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="31b8e24fb85d" its:person="SharpDevelop translators">
@@ -14249,16 +14249,16 @@ Markeer deze stap daarna als voltooid.</target>
         <target>Voorwaarde</target>
       </segment>
     </unit>
-    <unit id="u-5919b7490ce0" name="MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint" lx:written="498af8c74cae" its:person="SharpDevelop translators">
+    <unit id="u-5919b7490ce0" name="MainWindow.Windows.Debug.Conditional.Breakpoints.DisableBreakpoint" lx:written="c6fb2e0dad06" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Disable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target>Breekpunt uitschakelen</target>
+        <target>Onderbrekingspunt uitschakelen</target>
       </segment>
     </unit>
-    <unit id="u-a4fdde628e16" name="MainWindow.Windows.Debug.Conditional.Breakpoints.EnableBreakpoint" lx:written="014cab19b2e8" its:person="SharpDevelop translators">
+    <unit id="u-a4fdde628e16" name="MainWindow.Windows.Debug.Conditional.Breakpoints.EnableBreakpoint" lx:written="e853ca7aad01" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Enable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target>Breekpunt inschakelen</target>
+        <target>Onderbrekingspunt inschakelen</target>
       </segment>
     </unit>
     <unit id="u-f65a2110ba79" name="MainWindow.Windows.Debug.Console" lx:written="29a40861bafe" its:person="SharpDevelop translators">
@@ -14273,10 +14273,10 @@ Markeer deze stap daarna als voltooid.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-memory">Geheugen</mrk>dump debuggen...</target>
       </segment>
     </unit>
-    <unit id="u-25faf0418a0d" name="MainWindow.Windows.Debug.DebugExecutable" lx:written="4501f1cbe575" its:person="SharpDevelop translators">
+    <unit id="u-25faf0418a0d" name="MainWindow.Windows.Debug.DebugExecutable" lx:written="3a1ff45d5997" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debug executable</source>
-        <target>Fout-opsporen in uitvoerend bestand</target>
+        <target>Fouten opsporen in uitvoerbaar bestand</target>
       </segment>
     </unit>
     <unit id="u-89e6e8585b39" name="MainWindow.Windows.Debug.ExceptionForm.CopyDetails" lx:written="036a2065bce6" its:tool="Claude Opus 5.5">
@@ -14369,10 +14369,10 @@ Markeer deze stap daarna als voltooid.</target>
         <target>Toon uitgebreide <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">fout</mrk>melding...</target>
       </segment>
     </unit>
-    <unit id="u-bfac37ffdb3e" name="MainWindow.Windows.Debug.LocalVariables.ShowInHexadecimal" lx:written="0cdfd32ddb1c" its:person="SharpDevelop translators">
+    <unit id="u-bfac37ffdb3e" name="MainWindow.Windows.Debug.LocalVariables.ShowInHexadecimal" lx:written="ea3a067ef4b3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> in hexadecimal</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Waarde</mrk>s in hexadecimaal tonen</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Waarde</mrk>n hexadecimaal tonen</target>
       </segment>
     </unit>
     <unit id="u-870cb9161a35" name="MainWindow.Windows.Debug.LocalVariables.TypeColumn" lx:written="baaddf70fb5d" its:person="SharpDevelop translators">
@@ -14555,10 +14555,10 @@ Markeer deze stap daarna als voltooid.</target>
         <target>Er is geen code om op te stoppen in deze <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-4c8442b55442" name="MainWindow.Windows.Debug.DeleteAllBreakpoints" lx:written="504f2d0fa976" its:tool="Claude Opus 5.5">
+    <unit id="u-4c8442b55442" name="MainWindow.Windows.Debug.DeleteAllBreakpoints" lx:written="d195e05beee9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Delete all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk></source>
-        <target>Alle breekpunten verwijderen</target>
+        <target>Alle onderbrekingspunten verwijderen</target>
       </segment>
     </unit>
     <unit id="u-9b2ddf4a40f8" name="MainWindow.Windows.Debug.ExportBreakpoints" lx:written="f4ac5bd7bbfd" its:tool="Claude Opus 5.5">
@@ -16877,12 +16877,12 @@ Markeer deze stap daarna als voltooid.</target>
         <target>Stappen in bibliotheken toestaan</target>
       </segment>
     </unit>
-    <unit id="u-207b98bbcb56" name="Walkthrough.Decompile.Justmycode.Text" lx:written="14dff17736b9" its:tool="Claude Opus 5.6">
+    <unit id="u-207b98bbcb56" name="Walkthrough.Decompile.Justmycode.Text" lx:written="6a6814314d1a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debugging and turn off Use 'Just My Code' feature for stepping. It keeps the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> in your own code, so turn it on again afterwards.
 
 Then mark this step as done.</source>
-        <target>Open "Extra &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Optie</mrk>s &gt; Foutopsporing" en schakel "Stap naar 'Alleen mijn code' kenmerk" uit. Deze optie houdt de debugger in uw eigen code, dus schakel haar naderhand weer in.
+        <target>Open "Extra &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Optie</mrk>s &gt; Foutopsporing" en schakel "'Alleen mijn code' gebruiken bij het stappen" uit. Deze optie houdt de debugger in uw eigen code, dus schakel haar naderhand weer in.
 
 Markeer deze stap daarna als voltooid.</target>
       </segment>
@@ -17052,10 +17052,10 @@ Markeer deze stap daarna als voltooid.</target>
 Wilt u doorgaan?</target>
       </segment>
     </unit>
-    <unit id="u-54361b96fb68" name="Dialog.HighlightingEditor.ResetAll" lx:written="7a38bf0fff05" its:person="SharpDevelop translators">
+    <unit id="u-54361b96fb68" name="Dialog.HighlightingEditor.ResetAll" lx:written="d961fa1174c6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Reset all to default</source>
-        <target>Alles terug naar verstekwaardes.</target>
+        <target>Alles terug naar standaardwaarden</target>
       </segment>
     </unit>
     <unit id="u-efbc9608a145" name="Dialog.HighlightingEditor.SampleText" lx:written="e7e3c5a72d9e" its:person="SharpDevelop translators">
@@ -18148,10 +18148,10 @@ Wilt u doorgaan?</target>
         <target>Lokalisatie model</target>
       </segment>
     </unit>
-    <unit id="u-8dde3bc08506" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.ReflectionRadioButton" lx:written="19cf4915026c" its:person="SharpDevelop translators">
+    <unit id="u-8dde3bc08506" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.LocalizationModelOptionsPanel.ReflectionRadioButton" lx:written="660c576330ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> reflection (slower at runtime for few properties, but scales better for large numbers of properties, especially with many default <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk>)</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Eigenschap</mrk>weerspiegeling (langzamer tijdens uitvoering bij kleine aantallen, presteert beter bij grote aantallen, vooral met veel verstek<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">waarde</mrk>n)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Eigenschap</mrk>weerspiegeling (langzamer tijdens uitvoering bij kleine aantallen, presteert beter bij grote aantallen, vooral met veel standaard<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">waarde</mrk>n)</target>
       </segment>
     </unit>
     <unit id="u-dc5f01f777a8" name="ICSharpCode.SharpDevelop.FormDesigner.Gui.OptionPanels.PanelName" lx:written="32f06a8f4ae8" its:person="SharpDevelop translators">
@@ -20704,10 +20704,10 @@ Wat u verzendt, gaat naar de <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-
         <target>Laat uw code aanvullen</target>
       </segment>
     </unit>
-    <unit id="u-fb0bcafab599" name="Walkthrough.Chat.Completion.Text" lx:written="4b0886ac4006" its:tool="Claude Opus 5.6">
+    <unit id="u-fb0bcafab599" name="Walkthrough.Chat.Completion.Text" lx:written="31490443eca7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>In an editor, press Alt+\ to ask for a suggestion and Tab to accept it. The agent and the model for this are in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; AI Completion.</source>
-        <target>Druk in een editor op Alt+\ om een suggestie te vragen en op Tab om die over te nemen. De agent en het model hiervoor stelt u in bij Extra &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Optie</mrk>s &gt; Teksteditor &gt; AI-aanvulling.</target>
+        <target>Druk in een editor op Alt+\ om een suggestie te vragen en op Tab om die over te nemen. De agent en het model hiervoor stelt u in bij Extra &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Optie</mrk>s &gt; Tekstbewerker &gt; AI-aanvulling.</target>
       </segment>
     </unit>
   </file>

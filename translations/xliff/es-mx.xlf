@@ -163,11 +163,11 @@
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Sesión</mrk> de Análisis de OpenDevelop</target>
       </segment>
     </unit>
-    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="e07b951626f7" its:tool="Claude Opus 5.6">
+    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="edfd625de871" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> cannot be started because the executable <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> was not found, please ensure that the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and all its depencies are built correctly!
 </source>
-        <target>Este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> no puede ser iniciado debido a que el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> ejecutable no fue encontrado, por favor asegúrese de que el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> y todas sus dependencias hayan sido generadas correctamente!
+        <target>Este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> no puede ser iniciado debido a que el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> ejecutable no fue encontrado, por favor asegúrese de que el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> y todas sus dependencias se hayan compilado correctamente!
 </target>
       </segment>
     </unit>
@@ -493,18 +493,18 @@ Opcionalmente puede especificar un directorio de trabajo y argumentos de <mrk id
         <target>Ejecutar con el analizador</target>
       </segment>
     </unit>
-    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="178562220349" its:tool="Claude Opus 5.6">
+    <unit id="u-b1f4c391ba8a" name="BackendBindings.ExecutionManager.CantExecuteDLLError" lx:written="70a474d6251d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> builds a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> (<mrk id="m4" translate="no">.dll</mrk>), which cannot be started on its own.
 To run or debug it, choose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; Debug and set Start Action to "Start external program", or set an executable <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> as the startup <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>Este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> genera una <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">biblioteca</mrk> de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">clase</mrk>s (<mrk id="m4" translate="no">.dll</mrk>), que no se puede iniciar por sí sola.
+        <target>Este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> compila una <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">biblioteca</mrk> de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">clase</mrk>s (<mrk id="m4" translate="no">.dll</mrk>), que no se puede iniciar por sí sola.
 Para ejecutarla o depurarla, elija <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-option">Opci</mrk>ones del <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> &gt; Depurar y establezca Acción de inicio en "Iniciar programa externo", o establezca un <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> ejecutable como <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> de inicio.</target>
       </segment>
     </unit>
-    <unit id="u-53cfeb24aa24" name="BackendBindings.ExecutionManager.NoSingleFileCompilation" lx:written="df6ef8c121d3" its:person="SharpDevelop translators">
+    <unit id="u-53cfeb24aa24" name="BackendBindings.ExecutionManager.NoSingleFileCompilation" lx:written="c5d390c3dc99" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Compiling single <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> is not supported, please create a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>!</source>
-        <target>¡La compilación de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s independientes no esta soportada, por favor cree un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>!</target>
+        <target>¡La compilación de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s independientes no está soportada, por favor cree un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>!</target>
       </segment>
     </unit>
     <unit id="u-175cb4d98370" name="CompilerResultView.DescriptionText" lx:written="ee00b96fff26" its:person="SharpDevelop translators">
@@ -795,10 +795,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Definición en código</target>
       </segment>
     </unit>
-    <unit id="u-ac08fcf6b6be" name="Dialog.Options.IDEOptions.CodeCompletion.TooltipLinkTargetDocumentation" lx:written="7a4175f022a2" its:person="SharpDevelop translators">
+    <unit id="u-ac08fcf6b6be" name="Dialog.Options.IDEOptions.CodeCompletion.TooltipLinkTargetDocumentation" lx:written="efe43214db96" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Documentation (if available)</source>
-        <target>Documentación (si esta disponible)</target>
+        <target>Documentación (si está disponible)</target>
       </segment>
     </unit>
     <unit id="u-8ac582e93f2c" name="Dialog.Options.IDEOptions.CodeCompletion.UseDataUsageCache" lx:written="47dc8552bd06" its:person="SharpDevelop translators">
@@ -981,10 +981,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Ajuste de Línea</target>
       </segment>
     </unit>
-    <unit id="u-abe959ad470a" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" lx:written="ba289653db08" its:person="SharpDevelop translators">
+    <unit id="u-abe959ad470a" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" lx:written="bc9f618e0733" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build and Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Opci</mrk>ones de Generar y Ejecutar</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Opci</mrk>ones de Compilar y Ejecutar</target>
       </segment>
     </unit>
     <unit id="u-ad2eb71f4b16" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.InvalidProjectPathSpecified" lx:written="e04b42bebcdc" its:person="SharpDevelop translators">
@@ -1005,10 +1005,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk>s y <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluci</mrk>ones</target>
       </segment>
     </unit>
-    <unit id="u-506225c8f675" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ParallelBuild" lx:written="6befac504e44" its:person="SharpDevelop translators">
+    <unit id="u-506225c8f675" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ParallelBuild" lx:written="6bdb0bec3735" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Number of <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> to build in parallel:</source>
-        <target>Número de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s a generar en paralelo:</target>
+        <target>Número de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s a compilar en paralelo:</target>
       </segment>
     </unit>
     <unit id="u-6ed5634f6132" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ProjectLocationLabel" lx:written="6b72e6e5edbc" its:person="SharpDevelop translators">
@@ -1029,16 +1029,16 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Opciones</target>
       </segment>
     </unit>
-    <unit id="u-f08458adc202" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ShowErrorListPadCheckBox" lx:written="ed79c86a0ca2" its:person="SharpDevelop translators">
+    <unit id="u-f08458adc202" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ShowErrorListPadCheckBox" lx:written="d93fb14424fb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> list pad if build finishes with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk></source>
-        <target>Mostrar el panel de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>es si la generación termina con <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>es.</target>
+        <target>Mostrar el panel de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>es si la compilación termina con <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>es</target>
       </segment>
     </unit>
-    <unit id="u-3a6a6a565e85" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.StopSolutionBuildAfterFirstFailureCheckBox" lx:written="9df9f4d9777c" its:tool="Claude Opus 5.5">
+    <unit id="u-3a6a6a565e85" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.StopSolutionBuildAfterFirstFailureCheckBox" lx:written="3ac2b84e05f1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> build after first failure</source>
-        <target>Detener la generación de la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk> después del primer error</target>
+        <target>Detener la compilación de la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk> después del primer error</target>
       </segment>
     </unit>
     <unit id="u-24cc5d2b054d" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning" lx:written="a5ec3341ed24" its:person="SharpDevelop translators">
@@ -1047,28 +1047,28 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Al ejecutar:</target>
       </segment>
     </unit>
-    <unit id="u-547bfaf96668" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.BuildModifiedAndDependent" lx:written="452102b2b9f4" its:person="SharpDevelop translators">
+    <unit id="u-547bfaf96668" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.BuildModifiedAndDependent" lx:written="8a6bf2e7ae90" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build modified <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> and <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> depending on them</source>
-        <target>Generar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s modificados y <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s dependientes de ellos</target>
+        <target>Compilar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s modificados y <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s dependientes de ellos</target>
       </segment>
     </unit>
-    <unit id="u-93f61abd9f72" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.BuildOnlyModified" lx:written="05688c052aa5" its:person="SharpDevelop translators">
+    <unit id="u-93f61abd9f72" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.BuildOnlyModified" lx:written="c33436df8762" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build modified <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> only</source>
-        <target>Generar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s modificados solamente</target>
+        <target>Compilar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s modificados solamente</target>
       </segment>
     </unit>
-    <unit id="u-f18688713321" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.DoNotBuild" lx:written="6f6aa6c1c059" its:person="SharpDevelop translators">
+    <unit id="u-f18688713321" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.DoNotBuild" lx:written="f98281c137d0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Do not build</source>
-        <target>No generar</target>
+        <target>No compilar</target>
       </segment>
     </unit>
-    <unit id="u-4832c4f4c452" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.RegularBuild" lx:written="7980cb1e8511" its:person="SharpDevelop translators">
+    <unit id="u-4832c4f4c452" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.RegularBuild" lx:written="706f509a60c0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
-        <target>Generar todos los <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s</target>
+        <target>Compilar todos los <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s</target>
       </segment>
     </unit>
     <unit id="u-cb6cf22adca3" name="Dialog.Options.IDEOptions.SelectCulture.CurrentUILanguageLabel" lx:written="daf51e963673" its:person="SharpDevelop translators">
@@ -1653,10 +1653,13 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Documentación &amp;XML:</target>
       </segment>
     </unit>
-    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="22a0a8a2e48f" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="3336d1f0ca2e" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/project-system/blob/1379b2dce76234664ad1b970e0bd72dc95c75e68/src/Microsoft.VisualStudio.Editors/Resources/xlf/Microsoft.VisualStudio.Editors.Designer.es.xlf#L56</note>
+      </notes>
+      <segment state="reviewed">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Evento</mrk>s de Generación</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Evento</mrk>s de compilación</target>
       </segment>
     </unit>
     <unit id="u-40d9f8eee0cc" name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" lx:written="1411b5c0fe52" its:tool="Claude Opus 5.5">
@@ -1737,28 +1740,28 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Los <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">valor</mrk>es están en el código fuente del <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> (GenerateAssemblyInfo no es true). Esta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">página</mrk> no cambia nada.</target>
       </segment>
     </unit>
-    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="42b773b47416" its:person="SharpDevelop translators">
+    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="c7991840f364" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;ost-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">Línea de comandos</mrk> del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">evento</mrk> &amp;posterior a la generación:</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">Línea de comandos</mrk> del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">evento</mrk> &amp;posterior a la compilación:</target>
       </segment>
     </unit>
-    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="25972aabf8a2" its:person="SharpDevelop translators">
+    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="b4a54fc3f86a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;re-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">Línea de comandos</mrk> del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">evento</mrk> &amp;anterior a la generación:</target>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">Línea de comandos</mrk> del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">evento</mrk> &amp;anterior a la compilación:</target>
       </segment>
     </unit>
-    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="c86391f8ec1c" its:person="SharpDevelop translators">
+    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="49d554528908" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Run the post-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>:</source>
-        <target>&amp;Ejecutar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">evento</mrk> posterior a la generación:</target>
+        <target>&amp;Ejecutar el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">evento</mrk> posterior a la compilación:</target>
       </segment>
     </unit>
-    <unit id="u-edc798039f02" name="Dialog.ProjectOptions.BuildOptions" lx:written="833be4ac1523" its:person="SharpDevelop translators">
+    <unit id="u-edc798039f02" name="Dialog.ProjectOptions.BuildOptions" lx:written="97a0737387f2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Compiling</source>
-        <target>Generar</target>
+        <target>Compilación</target>
       </segment>
     </unit>
     <unit id="u-a33039d35dcf" name="Dialog.ProjectOptions.BuildOptions.AllowUnsafeCode" lx:written="507aa900e2a2" its:person="SharpDevelop translators">
@@ -1953,16 +1956,16 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Siempre</target>
       </segment>
     </unit>
-    <unit id="u-914b77dafb35" name="Dialog.ProjectOptions.RunPostBuildEvent.OnOutputUpdated" lx:written="ade1fe7ff488" its:person="SharpDevelop translators">
+    <unit id="u-914b77dafb35" name="Dialog.ProjectOptions.RunPostBuildEvent.OnOutputUpdated" lx:written="239c6bc5e2bb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>When the build updates the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> output</source>
-        <target>Cuando la generación actualice la salida del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
+        <target>Cuando la compilación actualice la salida del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk></target>
       </segment>
     </unit>
-    <unit id="u-d569419268c6" name="Dialog.ProjectOptions.RunPostBuildEvent.OnSuccessfulBuild" lx:written="f3befc186045" its:person="SharpDevelop translators">
+    <unit id="u-d569419268c6" name="Dialog.ProjectOptions.RunPostBuildEvent.OnSuccessfulBuild" lx:written="34771e4647fe" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>On successful build</source>
-        <target>Cuando la generación termine correctamente</target>
+        <target>Cuando la compilación termine correctamente</target>
       </segment>
     </unit>
     <unit id="u-c9bb393150e8" name="Dialog.ProjectOptions.SelectFolderTitle" lx:written="14a6740c549a" its:person="SharpDevelop translators">
@@ -3002,10 +3005,10 @@ ha sido cambiado de manera externa. ¿Desea recargarlo?</target>
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">Ensamblado</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referencia</mrk>do</target>
       </segment>
     </unit>
-    <unit id="u-be6fc7056eac" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" lx:written="4d86622da94e" its:person="SharpDevelop translators">
+    <unit id="u-be6fc7056eac" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" lx:written="47a468ce9623" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>If set to false, this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> specifies only a build-order dependency and does not cause the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> to be referenced.</source>
-        <target>Si se establece en falso, esta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referencia</mrk> especifica solo una dependencia de orden de generación y no causa una referencia al <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">ensamblado</mrk>.</target>
+        <target>Si se establece en falso, esta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referencia</mrk> especifica solo una dependencia de orden de compilación y no causa una referencia al <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">ensamblado</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-d86db12cdf65" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.SpecificVersion" lx:written="f655c73c8381" its:person="SharpDevelop translators">
@@ -3292,16 +3295,16 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>No se pudo cargar el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">configuración</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">herramienta</mrk>s externas.</target>
       </segment>
     </unit>
-    <unit id="u-fbde8e1855e4" name="MainWindow.CompilerMessages.BuildCancelled" lx:written="bb8133aaf913" its:person="SharpDevelop translators">
+    <unit id="u-fbde8e1855e4" name="MainWindow.CompilerMessages.BuildCancelled" lx:written="eea478d38587" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build was cancelled.</source>
-        <target>Generación cancelada.</target>
+        <target>Compilación cancelada.</target>
       </segment>
     </unit>
-    <unit id="u-b768dbbfae0f" name="MainWindow.CompilerMessages.BuildFailed" lx:written="3b011000476c" its:person="SharpDevelop translators">
+    <unit id="u-b768dbbfae0f" name="MainWindow.CompilerMessages.BuildFailed" lx:written="e1096582ada8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build failed.</source>
-        <target>Generación fallida.</target>
+        <target>Compilación fallida.</target>
       </segment>
     </unit>
     <unit id="u-528063518928" name="MainWindow.CompilerMessages.ErrorCount" lx:written="7a0f7c7a7665" its:tool="Claude Opus 5.5">
@@ -3388,10 +3391,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target><mrk id="m1" translate="no">${Count}</mrk> mensaje</target>
       </segment>
     </unit>
-    <unit id="u-cc438bfbec59" name="MainWindow.CompilerMessages.BuildFinished" lx:written="a10839b75d1b" its:person="SharpDevelop translators">
+    <unit id="u-cc438bfbec59" name="MainWindow.CompilerMessages.BuildFinished" lx:written="d222b6c556cf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build finished successfully.</source>
-        <target>Generación finalizada correctamente.</target>
+        <target>Compilación finalizada correctamente.</target>
       </segment>
     </unit>
     <unit id="u-d75770533268" name="MainWindow.CompilerMessages.ProjectsNotBuilt" lx:written="0137c47b7dbf" its:tool="Claude Opus 5.6">
@@ -3400,10 +3403,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>No se compiló porque no se pudo cargar: <mrk id="m1" translate="no">${Names}</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-61ffb2e511c6" name="MainWindow.CompilerMessages.BuildStarted" lx:written="98d9a31d8fe5" its:person="SharpDevelop translators">
+    <unit id="u-61ffb2e511c6" name="MainWindow.CompilerMessages.BuildStarted" lx:written="3d4abfd80eb0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build started.</source>
-        <target>Generación iniciada.</target>
+        <target>Compilación iniciada.</target>
       </segment>
     </unit>
     <unit id="u-9ba3ba686fa5" name="MainWindow.CompilerMessages.BuildVerb" lx:written="234bcae95468" its:person="SharpDevelop translators">
@@ -3412,10 +3415,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Compilando</target>
       </segment>
     </unit>
-    <unit id="u-8bfae1f4a371" name="MainWindow.CompilerMessages.MSBuildAlreadyRunning" lx:written="6b96de97e4f1" its:person="SharpDevelop translators">
+    <unit id="u-8bfae1f4a371" name="MainWindow.CompilerMessages.MSBuildAlreadyRunning" lx:written="6bed812de8ab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>MSBuild is already running!</source>
-        <target>¡MSBuild ya se esta ejecutando!</target>
+        <target>¡MSBuild ya se está ejecutando!</target>
       </segment>
     </unit>
     <unit id="u-2dae5de99f42" name="MainWindow.CompilerMessages.SkipProjectNoChanges" lx:written="d2a256d02df0" its:tool="Claude Opus 5.6">
@@ -3652,10 +3655,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Salida</target>
       </segment>
     </unit>
-    <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="833be4ac1523" its:person="SharpDevelop translators">
+    <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="97a0737387f2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build</source>
-        <target>Generar</target>
+        <target>Compilación</target>
       </segment>
     </unit>
     <unit id="u-e5ee47a40a8d" name="MainWindow.Windows.OutputWindow.DebugCategory" lx:written="8c3384046782" its:person="SharpDevelop translators">
@@ -3904,10 +3907,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Agregar</target>
       </segment>
     </unit>
-    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="2834d62bbb06" its:person="SharpDevelop translators">
+    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="a05defdc542c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Build</source>
-        <target>&amp;Generar</target>
+        <target>Com&amp;pilar</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="79781bc68520" its:tool="Claude Opus 5.5">
@@ -3976,10 +3979,10 @@ Quizás quiera actualizarlo para poder usar nuevas características del <mrk id=
         <target>Abrir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Carpeta</mrk> de Salida</target>
       </segment>
     </unit>
-    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="a804a25ee29b" its:person="SharpDevelop translators">
+    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="ef03777f9dbd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;ebuild</source>
-        <target>Re-ge&amp;nerar</target>
+        <target>Recompi&amp;lar</target>
       </segment>
     </unit>
     <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="602066fdeb97" its:person="SharpDevelop translators">
@@ -5040,34 +5043,34 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Análi&amp;sis</target>
       </segment>
     </unit>
-    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="2834d62bbb06" its:person="SharpDevelop translators">
+    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="804fd01b5e66" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>B&amp;uild</source>
-        <target>&amp;Generar</target>
+        <target>&amp;Compilar</target>
       </segment>
     </unit>
-    <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="dad2f6aaa6c0" its:person="SharpDevelop translators">
+    <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="bd23f3c61a06" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Abort build</source>
-        <target>Abortar Generación</target>
+        <target>Abortar compilación</target>
       </segment>
     </unit>
-    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="a32c057244a2" its:person="SharpDevelop translators">
+    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="d68f8f90390d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>B&amp;uild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>Ge&amp;nerar <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>C&amp;ompilar <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="aa7932349676" its:tool="Claude Opus 5.5">
+    <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="77e9e2ad5602" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>-Based App</source>
-        <target>Generar aplicación basada en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s</target>
+        <target>Compilar aplicación basada en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s</target>
       </segment>
     </unit>
-    <unit id="u-e0aa7a14042b" name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" lx:written="c927eb5b0b80" its:tool="Claude Opus 5.5">
+    <unit id="u-e0aa7a14042b" name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" lx:written="187ad7a09f81" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>-Based App</source>
-        <target>Volver a generar aplicación basada en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s</target>
+        <target>Recompilar aplicación basada en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s</target>
       </segment>
     </unit>
     <unit id="u-657650446ece" name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" lx:written="a902ddcee10c" its:tool="Claude Opus 5.5">
@@ -5106,10 +5109,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>(No hay perfiles de inicio)</target>
       </segment>
     </unit>
-    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="f937127727d5" its:person="SharpDevelop translators">
+    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="cda2f2d669a2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>&amp;Generar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solución</mrk></target>
+        <target>Com&amp;pilar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solución</mrk></target>
       </segment>
     </unit>
     <unit id="u-3e7b6fe0bfb9" name="XML.MainMenu.BuildMenu.CleanProject" lx:written="434c37fc4154" its:person="SharpDevelop translators">
@@ -5130,16 +5133,16 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Editar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">configuraci</mrk>ones/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-platform">plataforma</mrk>s</target>
       </segment>
     </unit>
-    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="dba26322dea4" its:person="SharpDevelop translators">
+    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="3e9063031ea9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;ebuild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>R&amp;e-generar <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>R&amp;ecompilar <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="f0f6fc5ba183" its:person="SharpDevelop translators">
+    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="009cf020e240" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>&amp;Re-generar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solución</mrk></target>
+        <target>&amp;Recompilar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solución</mrk></target>
       </segment>
     </unit>
     <unit id="u-e54a42dfc68f" name="XML.MainMenu.BuildMenu.SetConfiguration" lx:written="a2f85d693f12" its:person="SharpDevelop translators">
@@ -5160,10 +5163,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>&amp;Depurar</target>
       </segment>
     </unit>
-    <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="171a43e8cb38" its:person="SharpDevelop translators">
+    <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="205edfb6222a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Attach to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk>...</source>
-        <target>Asociar al <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Proceso</mrk>...</target>
+        <target>Asociar al <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proceso</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-03a3ffc7c561" name="XML.MainMenu.DebugMenu.Break" lx:written="0205a34e2bce" its:tool="Claude Opus 5.6">
@@ -5202,10 +5205,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Eliminar todos los <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">puntos de interrupción</mrk></target>
       </segment>
     </unit>
-    <unit id="u-808bc389eaf9" name="XML.MainMenu.DebugMenu.RunLastBuild" lx:written="cf6cd0adc4a9" its:person="SharpDevelop translators">
+    <unit id="u-808bc389eaf9" name="XML.MainMenu.DebugMenu.RunLastBuild" lx:written="92ab2841f5c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run last build</source>
-        <target>Ejecutar último build</target>
+        <target>Ejecutar la última compilación</target>
       </segment>
     </unit>
     <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="b459dc6f9c33" its:person="SharpDevelop translators">
@@ -5652,16 +5655,16 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk></target>
       </segment>
     </unit>
-    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="59febd7f6af8" its:person="SharpDevelop translators">
+    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="f31c9d960277" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Builds the current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>Genera el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> actual.</target>
+        <target>Compila el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> actual.</target>
       </segment>
     </unit>
-    <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="f697fc861858" its:person="SharpDevelop translators">
+    <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="3e1efeef1f5f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Builds all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in the current <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Genera todos los <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s en la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk> actual.</target>
+        <target>Compila todos los <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk>s en la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk> actual.</target>
       </segment>
     </unit>
     <unit id="u-5d71737104c5" name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" lx:written="19a59ad0a2e9" its:person="SharpDevelop translators">
@@ -7751,10 +7754,10 @@ Do you want to stop debugging?</source>
         <target>Agregar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">ruta</mrk> personalizada...</target>
       </segment>
     </unit>
-    <unit id="u-beca4f81d21d" name="ProjectAndSolution.BuildVerbosity" lx:written="6d2a193a9918" its:tool="Claude Opus 5.5">
+    <unit id="u-beca4f81d21d" name="ProjectAndSolution.BuildVerbosity" lx:written="3c3fa3c9feb5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build Verbosity:</source>
-        <target>Nivel de detalle de la generación:</target>
+        <target>Nivel de detalle de la compilación:</target>
       </segment>
     </unit>
     <unit id="u-78f07b1ac618" name="DebugOptions.ClassLibraryHint" lx:written="94166846bec4" its:tool="Claude Opus 5.5">
@@ -9077,10 +9080,10 @@ Do you want to stop debugging?</source>
         <target>Importaciones</target>
       </segment>
     </unit>
-    <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="5c993b876739" its:tool="Claude Opus 5.5">
+    <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="7b60b384e373" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No <mrk id="m1" translate="no">.NET</mrk> SDK was selected for this build.</source>
-        <target>No se seleccionó ningún SDK de <mrk id="m1" translate="no">.NET</mrk> para esta generación.</target>
+        <target>No se seleccionó ningún SDK de <mrk id="m1" translate="no">.NET</mrk> para esta compilación.</target>
       </segment>
     </unit>
     <unit id="u-97a11517ec53" name="Build.Sdk.ReasonSelected" lx:written="ae5b816ef743" its:tool="Claude Opus 5.5">
@@ -9119,10 +9122,10 @@ Do you want to stop debugging?</source>
         <target>Usando el SDK de <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" translate="no">{0}</mrk> en <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-de9850b568a3" name="Build.Sdk.DescribeFailed" lx:written="b4b172878f26" its:tool="Claude Opus 5.5">
+    <unit id="u-de9850b568a3" name="Build.Sdk.DescribeFailed" lx:written="9f4e8397cc8d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Could not describe the <mrk id="m1" translate="no">.NET</mrk> SDK for this build: <mrk id="m2" translate="no">{0}</mrk></source>
-        <target>No se pudo describir el SDK de <mrk id="m1" translate="no">.NET</mrk> de esta generación: <mrk id="m2" translate="no">{0}</mrk></target>
+        <target>No se pudo describir el SDK de <mrk id="m1" translate="no">.NET</mrk> de esta compilación: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
     <unit id="u-ae8fd3696988" name="AddIns.Profiler.Attach.CpuPrompt" lx:written="5a030ac65d85" its:tool="Claude Opus 5.5">
@@ -9275,10 +9278,10 @@ Do you want to stop debugging?</source>
         <target>Perfilar el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> actual (CPU)</target>
       </segment>
     </unit>
-    <unit id="u-23855432e8a8" name="AddIns.Profiler.Messages.BuildFirst" lx:written="58b5be572c32" its:tool="Claude Opus 5.5">
+    <unit id="u-23855432e8a8" name="AddIns.Profiler.Messages.BuildFirst" lx:written="94ed9884f01c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> '<mrk id="m2" translate="no">{0}</mrk>' has not been built. Build it before profiling.</source>
-        <target>El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> '<mrk id="m2" translate="no">{0}</mrk>' no se ha generado. Genérelo antes de perfilarlo.</target>
+        <target>El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> '<mrk id="m2" translate="no">{0}</mrk>' no se ha compilado. Compílelo antes de perfilarlo.</target>
       </segment>
     </unit>
     <unit id="u-4c6618dc9812" name="AddIns.Profiler.Report.AllThreads" lx:written="ea79af3827cc" its:tool="Claude Opus 5.5">
@@ -10571,7 +10574,7 @@ Los <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">servidor</mrk>es 
 Confíe en la <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk> solo si sabe de dónde procede.</target>
       </segment>
     </unit>
-    <unit id="u-e8d81041f850" name="WorkspaceTrust.Prompt.Text" lx:written="1b8251c9e12b" its:tool="Claude Opus 5.5">
+    <unit id="u-e8d81041f850" name="WorkspaceTrust.Prompt.Text" lx:written="2e35280a4a68" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>OpenDevelop is about to open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> from:
 
@@ -10584,27 +10587,27 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
 
 <mrk id="m2" translate="no">{0}</mrk>
 
-Las <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">herramienta</mrk>s de compilación, los analizadores, los <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>es, los <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk>es y los hosts de pruebas pueden ejecutar código que se encuentra en esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk>. En el modo restringido, OpenDevelop es un <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-text-editor">editor de texto</mrk> con resaltado de <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxis</mrk> básico para esta <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk>: sin finalización de código ni otro análisis semántico, sin <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>es (solo vista de código), sin generación, ejecución, depuración ni pruebas, sin analizadores ni generadores de código fuente y sin <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>es.
+Las <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">herramienta</mrk>s de compilación, los analizadores, los <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>es, los <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk>es y los hosts de pruebas pueden ejecutar código que se encuentra en esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk>. En el modo restringido, OpenDevelop es un <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-text-editor">editor de texto</mrk> con resaltado de <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxis</mrk> básico para esta <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk>: sin finalización de código ni otro análisis semántico, sin <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>es (solo vista de código), sin compilación, ejecución, depuración ni pruebas, sin analizadores ni generadores de código fuente y sin <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>es.
 
 Confíe en la <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk> solo si sabe de dónde procede.</target>
       </segment>
     </unit>
-    <unit id="u-1ad14bd2bc53" name="WorkspaceTrust.StatusMessage" lx:written="f06ea148b815" its:tool="Claude Opus 5.5">
+    <unit id="u-1ad14bd2bc53" name="WorkspaceTrust.StatusMessage" lx:written="585ebbb6cd31" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Restricted Mode: code view with basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> highlighting only; semantic analysis, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designers</mrk>, build, run, debug, tests and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminals</mrk> are disabled. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust changes this.</source>
-        <target>Modo restringido: solo vista de código con resaltado de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxis</mrk> básico; el análisis semántico, los <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>es, la generación, la ejecución, la depuración, las pruebas y los <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>es están deshabilitados. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Herramienta</mrk>s &gt; Confianza del área de trabajo cambia esto.</target>
+        <target>Modo restringido: solo vista de código con resaltado de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxis</mrk> básico; el análisis semántico, los <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>es, la compilación, la ejecución, la depuración, las pruebas y los <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>es están deshabilitados. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Herramienta</mrk>s &gt; Confianza del área de trabajo cambia esto.</target>
       </segment>
     </unit>
-    <unit id="u-56f3083bf461" name="WorkspaceTrust.Badge.ToolTip" lx:written="796c30aa4253" its:tool="Claude Opus 5.5">
+    <unit id="u-56f3083bf461" name="WorkspaceTrust.Badge.ToolTip" lx:written="3fda92396d7d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Restricted Mode: code view with basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> highlighting only. Semantic analysis, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designers</mrk>, build, run, debug, tests and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminals</mrk> are disabled. Click to manage Workspace Trust.</source>
-        <target>Modo restringido: solo vista de código con resaltado de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxis</mrk> básico. El análisis semántico, los <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>es, la generación, la ejecución, la depuración, las pruebas y los <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>es están deshabilitados. Haga clic para administrar la confianza del área de trabajo.</target>
+        <target>Modo restringido: solo vista de código con resaltado de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxis</mrk> básico. El análisis semántico, los <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">diseñador</mrk>es, la compilación, la ejecución, la depuración, las pruebas y los <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>es están deshabilitados. Haga clic para administrar la confianza del área de trabajo.</target>
       </segment>
     </unit>
-    <unit id="u-5835637327d7" name="WorkspaceTrust.Window.Heading" lx:written="41ef5ba35aa2" its:tool="Claude Opus 5.5">
+    <unit id="u-5835637327d7" name="WorkspaceTrust.Window.Heading" lx:written="7cfb4e6dbd78" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Trusted <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> (code in these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> may be built, run and analyzed):</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Carpeta</mrk>s de confianza (el código de estas <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk>s puede generarse, ejecutarse y analizarse):</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Carpeta</mrk>s de confianza (el código de estas <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">carpeta</mrk>s puede compilarse, ejecutarse y analizarse):</target>
       </segment>
     </unit>
     <unit id="u-6921330014a7" name="WorkspaceTrust.Window.RevokeSelected" lx:written="592f11d2fbf7" its:tool="Claude Opus 5.5">
@@ -10673,10 +10676,10 @@ Confíe en la <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">carpet
         <target>La carga de analizadores y generadores de código fuente está deshabilitada porque esta área de trabajo está en modo restringido. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Herramienta</mrk>s &gt; Confianza del área de trabajo para confiar en ella.</target>
       </segment>
     </unit>
-    <unit id="u-23fbae87a42d" name="WorkspaceTrust.Denied.ExecuteBuild" lx:written="68afb04357bf" its:tool="Claude Opus 5.5">
+    <unit id="u-23fbae87a42d" name="WorkspaceTrust.Denied.ExecuteBuild" lx:written="f0ecf49c01d2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Restoring and building is disabled because this workspace is in Restricted Mode. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust to trust it.</source>
-        <target>La restauración y la generación están deshabilitadas porque esta área de trabajo está en modo restringido. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Herramienta</mrk>s &gt; Confianza del área de trabajo para confiar en ella.</target>
+        <target>La restauración y la compilación están deshabilitadas porque esta área de trabajo está en modo restringido. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Herramienta</mrk>s &gt; Confianza del área de trabajo para confiar en ella.</target>
       </segment>
     </unit>
     <unit id="u-56449a458aea" name="WorkspaceTrust.Denied.RunProgram" lx:written="1bc25c34bec9" its:tool="Claude Opus 5.5">
@@ -10823,10 +10826,10 @@ Confíe en la <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">carpet
         <target>Restauración completada: <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-18702472359a" name="Output.CodeCoverage.Building" lx:written="1af942f7e191" its:tool="Claude Opus 5.5">
+    <unit id="u-18702472359a" name="Output.CodeCoverage.Building" lx:written="262ab7cb2838" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Building <mrk id="m1" translate="no">{0}</mrk>...</source>
-        <target>Generando <mrk id="m1" translate="no">{0}</mrk>...</target>
+        <target>Compilando <mrk id="m1" translate="no">{0}</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-82e56ef09434" name="Output.CodeCoverage.Instrumenting" lx:written="2a1282c09a5f" its:tool="Claude Opus 5.5">
@@ -12659,16 +12662,16 @@ Agregue esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mr
         <target>Procesador</target>
       </segment>
     </unit>
-    <unit id="u-52f257deb2e0" name="Publishing.Step.Build" lx:written="0450c4dfdc9b" its:tool="Claude Opus 5.6">
+    <unit id="u-52f257deb2e0" name="Publishing.Step.Build" lx:written="1373d3e811ba" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Building the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> for release</source>
-        <target>Generando el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> para su lanzamiento</target>
+        <target>Compilando el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> para su lanzamiento</target>
       </segment>
     </unit>
-    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="05c62925073a" its:tool="Claude Opus 5.6">
+    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="5170884bcec6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was not built. The Output pad shows why.</source>
-        <target>El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> no se generó. El panel Salida muestra el motivo.</target>
+        <target>El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> no se compiló. El panel Salida muestra el motivo.</target>
       </segment>
     </unit>
     <unit id="u-69f823557e6d" name="Publishing.Error.NoName" lx:written="6515ec44eaa0" its:tool="Claude Opus 5.6">
@@ -14217,10 +14220,10 @@ Después marque este paso como hecho.</target>
         <target>Pila de llamadas</target>
       </segment>
     </unit>
-    <unit id="u-fa12855eade6" name="MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning" lx:written="7824a3251aff" its:person="SharpDevelop translators">
+    <unit id="u-fa12855eade6" name="MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning" lx:written="32bea86f949b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>You cannot switch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">functions</mrk> while the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> is running.</source>
-        <target>No se puede cambiar entre <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funci</mrk>ones mientras el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> se esta ejecutando.</target>
+        <target>No se puede cambiar entre <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funci</mrk>ones mientras el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> se está ejecutando.</target>
       </segment>
     </unit>
     <unit id="u-54ae0d788608" name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" lx:written="ba0150b82417" its:tool="Claude Opus 5.6">
@@ -15081,16 +15084,16 @@ Después marque este paso como hecho.</target>
         <target>Subprocesos</target>
       </segment>
     </unit>
-    <unit id="u-593b0fb129cb" name="MainWindow.Windows.Debug.Threads.CannotFreezeWhileRunning" lx:written="a472acc2db5a" its:person="SharpDevelop translators">
+    <unit id="u-593b0fb129cb" name="MainWindow.Windows.Debug.Threads.CannotFreezeWhileRunning" lx:written="0681538848e6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>You cannot freeze or thaw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">threads</mrk> while the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> is running.</source>
-        <target>No puede congelar sub-procesos mientras se esta ejecutando el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk>.</target>
+        <target>No puede congelar subprocesos mientras se está ejecutando el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-069f785c564c" name="MainWindow.Windows.Debug.Threads.CannotSwitchWhileRunning" lx:written="8955895fc096" its:person="SharpDevelop translators">
+    <unit id="u-069f785c564c" name="MainWindow.Windows.Debug.Threads.CannotSwitchWhileRunning" lx:written="9f101f5505ab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>You cannot switch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">threads</mrk> while the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> is running.</source>
-        <target>No puede cambiar entre sub-procesos mientras el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> se esta ejecutando.</target>
+        <target>No puede cambiar entre subprocesos mientras el <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> se está ejecutando.</target>
       </segment>
     </unit>
     <unit id="u-5220b878b66c" name="MainWindow.Windows.Debug.Threads.Freeze" lx:written="d43b2f222555" its:person="SharpDevelop translators">
@@ -15141,10 +15144,10 @@ Después marque este paso como hecho.</target>
         <target>Prioridad</target>
       </segment>
     </unit>
-    <unit id="u-569d7a0e8046" name="MainWindow.Windows.Debug.Threads.ThreadSwitch" lx:written="11e5ed757737" its:person="SharpDevelop translators">
+    <unit id="u-569d7a0e8046" name="MainWindow.Windows.Debug.Threads.ThreadSwitch" lx:written="8b267d168254" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">Thread</mrk> switch</source>
-        <target>Intercambiar sub-procesos</target>
+        <target>Cambio de subproceso</target>
       </segment>
     </unit>
     <unit id="u-215048a5ab9d" name="MainWindow.Windows.Debug.Watch" lx:written="febf44be2595" its:person="SharpDevelop translators">
@@ -15189,10 +15192,10 @@ Después marque este paso como hecho.</target>
         <target>Paso a paso por instrucciones en nueva instancia</target>
       </segment>
     </unit>
-    <unit id="u-c2b269bd2f01" name="XML.MainMenu.DebugMenu.Error.Debugging" lx:written="023ec143c349" its:person="SharpDevelop translators">
+    <unit id="u-c2b269bd2f01" name="XML.MainMenu.DebugMenu.Error.Debugging" lx:written="8386ba05400b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can not perform action because some <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> is debugged.</source>
-        <target>No se pudo realizar la acción porque un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proceso</mrk> esta siendo depurado.</target>
+        <target>No se pudo realizar la acción porque un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proceso</mrk> está siendo depurado.</target>
       </segment>
     </unit>
     <unit id="u-f67bc6e95cfe" name="XML.MainMenu.DebugMenu.Error.NotDebugging" lx:written="cb5c974e9408" its:person="SharpDevelop translators">
@@ -16357,10 +16360,10 @@ Después marque este paso como hecho.</target>
 <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-9737c470be6c" name="Debugger.MacSigning.Error.NoBundle" lx:written="02a923079506" its:tool="Claude Opus 5.6">
+    <unit id="u-9737c470be6c" name="Debugger.MacSigning.Error.NoBundle" lx:written="8b4a4f24b22b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build made no application for macOS.</source>
-        <target>La generación no produjo ninguna aplicación para macOS.</target>
+        <target>La compilación no produjo ninguna aplicación para macOS.</target>
       </segment>
     </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="b94bbb41bd6b" its:tool="Claude Opus 5.6">
@@ -16481,10 +16484,10 @@ Presione F5. El programa no se detiene y el panel "Salida" muestra los <mrk id="
         <target>Vea los subprocesos y las tareas</target>
       </segment>
     </unit>
-    <unit id="u-fc96d9f0f327" name="Walkthrough.Debugging.Threads.Text" lx:written="13a66ff5a69e" its:tool="Claude Opus 5.6">
+    <unit id="u-fc96d9f0f327" name="Walkthrough.Debugging.Threads.Text" lx:written="d3b42462b62b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>While a program is paused, View &gt; Debug has pads for this: Parallel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Stacks</mrk> draws the calls of all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">threads</mrk> in one picture, Tasks lists the asynchronous work that is not finished, and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">Threads</mrk> lets you switch to a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk> or freeze it.</source>
-        <target>Mientras un programa está en pausa, Ver &gt; Depurar tiene paneles para ello: "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Pila</mrk>s paralelas" dibuja las llamadas de todos los subprocesos en una sola imagen, "Tareas" enumera el trabajo asincrónico sin terminar y "Sub-Procesos" permite cambiar a un subproceso o congelarlo.</target>
+        <target>Mientras un programa está en pausa, Ver &gt; Depurar tiene paneles para ello: "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Pila</mrk>s paralelas" dibuja las llamadas de todos los subprocesos en una sola imagen, "Tareas" enumera el trabajo asincrónico sin terminar y "Subprocesos" permite cambiar a un subproceso o congelarlo.</target>
       </segment>
     </unit>
     <unit id="u-8913730bd86f" name="Walkthrough.Debugging.HotReload.Title" lx:written="60bdb6c07cb4" its:tool="Claude Opus 5.6">
@@ -17620,10 +17623,10 @@ Después marque este paso como hecho.</target>
         <target>Pegar desde el anillo del portapapeles...</target>
       </segment>
     </unit>
-    <unit id="u-04104848c0e3" name="SharpDevelop.Refactoring.ClipboardRingEmpty" lx:written="c0939013852b" its:person="SharpDevelop translators">
+    <unit id="u-04104848c0e3" name="SharpDevelop.Refactoring.ClipboardRingEmpty" lx:written="9034e04e1b0d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Clipboard ring is empty</source>
-        <target>El anillo del portapapeles esta vacío</target>
+        <target>El anillo del portapapeles está vacío</target>
       </segment>
     </unit>
     <unit id="u-c961861ede9c" name="SharpDevelop.Refactoring.FindBaseClassesOrMembersCommand" lx:written="4d0928b31306" its:person="SharpDevelop translators">
@@ -18652,10 +18655,10 @@ Después marque este paso como hecho.</target>
         <target>Diseño</target>
       </segment>
     </unit>
-    <unit id="u-4ff17cff0068" name="ICSharpCode.SharpDevelop.Gui.OutlinePad.NotAvailable" lx:written="90e1118d2bc1" its:person="SharpDevelop translators">
+    <unit id="u-4ff17cff0068" name="ICSharpCode.SharpDevelop.Gui.OutlinePad.NotAvailable" lx:written="9a2f618badad" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Outline view is not available for the current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk>.</source>
-        <target>La vista de esquema no esta disponible para el documento actual.</target>
+        <target>La vista de esquema no está disponible para el documento actual.</target>
       </segment>
     </unit>
     <unit id="u-a64c07c566da" name="ICSharpCode.WpfDesign.AddIn.ThumbnailViewPad" lx:written="661a922c0ac6" its:person="SharpDevelop translators">
@@ -21064,10 +21067,10 @@ El teléfono aparece entonces en la lista junto al <mrk id="m4" type="term" ref=
         <target>Contrato de Licencia</target>
       </segment>
     </unit>
-    <unit id="u-55897dd73f1f" name="AddIns.PackageManagement.Menu.ManagePackages" lx:written="5343a24f2b97" its:person="SharpDevelop translators">
+    <unit id="u-55897dd73f1f" name="AddIns.PackageManagement.Menu.ManagePackages" lx:written="2c973c70a8f8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Manage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk>...</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paquete</mrk>s Administrados...</target>
+        <target>Administrar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s...</target>
       </segment>
     </unit>
     <unit id="u-99a4aa896879" name="AddIns.PackageManagement.Menu.RestorePackages" lx:written="d388e1dca30e" its:tool="Claude Opus 5.6">
@@ -21766,10 +21769,10 @@ El teléfono aparece entonces en la lista junto al <mrk id="m4" type="term" ref=
         <target>Busque <mrk id="m1" translate="no">Humanizer.Core</mrk> en la pestaña "Disponibles" y seleccione la fila "Humanizer Locale (en)". A la derecha se ven el id. <mrk id="m2" translate="no">Humanizer.Core</mrk>, quién escribió el <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk> y su licencia. Elija "Agregar" en la fila.</target>
       </segment>
     </unit>
-    <unit id="u-1a456a6d8051" name="Walkthrough.Packages.Add.Button" lx:written="8d3f2f1d24ae" its:tool="Claude Opus 5.6">
+    <unit id="u-1a456a6d8051" name="Walkthrough.Packages.Add.Button" lx:written="f4268fd03c12" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Manage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paquete</mrk>s Administrados</target>
+        <target>Administrar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s</target>
       </segment>
     </unit>
     <unit id="u-e778dd4562f9" name="Walkthrough.Packages.Look.Title" lx:written="7cb99b881190" its:tool="Claude Opus 5.6">
@@ -21852,12 +21855,12 @@ Después marque este paso como hecho.</target>
         <target>Mantenerlo al día</target>
       </segment>
     </unit>
-    <unit id="u-8350dbe3d0ed" name="Walkthrough.Packages.Update.Text" lx:written="15467b35b870" its:tool="Claude Opus 5.6">
+    <unit id="u-8350dbe3d0ed" name="Walkthrough.Packages.Update.Text" lx:written="6f9810cb7e07" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Manage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk> lists the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> on the tab Installed, where you can remove one. The tab Updates shows newer <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk>.
 
 Then mark this step as done.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paquete</mrk>s Administrados" muestra los <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s del <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> en la pestaña "Instalados", donde puede quitar cualquiera. La pestaña "Actualizaciones" muestra <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">versi</mrk>ones más recientes.
+        <target>"Administrar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s" muestra los <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s del <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> en la pestaña "Instalados", donde puede quitar cualquiera. La pestaña "Actualizaciones" muestra <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">versi</mrk>ones más recientes.
 
 Después marque este paso como hecho.</target>
       </segment>
@@ -21980,10 +21983,10 @@ Después marque este paso como hecho.</target>
         <target>El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">comando</mrk>, para sus propios scripts:</target>
       </segment>
     </unit>
-    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="0228348fb73a" its:tool="Claude Opus 5.6">
+    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="2d1a66756de2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build did not make the expected result. The Output pad shows more.</source>
-        <target>La generación no produjo el resultado esperado. El panel Salida muestra más información.</target>
+        <target>La compilación no produjo el resultado esperado. El panel Salida muestra más información.</target>
       </segment>
     </unit>
     <unit id="u-206006202a27" name="Publishing.Error.NoFormat" lx:written="637fc205fb64" its:tool="Claude Opus 5.6">

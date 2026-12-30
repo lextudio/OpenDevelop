@@ -13,10 +13,10 @@
         <target>Modulul trebuie să posede <mrk id="m1" translate="no">&lt;Identity</mrk>&gt; pentru a putea fi folosit de către Managerul de Module.</target>
       </segment>
     </unit>
-    <unit id="u-e84679a8e266" name="AddInManager.CannotInstallIntoApplicationDirectory" lx:written="1d3e5508d429" its:person="SharpDevelop translators">
+    <unit id="u-e84679a8e266" name="AddInManager.CannotInstallIntoApplicationDirectory" lx:written="23cf7b9dc7cb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>You cannot install AddIns inside the <mrk id="m1" translate="no">${ProductName}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>, they will be picked up as pre-installed AddIns automatically.</source>
-        <target>Nu puteți instala module în interiorul <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directo</mrk>ului <mrk id="m1" translate="no">${ProductName}</mrk>, acestea vor fi doar reținute automat ca module pre-instalate.</target>
+        <target>Nu puteți instala module în interiorul <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">director</mrk>ului <mrk id="m1" translate="no">${ProductName}</mrk>, acestea vor fi doar reținute automat ca module pre-instalate.</target>
       </segment>
     </unit>
     <unit id="u-9f08c782bf66" name="AddInManager.FileAssociation" lx:written="d3101b7d210a" its:person="SharpDevelop translators">
@@ -501,10 +501,10 @@ To run or debug it, choose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-pr
 Pentru a o rula sau a o depana, alegeți Opțiuni <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> &gt; Depanare și setați „Acțiuni start” la „Start program extern”, sau alegeți un <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> executabil ca <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> de pornire.</target>
       </segment>
     </unit>
-    <unit id="u-53cfeb24aa24" name="BackendBindings.ExecutionManager.NoSingleFileCompilation" lx:written="e04c09748e71" its:person="SharpDevelop translators">
+    <unit id="u-53cfeb24aa24" name="BackendBindings.ExecutionManager.NoSingleFileCompilation" lx:written="4915cd1366a7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Compiling single <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> is not supported, please create a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>!</source>
-        <target>Compilarea fisierelor nu este suportata, va rugam creati un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>!</target>
+        <target>Compilarea fișierelor individuale nu este suportată, vă rugăm să creați un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>!</target>
       </segment>
     </unit>
     <unit id="u-175cb4d98370" name="CompilerResultView.DescriptionText" lx:written="445e09374605" its:person="SharpDevelop translators">
@@ -638,16 +638,16 @@ Doriți adăugarea noului fișier la <mrk id="m5" type="term" ref="../OpenDevelo
         <target>Numele fișierului <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3fe0a655e1ef" name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentColumn" lx:written="e6c8aea811e5" its:person="SharpDevelop translators">
+    <unit id="u-3fe0a655e1ef" name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentColumn" lx:written="eaf042bbd6d4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Coloan</mrk>a curenta</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Coloan</mrk>a curentă</target>
       </segment>
     </unit>
-    <unit id="u-0b4f18eebc28" name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentLine" lx:written="d01b62de194f" its:person="SharpDevelop translators">
+    <unit id="u-0b4f18eebc28" name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentLine" lx:written="c85743cd3295" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lini</mrk>a curenta</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lini</mrk>a curentă</target>
       </segment>
     </unit>
     <unit id="u-b3757f7adca6" name="Dialog.Options.ExternalTool.QuickInsertMenu.CurrentText" lx:written="31ca209d30b3" its:person="SharpDevelop translators">
@@ -692,10 +692,10 @@ Doriți adăugarea noului fișier la <mrk id="m5" type="term" ref="../OpenDevelo
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">Director</mrk> &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk></target>
       </segment>
     </unit>
-    <unit id="u-1d54fdc6651b" name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectFileName" lx:written="e50fff974576" its:person="SharpDevelop translators">
+    <unit id="u-1d54fdc6651b" name="Dialog.Options.ExternalTool.QuickInsertMenu.ProjectFileName" lx:written="3d36d4345170" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name</source>
-        <target>Denumire fisier <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk></target>
+        <target>Denumire fișier <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk></target>
       </segment>
     </unit>
     <unit id="u-219792f4b083" name="Dialog.Options.ExternalTool.QuickInsertMenu.SharpDevelopStartupPath" lx:written="bc4d851479e6" its:tool="Claude Opus 5.6">
@@ -704,22 +704,22 @@ Doriți adăugarea noului fișier la <mrk id="m5" type="term" ref="../OpenDevelo
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">Director</mrk> pornire OpenDevelop</target>
       </segment>
     </unit>
-    <unit id="u-23c741a855b6" name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" lx:written="585cd6206707" its:person="SharpDevelop translators">
+    <unit id="u-23c741a855b6" name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetDirectory" lx:written="1003b8633762" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Target <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">Director</mrk> &amp;Tinta</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">Director</mrk> țin&amp;tă</target>
       </segment>
     </unit>
-    <unit id="u-ea89a360ffa9" name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetExtension" lx:written="9e6c2deae5a9" its:person="SharpDevelop translators">
+    <unit id="u-ea89a360ffa9" name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetExtension" lx:written="72797f620a07" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Target <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">Extensie</mrk> tinta</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">Extensie</mrk> țintă</target>
       </segment>
     </unit>
-    <unit id="u-ad7af1e27421" name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetName" lx:written="25507655d0d7" its:person="SharpDevelop translators">
+    <unit id="u-ad7af1e27421" name="Dialog.Options.ExternalTool.QuickInsertMenu.TargetName" lx:written="aa7f2269a580" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Target Name</source>
-        <target>Denumire tinta</target>
+        <target>Denumire țintă</target>
       </segment>
     </unit>
     <unit id="u-22ca8fbb28df" name="Dialog.Options.ExternalTool.TitleLabel" lx:written="1f91938792cc" its:person="SharpDevelop translators">
@@ -1070,10 +1070,10 @@ Doriți adăugarea noului fișier la <mrk id="m5" type="term" ref="../OpenDevelo
         <target>Compilează toate <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ele</target>
       </segment>
     </unit>
-    <unit id="u-cb6cf22adca3" name="Dialog.Options.IDEOptions.SelectCulture.CurrentUILanguageLabel" lx:written="455036ee3706" its:person="SharpDevelop translators">
+    <unit id="u-cb6cf22adca3" name="Dialog.Options.IDEOptions.SelectCulture.CurrentUILanguageLabel" lx:written="eeb739b0ea17" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Current UI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>:</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Limb</mrk>ajul UI curent:</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Limb</mrk>a curentă a interfeței:</target>
       </segment>
     </unit>
     <unit id="u-64d3baf6d2d7" name="Dialog.Options.IDEOptions.SelectCulture.DescriptionText" lx:written="888ed3e26b8e" its:person="SharpDevelop translators">
@@ -1082,10 +1082,10 @@ Doriți adăugarea noului fișier la <mrk id="m5" type="term" ref="../OpenDevelo
         <target>Selectați pictograma corespunzătoare <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajului.</target>
       </segment>
     </unit>
-    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="86079709f42f" its:person="SharpDevelop translators">
+    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="8f034c2f7a7e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>UI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Limb</mrk>aj UI</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Limb</mrk>a interfeței</target>
       </segment>
     </unit>
     <unit id="u-e2742b5ce862" name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" lx:written="6527128c2d1f" its:person="SharpDevelop translators">
@@ -2156,10 +2156,10 @@ Puteți, de asemenea, alege să stocați setarea în fișierul <mrk id="m15" tra
         <target>Fișier <mrk id="m1" translate="no">${File}</mrk> nu poate fi încărcat. Fișier negăsit.</target>
       </segment>
     </unit>
-    <unit id="u-ce34654566e2" name="FileUtilityService.ErrorWhileLoading" lx:written="be25225deaf4" its:person="SharpDevelop translators">
+    <unit id="u-ce34654566e2" name="FileUtilityService.ErrorWhileLoading" lx:written="75493f572a5c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> while loading</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Eroare</mrk> la incarcare</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Eroare</mrk> la încărcare</target>
       </segment>
     </unit>
     <unit id="u-b03437693ddb" name="FileUtilityService.ErrorWhileSaving" lx:written="5cc47f5136a0" its:person="SharpDevelop translators">
@@ -2570,10 +2570,10 @@ Puteți, de asemenea, alege să stocați setarea în fișierul <mrk id="m15" tra
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">Excepție</mrk> primită</target>
       </segment>
     </unit>
-    <unit id="u-c05f8a9b8bd7" name="ICSharpCode.Core.Services.ErrorDialogs.ShowExceptionButton" lx:written="838f7bb4371c" its:person="SharpDevelop translators">
+    <unit id="u-c05f8a9b8bd7" name="ICSharpCode.Core.Services.ErrorDialogs.ShowExceptionButton" lx:written="019cafc8d292" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">Exception</mrk></source>
-        <target>Arata <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">excep</mrk>tia</target>
+        <target>Arată <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">excep</mrk>ția</target>
       </segment>
     </unit>
     <unit id="u-83a13fa535a2" name="ICSharpCode.CppBinding.ProjectOptions.AdditionalOptions" lx:written="61fddd975ce3" its:tool="Claude Opus 5.5">
@@ -2830,22 +2830,22 @@ a fost modificat extern. Doriți să-l reîncărcați?</target>
         <target>Fals</target>
       </segment>
     </unit>
-    <unit id="u-f5ef416c3ba5" name="ICSharpCode.SharpDevelop.Gui.Components.BooleanTypeConverter.TrueString" lx:written="3fc3036eb5cc" its:person="SharpDevelop translators">
+    <unit id="u-f5ef416c3ba5" name="ICSharpCode.SharpDevelop.Gui.Components.BooleanTypeConverter.TrueString" lx:written="20ce9103ebb5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>True</source>
-        <target>Adevarat</target>
+        <target>Adevărat</target>
       </segment>
     </unit>
-    <unit id="u-450640a52108" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" lx:written="833e1bce04d2" its:tool="Claude Opus 5.6">
+    <unit id="u-450640a52108" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.CaptionLabel" lx:written="3529e6cb98fa" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> types you want to associate with OpenDevelop:</source>
-        <target>Selecteaza tipurile de fisiere pe care le asociezi cu OpenDevelop:</target>
+        <target>Selectează tipurile de fișiere pe care le asociezi cu OpenDevelop:</target>
       </segment>
     </unit>
-    <unit id="u-18cfa8c8c3b1" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" lx:written="82d292559d45" its:person="SharpDevelop translators">
+    <unit id="u-18cfa8c8c3b1" name="ICSharpCode.SharpDevelop.Gui.Dialogs.OptionPanels.RegisterFiletypesPanel.PanelName" lx:written="b5762769886b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Format Associations</source>
-        <target>Tipuri fisiere</target>
+        <target>Tipuri de fișiere</target>
       </segment>
     </unit>
     <unit id="u-4a28a2dee3dd" name="ICSharpCode.SharpDevelop.Gui.OutlinePad" lx:written="56f93b6b2e3d" its:tool="Claude Opus 5.5">
@@ -2962,10 +2962,10 @@ a fost modificat extern. Doriți să-l reîncărcați?</target>
         <target>Specifică dacă tipurile COM interop definite în assembly-ul referit sunt încorporate în assembly-ul țintă.</target>
       </segment>
     </unit>
-    <unit id="u-6d1249a06e7a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy" lx:written="6d3f3f470f31" its:person="SharpDevelop translators">
+    <unit id="u-6d1249a06e7a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy" lx:written="68d703eafb4a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Local copy</source>
-        <target>Copie locala</target>
+        <target>Copie locală</target>
       </segment>
     </unit>
     <unit id="u-3d5f40bf48c7" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" lx:written="ce0221601b23" its:tool="Claude Opus 5.5">
@@ -3058,10 +3058,10 @@ a fost modificat extern. Doriți să-l reîncărcați?</target>
         <target>Adresă de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referință</mrk> web</target>
       </segment>
     </unit>
-    <unit id="u-00352d291545" name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.CantCreateProjectWithTypeError" lx:written="1608e5a97dee" its:person="SharpDevelop translators">
+    <unit id="u-00352d291545" name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.CantCreateProjectWithTypeError" lx:written="7eb887987fa2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't create <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> with type '<mrk id="m2" translate="no">${type}</mrk>'.</source>
-        <target>Nu se poate creea <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul cu tipul '<mrk id="m2" translate="no">${type}</mrk>'.</target>
+        <target>Nu se poate crea <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul cu tipul '<mrk id="m2" translate="no">${type}</mrk>'.</target>
       </segment>
     </unit>
     <unit id="u-5ab9590405ad" name="ICSharpCode.SharpDevelop.Internal.Templates.ProjectDescriptor.OverwriteProjectQuestion" lx:written="63b7c4e74daa" its:person="SharpDevelop translators">
@@ -3468,10 +3468,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Ștergere marcaj</target>
       </segment>
     </unit>
-    <unit id="u-a6c41ddad459" name="MainWindow.Windows.BookmarkPad.EnableDisableAll.ToolTip" lx:written="d495c2523864" its:person="SharpDevelop translators">
+    <unit id="u-a6c41ddad459" name="MainWindow.Windows.BookmarkPad.EnableDisableAll.ToolTip" lx:written="66929996d592" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Enable/Disable all</source>
-        <target>Actvare/Dezactvare totală</target>
+        <target>Activare/Dezactivare totală</target>
       </segment>
     </unit>
     <unit id="u-67c9621f5f02" name="MainWindow.Windows.BookmarkPad.GotoNext.ToolTip" lx:written="db81890030e7" its:tool="Claude Opus 5.6">
@@ -3654,10 +3654,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Ieșire</target>
       </segment>
     </unit>
-    <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="f8ff92ac199a" its:tool="Claude Opus 5.6">
+    <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="7baa3d3099f8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build</source>
-        <target>Construiește</target>
+        <target>Compilare</target>
       </segment>
     </unit>
     <unit id="u-e5ee47a40a8d" name="MainWindow.Windows.OutputWindow.DebugCategory" lx:written="a2cc54b59d3f" its:tool="Claude Opus 5.6">
@@ -3684,10 +3684,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>&lt;Ștergere Istoric&gt;</target>
       </segment>
     </unit>
-    <unit id="u-5e240d7ace22" name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" lx:written="ad1cb3e19483" its:person="SharpDevelop translators">
+    <unit id="u-5e240d7ace22" name="MainWindow.Windows.SearchResultPanel.CollapseAll.ToolTip" lx:written="9881270e2fc3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Collapse all</source>
-        <target>Restrăngere totală</target>
+        <target>Restrângere totală</target>
       </segment>
     </unit>
     <unit id="u-f1625df81b90" name="MainWindow.Windows.SearchResultPanel.ExpandAll.ToolTip" lx:written="8ef6f6a557af" its:person="SharpDevelop translators">
@@ -3822,10 +3822,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Copiere <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">cale</mrk>/nume fișier</target>
       </segment>
     </unit>
-    <unit id="u-2975819a4d5f" name="OpenFileTabEventHandler.FileContainingFolderInExplorer" lx:written="c0719f759862" its:tool="Claude Opus 5.5">
+    <unit id="u-2975819a4d5f" name="OpenFileTabEventHandler.FileContainingFolderInExplorer" lx:written="ce70c3d0a6b5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in Explorer</source>
-        <target>Deschideți <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul care conține în Explorer</target>
+        <target>Deschideți în Explorer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul care conține fișierul</target>
       </segment>
     </unit>
     <unit id="u-43ab4ed2f384" name="OpenFileTabEventHandler.OpenCommandPromptHere" lx:written="ad1e04962694" its:tool="Claude Opus 5.5">
@@ -3906,10 +3906,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Adăugare</target>
       </segment>
     </unit>
-    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="b1bd3adace53" its:tool="Claude Opus 5.5">
+    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="e533c7b74e24" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Build</source>
-        <target>Con&amp;struiește</target>
+        <target>Compi&amp;lează</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="bc06b51e995f" its:tool="Claude Opus 5.5">
@@ -3960,10 +3960,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Cur&amp;ăță</target>
       </segment>
     </unit>
-    <unit id="u-63aa31656027" name="ProjectComponent.ContextMenu.CollapseAll" lx:written="ad1cb3e19483" its:tool="Claude Opus 5.5">
+    <unit id="u-63aa31656027" name="ProjectComponent.ContextMenu.CollapseAll" lx:written="9881270e2fc3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Collapse all</source>
-        <target>Restrăngere totală</target>
+        <target>Restrângere totală</target>
       </segment>
     </unit>
     <unit id="u-3e419097d689" name="ProjectComponent.ContextMenu.Open" lx:written="796a1d8be041" its:person="SharpDevelop translators">
@@ -3978,10 +3978,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Deschideți <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul de ieșire</target>
       </segment>
     </unit>
-    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="62c0dadbaa9a" its:tool="Claude Opus 5.5">
+    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="19346bf638f4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;ebuild</source>
-        <target>Re&amp;construiește</target>
+        <target>Re&amp;compilează</target>
       </segment>
     </unit>
     <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="312139bd5922" its:person="SharpDevelop translators">
@@ -4002,10 +4002,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>St&amp;abilire ca <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> de pornire</target>
       </segment>
     </unit>
-    <unit id="u-52faf703659d" name="ResourceEditor.BitmapView.UpdateBitmap" lx:written="131178e6322b" its:person="SharpDevelop translators">
+    <unit id="u-52faf703659d" name="ResourceEditor.BitmapView.UpdateBitmap" lx:written="b4e2e3ca67db" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Update bitmap ...</source>
-        <target>Updateaza bitmap ...</target>
+        <target>Actualizează bitmap ...</target>
       </segment>
     </unit>
     <unit id="u-62424eb3aeab" name="ResourceEditor.DeleteEntry.Confirm" lx:written="00be029ee2a4" its:person="SharpDevelop translators">
@@ -4020,10 +4020,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Ștergere resursă</target>
       </segment>
     </unit>
-    <unit id="u-00e5e72ad1b3" name="ResourceEditor.Messages.CantLoadResource" lx:written="9c3fb24ab3b1" its:person="SharpDevelop translators">
+    <unit id="u-00e5e72ad1b3" name="ResourceEditor.Messages.CantLoadResource" lx:written="d1b0f816ec91" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't load resource</source>
-        <target>Nu pot incarca resursa</target>
+        <target>Nu pot încărca resursa</target>
       </segment>
     </unit>
     <unit id="u-a10ca8e5ccc8" name="ResourceEditor.ResourceEdit.CommentColumn" lx:written="c41cb4e2c6af" its:tool="Claude Opus 5.5">
@@ -4050,10 +4050,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Adăugare șir de i&amp;ntrare</target>
       </segment>
     </unit>
-    <unit id="u-93c8179aeb18" name="ResourceEditor.ResourceEdit.ContextMenu.CopyResourceName" lx:written="fad8a7590941" its:person="SharpDevelop translators">
+    <unit id="u-93c8179aeb18" name="ResourceEditor.ResourceEdit.ContextMenu.CopyResourceName" lx:written="18c856b12869" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Copy resource name</source>
-        <target>Copiaza nume resursa</target>
+        <target>Copiază numele resursei</target>
       </segment>
     </unit>
     <unit id="u-9812e699533a" name="ResourceEditor.ResourceEdit.ContextMenu.EditComment" lx:written="8bd4f5e3cc4e" its:tool="Claude Opus 5.6">
@@ -4092,10 +4092,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Această cheie este definită! Vă rog să alegeți alta.</target>
       </segment>
     </unit>
-    <unit id="u-88b3ed012ca6" name="SharpDevelop.FileFilter.AllFiles" lx:written="e9581b0acc22" its:person="SharpDevelop translators">
+    <unit id="u-88b3ed012ca6" name="SharpDevelop.FileFilter.AllFiles" lx:written="6894d1f73766" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>All <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> (*.*)</source>
-        <target>Toate fisierele (*.*)</target>
+        <target>Toate fișierele (*.*)</target>
       </segment>
     </unit>
     <unit id="u-c64098cc66c0" name="SharpDevelop.FileFilter.AllKnownFiles" lx:written="7faab001cd30" its:tool="Claude Opus 5.5">
@@ -4116,16 +4116,16 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Fișiere cursor</target>
       </segment>
     </unit>
-    <unit id="u-1bc3f658ea46" name="SharpDevelop.FileFilter.ExecutableFiles" lx:written="ca9f721b6bfd" its:person="SharpDevelop translators">
+    <unit id="u-1bc3f658ea46" name="SharpDevelop.FileFilter.ExecutableFiles" lx:written="a79004016db0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Executable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Files</mrk> (*.exe;*.com;*.pif;*.bat;*.cmd)</source>
-        <target>Fisiere executabile (*.exe;*.com;*.pif;*.bat;*.cmd)</target>
+        <target>Fișiere executabile (*.exe;*.com;*.pif;*.bat;*.cmd)</target>
       </segment>
     </unit>
-    <unit id="u-093427eab00d" name="SharpDevelop.FileFilter.Icons" lx:written="3742189398cc" its:person="SharpDevelop translators">
+    <unit id="u-093427eab00d" name="SharpDevelop.FileFilter.Icons" lx:written="7760adad53e8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Icon <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Files</mrk> (*<mrk id="m2" translate="no">.ico</mrk>)</source>
-        <target>Fisiere icoana (*<mrk id="m2" translate="no">.ico</mrk>)</target>
+        <target>Fișiere pictogramă (*<mrk id="m2" translate="no">.ico</mrk>)</target>
       </segment>
     </unit>
     <unit id="u-af98ca283af4" name="SharpDevelop.FileFilter.ImageFiles" lx:written="e57d8055485d" its:tool="Claude Opus 5.5">
@@ -4272,10 +4272,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Marcatori Documentație C#</target>
       </segment>
     </unit>
-    <unit id="u-9160500602f9" name="SharpDevelop.SideBar.LicensesTags" lx:written="f02c716f2c48" its:person="SharpDevelop translators">
+    <unit id="u-9160500602f9" name="SharpDevelop.SideBar.LicensesTags" lx:written="f69f54cce42c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Licenses</source>
-        <target>Licente</target>
+        <target>Licențe</target>
       </segment>
     </unit>
     <unit id="u-cc0d4171c854" name="SharpDevelop.SideBar.NoToolsAvailableForCurrentDocument" lx:written="8733b9ebd2aa" its:tool="Claude Opus 5.5">
@@ -5042,10 +5042,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>A&amp;naliză</target>
       </segment>
     </unit>
-    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="b1bd3adace53" its:tool="Claude Opus 5.5">
+    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="49ac22b5e43c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>B&amp;uild</source>
-        <target>Con&amp;struiește</target>
+        <target>Co&amp;mpilare</target>
       </segment>
     </unit>
     <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="eb0fb9686ff3" its:tool="Claude Opus 5.5">
@@ -5054,10 +5054,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Anulează compilarea</target>
       </segment>
     </unit>
-    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="3ad9e1f6da57" its:tool="Claude Opus 5.5">
+    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="f7b91fff9ef4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>B&amp;uild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>Co&amp;nstruiește <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>Compi&amp;lează <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
     <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="78e022fd305d" its:tool="Claude Opus 5.5">
@@ -5132,10 +5132,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Editează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">configura</mrk>țiile/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-platform">platform</mrk>ele</target>
       </segment>
     </unit>
-    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="94a8ca81466b" its:tool="Claude Opus 5.5">
+    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="fbf4cec4a3c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;ebuild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>R&amp;econstruiește <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>R&amp;ecompilează <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="b16cee10d8a1" its:tool="Claude Opus 5.5">
@@ -5186,10 +5186,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>&amp;Continuare depanare</target>
       </segment>
     </unit>
-    <unit id="u-b8b962f037f5" name="XML.MainMenu.DebugMenu.Continue.Description" lx:written="ce1fd97e779c" its:person="SharpDevelop translators">
+    <unit id="u-b8b962f037f5" name="XML.MainMenu.DebugMenu.Continue.Description" lx:written="f548a798c674" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Continues the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> execution.</source>
-        <target>Continua executia <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk>ului.</target>
+        <target>Continuă execuția <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk>ului.</target>
       </segment>
     </unit>
     <unit id="u-50e024b85c36" name="XML.MainMenu.DebugMenu.Detach" lx:written="0a98a8095975" its:tool="Claude Opus 5.5">
@@ -5252,52 +5252,52 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Pornește aplicația cu Hot Reload activat.</target>
       </segment>
     </unit>
-    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="9ab56d66b83f" its:person="SharpDevelop translators">
+    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="2db2d4f005d6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step into</source>
-        <target>Un pas înainte</target>
+        <target>Pas în interior</target>
       </segment>
     </unit>
-    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="9ab56d66b83f" its:tool="Claude Opus 5.5">
+    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="2db2d4f005d6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step into</source>
-        <target>Un pas înainte</target>
+        <target>Pas în interior</target>
       </segment>
     </unit>
-    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="994bdc784a91" its:person="SharpDevelop translators">
+    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="e7c4552a1945" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step out</source>
-        <target>Un pas înapoi</target>
+        <target>Pas în afară</target>
       </segment>
     </unit>
-    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="994bdc784a91" its:tool="Claude Opus 5.5">
+    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="e7c4552a1945" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step out</source>
-        <target>Un pas înapoi</target>
+        <target>Pas în afară</target>
       </segment>
     </unit>
-    <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="a6db02c66dfc" its:person="SharpDevelop translators">
+    <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="a66c5698befa" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Step over</source>
-        <target>&amp;Sări peste</target>
+        <target>Pa&amp;s peste</target>
       </segment>
     </unit>
-    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="781197e0b745" its:person="SharpDevelop translators">
+    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="e4229f8695f3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step over</source>
-        <target>Sări peste</target>
+        <target>Pas peste</target>
       </segment>
     </unit>
-    <unit id="u-2e31d6a16c8f" name="XML.MainMenu.DebugMenu.Stop" lx:written="a4f539e653a6" its:person="SharpDevelop translators">
+    <unit id="u-2e31d6a16c8f" name="XML.MainMenu.DebugMenu.Stop" lx:written="06bfade75ece" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk></source>
-        <target>Opreste <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk>ul</target>
+        <target>Oprește <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk>ul</target>
       </segment>
     </unit>
-    <unit id="u-8b58dfe602ed" name="XML.MainMenu.DebugMenu.Stop.Description" lx:written="7d7939e13564" its:person="SharpDevelop translators">
+    <unit id="u-8b58dfe602ed" name="XML.MainMenu.DebugMenu.Stop.Description" lx:written="9c2ee860b726" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stops the current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> and terminates debugging.</source>
-        <target>Opreste <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk>ul curent si termina debug-ul.</target>
+        <target>Oprește <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk>ul curent și termină depanarea.</target>
       </segment>
     </unit>
     <unit id="u-b3dfc78e0c78" name="XML.MainMenu.DebugMenu.ToggleBreakpoint" lx:written="e0f269e9381f" its:tool="Claude Opus 5.5">
@@ -5618,10 +5618,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Ajutor contextual</target>
       </segment>
     </unit>
-    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="309cb28670e4" its:person="SharpDevelop translators">
+    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="0c20efbeab07" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Help Topics</source>
-        <target>&amp;Conținut fișier Asistență</target>
+        <target>Subie&amp;cte de asistență</target>
       </segment>
     </unit>
     <unit id="u-691124f713b7" name="XML.MainMenu.HelpMenu.WebMenu" lx:written="2975104784a4" its:person="SharpDevelop translators">
@@ -5654,10 +5654,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk></target>
       </segment>
     </unit>
-    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="68eeba992c85" its:person="SharpDevelop translators">
+    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="251354bc089f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Builds the current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>Construire <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> curent.</target>
+        <target>Compilează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul curent.</target>
       </segment>
     </unit>
     <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="c99dfa7ac847" its:tool="Claude Opus 5.5">
@@ -5716,10 +5716,10 @@ Dorești să oprești depanarea?</target>
         <target>&amp;Căutare…</target>
       </segment>
     </unit>
-    <unit id="u-79a3b0d8d0f7" name="XML.MainMenu.SearchMenu.Goto" lx:written="a1d52848d843" its:person="SharpDevelop translators">
+    <unit id="u-79a3b0d8d0f7" name="XML.MainMenu.SearchMenu.Goto" lx:written="dff4271d7a90" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Go To...</source>
-        <target>&amp;Salt la Linia Nr...</target>
+        <target>&amp;Salt la...</target>
       </segment>
     </unit>
     <unit id="u-d5b0c84ecd3b" name="XML.MainMenu.SearchMenu.GotoBrace" lx:written="31e83005fbc0" its:person="SharpDevelop translators">
@@ -5752,16 +5752,16 @@ Dorești să oprești depanarea?</target>
         <target>Poziționare pe marcajul anterior</target>
       </segment>
     </unit>
-    <unit id="u-07a84ba032ca" name="XML.MainMenu.SearchMenu.ToggleBookmark" lx:written="d21c093ffe85" its:person="SharpDevelop translators">
+    <unit id="u-07a84ba032ca" name="XML.MainMenu.SearchMenu.ToggleBookmark" lx:written="5a3b8b428d37" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Toggle Bookmark</source>
-        <target>Selectare Marca&amp;j</target>
+        <target>Comută marca&amp;jul</target>
       </segment>
     </unit>
-    <unit id="u-628250d44645" name="XML.MainMenu.SearchMenu.ToggleBookmark.Description" lx:written="09f7baee6317" its:person="SharpDevelop translators">
+    <unit id="u-628250d44645" name="XML.MainMenu.SearchMenu.ToggleBookmark.Description" lx:written="08fbbcc03beb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set/unset bookmark at current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk></source>
-        <target>Inițializare marcaj la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a curentă</target>
+        <target>Setează/elimină marcajul de la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a curentă</target>
       </segment>
     </unit>
     <unit id="u-517873a9c57e" name="XML.MainMenu.ToolMenu" lx:written="aacb89a912e9" its:person="SharpDevelop translators">
@@ -10592,10 +10592,10 @@ Unelte de compilare, analizoare, <mrk id="m4" type="term" ref="../OpenDevelop.tb
 Acordă încredere <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ului doar dacă știi de unde provine.</target>
       </segment>
     </unit>
-    <unit id="u-1ad14bd2bc53" name="WorkspaceTrust.StatusMessage" lx:written="2f5dbd12fd70" its:tool="Claude Opus 5.5">
+    <unit id="u-1ad14bd2bc53" name="WorkspaceTrust.StatusMessage" lx:written="f3fb19a198e2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Restricted Mode: code view with basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> highlighting only; semantic analysis, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designers</mrk>, build, run, debug, tests and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminals</mrk> are disabled. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust changes this.</source>
-        <target>Mod restricționat: doar vizualizarea codului, cu evidențiere de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxă</mrk> de bază; analiza semantică, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>ele, compilarea, rularea, depanarea, testele și <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>ele sunt dezactivate. Instrumente &gt; Încredere în spațiul de lucru schimbă aceasta.</target>
+        <target>Mod restricționat: doar vizualizarea codului, cu evidențiere de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">sintaxă</mrk> de bază; analiza semantică, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>ele, compilarea, rularea, depanarea, testele și <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>ele sunt dezactivate. Unelte &gt; Încredere în spațiul de lucru schimbă aceasta.</target>
       </segment>
     </unit>
     <unit id="u-56f3083bf461" name="WorkspaceTrust.Badge.ToolTip" lx:written="78e2fb3a954a" its:tool="Claude Opus 5.5">
@@ -10670,46 +10670,46 @@ Acordă încredere <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">f
         <target>Încrederea în spațiul de lucru nu este disponibilă.</target>
       </segment>
     </unit>
-    <unit id="u-3a5306751d09" name="WorkspaceTrust.Denied.LoadAnalyzers" lx:written="8212760357f9" its:tool="Claude Opus 5.5">
+    <unit id="u-3a5306751d09" name="WorkspaceTrust.Denied.LoadAnalyzers" lx:written="0a6cb907767c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Loading analyzers and source generators is disabled because this workspace is in Restricted Mode. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust to trust it.</source>
-        <target>Încărcarea analizoarelor și a generatoarelor de surse este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Instrumente &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
+        <target>Încărcarea analizoarelor și a generatoarelor de surse este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Unelte &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
       </segment>
     </unit>
-    <unit id="u-23fbae87a42d" name="WorkspaceTrust.Denied.ExecuteBuild" lx:written="9aa77955c4c3" its:tool="Claude Opus 5.5">
+    <unit id="u-23fbae87a42d" name="WorkspaceTrust.Denied.ExecuteBuild" lx:written="3c360174f725" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Restoring and building is disabled because this workspace is in Restricted Mode. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust to trust it.</source>
-        <target>Restaurarea și compilarea sunt dezactivate deoarece acest spațiu de lucru este în mod restricționat. Folosește Instrumente &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
+        <target>Restaurarea și compilarea sunt dezactivate deoarece acest spațiu de lucru este în mod restricționat. Folosește Unelte &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
       </segment>
     </unit>
-    <unit id="u-56449a458aea" name="WorkspaceTrust.Denied.RunProgram" lx:written="e2d0c3c8652a" its:tool="Claude Opus 5.5">
+    <unit id="u-56449a458aea" name="WorkspaceTrust.Denied.RunProgram" lx:written="db9e871696ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Running, debugging and testing is disabled because this workspace is in Restricted Mode. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust to trust it.</source>
-        <target>Rularea, depanarea și testarea sunt dezactivate deoarece acest spațiu de lucru este în mod restricționat. Folosește Instrumente &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
+        <target>Rularea, depanarea și testarea sunt dezactivate deoarece acest spațiu de lucru este în mod restricționat. Folosește Unelte &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
       </segment>
     </unit>
-    <unit id="u-54802cb7801c" name="WorkspaceTrust.Denied.LoadProjectAssemblies" lx:written="a5fb47baa1ee" its:tool="Claude Opus 5.5">
+    <unit id="u-54802cb7801c" name="WorkspaceTrust.Denied.LoadProjectAssemblies" lx:written="44f0cacdf6d6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Loading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> assemblies in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> is disabled because this workspace is in Restricted Mode. Use <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust to trust it.</source>
-        <target>Încărcarea assemblies-urilor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ului într-un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Instrumente &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
+        <target>Încărcarea assemblies-urilor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ului într-un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Unelte &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
       </segment>
     </unit>
-    <unit id="u-f162391ca7b4" name="WorkspaceTrust.Denied.LaunchTerminal" lx:written="2b9fe0275ba9" its:tool="Claude Opus 5.5">
+    <unit id="u-f162391ca7b4" name="WorkspaceTrust.Denied.LaunchTerminal" lx:written="88bd6a6b490c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Starting a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> is disabled because this workspace is in Restricted Mode. Use <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust to trust it.</source>
-        <target>Pornirea unui <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Instrumente &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
+        <target>Pornirea unui <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Unelte &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
       </segment>
     </unit>
-    <unit id="u-3430e38bfcef" name="WorkspaceTrust.Denied.SemanticAnalysis" lx:written="c8209e3634ec" its:tool="Claude Opus 5.5">
+    <unit id="u-3430e38bfcef" name="WorkspaceTrust.Denied.SemanticAnalysis" lx:written="a17571b45302" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Semantic analysis is disabled because this workspace is in Restricted Mode. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust to trust it.</source>
-        <target>Analiza semantică este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Instrumente &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
+        <target>Analiza semantică este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Unelte &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
       </segment>
     </unit>
-    <unit id="u-ca83d2c330a9" name="WorkspaceTrust.Denied.Default" lx:written="91fb2323ad5c" its:tool="Claude Opus 5.5">
+    <unit id="u-ca83d2c330a9" name="WorkspaceTrust.Denied.Default" lx:written="7046957e20a7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This operation is disabled because this workspace is in Restricted Mode. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust to trust it.</source>
-        <target>Această operație este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Instrumente &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
+        <target>Această operație este dezactivată deoarece acest spațiu de lucru este în mod restricționat. Folosește Unelte &gt; Încredere în spațiul de lucru pentru a-i acorda încredere.</target>
       </segment>
     </unit>
     <unit id="u-1545f3fc2ff3" name="Dialog.Options.IDEOptions.MacWindowIntegration.PanelName" lx:written="5315f675160d" its:tool="Claude Opus 5.5">
@@ -10826,10 +10826,10 @@ Acordă încredere <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">f
         <target>Restaurare finalizată: <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-18702472359a" name="Output.CodeCoverage.Building" lx:written="169915323143" its:tool="Claude Opus 5.5">
+    <unit id="u-18702472359a" name="Output.CodeCoverage.Building" lx:written="83dad617db13" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Building <mrk id="m1" translate="no">{0}</mrk>...</source>
-        <target>Se construiește <mrk id="m1" translate="no">{0}</mrk>...</target>
+        <target>Se compilează <mrk id="m1" translate="no">{0}</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-82e56ef09434" name="Output.CodeCoverage.Instrumenting" lx:written="2ea17037a91e" its:tool="Claude Opus 5.5">
@@ -11644,10 +11644,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Setați <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>a și tema</target>
       </segment>
     </unit>
-    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="4ab25c8cc5ed" its:tool="Claude Opus 5.6">
+    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="f9eccbb5d96c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Under General, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> UI <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> has the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the menus, and IDE theme has light, dark and blue. The other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk> have the shortcuts, the editor and the <mrk id="m5" translate="no">.NET</mrk> SDK.</source>
-        <target>La „General”, <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Limb</mrk>aj UI” conține <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>a meniurilor, iar „Temă IDE” oferă tema deschisă, întunecată și albastră. Celelalte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>i conțin comenzile rapide, editorul și <mrk id="m5" translate="no">.NET</mrk> SDK.</target>
+        <target>La „General”, <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Limb</mrk>a interfeței” conține <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>a meniurilor, iar „Temă IDE” oferă tema deschisă, întunecată și albastră. Celelalte <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>i conțin comenzile rapide, editorul și <mrk id="m5" translate="no">.NET</mrk> SDK.</target>
       </segment>
     </unit>
     <unit id="u-3132e6e3fc4c" name="Walkthrough.Ide.Options.Button" lx:written="cb9f85d8ff99" its:tool="Claude Opus 5.6">
@@ -12668,10 +12668,10 @@ Adăugați această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lin
         <target>Se compilează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul pentru lansare</target>
       </segment>
     </unit>
-    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="bd8ed99d4590" its:tool="Claude Opus 5.6">
+    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="e889dbfc2e29" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was not built. The Output pad shows why.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>ul nu a fost compilat. Motivul se află în panoul Jurnal Ieșiri.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>ul nu a fost compilat. Motivul se află în panoul Ieșire.</target>
       </segment>
     </unit>
     <unit id="u-69f823557e6d" name="Publishing.Error.NoName" lx:written="6f9fe5b8a7a8" its:tool="Claude Opus 5.6">
@@ -12952,10 +12952,10 @@ Adăugați această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lin
         <target><mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>ele VSTest nu pot rula aici. Panoul Teste unitare necesită <mrk id="m3" translate="no">Microsoft.Testing.Platform</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-f174151a2451" name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" lx:written="f73e1b33d316" its:person="SharpDevelop translators">
+    <unit id="u-f174151a2451" name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" lx:written="a3c045f06f1e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Goto definition</source>
-        <target>Du-te(&amp;Go) la definitie</target>
+        <target>Salt la &amp;definiție</target>
       </segment>
     </unit>
     <unit id="u-d15d7f45a2bd" name="NUnitPad.NUnitPadContent.RunAllTests" lx:written="66fa80bad2c3" its:person="SharpDevelop translators">
@@ -12964,16 +12964,16 @@ Adăugați această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lin
         <target>Rulează toate testele</target>
       </segment>
     </unit>
-    <unit id="u-c16249470ead" name="NUnitPad.NUnitPadContent.RunItem" lx:written="77211f9890d9" its:person="SharpDevelop translators">
+    <unit id="u-c16249470ead" name="NUnitPad.NUnitPadContent.RunItem" lx:written="2b6290a40359" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run tests</source>
-        <target>Ruleaza teste</target>
+        <target>Rulează testele</target>
       </segment>
     </unit>
-    <unit id="u-f2df7ddd9577" name="NUnitPad.NUnitPadContent.RunTestsContextMenuLabel" lx:written="77211f9890d9" its:person="SharpDevelop translators">
+    <unit id="u-f2df7ddd9577" name="NUnitPad.NUnitPadContent.RunTestsContextMenuLabel" lx:written="2b6290a40359" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run tests</source>
-        <target>Ruleaza teste</target>
+        <target>Rulează testele</target>
       </segment>
     </unit>
     <unit id="u-865df4fa1708" name="NUnitPad.NUnitPadContent.StopTests" lx:written="88198d092eb8" its:person="SharpDevelop translators">
@@ -14208,10 +14208,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Adaugă <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expresie</mrk> de urmărit</target>
       </segment>
     </unit>
-    <unit id="u-2e451d47e4c1" name="MainWindow.Windows.Debug.Breakpoints" lx:written="f692dc05d9d5" its:person="SharpDevelop translators">
+    <unit id="u-2e451d47e4c1" name="MainWindow.Windows.Debug.Breakpoints" lx:written="0c57ac84a0a8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Breakpoints</mrk></source>
-        <target>Puncte de intrerupere</target>
+        <target>Puncte de întrerupere</target>
       </segment>
     </unit>
     <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="5aa0fa0b5384" its:tool="Claude Opus 5.6">
@@ -14232,10 +14232,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Nu există cod sursă pentru acest cadru de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stivă</mrk>. Pentru a vedea aici cod decompilat, activați „Decompilează codul fără <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">simbol</mrk>uri la depanare” în opțiunile decompilatorului.</target>
       </segment>
     </unit>
-    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="5b0268f29e85" its:tool="Claude Opus 5.6">
+    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="76686fa63a93" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The code of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame cannot be shown: its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">module</mrk> could not be decompiled. The reason is in the Output pad, under "<mrk id="m3" translate="no">${Category}</mrk>".</source>
-        <target>Codul acestui cadru de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stivă</mrk> nu poate fi afișat: <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">modul</mrk>ul său nu a putut fi decompilat. Motivul se află în panoul Jurnal Ieșiri, la „<mrk id="m3" translate="no">${Category}</mrk>”.</target>
+        <target>Codul acestui cadru de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stivă</mrk> nu poate fi afișat: <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">modul</mrk>ul său nu a putut fi decompilat. Motivul se află în panoul Ieșire, la „<mrk id="m3" translate="no">${Category}</mrk>”.</target>
       </segment>
     </unit>
     <unit id="u-a27de27cf3ed" name="MainWindow.Windows.Debug.CallStack.ExternalMethods" lx:written="08e7f9b22dcc" its:tool="Claude Opus 5.5">
@@ -14334,10 +14334,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale</target>
       </segment>
     </unit>
-    <unit id="u-6158d64b48e1" name="MainWindow.Windows.Debug.Autos" lx:written="f9dcbb55deba" its:tool="Claude Opus 5.5">
+    <unit id="u-6158d64b48e1" name="MainWindow.Windows.Debug.Autos" lx:written="1de6e812e202" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Autos</source>
-        <target>Automate</target>
+        <target>Variabile automate</target>
       </segment>
     </unit>
     <unit id="u-ec0630b71d19" name="MainWindow.Windows.Debug.LocalVariables.CopyToClipboard" lx:written="90f8f9b4e2a6" its:tool="Claude Opus 5.5">
@@ -16452,7 +16452,7 @@ static int Square(int n)
         <target>Scrieți în rezultate în loc să opriți</target>
       </segment>
     </unit>
-    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="40aefce2aa78" its:tool="Claude Opus 5.6">
+    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="3903d39e26f3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, clear the condition, choose Log and enter this text:
 
@@ -16463,7 +16463,7 @@ Press F5. The program does not stop, and the Output pad shows the <mrk id="m3" t
 
 <mrk id="m2" translate="no">{i}: {total}</mrk>
 
-Apăsați F5. Programul nu se oprește, iar panoul „Jurnal Ieșiri” arată <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">valor</mrk>ile din fiecare rundă.</target>
+Apăsați F5. Programul nu se oprește, iar panoul „Ieșire” arată <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">valor</mrk>ile din fiecare rundă.</target>
       </segment>
     </unit>
     <unit id="u-3a78d3abc40c" name="Walkthrough.Debugging.Exceptions.Title" lx:written="496b1b840f48" its:tool="Claude Opus 5.6">
@@ -17088,10 +17088,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Textul căutat nu a fost găsit!</target>
       </segment>
     </unit>
-    <unit id="u-82a12a4b5daf" name="Dialog.Options.CodeTemplate.AddGroupLabel" lx:written="a126c52211a5" its:person="SharpDevelop translators">
+    <unit id="u-82a12a4b5daf" name="Dialog.Options.CodeTemplate.AddGroupLabel" lx:written="28d61a328511" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A&amp;dd new Group</source>
-        <target>A&amp;dauga grup nou</target>
+        <target>A&amp;daugă grup nou</target>
       </segment>
     </unit>
     <unit id="u-fc56f8759180" name="Dialog.Options.CodeTemplate.Description" lx:written="445e09374605" its:person="SharpDevelop translators">
@@ -17130,10 +17130,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Apăsați Tab pentru a insera acest <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">șablon</mrk> de cod.</target>
       </segment>
     </unit>
-    <unit id="u-db8a9adde58c" name="Dialog.Options.CodeTemplate.RemoveGroupLabel" lx:written="7ea2e797f68c" its:person="SharpDevelop translators">
+    <unit id="u-db8a9adde58c" name="Dialog.Options.CodeTemplate.RemoveGroupLabel" lx:written="c8d02b1a2b97" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Re&amp;move Group</source>
-        <target>&amp;Sterge grup</target>
+        <target>Șterge &amp;grup</target>
       </segment>
     </unit>
     <unit id="u-09cf3c2a26de" name="Dialog.Options.CodeTemplate.Template" lx:written="e6d6f509369d" its:tool="Claude Opus 5.6">
@@ -17562,10 +17562,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Sensibil la &amp;context</target>
       </segment>
     </unit>
-    <unit id="u-35da50c12f2e" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.DialogName" lx:written="1b95f436ddca" its:person="SharpDevelop translators">
+    <unit id="u-35da50c12f2e" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.DialogName" lx:written="8be3342fa56f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Sort <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk></source>
-        <target>Optiuni sortare</target>
+        <target>Opțiuni sortare</target>
       </segment>
     </unit>
     <unit id="u-78f98c5d4be8" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.IgnoreTrailingWhitespacesCheckBox" lx:written="fba8463ae8dd" its:tool="Claude Opus 5.5">
@@ -17574,28 +17574,28 @@ Apoi marcați acest pas ca terminat.</target>
         <target>&amp;Ignoră spațiile albe de la sfârșitul rândurilor</target>
       </segment>
     </unit>
-    <unit id="u-6c6e5cccdf2b" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.RemoveDuplicateLinesCheckBox" lx:written="1ff4c9aec6c8" its:person="SharpDevelop translators">
+    <unit id="u-6c6e5cccdf2b" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.RemoveDuplicateLinesCheckBox" lx:written="48b23e72351d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Remove duplicate <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk></source>
-        <target>Ste&amp;rge <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i duplicate</target>
+        <target>Ște&amp;rge <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i duplicate</target>
       </segment>
     </unit>
-    <unit id="u-af6e3264e718" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox" lx:written="8deb4e097e21" its:person="SharpDevelop translators">
+    <unit id="u-af6e3264e718" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox" lx:written="a58f5d5ba0c9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Sort Direction</source>
-        <target>Directie sortare</target>
+        <target>Direcție sortare</target>
       </segment>
     </unit>
-    <unit id="u-4d4dc6820c49" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox.Ascending" lx:written="80183520cec3" its:person="SharpDevelop translators">
+    <unit id="u-4d4dc6820c49" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox.Ascending" lx:written="189b54d0e14a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Ascending</source>
-        <target>Cresc&amp;ator</target>
+        <target>Cresc&amp;ător</target>
       </segment>
     </unit>
-    <unit id="u-4dcb49f8e5ba" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox.Descending" lx:written="0e4db4ca10e1" its:person="SharpDevelop translators">
+    <unit id="u-4dcb49f8e5ba" name="ICSharpCode.SharpDevelop.Gui.Dialogs.SortOptionsDialog.SortDirectionGroupBox.Descending" lx:written="e068b4cb5c2c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Descending</source>
-        <target>&amp;Descrescator</target>
+        <target>&amp;Descrescător</target>
       </segment>
     </unit>
     <unit id="u-554796a617b5" name="ProjectComponent.ContextMenu.AddExistingFiles.Copy" lx:written="af8a3d38b667" its:person="SharpDevelop translators">
@@ -17658,10 +17658,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Înd&amp;oire</target>
       </segment>
     </unit>
-    <unit id="u-e1ee59eeca7c" name="XML.MainMenu.EditMenu.FoldingMenu.ShowDefinitions" lx:written="ccb1745ff9f5" its:person="SharpDevelop translators">
+    <unit id="u-e1ee59eeca7c" name="XML.MainMenu.EditMenu.FoldingMenu.ShowDefinitions" lx:written="9f569e66b0a2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show &amp;definitions only</source>
-        <target>Arata doar &amp;definitii</target>
+        <target>Arată doar &amp;definițiile</target>
       </segment>
     </unit>
     <unit id="u-d42d7721782b" name="XML.MainMenu.EditMenu.FoldingMenu.ToggleAllFoldings" lx:written="d12fbf4c89eb" its:tool="Claude Opus 5.5">
@@ -17718,10 +17718,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Eliminare spații suplimentare</target>
       </segment>
     </unit>
-    <unit id="u-2b989e839298" name="XML.MainMenu.EditMenu.FormatMenu.SortLines" lx:written="b41b0e4542a9" its:person="SharpDevelop translators">
+    <unit id="u-2b989e839298" name="XML.MainMenu.EditMenu.FormatMenu.SortLines" lx:written="0139e7b6f6bf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Sort <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>...</source>
-        <target>Sorteaza <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lini</mrk>i...</target>
+        <target>Sortează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i...</target>
       </segment>
     </unit>
     <unit id="u-3a72bda6bb73" name="XML.MainMenu.EditMenu.FormatMenu.Space2Tab" lx:written="9a67be819c4c" its:person="SharpDevelop translators">
@@ -18214,10 +18214,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>&amp;Stânga</target>
       </segment>
     </unit>
-    <unit id="u-0417bf67bc64" name="XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalRight" lx:written="9254c1185bff" its:person="SharpDevelop translators">
+    <unit id="u-0417bf67bc64" name="XML.MainMenu.FormatMenu.AlignMenu.AlignHorizontalRight" lx:written="5b54c9baf3e2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Rights</source>
-        <target>&amp;Dreata</target>
+        <target>&amp;Dreapta</target>
       </segment>
     </unit>
     <unit id="u-c4442494e3b9" name="XML.MainMenu.FormatMenu.AlignMenu.AlignToGrid" lx:written="16cb7f144d26" its:person="SharpDevelop translators">
@@ -18346,10 +18346,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Mărime ca a Rețele&amp;i</target>
       </segment>
     </unit>
-    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="b57b512deaa6" its:person="SharpDevelop translators">
+    <unit id="u-9c4f74c6d6aa" name="XML.MainMenu.FormatMenu.ShowTabOrder" lx:written="58f7926d42a1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Sho&amp;w tab order</source>
-        <target>Arata ordine tab-&amp;uri</target>
+        <target>Arată ordinea de tab&amp;ulare</target>
       </segment>
     </unit>
     <unit id="u-846c71edabb9" name="XML.MainMenu.FormatMenu.VerticalSpacingMenu" lx:written="66a4cd11c46c" its:person="SharpDevelop translators">
@@ -19276,28 +19276,28 @@ Apoi marcați acest pas ca terminat.</target>
     </unit>
   </file>
   <file id="f-862ae2750d15" original="../../src/AddIns/Misc/AddInManager2/Project/.vsextension/string-resources.json">
-    <unit id="u-61e2ac8d93db" name="AddInManager.ActionCancelDeinstallation" lx:written="4f847c5fdc6e" its:person="SharpDevelop translators">
+    <unit id="u-61e2ac8d93db" name="AddInManager.ActionCancelDeinstallation" lx:written="be2bd1f1b5b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Cancel deinstallation</source>
-        <target>Anuleaza dezinstalarea</target>
+        <target>Anulează dezinstalarea</target>
       </segment>
     </unit>
-    <unit id="u-4c97b6b4b43c" name="AddInManager.ActionCancelInstallation" lx:written="b0b863ba7405" its:person="SharpDevelop translators">
+    <unit id="u-4c97b6b4b43c" name="AddInManager.ActionCancelInstallation" lx:written="5c09b404bd4e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Cancel installation</source>
-        <target>Anuleaza instalarea</target>
+        <target>Anulează instalarea</target>
       </segment>
     </unit>
-    <unit id="u-69de8c68b128" name="AddInManager.ActionCancelUpdate" lx:written="16f387d37bb2" its:person="SharpDevelop translators">
+    <unit id="u-69de8c68b128" name="AddInManager.ActionCancelUpdate" lx:written="95d1da8f02a7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Cancel update</source>
-        <target>Anuleaza update</target>
+        <target>Anulează actualizarea</target>
       </segment>
     </unit>
-    <unit id="u-aa0fa8a7f69c" name="AddInManager.ActionDisable" lx:written="384fd2cbe3a5" its:person="SharpDevelop translators">
+    <unit id="u-aa0fa8a7f69c" name="AddInManager.ActionDisable" lx:written="bec8e06c4798" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Disable</source>
-        <target>Dezactiveaza</target>
+        <target>Dezactivează</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="9ee1005d77f5" its:tool="Claude Opus 5.5">
@@ -19318,16 +19318,16 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Suspendat</target>
       </segment>
     </unit>
-    <unit id="u-e2380d751811" name="AddInManager.ActionInstall" lx:written="3817f2f25b98" its:person="SharpDevelop translators">
+    <unit id="u-e2380d751811" name="AddInManager.ActionInstall" lx:written="d6f6074eb95b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Install</source>
-        <target>Instaleaza</target>
+        <target>Instalează</target>
       </segment>
     </unit>
-    <unit id="u-1066c2b8b718" name="AddInManager.ActionUninstall" lx:written="4ddb832679c8" its:person="SharpDevelop translators">
+    <unit id="u-1066c2b8b718" name="AddInManager.ActionUninstall" lx:written="16356c525aa3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Uninstall</source>
-        <target>Dezinstaleaza</target>
+        <target>Dezinstalează</target>
       </segment>
     </unit>
     <unit id="u-13afc7842a71" name="AddInManager.ActionUpdate" lx:written="8f36d4bfc4ca" its:tool="Claude Opus 5.6">
@@ -19336,10 +19336,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Actualizare</target>
       </segment>
     </unit>
-    <unit id="u-ece7c0285c29" name="AddInManager.AddInDependencyFailed" lx:written="44e13d1a341d" its:person="SharpDevelop translators">
+    <unit id="u-ece7c0285c29" name="AddInManager.AddInDependencyFailed" lx:written="18f1b086e2fd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A dependency for this AddIn was not found. Install it to enable this AddIn.</source>
-        <target>Nu a fost gasita nici o dependenta pentru acest AddIn. Instalati si activati aest AddIn.</target>
+        <target>Nu a fost găsită o dependență pentru acest AddIn. Instalați-o pentru a activa acest AddIn.</target>
       </segment>
     </unit>
     <unit id="u-366112a339c7" name="AddInManager.AddInDisabled" lx:written="05e2342d1b87" its:person="SharpDevelop translators">
@@ -19348,40 +19348,40 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Dezactivat</target>
       </segment>
     </unit>
-    <unit id="u-d7755511bea4" name="AddInManager.AddInEnabled" lx:written="3ccba80fb66c" its:tool="Claude Opus 5.6">
+    <unit id="u-d7755511bea4" name="AddInManager.AddInEnabled" lx:written="4e4f42c092ca" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIn will be enabled after restarting OpenDevelop</source>
-        <target>AddIn va fi activat la restartarea OpenDevelop</target>
+        <target>AddIn-ul va fi activat după repornirea OpenDevelop</target>
       </segment>
     </unit>
-    <unit id="u-34b7da9ea806" name="AddInManager.AddInInstalled" lx:written="ae9904551178" its:tool="Claude Opus 5.6">
+    <unit id="u-34b7da9ea806" name="AddInManager.AddInInstalled" lx:written="87975a427251" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIn will be installed after restarting OpenDevelop</source>
-        <target>AddIn va fi instalat dupa restartarea OpenDevelop</target>
+        <target>AddIn-ul va fi instalat după repornirea OpenDevelop</target>
       </segment>
     </unit>
-    <unit id="u-e08323e0c6c7" name="AddInManager.AddInInstalledTwice" lx:written="16b32bfdaec1" its:person="SharpDevelop translators">
+    <unit id="u-e08323e0c6c7" name="AddInManager.AddInInstalledTwice" lx:written="7f2a70814622" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This AddIns is installed twice. Please uninstall one  copy.</source>
-        <target>Acest AddIn este instalat de doua ori. Va rugam dezinstalati una dintre copii.</target>
+        <target>Acest AddIn este instalat de două ori. Vă rugăm să dezinstalați una dintre copii.</target>
       </segment>
     </unit>
-    <unit id="u-0b1e5b8b0545" name="AddInManager.AddInRemoved" lx:written="a32c22bf75e4" its:tool="Claude Opus 5.6">
+    <unit id="u-0b1e5b8b0545" name="AddInManager.AddInRemoved" lx:written="3534908252e6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIn will be removed after restarting OpenDevelop</source>
-        <target>AddIn va fi sters dupa restartul OpenDevelop</target>
+        <target>AddIn-ul va fi șters după repornirea OpenDevelop</target>
       </segment>
     </unit>
-    <unit id="u-5fb922a24caf" name="AddInManager.AddInUpdated" lx:written="13bed864778b" its:tool="Claude Opus 5.6">
+    <unit id="u-5fb922a24caf" name="AddInManager.AddInUpdated" lx:written="b565d79bc476" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIn will be updated after restarting OpenDevelop</source>
-        <target>AddIn-ul va fi updatat dupa restartarea OpenDevelop</target>
+        <target>AddIn-ul va fi actualizat după repornirea OpenDevelop</target>
       </segment>
     </unit>
-    <unit id="u-9ca93d0e1521" name="AddInManager.AddInWillBeDisabled" lx:written="d88b71168925" its:tool="Claude Opus 5.6">
+    <unit id="u-9ca93d0e1521" name="AddInManager.AddInWillBeDisabled" lx:written="b57b47083286" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIn will be disabled after restarting OpenDevelop</source>
-        <target>AddIn-ul va fi dezactivat dupa restartarea OpenDevelop</target>
+        <target>AddIn-ul va fi dezactivat după repornirea OpenDevelop</target>
       </segment>
     </unit>
     <unit id="u-64282be5397d" name="AddInManager.CannotDisableAddInManager" lx:written="bbcd8034e3c3" its:person="SharpDevelop translators">
@@ -19414,10 +19414,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Instalează din arhivă...</target>
       </segment>
     </unit>
-    <unit id="u-a4f33a8519c7" name="AddInManager2.AddInsView.NoTrustedRepositories" lx:written="fee5544a7914" its:tool="Claude Opus 5.5">
+    <unit id="u-a4f33a8519c7" name="AddInManager2.AddInsView.NoTrustedRepositories" lx:written="f0cf1ee30fbc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No GitHub repositories are trusted yet. Add one under <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; AddIns &gt; Trusted repositories.</source>
-        <target>Încă nu există depozite GitHub de încredere. Adaugă unul din Instrumente &gt; Opțiuni &gt; AddIns &gt; Depozite de încredere.</target>
+        <target>Încă nu există depozite GitHub de încredere. Adaugă unul din Unelte &gt; Opțiuni &gt; Suplimente &gt; Depozite de încredere.</target>
       </segment>
     </unit>
     <unit id="u-173ab589df17" name="AddInManager2.AddInsView.Refresh" lx:written="c7ce7d11b0e7" its:tool="Claude Opus 5.5">
@@ -20710,10 +20710,10 @@ Ceea ce trimiteți ajunge la <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-
         <target>Lăsați-l să vă completeze codul</target>
       </segment>
     </unit>
-    <unit id="u-fb0bcafab599" name="Walkthrough.Chat.Completion.Text" lx:written="9ec2fd36d966" its:tool="Claude Opus 5.6">
+    <unit id="u-fb0bcafab599" name="Walkthrough.Chat.Completion.Text" lx:written="8c665c83db4c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>In an editor, press Alt+\ to ask for a suggestion and Tab to accept it. The agent and the model for this are in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; AI Completion.</source>
-        <target>Într-un editor, apăsați Alt+\ pentru a cere o sugestie și Tab pentru a o accepta. Agentul și modelul pentru aceasta se află în Unelte &gt; Opțiuni &gt; Editor de text &gt; Completare AI.</target>
+        <target>Într-un editor, apăsați Alt+\ pentru a cere o sugestie și Tab pentru a o accepta. Agentul și modelul pentru aceasta se află în Unelte &gt; Opțiuni &gt; Editare Text &gt; Completare AI.</target>
       </segment>
     </unit>
   </file>
@@ -20978,10 +20978,10 @@ iOS: instalați Xcode din App Store și deschideți-l o dată.</target>
         <target>Rulați aplicația</target>
       </segment>
     </unit>
-    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="31a87ec7a149" its:tool="Claude Opus 5.6">
+    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="86f6206a9c74" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Press F5. OpenDevelop builds the app, installs it on the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> and starts it. The first time takes a few minutes; the Output pad shows how far it is.</source>
-        <target>Apăsați F5. OpenDevelop compilează aplicația, o instalează pe <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">dispozitiv</mrk> și o pornește. Prima dată durează câteva minute; panoul „Jurnal Ieșiri” arată unde a ajuns.</target>
+        <target>Apăsați F5. OpenDevelop compilează aplicația, o instalează pe <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">dispozitiv</mrk> și o pornește. Prima dată durează câteva minute; panoul „Ieșire” arată unde a ajuns.</target>
       </segment>
     </unit>
     <unit id="u-7a264639ba91" name="Walkthrough.Mobile.Breakpoint.Title" lx:written="e70f3064b5b9" its:tool="Claude Opus 5.6">
@@ -21956,10 +21956,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Publicare</target>
       </segment>
     </unit>
-    <unit id="u-817e950aa958" name="Publishing.Run.Description" lx:written="17d5479b5e87" its:tool="Claude Opus 5.6">
+    <unit id="u-817e950aa958" name="Publishing.Run.Description" lx:written="81dac367c151" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Details are in the Output pad.</source>
-        <target>Detaliile sunt în panoul Jurnal Ieșiri.</target>
+        <target>Detaliile sunt în panoul Ieșire.</target>
       </segment>
     </unit>
     <unit id="u-820caf36bc29" name="Publishing.Run.Done" lx:written="04a69ca41771" its:tool="Claude Opus 5.6">
@@ -21982,10 +21982,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Comanda</mrk>, pentru scripturile proprii:</target>
       </segment>
     </unit>
-    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="b1e90558862c" its:tool="Claude Opus 5.6">
+    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="e24f18cb17a2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build did not make the expected result. The Output pad shows more.</source>
-        <target>Compilarea nu a produs rezultatul așteptat. Mai multe detalii se află în panoul Jurnal Ieșiri.</target>
+        <target>Compilarea nu a produs rezultatul așteptat. Mai multe detalii se află în panoul Ieșire.</target>
       </segment>
     </unit>
     <unit id="u-206006202a27" name="Publishing.Error.NoFormat" lx:written="a9a06b69f6cc" its:tool="Claude Opus 5.6">
@@ -22734,10 +22734,10 @@ Păstrați o copie a acestui fișier și <mrk id="m3" type="term" ref="../OpenDe
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk>ul curent</target>
       </segment>
     </unit>
-    <unit id="u-dc3f91234a7d" name="Dialog.NewProject.SearchReplace.LookIn.CurrentSelection" lx:written="01549e9a1fc1" its:person="SharpDevelop translators">
+    <unit id="u-dc3f91234a7d" name="Dialog.NewProject.SearchReplace.LookIn.CurrentSelection" lx:written="54f449d289ea" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>current selection</source>
-        <target>selectia curenta</target>
+        <target>selecția curentă</target>
       </segment>
     </unit>
     <unit id="u-88b3535fd47c" name="Dialog.NewProject.SearchReplace.LookIn.WholeProject" lx:written="43993d4b51e9" its:person="SharpDevelop translators">
@@ -22958,10 +22958,10 @@ Păstrați o copie a acestui fișier și <mrk id="m3" type="term" ref="../OpenDe
         <target>OpenDevelop este distribuit sub licența MIT.</target>
       </segment>
     </unit>
-    <unit id="u-27b5aadf3ffa" name="XML.MainMenu.ViewMenu.ShowStartPage" lx:written="0fc8b0f828ac" its:person="SharpDevelop translators">
+    <unit id="u-27b5aadf3ffa" name="XML.MainMenu.ViewMenu.ShowStartPage" lx:written="15961ef01bc3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Show start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk></source>
-        <target>Arata <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a de &amp;start</target>
+        <target>Arată <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a de &amp;start</target>
       </segment>
     </unit>
   </file>

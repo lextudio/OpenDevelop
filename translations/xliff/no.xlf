@@ -13,10 +13,10 @@
         <target>Tillegget må ha en identitet (<mrk id="m1" translate="no">&lt;Identity</mrk>&gt;) for tilleggshåndtereren.</target>
       </segment>
     </unit>
-    <unit id="u-e84679a8e266" name="AddInManager.CannotInstallIntoApplicationDirectory" lx:written="55c3a50d0d9f" its:person="SharpDevelop translators">
+    <unit id="u-e84679a8e266" name="AddInManager.CannotInstallIntoApplicationDirectory" lx:written="217bc048d828" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>You cannot install AddIns inside the <mrk id="m1" translate="no">${ProductName}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>, they will be picked up as pre-installed AddIns automatically.</source>
-        <target>Du kan ikke installere tilleg i <mrk id="m1" translate="no">${ProductName}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">katalog</mrk>en, de vil da automatisk oppfattes som preinstallerte tillegg.</target>
+        <target>Du kan ikke installere tillegg i <mrk id="m1" translate="no">${ProductName}</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">katalog</mrk>en, de vil da automatisk oppfattes som preinstallerte tillegg.</target>
       </segment>
     </unit>
     <unit id="u-9f08c782bf66" name="AddInManager.FileAssociation" lx:written="e3b0484c9a58" its:person="SharpDevelop translators">
@@ -1082,10 +1082,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Klikk på et ikon for å endre <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="662cc612f8a9" its:person="SharpDevelop translators">
+    <unit id="u-867e387f0933" name="Dialog.Options.IDEOptions.SelectCulture.PanelName" lx:written="bf8a3b22b969" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>UI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk></source>
-        <target>UI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk></target>
+        <target>UI-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk></target>
       </segment>
     </unit>
     <unit id="u-e2742b5ce862" name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" lx:written="ab7ae9d546d4" its:person="SharpDevelop translators">
@@ -2892,10 +2892,10 @@ has been changed externally. Do you want to reload it?</source>
         <target>Angir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">verktøy</mrk>et som konverterer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en til resultatet.</target>
       </segment>
     </unit>
-    <unit id="u-9c87ecf00b6a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" lx:written="2717bafd2fdd" its:person="SharpDevelop translators">
+    <unit id="u-9c87ecf00b6a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" lx:written="cf0d84ed2056" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tool</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespace</mrk></source>
-        <target>Egendefinert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">verktøy</mrk> navnerom</target>
+        <target>Navnerom for egendefinert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">verktøy</mrk></target>
       </segment>
     </unit>
     <unit id="u-257333e6909e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace.Description" lx:written="ef93d21190b6" its:person="SharpDevelop translators">
@@ -5157,10 +5157,10 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
         <target>F&amp;eilsøking</target>
       </segment>
     </unit>
-    <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="11e66e1455ed" its:person="SharpDevelop translators">
+    <unit id="u-5c54f948948f" name="XML.MainMenu.DebugMenu.Attach" lx:written="df9ae43dafae" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Attach to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk>...</source>
-        <target>Knytt til <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">prosess</mrk>...</target>
+        <target>Koble til <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">prosess</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-03a3ffc7c561" name="XML.MainMenu.DebugMenu.Break" lx:written="35569e960664" its:tool="Claude Opus 5.6">
@@ -11366,10 +11366,10 @@ Trykk på F5, velg Greeting og skriv et navn. Teksten under endres for hvert tas
 Merk deretter trinnet som fullført.</target>
       </segment>
     </unit>
-    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="ecb07e701d41" its:tool="Claude Opus 5.6">
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="bf0f957fa04d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
-        <target>I <mrk id="m1" translate="no">Counter.razor</mrk> klikker du i margen til venstre for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med currentCount++ for å sette et bruddpunkt. Trykk på F5 og klikk på <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en på <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n Counter: programmet stopper på denne <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. F5 fortsetter.</target>
+        <target>I <mrk id="m1" translate="no">Counter.razor</mrk> klikker du i margen til venstre for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med currentCount++ for å sette et stoppunkt. Trykk på F5 og klikk på <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en på <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n Counter: programmet stopper på denne <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. F5 fortsetter.</target>
       </segment>
     </unit>
     <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="3dc6492357ba" its:tool="Claude Opus 5.6">
@@ -11434,10 +11434,10 @@ Delen i klammeparenteser hentes fra adressen, og det du returnerer, blir til JSO
         <target>Feilsøk en forespørsel</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="7d34f0b0cf87" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="d4c44715c97a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>La programmet kjøre. Klikk på new i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n din, og trykk på F7 for å sette et bruddpunkt der. Last inn adressen i <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en igjen: programmet stopper, og panelet "Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" viser navnet. F5 sender svaret.</target>
+        <target>La programmet kjøre. Klikk på new i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n din, og trykk på F7 for å sette et stoppunkt der. Last inn adressen i <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en igjen: programmet stopper, og panelet "Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" viser navnet. F5 sender svaret.</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="5e4f8a43e172" its:tool="Claude Opus 5.6">
@@ -11638,10 +11638,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Velg <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk> og tema</target>
       </segment>
     </unit>
-    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="a591fb4944dc" its:tool="Claude Opus 5.6">
+    <unit id="u-72cfcf67364b" name="Walkthrough.Ide.Options.Text" lx:written="49e05476193e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Under General, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> UI <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">Language</mrk> has the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the menus, and IDE theme has light, dark and blue. The other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk> have the shortcuts, the editor and the <mrk id="m5" translate="no">.NET</mrk> SDK.</source>
-        <target>Under "Generelt" velger du <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>et i menyene på <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n "UI <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>", og "IDE-tema" har lyst, mørkt og blått. De andre <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>ne har hurtigtastene, redigeringsprogrammet og <mrk id="m5" translate="no">.NET</mrk> SDK.</target>
+        <target>Under "Generelt" velger du <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>et i menyene på <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n "UI-<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>", og "IDE-tema" har lyst, mørkt og blått. De andre <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>ne har hurtigtastene, redigeringsprogrammet og <mrk id="m5" translate="no">.NET</mrk> SDK.</target>
       </segment>
     </unit>
     <unit id="u-3132e6e3fc4c" name="Walkthrough.Ide.Options.Button" lx:written="55545fba8377" its:tool="Claude Opus 5.6">
@@ -12152,10 +12152,10 @@ Endre 3 til et annet tall og se hva som skjer. Merk deretter trinnet som fullfø
         <target>Se programmet i arbeid</target>
       </segment>
     </unit>
-    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="322eec59a954" its:tool="Claude Opus 5.6">
+    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="200cf3806214" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there. Point at i or name to see its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press F5 to continue.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n i løkken for å sette et bruddpunkt, og trykk på F5. Programmet stopper der. Pek på i eller name for å se <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>en, og trykk på F5 for å fortsette.</target>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n i løkken for å sette et stoppunkt, og trykk på F5. Programmet stopper der. Pek på i eller name for å se <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>en, og trykk på F5 for å fortsette.</target>
       </segment>
     </unit>
     <unit id="u-5af568798e4d" name="Walkthrough.CSharp.More.Title" lx:written="c8cfddad8706" its:tool="Claude Opus 5.6">
@@ -12252,16 +12252,16 @@ Visual Basic:
         <target>Trykk på F5, og klikk på <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en din i vinduet som åpnes.</target>
       </segment>
     </unit>
-    <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="547bfe8b3a89" its:tool="Claude Opus 5.6">
+    <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="0d8f636e50f0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop at a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target>Stopp ved et bruddpunkt</target>
+        <target>Stopp ved et stoppunkt</target>
       </segment>
     </unit>
-    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="868a3d72cfcc" its:tool="Claude Opus 5.6">
+    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="91b98314190d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues, F10 goes to the next <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">MessageBox.Show</mrk> for å sette et bruddpunkt. Trykk på F5 og klikk på <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en igjen: programmet stopper på denne <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. F5 fortsetter, F10 går til neste <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>.</target>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">MessageBox.Show</mrk> for å sette et stoppunkt. Trykk på F5 og klikk på <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en igjen: programmet stopper på denne <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. F5 fortsetter, F10 går til neste <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-ef309d3092e0" name="Walkthrough.Console.Title" lx:written="cdad4b890967" its:tool="Claude Opus 5.6">
@@ -12312,10 +12312,10 @@ Visual Basic:
         <target>Trykk på F5. Programmet spør etter et tall i panelet "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>". Klikk der, skriv et tall og trykk på Enter til det er riktig.</target>
       </segment>
     </unit>
-    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="6359a1744f44" its:tool="Claude Opus 5.6">
+    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="121751178e9f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops at this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. F5 continues, F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">int.TryParse</mrk> for å sette et bruddpunkt, og trykk på F5. Programmet stopper på denne <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. Pek på secret, så vet du tallet før du gjetter. F5 fortsetter, F10 går til neste <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>.</target>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">int.TryParse</mrk> for å sette et stoppunkt, og trykk på F5. Programmet stopper på denne <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. Pek på secret, så vet du tallet før du gjetter. F5 fortsetter, F10 går til neste <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-6b1c92b811c8" name="Walkthrough.Forms.Title" lx:written="e7dce4fdb35e" its:tool="Claude Opus 5.6">
@@ -12470,16 +12470,16 @@ Trykk på F5 igjen, og legg til /time i adressen i <mrk id="m6" type="term" ref=
         <target>Høyreklikk i redigeringsprogrammet og velg "Kjør <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>basert app", eller bruk denne <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en. Utdataene vises i panelet "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>".</target>
       </segment>
     </unit>
-    <unit id="u-5f7312473053" name="Walkthrough.File.Debug.Title" lx:written="547bfe8b3a89" its:tool="Claude Opus 5.6">
+    <unit id="u-5f7312473053" name="Walkthrough.File.Debug.Title" lx:written="0d8f636e50f0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop at a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target>Stopp ved et bruddpunkt</target>
+        <target>Stopp ved et stoppunkt</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="3bd2f7dba0a4" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="f2199439f106" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">Console.WriteLine</mrk> for å sette et bruddpunkt, og start <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">feilsøker</mrk>en med denne <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en. Når programmet stopper, kan du se på i og name i panelet "Lokale <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" (Vis &gt; Feilsøk &gt; Lokale <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er). F10 går til neste <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>, F5 fortsetter.</target>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">Console.WriteLine</mrk> for å sette et stoppunkt, og start <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">feilsøker</mrk>en med denne <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en. Når programmet stopper, kan du se på i og name i panelet "Lokale <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" (Vis &gt; Feilsøking &gt; Lokale <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er). F10 går til neste <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>, F5 fortsetter.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="aa246af03164" its:tool="Claude Opus 5.6">
@@ -12602,10 +12602,10 @@ Legg til denne <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</m
         <target>Feilsøk <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">tillegg</mrk>et</target>
       </segment>
     </unit>
-    <unit id="u-1c1f592ed5f0" name="Walkthrough.Extension.Breakpoint.Text" lx:written="4b4225ded0f6" its:tool="Claude Opus 5.6">
+    <unit id="u-1c1f592ed5f0" name="Walkthrough.Extension.Breakpoint.Text" lx:written="8172914fad17" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> that begins with "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk>" to set a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and choose your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in the second OpenDevelop again. The first one shows where it stopped.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n som begynner med "string document" for å sette et bruddpunkt, og velg <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">kommando</mrk>en din i det andre OpenDevelop igjen. Det første viser hvor det stoppet.</target>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n som begynner med "string document" for å sette et stoppunkt, og velg <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">kommando</mrk>en din i det andre OpenDevelop igjen. Det første viser hvor det stoppet.</target>
       </segment>
     </unit>
     <unit id="u-58b5e8e2745c" name="Walkthrough.Extension.More.Title" lx:written="7e9bf2bb3f9c" its:tool="Claude Opus 5.6">
@@ -13138,10 +13138,10 @@ End Class</target>
         <target>Feilsøk en test</target>
       </segment>
     </unit>
-    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="0ffa7996529c" its:tool="Claude Opus 5.6">
+    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="861aeccbc133" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with price * percent. In the Unit Tests pad, right-click AddsTheTax and choose Run with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>. The program stops there, and you can look at price and percent.</source>
-        <target>Sett et bruddpunkt på <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med price * percent. Høyreklikk på AddsTheTax i panelet "Enhetstester" og velg "Kjør med <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">feilsøk</mrk>ing". Programmet stopper der, og du kan se på price og percent.</target>
+        <target>Sett et stoppunkt på <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med price * percent. Høyreklikk på AddsTheTax i panelet "Enhetstester" og velg "Kjør med <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">feilsøk</mrk>ing". Programmet stopper der, og du kan se på price og percent.</target>
       </segment>
     </unit>
     <unit id="u-b3debdf7ed49" name="Walkthrough.UnitTests.Values.Title" lx:written="99103bcf072e" its:tool="Claude Opus 5.6">
@@ -13728,10 +13728,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Lær F#</target>
       </segment>
     </unit>
-    <unit id="u-ca083ba78616" name="Walkthrough.FSharp.Description" lx:written="7fc9e8453bab" its:tool="Claude Opus 5.6">
+    <unit id="u-ca083ba78616" name="Walkthrough.FSharp.Description" lx:written="018d1e8f37e6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Try a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at once, then write a small program with a union, two <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> and a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>.</source>
-        <target>Prøv en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk> med en gang, og skriv så et lite program med en union, to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er og et bruddpunkt.</target>
+        <target>Prøv en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk> med en gang, og skriv så et lite program med en union, to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er og et stoppunkt.</target>
       </segment>
     </unit>
     <unit id="u-916944117aca" name="Walkthrough.FSharp.Interactive.Title" lx:written="a82fb2524c8c" its:tool="Claude Opus 5.6">
@@ -13882,10 +13882,10 @@ open Shapes
 F# kompilerer <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>ene i samme rekkefølge som i panelet "<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">Prosjekt</mrk>er", så <mrk id="m11" translate="no">Shapes.fs</mrk> må stå over <mrk id="m12" translate="no">Program.fs</mrk>. "Flytt opp" og "Flytt ned" i hurtigmenyen til en <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk> endrer rekkefølgen. Merk deretter trinnet som fullført.</target>
       </segment>
     </unit>
-    <unit id="u-08bdcacd2026" name="Walkthrough.FSharp.Breakpoint.Text" lx:written="704a0e4b3fc7" its:tool="Claude Opus 5.6">
+    <unit id="u-08bdcacd2026" name="Walkthrough.FSharp.Breakpoint.Text" lx:written="ad9179d28fbd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with | Circle radius to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. When the program stops, point at radius or look in the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med | Circle radius for å sette et bruddpunkt, og trykk på F5. Når programmet stopper, peker du på radius eller ser i panelet "Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" ("Vis &gt; Feilsøking &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er"). F10 går til neste <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>, F5 fortsetter.</target>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med | Circle radius for å sette et stoppunkt, og trykk på F5. Når programmet stopper, peker du på radius eller ser i panelet "Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" ("Vis &gt; Feilsøking &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er"). F10 går til neste <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>, F5 fortsetter.</target>
       </segment>
     </unit>
     <unit id="u-a0ca4d56dc2a" name="Walkthrough.FSharp.More.Text" lx:written="b04e42fd0d0a" its:tool="Claude Opus 5.6">
@@ -13970,10 +13970,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Trykk på F5. Den første byggingen laster ned TypeScript-kompilatoren med npm, så den tar lengre tid. Programmet skriver ut apple.</target>
       </segment>
     </unit>
-    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="c44139e48004" its:tool="Claude Opus 5.6">
+    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="1665c77e0af5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows list. F5 continues.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med return for å sette et bruddpunkt, og trykk på F5. Programmet stopper der, og panelet "Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" ("Vis &gt; Feilsøking &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er") viser list. F5 fortsetter.</target>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med return for å sette et stoppunkt, og trykk på F5. Programmet stopper der, og panelet "Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" ("Vis &gt; Feilsøking &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er") viser list. F5 fortsetter.</target>
       </segment>
     </unit>
   </file>
@@ -14208,10 +14208,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Stoppunkter</target>
       </segment>
     </unit>
-    <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="18b5c2a1e72f" its:person="SharpDevelop translators">
+    <unit id="u-a8fb22fba2f7" name="MainWindow.Windows.Debug.CallStack" lx:written="4aa09467cf5a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Callstack</source>
-        <target>Kall-stabel</target>
+        <target>Kallstakk</target>
       </segment>
     </unit>
     <unit id="u-fa12855eade6" name="MainWindow.Windows.Debug.CallStack.CannotSwitchWhileRunning" lx:written="f144dd70a96d" its:person="SharpDevelop translators">
@@ -14370,10 +14370,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Vis fullstendig <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">feil</mrk>...</target>
       </segment>
     </unit>
-    <unit id="u-bfac37ffdb3e" name="MainWindow.Windows.Debug.LocalVariables.ShowInHexadecimal" lx:written="9e863b22df34" its:person="SharpDevelop translators">
+    <unit id="u-bfac37ffdb3e" name="MainWindow.Windows.Debug.LocalVariables.ShowInHexadecimal" lx:written="b25979137efc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> in hexadecimal</source>
-        <target>Vis <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>er i hexadesimal</target>
+        <target>Vis <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>er heksadesimalt</target>
       </segment>
     </unit>
     <unit id="u-870cb9161a35" name="MainWindow.Windows.Debug.LocalVariables.TypeColumn" lx:written="baaddf70fb5d" its:tool="Claude Opus 5.5">
@@ -14832,10 +14832,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Registre</target>
       </segment>
     </unit>
-    <unit id="u-8c41c69229c9" name="MainWindow.Windows.Debug.Disassembly" lx:written="e9243d919bea" its:tool="Claude Opus 5.5">
+    <unit id="u-8c41c69229c9" name="MainWindow.Windows.Debug.Disassembly" lx:written="df16d9885469" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Disassembly</source>
-        <target>Demontering</target>
+        <target>Disassemblering</target>
       </segment>
     </unit>
     <unit id="u-3c6de96be60b" name="MainWindow.Windows.Debug.Snapshots" lx:written="444289302087" its:tool="Claude Opus 5.5">
@@ -16410,10 +16410,10 @@ static int Square(int n)
         <target>Stopp bare når det teller</target>
       </segment>
     </unit>
-    <unit id="u-cca74bd62733" name="Walkthrough.Debugging.Condition.Text" lx:written="095fdd6dc06c" its:tool="Claude Opus 5.6">
+    <unit id="u-cca74bd62733" name="Walkthrough.Debugging.Condition.Text" lx:written="f16aa3890676" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with total += Square(i) to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then right-click it. Choose Conditional, enter i == 50 and press F5. The program stops in the 50th round only.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med total += Square(i) for å sette et bruddpunkt, og høyreklikk deretter på det. Velg "Betinget", skriv inn i == 50 og trykk på F5. Programmet stopper bare i runde 50.</target>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med total += Square(i) for å sette et stoppunkt, og høyreklikk deretter på det. Velg "Betinget", skriv inn i == 50 og trykk på F5. Programmet stopper bare i runde 50.</target>
       </segment>
     </unit>
     <unit id="u-db6f0078c133" name="Walkthrough.Debugging.Inspect.Title" lx:written="94596de3694d" its:tool="Claude Opus 5.6">
@@ -16422,10 +16422,10 @@ static int Square(int n)
         <target>Undersøk og endre <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>er</target>
       </segment>
     </unit>
-    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="891b6110f22b" its:tool="Claude Opus 5.6">
+    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="0b88c0c21f14" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Put the caret on total and press Shift+F9. QuickWatch shows its <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> and also evaluates <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk> such as total / i. In the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) you can give i another <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>; the program goes on with it.</source>
-        <target>Sett markøren på total og trykk på Skift+F9. "Hurtigovervåking" viser <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>en og beregner også <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">uttrykk</mrk> som total / i. I panelet "Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" (Vis &gt; Feilsøk &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er) kan du gi i en annen <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>; programmet fortsetter med den.</target>
+        <target>Sett markøren på total og trykk på Skift+F9. "Hurtigovervåking" viser <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>en og beregner også <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">uttrykk</mrk> som total / i. I panelet "Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" (Vis &gt; Feilsøking &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er) kan du gi i en annen <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>; programmet fortsetter med den.</target>
       </segment>
     </unit>
     <unit id="u-513b7509ecab" name="Walkthrough.Debugging.Step.Title" lx:written="de581ed74c9b" its:tool="Claude Opus 5.6">
@@ -16446,14 +16446,14 @@ static int Square(int n)
         <target>Skriv til resultatet i stedet for å stoppe</target>
       </segment>
     </unit>
-    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="b15a85cb5a84" its:tool="Claude Opus 5.6">
+    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="618f422a882a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, clear the condition, choose Log and enter this text:
 
 <mrk id="m2" translate="no">{i}: {total}</mrk>
 
 Press F5. The program does not stop, and the Output pad shows the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> of each round.</source>
-        <target>Høyreklikk på bruddpunktet, fjern betingelsen, velg "Logg" og skriv inn denne teksten:
+        <target>Høyreklikk på stoppunktet, fjern betingelsen, velg "Logg" og skriv inn denne teksten:
 
 <mrk id="m2" translate="no">{i}: {total}</mrk>
 
@@ -16894,10 +16894,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Gå inn i biblioteket</target>
       </segment>
     </unit>
-    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="d1bda10ff080" its:tool="Claude Opus 5.6">
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="7acf2e43409d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out. The first step into a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med Join for å sette et bruddpunkt, og trykk på F5. Når programmet stopper, går F11 inn i biblioteket, og Shift+F11 går ut igjen. Det første steget inn i et bibliotek kan ta et minutt eller mer.</target>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med Join for å sette et stoppunkt, og trykk på F5. Når programmet stopper, går F11 inn i biblioteket, og Shift+F11 går ut igjen. Det første steget inn i et bibliotek kan ta et minutt eller mer.</target>
       </segment>
     </unit>
     <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="0121a1ac656d" its:tool="Claude Opus 5.6">
@@ -19366,10 +19366,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Tillegget vil bli fjernet etter en omstart av OpenDevelop</target>
       </segment>
     </unit>
-    <unit id="u-5fb922a24caf" name="AddInManager.AddInUpdated" lx:written="e31f980f0e99" its:tool="Claude Opus 5.6">
+    <unit id="u-5fb922a24caf" name="AddInManager.AddInUpdated" lx:written="ed47f9954833" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>AddIn will be updated after restarting OpenDevelop</source>
-        <target>Tilleget vil bli oppdatert etter en omstart av OpenDevelop</target>
+        <target>Tillegget vil bli oppdatert etter en omstart av OpenDevelop</target>
       </segment>
     </unit>
     <unit id="u-9ca93d0e1521" name="AddInManager.AddInWillBeDisabled" lx:written="91749941b41a" its:tool="Claude Opus 5.6">
@@ -19408,10 +19408,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Installer fra arkiv...</target>
       </segment>
     </unit>
-    <unit id="u-a4f33a8519c7" name="AddInManager2.AddInsView.NoTrustedRepositories" lx:written="86e7d0dd1402" its:tool="Claude Opus 5.5">
+    <unit id="u-a4f33a8519c7" name="AddInManager2.AddInsView.NoTrustedRepositories" lx:written="4a78942747e5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No GitHub repositories are trusted yet. Add one under <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; AddIns &gt; Trusted repositories.</source>
-        <target>Ingen GitHub-repositorier er klarert ennå. Legg til ett under <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Alternativ</mrk>er &gt; AddIns &gt; Klarerte repositorier.</target>
+        <target>Ingen GitHub-repositorier er klarert ennå. Legg til ett under <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Alternativ</mrk>er &gt; Tillegg &gt; Klarerte repositorier.</target>
       </segment>
     </unit>
     <unit id="u-173ab589df17" name="AddInManager2.AddInsView.Refresh" lx:written="6fcbb0dd01ed" its:tool="Claude Opus 5.5">
@@ -20704,10 +20704,10 @@ Det du sender, går til tjenesten bak dette <mrk id="m5" type="term" ref="../Ope
         <target>La den fullføre koden din</target>
       </segment>
     </unit>
-    <unit id="u-fb0bcafab599" name="Walkthrough.Chat.Completion.Text" lx:written="c3e5f635af51" its:tool="Claude Opus 5.6">
+    <unit id="u-fb0bcafab599" name="Walkthrough.Chat.Completion.Text" lx:written="da05a22c33be" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>In an editor, press Alt+\ to ask for a suggestion and Tab to accept it. The agent and the model for this are in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; AI Completion.</source>
-        <target>Trykk på Alt+\ i et redigeringsvindu for å be om et forslag, og på Tab for å godta det. Agenten og modellen for dette finner du i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Alternativ</mrk>er &gt; Tekstredigering &gt; AI-fullføring.</target>
+        <target>Trykk på Alt+\ i et redigeringsvindu for å be om et forslag, og på Tab for å godta det. Agenten og modellen for dette finner du i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Alternativ</mrk>er &gt; Tekstredigeringsprogram &gt; AI-fullføring.</target>
       </segment>
     </unit>
   </file>
@@ -20978,16 +20978,16 @@ iOS: installer Xcode fra App Store og åpne det én gang.</target>
         <target>Trykk på F5. OpenDevelop bygger appen, installerer den på <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">enhet</mrk>en og starter den. Første gang tar det noen minutter; panelet "Resultat" viser hvor langt det har kommet.</target>
       </segment>
     </unit>
-    <unit id="u-7a264639ba91" name="Walkthrough.Mobile.Breakpoint.Title" lx:written="547bfe8b3a89" its:tool="Claude Opus 5.6">
+    <unit id="u-7a264639ba91" name="Walkthrough.Mobile.Breakpoint.Title" lx:written="0d8f636e50f0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop at a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk></source>
-        <target>Stopp ved et bruddpunkt</target>
+        <target>Stopp ved et stoppunkt</target>
       </segment>
     </unit>
-    <unit id="u-8cfc2f7b5ab9" name="Walkthrough.Mobile.Breakpoint.Text" lx:written="ab89326f52ab" its:tool="Claude Opus 5.6">
+    <unit id="u-8cfc2f7b5ab9" name="Walkthrough.Mobile.Breakpoint.Text" lx:written="2f2760ec2a41" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in <mrk id="m2" translate="no">MainActivity.cs</mrk>, in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> OnCreate, or for iOS in <mrk id="m4" translate="no">AppDelegate.cs</mrk>, in the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> FinishedLaunching. Press F5 again. The <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> works as with a program on this computer.</source>
-        <target>Sett et bruddpunkt i <mrk id="m2" translate="no">MainActivity.cs</mrk>, i <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metode</mrk>n OnCreate, eller for iOS i <mrk id="m4" translate="no">AppDelegate.cs</mrk>, i <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">metode</mrk>n FinishedLaunching. Trykk på F5 igjen. <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-debugger">Feilsøker</mrk>en virker som med et program på denne datamaskinen.</target>
+        <target>Sett et stoppunkt i <mrk id="m2" translate="no">MainActivity.cs</mrk>, i <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metode</mrk>n OnCreate, eller for iOS i <mrk id="m4" translate="no">AppDelegate.cs</mrk>, i <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">metode</mrk>n FinishedLaunching. Trykk på F5 igjen. <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-debugger">Feilsøker</mrk>en virker som med et program på denne datamaskinen.</target>
       </segment>
     </unit>
     <unit id="u-6cadbfc7e8a1" name="Walkthrough.Mobile.Change.Title" lx:written="c219eacca4d9" its:tool="Claude Opus 5.6">

@@ -151,16 +151,16 @@
         <target>Todas as <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funç</mrk>ões para <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-290b9936d4f2" name="AddIns.Profiler.DatabaseTooNewError" lx:written="4f43e3ece8da" its:tool="Claude Opus 5.6">
+    <unit id="u-290b9936d4f2" name="AddIns.Profiler.DatabaseTooNewError" lx:written="33e243f3f233" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The selected OpenDevelop profiling <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk> was created by a newer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of OpenDevelop and thus cannot be opened.</source>
-        <target>O perfil de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">sessão</mrk> OpenDevelop selecionado foi criado por uma <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">versão</mrk> mais recente de OpenDevelop e assim não pode ser aberto.</target>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">sessão</mrk> de criação de perfis do OpenDevelop selecionada foi criada por uma <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">versão</mrk> mais recente do OpenDevelop e, por isso, não pode ser aberta.</target>
       </segment>
     </unit>
-    <unit id="u-ea4ec5e5c5f1" name="AddIns.Profiler.FileExtensionDescription" lx:written="b9b8992bc28d" its:tool="Claude Opus 5.6">
+    <unit id="u-ea4ec5e5c5f1" name="AddIns.Profiler.FileExtensionDescription" lx:written="59081808c1a6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>OpenDevelop Profiling <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Session</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Sessão</mrk> de Profiling OpenDevelop</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Sessão</mrk> de criação de perfis do OpenDevelop</target>
       </segment>
     </unit>
     <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="f43b5c67d17e" its:tool="Claude Opus 5.6">
@@ -177,10 +177,10 @@
         <target>Nenhum <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> iniciável foi encontrado. Abortar...</target>
       </segment>
     </unit>
-    <unit id="u-52295b9d2903" name="AddIns.Profiler.Messages.NoStartableProjectWantToProfileStartupProject" lx:written="512ba0ef6f14" its:person="SharpDevelop translators">
+    <unit id="u-52295b9d2903" name="AddIns.Profiler.Messages.NoStartableProjectWantToProfileStartupProject" lx:written="ecafae591eb0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> cannot be started. Do you want to <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>'s StartUp <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> instead?</source>
-        <target>Este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> não pode ser iniciado. Deseja obter <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">perfil</mrk> da <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solução</mrk> do <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> StartUp em seu lugar?</target>
+        <target>Este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> não pode ser iniciado. Deseja, em vez disso, criar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-profile">perfi</mrk>s do <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> de arranque da <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solução</mrk>?</target>
       </segment>
     </unit>
     <unit id="u-8318c4f0e592" name="AddIns.Profiler.Messages.PreparingForAnalysis" lx:written="1e8757499953" its:person="SharpDevelop translators">
@@ -189,10 +189,10 @@
         <target>A preparar a análise ...</target>
       </segment>
     </unit>
-    <unit id="u-3655f61e092f" name="AddIns.Profiler.Messages.RegisterFailed" lx:written="2d311c243420" its:person="SharpDevelop translators">
+    <unit id="u-3655f61e092f" name="AddIns.Profiler.Messages.RegisterFailed" lx:written="f85695b7d313" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Could not register the profiler into COM Registry. Cannot start profiling!</source>
-        <target>Não foi registado o perfilador no COM Registry. Não é possível começar a obter perfil!</target>
+        <target>Não foi possível registar o profiler no Registo COM. Não é possível iniciar a criação de perfis!</target>
       </segment>
     </unit>
     <unit id="u-c9b903e1eeeb" name="AddIns.Profiler.Messages.UnregisterFailed" lx:written="5e6310cc36e1" its:tool="Claude Opus 5.5">
@@ -3995,10 +3995,10 @@ Pode querer atualizá-la para poder utilizar novas funcionalidades da linguagem 
         <target>Executar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> sem <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk></target>
       </segment>
     </unit>
-    <unit id="u-6b954ef46ce4" name="ProjectComponent.ContextMenu.SetAsStartupProject" lx:written="90fb9040c410" its:person="SharpDevelop translators">
+    <unit id="u-6b954ef46ce4" name="ProjectComponent.ContextMenu.SetAsStartupProject" lx:written="cdb0deafc443" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set as St&amp;artUp <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
-        <target>Indique como <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk> de &amp;Arranque</target>
+        <target>Definir como <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> de &amp;arranque</target>
       </segment>
     </unit>
     <unit id="u-52faf703659d" name="ResourceEditor.BitmapView.UpdateBitmap" lx:written="843a430410ec" its:person="SharpDevelop translators">
@@ -5251,40 +5251,40 @@ Tente utilizar o SharpDevelop 3.2 para a conversão; ou crie um novo <mrk id="m4
         <target>Inicia a aplicação com o Hot Reload ativado.</target>
       </segment>
     </unit>
-    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="4105811890ae" its:tool="Claude Opus 5.6">
+    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="250d46504e94" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step into</source>
-        <target>Entrar</target>
+        <target>Entrar na função</target>
       </segment>
     </unit>
-    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="4105811890ae" its:tool="Claude Opus 5.6">
+    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="250d46504e94" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step into</source>
-        <target>Entrar</target>
+        <target>Entrar na função</target>
       </segment>
     </unit>
-    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="2d023dea2a9d" its:tool="Claude Opus 5.6">
+    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="65c3ad9e856d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step out</source>
-        <target>Sair</target>
+        <target>Sair da função</target>
       </segment>
     </unit>
-    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="2d023dea2a9d" its:tool="Claude Opus 5.6">
+    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="65c3ad9e856d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step out</source>
-        <target>Sair</target>
+        <target>Sair da função</target>
       </segment>
     </unit>
-    <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="94c93c0a94f6" its:person="SharpDevelop translators">
+    <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="845ac0620714" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Step over</source>
-        <target>&amp;Saltar isto</target>
+        <target>Pa&amp;ssar por cima</target>
       </segment>
     </unit>
-    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="4e3b7d4be3c4" its:person="SharpDevelop translators">
+    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="204a7c01cb91" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step over</source>
-        <target>Saltar isto</target>
+        <target>Passar por cima</target>
       </segment>
     </unit>
     <unit id="u-2e31d6a16c8f" name="XML.MainMenu.DebugMenu.Stop" lx:written="44b612607c83" its:person="SharpDevelop translators">
@@ -11709,10 +11709,10 @@ Depois marque este passo como concluído.</target>
         <target>Prima F8. Se algo estiver errado, aparece no painel "Lista de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">erro</mrk>s"; faça duplo clique numa entrada para ir para o local. Se o .NET SDK faltar ou não for o certo, escolha outro em "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Opções</mrk> &gt; .NET SDK". Depois marque este passo como concluído.</target>
       </segment>
     </unit>
-    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="ec92e493eeca" its:tool="Claude Opus 5.6">
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="9c3aa13765b0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
-        <target>Se a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solução</mrk> tiver vários programas, clique com o botão direito no que quer iniciar, no painel "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk>s", e escolha "Indique como <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk> de Arranque". Depois prima F5.</target>
+        <target>Se a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solução</mrk> tiver vários programas, clique com o botão direito no que quer iniciar, no painel "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk>s", e escolha "Definir como <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> de arranque". Depois prima F5.</target>
       </segment>
     </unit>
     <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="343b17763a4f" its:tool="Claude Opus 5.6">
@@ -11873,10 +11873,10 @@ End Module
 Depois marque este passo como concluído.</target>
       </segment>
     </unit>
-    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="a163238c308d" its:tool="Claude Opus 5.6">
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="282fa3d2183d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
-        <target>Prima F5. O OpenDevelop compila primeiro Greetings, porque o programa faz referência a esse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>, e depois inicia o programa. Para iniciar outro <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>, clique nele com o botão direito e escolha "Indique como Projeto de Arranque".</target>
+        <target>Prima F5. O OpenDevelop compila primeiro Greetings, porque o programa faz referência a esse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>, e depois inicia o programa. Para iniciar outro <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>, clique nele com o botão direito e escolha "Definir como projeto de arranque".</target>
       </segment>
     </unit>
     <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="fb5250ff2bda" its:tool="Claude Opus 5.6">
@@ -14225,16 +14225,16 @@ Depois marque este passo como concluído.</target>
         <target>Não pode comutar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funç</mrk>ões enquanto o <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> está a correr.</target>
       </segment>
     </unit>
-    <unit id="u-54ae0d788608" name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" lx:written="2b237e5a6b81" its:tool="Claude Opus 5.6">
+    <unit id="u-54ae0d788608" name="MainWindow.Windows.Debug.CallStack.DecompiledSymbolsOff" lx:written="535dcb1a4afd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>There is no source for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame. To see decompiled code here, switch on "Decompile code without <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk> while debugging" in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk> of the decompiler.</source>
-        <target>Não existe código-fonte para esta moldura da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pilha</mrk>. Para ver aqui código descompilado, ative "Descompilar código sem <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">símbolo</mrk>s durante a depuração" nas <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">opções</mrk> do descompilador.</target>
+        <target>Não existe código-fonte para este frame da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pilha</mrk>. Para ver aqui código descompilado, ative "Descompilar código sem <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">símbolo</mrk>s durante a depuração" nas <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">opções</mrk> do descompilador.</target>
       </segment>
     </unit>
-    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="a58a0c9e0995" its:tool="Claude Opus 5.6">
+    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="998411bbac0f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The code of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame cannot be shown: its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">module</mrk> could not be decompiled. The reason is in the Output pad, under "<mrk id="m3" translate="no">${Category}</mrk>".</source>
-        <target>Não é possível mostrar o código desta moldura da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pilha</mrk>: não foi possível descompilar o <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">módulo</mrk>. O motivo está no painel Saída, em "<mrk id="m3" translate="no">${Category}</mrk>".</target>
+        <target>Não é possível mostrar o código deste frame da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pilha</mrk>: não foi possível descompilar o <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">módulo</mrk>. O motivo está no painel Saída, em "<mrk id="m3" translate="no">${Category}</mrk>".</target>
       </segment>
     </unit>
     <unit id="u-a27de27cf3ed" name="MainWindow.Windows.Debug.CallStack.ExternalMethods" lx:written="cd4a5ce7c148" its:person="SharpDevelop translators">
@@ -14873,10 +14873,10 @@ Depois marque este passo como concluído.</target>
         <target>Escolha o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk> que as janelas do <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> mostram</target>
       </segment>
     </unit>
-    <unit id="u-3b400df420f2" name="MainWindow.Windows.Debug.CallStack.Choose" lx:written="3311ac9a3340" its:tool="Claude Opus 5.5">
+    <unit id="u-3b400df420f2" name="MainWindow.Windows.Debug.CallStack.Choose" lx:written="d26ed8699dc6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> windows show</source>
-        <target>Escolha o quadro de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pilha</mrk> que as janelas do <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> mostram</target>
+        <target>Escolha o frame da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pilha</mrk> que as janelas do <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> mostram</target>
       </segment>
     </unit>
     <unit id="u-89b1edfdec6f" name="MainWindow.Windows.Debug.Search.ToolTip" lx:written="a288c36d161c" its:tool="Claude Opus 5.5">
@@ -14927,16 +14927,16 @@ Depois marque este passo como concluído.</target>
         <target>Colar</target>
       </segment>
     </unit>
-    <unit id="u-45ee2e1c23d6" name="MainWindow.Windows.Debug.StackTraceExplorer.Input" lx:written="da70c72bb5e3" its:tool="Claude Opus 5.5">
+    <unit id="u-45ee2e1c23d6" name="MainWindow.Windows.Debug.StackTraceExplorer.Input" lx:written="49168182e982" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Paste a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> trace here; double-click a frame below to go to its code</source>
-        <target>Cole aqui um rastreio de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pilha</mrk>; faça duplo clique num quadro abaixo para ir para o código</target>
+        <target>Cole aqui um rastreio de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pilha</mrk>; faça duplo clique num frame abaixo para ir para o código</target>
       </segment>
     </unit>
-    <unit id="u-0fe9e151b16d" name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" lx:written="d48a6e4c529e" its:tool="Claude Opus 5.5">
+    <unit id="u-0fe9e151b16d" name="MainWindow.Windows.Debug.StackTraceExplorer.NotFound" lx:written="cfb25219981b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The code of this frame was not found in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
-        <target>O código deste quadro não foi encontrado na <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solução</mrk></target>
+        <target>O código deste frame não foi encontrado na <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solução</mrk></target>
       </segment>
     </unit>
     <unit id="u-7cf1c46700ff" name="MainWindow.Windows.Debug.Tasks" lx:written="4b2b8ace4d37" its:tool="Claude Opus 5.5">

@@ -980,10 +980,10 @@ Hozzáadja az új fáljt a <mrk id="m6" translate="no">${CurrentProjectName}</mr
         <target>Sortöréssel</target>
       </segment>
     </unit>
-    <unit id="u-abe959ad470a" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" lx:written="eed44e52ec88" its:person="SharpDevelop translators">
+    <unit id="u-abe959ad470a" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" lx:written="4d92b461379c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build and Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
-        <target>Szerkesztési és Futtatási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>ok</target>
+        <target>Összeállítási és futtatási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>ok</target>
       </segment>
     </unit>
     <unit id="u-ad2eb71f4b16" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.InvalidProjectPathSpecified" lx:written="d599d1bafce6" its:person="SharpDevelop translators">
@@ -1028,10 +1028,10 @@ Hozzáadja az új fáljt a <mrk id="m6" translate="no">${CurrentProjectName}</mr
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Beállítás</mrk>ok</target>
       </segment>
     </unit>
-    <unit id="u-f08458adc202" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ShowErrorListPadCheckBox" lx:written="95ae9aa7163c" its:person="SharpDevelop translators">
+    <unit id="u-f08458adc202" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ShowErrorListPadCheckBox" lx:written="e44d71dd245f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Show <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> list pad if build finishes with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk></source>
-        <target>Mutassa a hibalistát ha a szerkesztés hibával ér véget</target>
+        <target>Mutassa a hibalistát, ha az összeállítás hibával ér véget</target>
       </segment>
     </unit>
     <unit id="u-3a6a6a565e85" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.StopSolutionBuildAfterFirstFailureCheckBox" lx:written="61c741da7d05" its:tool="Claude Opus 5.5">
@@ -1652,10 +1652,10 @@ Hozzáadja az új fáljt a <mrk id="m6" translate="no">${CurrentProjectName}</mr
         <target>&amp;XML dokumentáció:</target>
       </segment>
     </unit>
-    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="4fda0d7413d0" its:person="SharpDevelop translators">
+    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="90a80782cfbc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
-        <target>Szerkesztési <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Esemény</mrk>ek</target>
+        <target>Összeállítási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">esemény</mrk>ek</target>
       </segment>
     </unit>
     <unit id="u-40d9f8eee0cc" name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" lx:written="bfa4b8064075" its:tool="Claude Opus 5.5">
@@ -1736,22 +1736,22 @@ Hozzáadja az új fáljt a <mrk id="m6" translate="no">${CurrentProjectName}</mr
         <target>Az <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">érték</mrk>ek a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> forráskódjában vannak (a GenerateAssemblyInfo nem true). Ez a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">lap</mrk> semmit sem módosít.</target>
       </segment>
     </unit>
-    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="55aa3a51183d" its:person="SharpDevelop translators">
+    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="9d1cb1291293" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;ost-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target>&amp;Utószerkesztési <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">esemény</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">parancssor</mrk>a:</target>
+        <target>Összeállítás &amp;utáni <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">esemény</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">parancssor</mrk>a:</target>
       </segment>
     </unit>
-    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="d34a2b50ea63" its:person="SharpDevelop translators">
+    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="f1f3bfe3f86b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;re-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target>&amp;Előszerkesztési <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">esemény</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">parancssor</mrk>a:</target>
+        <target>Összeállítás &amp;előtti <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">esemény</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">parancssor</mrk>a:</target>
       </segment>
     </unit>
-    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="b1462c8aead6" its:person="SharpDevelop translators">
+    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="0d458301f092" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Run the post-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>:</source>
-        <target>&amp;Futtassa az utószerkesztési <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">esemény</mrk>t:</target>
+        <target>Az összeállítás utáni <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">esemény</mrk> &amp;futtatása:</target>
       </segment>
     </unit>
     <unit id="u-edc798039f02" name="Dialog.ProjectOptions.BuildOptions" lx:written="2c0414a1eabf" its:person="SharpDevelop translators">
@@ -1952,16 +1952,16 @@ Hozzáadja az új fáljt a <mrk id="m6" translate="no">${CurrentProjectName}</mr
         <target>Mindig</target>
       </segment>
     </unit>
-    <unit id="u-914b77dafb35" name="Dialog.ProjectOptions.RunPostBuildEvent.OnOutputUpdated" lx:written="9450f3cc9452" its:person="SharpDevelop translators">
+    <unit id="u-914b77dafb35" name="Dialog.ProjectOptions.RunPostBuildEvent.OnOutputUpdated" lx:written="be4a1e025790" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>When the build updates the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> output</source>
-        <target>Amikor a szerkesztés módosítja a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> kimenetét</target>
+        <target>Amikor az összeállítás módosítja a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> kimenetét</target>
       </segment>
     </unit>
-    <unit id="u-d569419268c6" name="Dialog.ProjectOptions.RunPostBuildEvent.OnSuccessfulBuild" lx:written="9ac3d869fc5b" its:person="SharpDevelop translators">
+    <unit id="u-d569419268c6" name="Dialog.ProjectOptions.RunPostBuildEvent.OnSuccessfulBuild" lx:written="1a70a6ee035c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>On successful build</source>
-        <target>Sikeres szerkesztéskor</target>
+        <target>Sikeres összeállításkor</target>
       </segment>
     </unit>
     <unit id="u-c9bb393150e8" name="Dialog.ProjectOptions.SelectFolderTitle" lx:written="02465c9df9b0" its:person="SharpDevelop translators">
@@ -2438,16 +2438,16 @@ Ugyancsak választhatja hogy a <mrk id="m13" type="term" ref="../OpenDevelop.tbx
         <target>Erőforrás-szerkesztő</target>
       </segment>
     </unit>
-    <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="0f2f2953f32e" its:person="SharpDevelop translators">
+    <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="f5ff3d469a33" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Code Covered</source>
-        <target>Felhasznált Kód</target>
+        <target>Lefedett kód</target>
       </segment>
     </unit>
-    <unit id="u-15c2978ab640" name="ICSharpCode.CodeCoverage.CodeNotCovered" lx:written="76d40a0a1aa1" its:person="SharpDevelop translators">
+    <unit id="u-15c2978ab640" name="ICSharpCode.CodeCoverage.CodeNotCovered" lx:written="2975cb828bac" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Code Not Covered</source>
-        <target>Nem Használt Kód</target>
+        <target>Nem lefedett kód</target>
       </segment>
     </unit>
     <unit id="u-cb49f18905a4" name="ICSharpCode.CodeCoverage.CodePartCovered" lx:written="be83e1c1a6e2" its:tool="Claude Opus 5.5">
@@ -2486,16 +2486,16 @@ Ugyancsak választhatja hogy a <mrk id="m13" type="term" ref="../OpenDevelop.tbx
         <target>Záró <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Sor</mrk></target>
       </segment>
     </unit>
-    <unit id="u-07856fcfd650" name="ICSharpCode.CodeCoverage.NoCodeCoverageResultsGenerated" lx:written="ef09e7d73d9f" its:person="SharpDevelop translators">
+    <unit id="u-07856fcfd650" name="ICSharpCode.CodeCoverage.NoCodeCoverageResultsGenerated" lx:written="19108a835d7d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No code coverage results <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> generated:</source>
-        <target>Nincs kód felhasználás eredmény-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> generálva:</target>
+        <target>Nem jött létre kódlefedettségi eredmény<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-e16a1acfa7d2" name="ICSharpCode.CodeCoverage.OptionsPanel.CodeCoverageColoursGroupBoxText" lx:written="df67ab13d7a9" its:person="SharpDevelop translators">
+    <unit id="u-e16a1acfa7d2" name="ICSharpCode.CodeCoverage.OptionsPanel.CodeCoverageColoursGroupBoxText" lx:written="38367f9eb783" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Code Coverage Colors</source>
-        <target>Kód Felhasználás Színei</target>
+        <target>Kódlefedettség színei</target>
       </segment>
     </unit>
     <unit id="u-6ed9674acef0" name="ICSharpCode.CodeCoverage.OptionsPanel.DisplayItemsLabel" lx:written="7f0861dc030f" its:person="SharpDevelop translators">
@@ -2546,10 +2546,10 @@ Ugyancsak választhatja hogy a <mrk id="m13" type="term" ref="../OpenDevelop.tbx
         <target>Látogatásszám megjelenítése</target>
       </segment>
     </unit>
-    <unit id="u-75be14e422ea" name="ICSharpCode.CodeCoverage.ToggleCodeCoverage" lx:written="00499d44ff69" its:person="SharpDevelop translators">
+    <unit id="u-75be14e422ea" name="ICSharpCode.CodeCoverage.ToggleCodeCoverage" lx:written="701288592804" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Toggle Code Coverage</source>
-        <target>Kód Felhasználás mutatása</target>
+        <target>Kódlefedettség mutatása</target>
       </segment>
     </unit>
     <unit id="u-1afb9b94560a" name="ICSharpCode.CodeCoverage.VisitCount" lx:written="346525de276c" its:person="SharpDevelop translators">
@@ -2859,16 +2859,16 @@ has been changed externally. Do you want to reload it?</source>
         <target>Feldolgozás</target>
       </segment>
     </unit>
-    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="1361bc8d953c" its:person="SharpDevelop translators">
+    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="68e38102a6ba" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build action</source>
-        <target>Szerkesztési akció</target>
+        <target>Összeállítási művelet</target>
       </segment>
     </unit>
-    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="f397e87b0b12" its:tool="Claude Opus 5.6">
+    <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="04c4eb4d082c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build action of that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> szerkesztési akciója</target>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> összeállítási művelete</target>
       </segment>
     </unit>
     <unit id="u-5c7e8884859e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" lx:written="8200c6367267" its:person="SharpDevelop translators">
@@ -3039,10 +3039,10 @@ has been changed externally. Do you want to reload it?</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Verzió</mrk></target>
       </segment>
     </unit>
-    <unit id="u-e17c5f941554" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Version.Description" lx:written="4ce60d79825e" its:person="SharpDevelop translators">
+    <unit id="u-e17c5f941554" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Version.Description" lx:written="d93ab8c7d55f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The major, minor, revision and build numbers of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk></source>
-        <target>A főbb, kisebb, átdolgozási és szerkesztési számai a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">hivatkozás</mrk>nak</target>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">hivatkozás</mrk> fő- és alverziószáma, revíziószáma és buildszáma</target>
       </segment>
     </unit>
     <unit id="u-9690620ee820" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.WebReferenceUrl" lx:written="0a2107e70eab" its:person="SharpDevelop translators">
@@ -3161,10 +3161,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
 Érdemes frissíteni, hogy az új <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">nyelv</mrk>i vagy keretrendszer-funkciókat használhassa.</target>
       </segment>
     </unit>
-    <unit id="u-1df063a23fd7" name="ICSharpCode.UnitTesting.CodeCoverage" lx:written="17c8d53941ce" its:person="SharpDevelop translators">
+    <unit id="u-1df063a23fd7" name="ICSharpCode.UnitTesting.CodeCoverage" lx:written="b1434f73d139" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Code Coverage</source>
-        <target>Kód Felhasználás</target>
+        <target>Kódlefedettség</target>
       </segment>
     </unit>
     <unit id="u-2084784a13bb" name="ICSharpCode.UnitTesting.RunAllWithCoverage" lx:written="aa1ff068e803" its:tool="Claude Opus 5.5">
@@ -3173,10 +3173,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Az összes teszt futtatása kódlefedettséggel</target>
       </segment>
     </unit>
-    <unit id="u-5ee527e10fea" name="ICSharpCode.UnitTesting.RunWithCoverage" lx:written="8b720f2c32fa" its:person="SharpDevelop translators">
+    <unit id="u-5ee527e10fea" name="ICSharpCode.UnitTesting.RunWithCoverage" lx:written="88903bd5960d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run with code coverage</source>
-        <target>Futtatás kód felhasználás ellenőrzéssel</target>
+        <target>Futtatás kódlefedettséggel</target>
       </segment>
     </unit>
     <unit id="u-d866725c5e58" name="ILSpyAddIn.OpenILSpyCommand" lx:written="76bc9e180368" its:tool="Claude Opus 5.5">
@@ -3299,10 +3299,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Az összeállítás megszakítva.</target>
       </segment>
     </unit>
-    <unit id="u-b768dbbfae0f" name="MainWindow.CompilerMessages.BuildFailed" lx:written="aa47e01dbdad" its:person="SharpDevelop translators">
+    <unit id="u-b768dbbfae0f" name="MainWindow.CompilerMessages.BuildFailed" lx:written="d88efcb14f2c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build failed.</source>
-        <target>Szerkesztés sikertelen.</target>
+        <target>Az összeállítás sikertelen.</target>
       </segment>
     </unit>
     <unit id="u-528063518928" name="MainWindow.CompilerMessages.ErrorCount" lx:written="8809a6929922" its:tool="Claude Opus 5.5">
@@ -3389,10 +3389,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" translate="no">${Count}</mrk> üzenet</target>
       </segment>
     </unit>
-    <unit id="u-cc438bfbec59" name="MainWindow.CompilerMessages.BuildFinished" lx:written="f24f26a387b6" its:person="SharpDevelop translators">
+    <unit id="u-cc438bfbec59" name="MainWindow.CompilerMessages.BuildFinished" lx:written="b74ec7781c00" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build finished successfully.</source>
-        <target>Szerkesztés sikeresen befejeződött.</target>
+        <target>Az összeállítás sikeresen befejeződött.</target>
       </segment>
     </unit>
     <unit id="u-d75770533268" name="MainWindow.CompilerMessages.ProjectsNotBuilt" lx:written="30278becb7aa" its:tool="Claude Opus 5.6">
@@ -3401,16 +3401,16 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Nem készült el, mert nem sikerült betölteni: <mrk id="m1" translate="no">${Names}</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-61ffb2e511c6" name="MainWindow.CompilerMessages.BuildStarted" lx:written="e0a8b80a0266" its:person="SharpDevelop translators">
+    <unit id="u-61ffb2e511c6" name="MainWindow.CompilerMessages.BuildStarted" lx:written="d26fbc82dac6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build started.</source>
-        <target>Szerkesztés elindult.</target>
+        <target>Az összeállítás elindult.</target>
       </segment>
     </unit>
-    <unit id="u-9ba3ba686fa5" name="MainWindow.CompilerMessages.BuildVerb" lx:written="62e56bf03b5b" its:person="SharpDevelop translators">
+    <unit id="u-9ba3ba686fa5" name="MainWindow.CompilerMessages.BuildVerb" lx:written="d74d8ee2708f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Building</source>
-        <target>Szerkesztés</target>
+        <target>Összeállítás</target>
       </segment>
     </unit>
     <unit id="u-8bfae1f4a371" name="MainWindow.CompilerMessages.MSBuildAlreadyRunning" lx:written="8b2183ff24a6" its:person="SharpDevelop translators">
@@ -3653,10 +3653,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Kimenet</target>
       </segment>
     </unit>
-    <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="62e56bf03b5b" its:person="SharpDevelop translators">
+    <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="d74d8ee2708f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build</source>
-        <target>Szerkesztés</target>
+        <target>Összeállítás</target>
       </segment>
     </unit>
     <unit id="u-e5ee47a40a8d" name="MainWindow.Windows.OutputWindow.DebugCategory" lx:written="fa31ac5edd61" its:person="SharpDevelop translators">
@@ -3905,10 +3905,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Hozzáadás</target>
       </segment>
     </unit>
-    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="f88c813ee721" its:person="SharpDevelop translators">
+    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="922a217a91f5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Build</source>
-        <target>&amp;Szerkeszt</target>
+        <target>Ö&amp;sszeállítás</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="351499a0117f" its:tool="Claude Opus 5.5">
@@ -3977,10 +3977,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Kimeneti <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mappa</mrk> megnyitása</target>
       </segment>
     </unit>
-    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="ecbea965ff4d" its:person="SharpDevelop translators">
+    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="5f6b4e0b5013" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;ebuild</source>
-        <target>Új&amp;raszerkeszt</target>
+        <target>Új&amp;bóli összeállítás</target>
       </segment>
     </unit>
     <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="8d01a3ee58e7" its:person="SharpDevelop translators">
@@ -5041,10 +5041,10 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új <mrk
         <target>E&amp;lemzés</target>
       </segment>
     </unit>
-    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="b95f7a6da8b0" its:person="SharpDevelop translators">
+    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="5d038988ffda" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>B&amp;uild</source>
-        <target>S&amp;zerkeszt</target>
+        <target>Öss&amp;zeállítás</target>
       </segment>
     </unit>
     <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="df1a9af78242" its:tool="Claude Opus 5.5">
@@ -5053,22 +5053,22 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új <mrk
         <target>Összeállítás megszakítása</target>
       </segment>
     </unit>
-    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="8353ae267593" its:person="SharpDevelop translators">
+    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="652b51309685" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>B&amp;uild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>&amp;Szerkesztés <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target><mrk id="m1" translate="no">${CurrentProjectName}</mrk> ö&amp;sszeállítása</target>
       </segment>
     </unit>
-    <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="557542058854" its:tool="Claude Opus 5.5">
+    <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="aea66560ee2a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>-Based App</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fájl</mrk>alapú alkalmazás összeszerkesztése</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fájl</mrk>alapú alkalmazás összeállítása</target>
       </segment>
     </unit>
-    <unit id="u-e0aa7a14042b" name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" lx:written="a5f0046c6da4" its:tool="Claude Opus 5.5">
+    <unit id="u-e0aa7a14042b" name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" lx:written="997e51f91a74" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>-Based App</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fájl</mrk>alapú alkalmazás újraszerkesztése</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fájl</mrk>alapú alkalmazás újbóli összeállítása</target>
       </segment>
     </unit>
     <unit id="u-657650446ece" name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" lx:written="f4003025cc75" its:tool="Claude Opus 5.5">
@@ -5107,10 +5107,10 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új <mrk
         <target>(Nincsenek indítási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>ok)</target>
       </segment>
     </unit>
-    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="0a4bc5575492" its:person="SharpDevelop translators">
+    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="b270b550c044" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Megoldás</mrk> &amp;Összeszerkesztése</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Megoldás</mrk> &amp;összeállítása</target>
       </segment>
     </unit>
     <unit id="u-3e7b6fe0bfb9" name="XML.MainMenu.BuildMenu.CleanProject" lx:written="ce97ac8e70d2" its:person="SharpDevelop translators">
@@ -5131,16 +5131,16 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új <mrk
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">Konfiguráció</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-platform">platform</mrk> szerkesztése</target>
       </segment>
     </unit>
-    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="e10785e9eec1" its:person="SharpDevelop translators">
+    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="9a2241d41a88" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;ebuild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>Új&amp;raszerkeszt <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target><mrk id="m1" translate="no">${CurrentProjectName}</mrk> új&amp;bóli összeállítása</target>
       </segment>
     </unit>
-    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="722ee068c56d" its:person="SharpDevelop translators">
+    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="919a467ae2a5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Megoldás</mrk> &amp;Újraszerkesztése</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Megoldás</mrk> &amp;újbóli összeállítása</target>
       </segment>
     </unit>
     <unit id="u-e54a42dfc68f" name="XML.MainMenu.BuildMenu.SetConfiguration" lx:written="c21410212a0a" its:person="SharpDevelop translators">
@@ -5287,10 +5287,10 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új <mrk
         <target>Átlép</target>
       </segment>
     </unit>
-    <unit id="u-2e31d6a16c8f" name="XML.MainMenu.DebugMenu.Stop" lx:written="266f98a6af89" its:person="SharpDevelop translators">
+    <unit id="u-2e31d6a16c8f" name="XML.MainMenu.DebugMenu.Stop" lx:written="08c1478c1d82" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Folyamat</mrk> leállítás</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Folyamat</mrk> leállítása</target>
       </segment>
     </unit>
     <unit id="u-8b58dfe602ed" name="XML.MainMenu.DebugMenu.Stop.Description" lx:written="4e912a17cd69" its:person="SharpDevelop translators">
@@ -5653,10 +5653,10 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új <mrk
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk></target>
       </segment>
     </unit>
-    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="fa8365039801" its:person="SharpDevelop translators">
+    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="4785651ed5ae" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Builds the current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>Jelenlegi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et összeszerkeszti.</target>
+        <target>Összeállítja a jelenlegi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et.</target>
       </segment>
     </unit>
     <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="0fd36bd77c68" its:tool="Claude Opus 5.5">
@@ -5665,11 +5665,11 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új <mrk
         <target>Az aktuális <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk> összes <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>jét összeállítja.</target>
       </segment>
     </unit>
-    <unit id="u-5d71737104c5" name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" lx:written="8c058bc41871" its:person="SharpDevelop translators">
+    <unit id="u-5d71737104c5" name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" lx:written="9b5bbbe9baec" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>You have to stop the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> to build the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.
 Do you want to stop debugging?</source>
-        <target>Le kell állítania a nyomkövetőt a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> összeépítéséhez.
+        <target>Le kell állítania a nyomkövetőt a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> összeállításához.
 Leállítja a nyomkövetést?</target>
       </segment>
     </unit>
@@ -5791,10 +5791,10 @@ Hiba az indításkor:
         <target>Kilépési kód:</target>
       </segment>
     </unit>
-    <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="f670da1086fb" its:person="SharpDevelop translators">
+    <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="1ccc8d4fa6b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert Color…</source>
-        <target>Szín beszúrás...</target>
+        <target>Szín beszúrása...</target>
       </segment>
     </unit>
     <unit id="u-687136f4d70d" name="XML.MainMenu.ToolMenu.InsGUID" lx:written="2603e11e38fa" its:person="SharpDevelop translators">
@@ -10891,16 +10891,16 @@ Csak akkor bízzon meg a <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-fol
         <target>Forrás</target>
       </segment>
     </unit>
-    <unit id="u-a318597bddb4" name="MainWindow.Windows.ErrorList.Source.BuildAndLiveAnalysis" lx:written="8e524fad3354" its:tool="Claude Sonnet 5.5">
+    <unit id="u-a318597bddb4" name="MainWindow.Windows.ErrorList.Source.BuildAndLiveAnalysis" lx:written="86391c5deefb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build + Live Analysis</source>
-        <target>Fordítás + élő elemzés</target>
+        <target>Összeállítás + élő elemzés</target>
       </segment>
     </unit>
-    <unit id="u-9cdc031092f1" name="MainWindow.Windows.ErrorList.Source.BuildOnly" lx:written="80b4b9c4527f" its:tool="Claude Sonnet 5.5">
+    <unit id="u-9cdc031092f1" name="MainWindow.Windows.ErrorList.Source.BuildOnly" lx:written="f8ebab57b92f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build Only</source>
-        <target>Csak fordítás</target>
+        <target>Csak összeállítás</target>
       </segment>
     </unit>
     <unit id="u-8b89b82936ec" name="MainWindow.Windows.ErrorList.Source.LiveAnalysisOnly" lx:written="5be1bbbeddb9" its:tool="Claude Sonnet 5.5">
@@ -12571,10 +12571,10 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Nézze meg a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">parancs</mrk>ot</target>
       </segment>
     </unit>
-    <unit id="u-729b6b51d810" name="Walkthrough.Extension.Look.Text" lx:written="261e418b9397" its:tool="Claude Opus 5.6">
+    <unit id="u-729b6b51d810" name="Walkthrough.Extension.Look.Text" lx:written="2fde29d79986" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">HelloCommand.cs</mrk> from the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad. [Contribution] tells the build that the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> adds something to the IDE. CommandConfiguration has the name of the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> and its menu. ExecuteCommandAsync runs when the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> chooses it.</source>
-        <target>Nyissa meg a <mrk id="m1" translate="no">HelloCommand.cs</mrk> fájlt a „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek” panelről. A [Contribution] jelzi a fordításnak, hogy az <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-class">osztály</mrk> hozzáad valamit az IDE-hez. A CommandConfiguration tartalmazza a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">parancs</mrk> nevét és menüjét. Az ExecuteCommandAsync akkor fut, amikor a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-user">felhasználó</mrk> kiválasztja.</target>
+        <target>Nyissa meg a <mrk id="m1" translate="no">HelloCommand.cs</mrk> fájlt a „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek” panelről. A [Contribution] jelzi az összeállításnak, hogy az <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-class">osztály</mrk> hozzáad valamit az IDE-hez. A CommandConfiguration tartalmazza a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">parancs</mrk> nevét és menüjét. Az ExecuteCommandAsync akkor fut, amikor a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-user">felhasználó</mrk> kiválasztja.</target>
       </segment>
     </unit>
     <unit id="u-df56186dd0d6" name="Walkthrough.Extension.Change.Title" lx:written="14dd33d7b2bb" its:tool="Claude Opus 5.6">
@@ -12661,16 +12661,16 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Processzor</target>
       </segment>
     </unit>
-    <unit id="u-52f257deb2e0" name="Publishing.Step.Build" lx:written="14c786c2bf86" its:tool="Claude Opus 5.6">
+    <unit id="u-52f257deb2e0" name="Publishing.Step.Build" lx:written="a1b9f9602f42" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Building the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> for release</source>
-        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> buildelése kiadáshoz</target>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> összeállítása kiadáshoz</target>
       </segment>
     </unit>
-    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="ba2805d13f8a" its:tool="Claude Opus 5.6">
+    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="ac0474ffb74d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was not built. The Output pad shows why.</source>
-        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> buildelése nem sikerült. Az ok a Kimenet panelen olvasható.</target>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> összeállítása nem sikerült. Az ok a Kimenet panelen olvasható.</target>
       </segment>
     </unit>
     <unit id="u-69f823557e6d" name="Publishing.Error.NoName" lx:written="54aa63e9a287" its:tool="Claude Opus 5.6">
@@ -13403,10 +13403,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Válassza ki a közzététel kimeneti <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>áját</target>
       </segment>
     </unit>
-    <unit id="u-c81ef60c2b7b" name="AspNetCore.Publish.ExitCode" lx:written="6f4f1f0b67fe" its:tool="Claude Opus 5.6">
+    <unit id="u-c81ef60c2b7b" name="AspNetCore.Publish.ExitCode" lx:written="5c6e2996d9b9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>dotnet publish exited with code <mrk id="m1" translate="no">{0}</mrk>. See Build output for details.</source>
-        <target>A dotnet publish <mrk id="m1" translate="no">{0}</mrk> kóddal lépett ki. A részletek a build kimenetében láthatók.</target>
+        <target>A dotnet publish <mrk id="m1" translate="no">{0}</mrk> kóddal lépett ki. A részletek az összeállítás kimenetében láthatók.</target>
       </segment>
     </unit>
     <unit id="u-dee866fa91a1" name="AspNetCore.Publish.Failed" lx:written="e38437e671c4" its:tool="Claude Opus 5.6">
@@ -14471,10 +14471,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Futtatás kényszerítése a kurzorig</target>
       </segment>
     </unit>
-    <unit id="u-8fe0f1684f9b" name="MainWindow.Windows.Debug.ReattachToProcess" lx:written="b4e59b77c6fc" its:tool="Claude Opus 5.5">
+    <unit id="u-8fe0f1684f9b" name="MainWindow.Windows.Debug.ReattachToProcess" lx:written="8e76d1d04e16" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Reattach to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk></source>
-        <target>Újracsatolás a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">folyamat</mrk>hoz</target>
+        <target>Újracsatlakozás a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">folyamat</mrk>hoz</target>
       </segment>
     </unit>
     <unit id="u-cf9cf53ab7af" name="MainWindow.Windows.Debug.Reattach.NotRunning" lx:written="09eac8c9bd57" its:tool="Claude Opus 5.5">
@@ -14801,10 +14801,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Csatlakozás</target>
       </segment>
     </unit>
-    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="0a277171f3ed" its:person="SharpDevelop translators">
+    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="0df9260ebe29" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set current statement</source>
-        <target>Jelenlegi kifejezés beállítása</target>
+        <target>Jelenlegi utasítás beállítása</target>
       </segment>
     </unit>
     <unit id="u-887f256d7b28" name="MainWindow.Windows.Debug.ShowNextStatement" lx:written="c764d249c659" its:tool="Claude Opus 5.5">
@@ -16359,10 +16359,10 @@ Ezután jelölje késznek ezt a lépést.</target>
 <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-9737c470be6c" name="Debugger.MacSigning.Error.NoBundle" lx:written="61dfee31c163" its:tool="Claude Opus 5.6">
+    <unit id="u-9737c470be6c" name="Debugger.MacSigning.Error.NoBundle" lx:written="d909407b39ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build made no application for macOS.</source>
-        <target>A build nem hozott létre macOS-alkalmazást.</target>
+        <target>Az összeállítás nem hozott létre macOS-alkalmazást.</target>
       </segment>
     </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="35ce444b88ca" its:tool="Claude Opus 5.6">
@@ -16439,10 +16439,10 @@ static int Square(int n)
         <target>Lépjen oda, ahova szeretne</target>
       </segment>
     </unit>
-    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="63c8fa96cfa9" its:tool="Claude Opus 5.6">
+    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="c9d03f95c5c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>F11 goes into Square, Shift+F11 comes back out, F10 goes over a call. Right-click a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and choose Run to cursor to go there at once, or Set current statement to continue from there without running the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between.</source>
-        <target>Az F11 belép a Square metódusba, a Shift+F11 kilép belőle, az F10 átlép egy hívást. Kattintson a jobb gombbal egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ra, és válassza a „Futtatás a kurzorig” parancsot, hogy egyből odajusson, vagy a „Jelenlegi kifejezés beállítása” parancsot, hogy onnan folytassa a köztes <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ok futtatása nélkül.</target>
+        <target>Az F11 belép a Square metódusba, a Shift+F11 kilép belőle, az F10 átlép egy hívást. Kattintson a jobb gombbal egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ra, és válassza a „Futtatás a kurzorig” parancsot, hogy egyből odajusson, vagy a „Jelenlegi utasítás beállítása” parancsot, hogy onnan folytassa a köztes <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ok futtatása nélkül.</target>
       </segment>
     </unit>
     <unit id="u-6a4ce004d9c0" name="Walkthrough.Debugging.Log.Title" lx:written="c01c7d3a78b9" its:tool="Claude Opus 5.6">
@@ -17087,10 +17087,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>A keresett szöveg nem található!</target>
       </segment>
     </unit>
-    <unit id="u-82a12a4b5daf" name="Dialog.Options.CodeTemplate.AddGroupLabel" lx:written="dc16847bfb5a" its:person="SharpDevelop translators">
+    <unit id="u-82a12a4b5daf" name="Dialog.Options.CodeTemplate.AddGroupLabel" lx:written="94242afa8e24" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A&amp;dd new Group</source>
-        <target>&amp;Csoport létrehozás</target>
+        <target>&amp;Csoport létrehozása</target>
       </segment>
     </unit>
     <unit id="u-fc56f8759180" name="Dialog.Options.CodeTemplate.Description" lx:written="fd358e89a7c6" its:person="SharpDevelop translators">
@@ -18423,16 +18423,16 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Az űrlap a <mrk id="m1" translate="no">.NET</mrk> alapértelmezett betűtípusához lett méretezve, ahogyan a program is teszi: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. Az új számok ezzel a módosítással kerültek a kódba.</target>
       </segment>
     </unit>
-    <unit id="u-a83eeab67d93" name="FormsDesigner.MissingPackage" lx:written="14b3247e8a64" its:tool="Claude Opus 5.6">
+    <unit id="u-a83eeab67d93" name="FormsDesigner.MissingPackage" lx:written="5fe7c0aa6eb4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This component is in the NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> <mrk id="m2" translate="no">{0}</mrk>. Install the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, build the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and then add the component again.</source>
-        <target>Ez az összetevő a(z) <mrk id="m2" translate="no">{0}</mrk> NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk>ban található. Telepítse a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk>ot ebbe a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>be, fordítsa le a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et, majd adja hozzá újra az összetevőt.</target>
+        <target>Ez az összetevő a(z) <mrk id="m2" translate="no">{0}</mrk> NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk>ban található. Telepítse a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk>ot ebbe a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>be, állítsa össze a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et, majd adja hozzá újra az összetevőt.</target>
       </segment>
     </unit>
-    <unit id="u-e1e39eef93f3" name="FormsDesigner.MissingComponents" lx:written="399b92f1c61e" its:tool="Claude Opus 5.6">
+    <unit id="u-e1e39eef93f3" name="FormsDesigner.MissingComponents" lx:written="c6df7a34ebbd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Not loaded, because the type was not found: <mrk id="m1" translate="no">{1}</mrk>. The code stays as it is. Add the missing <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> or <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk>, or build the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and open the form again.</source>
-        <target>Nem töltődött be, mert a típus nem található: <mrk id="m1" translate="no">{1}</mrk>. A kód változatlan marad. Adja hozzá a hiányzó <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk>ot vagy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-reference">hivatkozás</mrk>t, vagy fordítsa le a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et, majd nyissa meg újra az űrlapot.</target>
+        <target>Nem töltődött be, mert a típus nem található: <mrk id="m1" translate="no">{1}</mrk>. A kód változatlan marad. Adja hozzá a hiányzó <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk>ot vagy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-reference">hivatkozás</mrk>t, vagy állítsa össze a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et, majd nyissa meg újra az űrlapot.</target>
       </segment>
     </unit>
     <unit id="u-26511f8b06f6" name="FormsDesigner.FailedComponents" lx:written="f3157a278271" its:tool="Claude Opus 5.6">
@@ -18797,10 +18797,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>az ejtés elutasítva.</target>
       </segment>
     </unit>
-    <unit id="u-396354d2faa0" name="WpfDesign.Status.NeedsWindowsForms" lx:written="f0d071186b31" its:tool="Claude Opus 5.6">
+    <unit id="u-396354d2faa0" name="WpfDesign.Status.NeedsWindowsForms" lx:written="76341524eb0a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> does not use Windows Forms. To use WindowsFormsHost, set UseWindowsForms to true in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> and build the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> nem használja a Windows Formst. A WindowsFormsHost használatához állítsa a UseWindowsForms értékét true-ra a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ban, és fordítsa le a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et.</target>
+        <target>a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> nem használja a Windows Formst. A WindowsFormsHost használatához állítsa a UseWindowsForms értékét true-ra a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ban, és állítsa össze a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et.</target>
       </segment>
     </unit>
     <unit id="u-af8bf24ed9fa" name="WpfDesign.Toolbox.CommonControls" lx:written="02afb817507a" its:tool="Claude Opus 5.6">
@@ -18967,10 +18967,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>XSLT &amp;Hozzárendelése...</target>
       </segment>
     </unit>
-    <unit id="u-534f1ddfa548" name="ICSharpCode.XmlEditor.AssignXSLT.Title" lx:written="8785164d5f0d" its:person="SharpDevelop translators">
+    <unit id="u-534f1ddfa548" name="ICSharpCode.XmlEditor.AssignXSLT.Title" lx:written="97388bd4b0ea" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Assign XSLT Stylesheet</source>
-        <target>XSLT Stíluslap Hozzárendelés</target>
+        <target>XSLT Stíluslap hozzárendelése</target>
       </segment>
     </unit>
     <unit id="u-af628e79d316" name="ICSharpCode.XmlEditor.CreateSchemaMenuLabel" lx:written="e977796608fc" its:person="SharpDevelop translators">
@@ -20879,10 +20879,10 @@ Amit elküld, az <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">eszkö
         <target>Az első mobilalkalmazása</target>
       </segment>
     </unit>
-    <unit id="u-fd17c85bcaec" name="Walkthrough.Mobile.Description" lx:written="5b5f162601db" its:tool="Claude Opus 5.6">
+    <unit id="u-fd17c85bcaec" name="Walkthrough.Mobile.Description" lx:written="7d569ac9b003" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set up the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tools</mrk> for Android or iOS, then build, run and debug an app.</source>
-        <target>Állítsa be az Android vagy iOS <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">eszköz</mrk>eit, majd fordítson, futtasson és hibakeressen egy alkalmazást.</target>
+        <target>Állítsa be az Android vagy iOS <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">eszköz</mrk>eit, majd állítson össze, futtasson és hibakeressen egy alkalmazást.</target>
       </segment>
     </unit>
     <unit id="u-44733271bc56" name="Walkthrough.Mobile.Workload.Title" lx:written="c211570e89d5" its:tool="Claude Opus 5.6">
@@ -20977,10 +20977,10 @@ iOS: telepítse az Xcode-ot az App Store-ból, és nyissa meg egyszer.</target>
         <target>Futtassa az alkalmazást</target>
       </segment>
     </unit>
-    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="476cce082a79" its:tool="Claude Opus 5.6">
+    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="90a2cfb738b6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Press F5. OpenDevelop builds the app, installs it on the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> and starts it. The first time takes a few minutes; the Output pad shows how far it is.</source>
-        <target>Nyomja le az F5 billentyűt. Az OpenDevelop lefordítja az alkalmazást, telepíti az <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">eszköz</mrk>re, és elindítja. Az első alkalom néhány percig tart; a „Kimenet” panel mutatja, hol tart.</target>
+        <target>Nyomja le az F5 billentyűt. Az OpenDevelop összeállítja az alkalmazást, telepíti az <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">eszköz</mrk>re, és elindítja. Az első alkalom néhány percig tart; a „Kimenet” panel mutatja, hol tart.</target>
       </segment>
     </unit>
     <unit id="u-7a264639ba91" name="Walkthrough.Mobile.Breakpoint.Title" lx:written="ea3f5cb68a4f" its:tool="Claude Opus 5.6">
@@ -21981,10 +21981,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">parancs</mrk> saját szkriptekhez:</target>
       </segment>
     </unit>
-    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="90380fd1f7e6" its:tool="Claude Opus 5.6">
+    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="fba2231e0092" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build did not make the expected result. The Output pad shows more.</source>
-        <target>A build nem hozta létre a várt eredményt. További részletek a Kimenet panelen olvashatók.</target>
+        <target>Az összeállítás nem hozta létre a várt eredményt. További részletek a Kimenet panelen olvashatók.</target>
       </segment>
     </unit>
     <unit id="u-206006202a27" name="Publishing.Error.NoFormat" lx:written="f1037f8fb2c9" its:tool="Claude Opus 5.6">
@@ -26103,10 +26103,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Bejelentkezve</target>
       </segment>
     </unit>
-    <unit id="u-708060af02a3" name="GitHub.Compare.Projects" lx:written="241bbdc1c30f" its:tool="Claude Opus 5.6">
+    <unit id="u-708060af02a3" name="GitHub.Compare.Projects" lx:written="c47b469609fb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Create, edit, build and debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek létrehozása, szerkesztése, fordítása és hibakeresése</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek létrehozása, szerkesztése, összeállítása és hibakeresése</target>
       </segment>
     </unit>
     <unit id="u-34298b937e6b" name="GitHub.Compare.Public" lx:written="f23838bf4875" its:tool="Claude Opus 5.6">

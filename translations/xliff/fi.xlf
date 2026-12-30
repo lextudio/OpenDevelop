@@ -163,11 +163,11 @@
         <target>OpenDevelop-profilointi<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">istunto</mrk></target>
       </segment>
     </unit>
-    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="54dac35cba38" its:tool="Claude Opus 5.5">
+    <unit id="u-83e1dd4933bd" name="AddIns.Profiler.Messages.FileNotFound" lx:written="47ee980098ea" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> cannot be started because the executable <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> was not found, please ensure that the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and all its depencies are built correctly!
 </source>
-        <target>Tätä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>a ei voi käynnistää, koska suoritettavaa <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>a ei löytynyt. Varmista, että <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> ja kaikki sen riippuvuudet on rakennettu oikein!
+        <target>Tätä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>a ei voi käynnistää, koska suoritettavaa <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>a ei löytynyt. Varmista, että <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> ja kaikki sen riippuvuudet on koostettu oikein!
 </target>
       </segment>
     </unit>
@@ -968,10 +968,10 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Muotoile</target>
       </segment>
     </unit>
-    <unit id="u-cac639fe18f6" name="Dialog.Options.IDEOptions.OutputPanel.Title" lx:written="05312899d6ef" its:person="SharpDevelop translators">
+    <unit id="u-cac639fe18f6" name="Dialog.Options.IDEOptions.OutputPanel.Title" lx:written="501bfacd69b1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Output Window</source>
-        <target>Ulostulo Ikkuna</target>
+        <target>Tulosteikkuna</target>
       </segment>
     </unit>
     <unit id="u-b774a144591a" name="Dialog.Options.IDEOptions.OutputPanel.WordWrap" lx:written="c3152e0eb68c" its:person="SharpDevelop translators">
@@ -980,10 +980,10 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Rivitä teksti</target>
       </segment>
     </unit>
-    <unit id="u-abe959ad470a" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" lx:written="29880c2d5e00" its:tool="Claude Opus 5.6">
+    <unit id="u-abe959ad470a" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" lx:written="aa55a97506cb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build and Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
-        <target>Rakentamisen ja ajon <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">asetu</mrk>kset</target>
+        <target>Koostamisen ja ajon <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">asetu</mrk>kset</target>
       </segment>
     </unit>
     <unit id="u-ad2eb71f4b16" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.InvalidProjectPathSpecified" lx:written="b3d098971817" its:person="SharpDevelop translators">
@@ -992,22 +992,22 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Väärä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">polku</mrk></target>
       </segment>
     </unit>
-    <unit id="u-6a5a989393de" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.LoadPrevProjectCheckBox" lx:written="28141558337b" its:person="SharpDevelop translators">
+    <unit id="u-6a5a989393de" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.LoadPrevProjectCheckBox" lx:written="09ee844b076d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Load previous <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> on startup</source>
-        <target>Lataa Edellinen Projekti</target>
+        <target>Lataa edellinen ratkaisu käynnistettäessä</target>
       </segment>
     </unit>
-    <unit id="u-723158d81180" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.PanelName" lx:written="744f21cc8e28" its:person="SharpDevelop translators">
+    <unit id="u-723158d81180" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.PanelName" lx:written="de68462c5d81" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> and <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solutions</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk> ja Ratkaisut</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>t ja ratkaisut</target>
       </segment>
     </unit>
-    <unit id="u-506225c8f675" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ParallelBuild" lx:written="828aef5383d3" its:tool="Claude Opus 5.6">
+    <unit id="u-506225c8f675" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ParallelBuild" lx:written="1173d9349c5b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Number of <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> to build in parallel:</source>
-        <target>Rinnakkain rakennettavien <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>en määrä:</target>
+        <target>Rinnakkain koostettavien <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>en määrä:</target>
       </segment>
     </unit>
     <unit id="u-6ed5634f6132" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ProjectLocationLabel" lx:written="d7e320e54ffc" its:tool="Claude Opus 5.6">
@@ -1022,10 +1022,10 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Valitse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>en oletussijainti</target>
       </segment>
     </unit>
-    <unit id="u-2483cb1e5a05" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SettingsGroupBox" lx:written="0679240ba2a1" its:person="SharpDevelop translators">
+    <unit id="u-2483cb1e5a05" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.SettingsGroupBox" lx:written="8af481aba70a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk></source>
-        <target>Tallenna Projektit</target>
+        <target>Asetukset</target>
       </segment>
     </unit>
     <unit id="u-f08458adc202" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.ShowErrorListPadCheckBox" lx:written="bc6fba93e209" its:person="SharpDevelop translators">
@@ -1034,10 +1034,10 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Näytä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Virhe</mrk>lista</target>
       </segment>
     </unit>
-    <unit id="u-3a6a6a565e85" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.StopSolutionBuildAfterFirstFailureCheckBox" lx:written="92fc222b5a8b" its:tool="Claude Opus 5.5">
+    <unit id="u-3a6a6a565e85" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.StopSolutionBuildAfterFirstFailureCheckBox" lx:written="11bfa6959bce" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> build after first failure</source>
-        <target>Pysäytä ratkaisun rakennus ensimmäiseen epäonnistumiseen</target>
+        <target>Pysäytä ratkaisun koonti ensimmäiseen epäonnistumiseen</target>
       </segment>
     </unit>
     <unit id="u-24cc5d2b054d" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning" lx:written="ff5b293b3bfb" its:tool="Claude Opus 5.5">
@@ -1046,28 +1046,28 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Suoritettaessa:</target>
       </segment>
     </unit>
-    <unit id="u-547bfaf96668" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.BuildModifiedAndDependent" lx:written="5b8d1734643c" its:tool="Claude Opus 5.5">
+    <unit id="u-547bfaf96668" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.BuildModifiedAndDependent" lx:written="8385b3d9b381" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build modified <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> and <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> depending on them</source>
-        <target>Rakenna muokatut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t ja niistä riippuvat <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t</target>
+        <target>Koosta muokatut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t ja niistä riippuvat <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t</target>
       </segment>
     </unit>
-    <unit id="u-93f61abd9f72" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.BuildOnlyModified" lx:written="bb19be5f938f" its:tool="Claude Opus 5.5">
+    <unit id="u-93f61abd9f72" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.BuildOnlyModified" lx:written="ca4544b90ea6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build modified <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> only</source>
-        <target>Rakenna vain muokatut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t</target>
+        <target>Koosta vain muokatut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t</target>
       </segment>
     </unit>
-    <unit id="u-f18688713321" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.DoNotBuild" lx:written="8bf63ba22844" its:person="SharpDevelop translators">
+    <unit id="u-f18688713321" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.DoNotBuild" lx:written="d25b3c77edbf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Do not build</source>
-        <target>Ajettaessa; Älä Rakenna</target>
+        <target>Älä koosta</target>
       </segment>
     </unit>
-    <unit id="u-4832c4f4c452" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.RegularBuild" lx:written="495ac5ee1477" its:tool="Claude Opus 5.6">
+    <unit id="u-4832c4f4c452" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.RegularBuild" lx:written="44b129be3373" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
-        <target>Rakenna kaikki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t</target>
+        <target>Koosta kaikki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t</target>
       </segment>
     </unit>
     <unit id="u-cb6cf22adca3" name="Dialog.Options.IDEOptions.SelectCulture.CurrentUILanguageLabel" lx:written="e8f5955e57c5" its:tool="Claude Opus 5.5">
@@ -1436,16 +1436,16 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Manifest <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk>t</target>
       </segment>
     </unit>
-    <unit id="u-28c0cb40f521" name="Dialog.ProjectOptions.ApplicationSettings.OutputName" lx:written="9437f870a674" its:person="SharpDevelop translators">
+    <unit id="u-28c0cb40f521" name="Dialog.ProjectOptions.ApplicationSettings.OutputName" lx:written="8e3e64d9ef12" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Output name:</source>
-        <target>Ulostulo Nimi:</target>
+        <target>Tulosteen nimi:</target>
       </segment>
     </unit>
-    <unit id="u-e79b3f3c0275" name="Dialog.ProjectOptions.ApplicationSettings.OutputType" lx:written="fd5472d0f5be" its:person="SharpDevelop translators">
+    <unit id="u-e79b3f3c0275" name="Dialog.ProjectOptions.ApplicationSettings.OutputType" lx:written="d8f7f0bbb5af" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Output type:</source>
-        <target>&amp;Ulostulo Tyyppi:</target>
+        <target>T&amp;ulosteen tyyppi:</target>
       </segment>
     </unit>
     <unit id="u-aaaaa106ab4a" name="Dialog.ProjectOptions.ApplicationSettings.ProjectFile" lx:written="14d14b107f6d" its:person="SharpDevelop translators">
@@ -1496,10 +1496,10 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Luo Auto</target>
       </segment>
     </unit>
-    <unit id="u-b90b92f66ad9" name="Dialog.ProjectOptions.Build.BaseIntermediateOutputPath" lx:written="f37b4a59b263" its:person="SharpDevelop translators">
+    <unit id="u-b90b92f66ad9" name="Dialog.ProjectOptions.Build.BaseIntermediateOutputPath" lx:written="574b0ce4f7b6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Base Intermediate Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk>:</source>
-        <target>Luo Ulostulo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Polku</mrk>:</target>
+        <target>Välitulosteen perus<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">polku</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-79d2857b3b07" name="Dialog.ProjectOptions.Build.DebugInfo" lx:written="5aa0d3fa0233" its:person="SharpDevelop translators">
@@ -1550,16 +1550,16 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Käytössä</target>
       </segment>
     </unit>
-    <unit id="u-56cc4f4dafef" name="Dialog.ProjectOptions.Build.Output" lx:written="8151af73faf1" its:person="SharpDevelop translators">
+    <unit id="u-56cc4f4dafef" name="Dialog.ProjectOptions.Build.Output" lx:written="c7570daf253d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Output</source>
-        <target>Ulostulo</target>
+        <target>Tuloste</target>
       </segment>
     </unit>
-    <unit id="u-6c2ac180e35e" name="Dialog.ProjectOptions.Build.OutputPath" lx:written="41bc20e77a96" its:person="SharpDevelop translators">
+    <unit id="u-6c2ac180e35e" name="Dialog.ProjectOptions.Build.OutputPath" lx:written="d3e3efc889cf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk>:</source>
-        <target>&amp;Ulostulo<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">polku</mrk>:</target>
+        <target>T&amp;uloste<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">polku</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-9f18b4c25ead" name="Dialog.ProjectOptions.Build.RegisterForCOM" lx:written="1b04c5a9fce0" its:person="SharpDevelop translators">
@@ -1652,10 +1652,10 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>&amp;XML Dokumentointi:</target>
       </segment>
     </unit>
-    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="8067b95c7db6" its:person="SharpDevelop translators">
+    <unit id="u-77cb83443516" name="Dialog.ProjectOptions.BuildEvents" lx:written="ad7313434bf1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Events</mrk></source>
-        <target>Rakenna <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Tapahtuma</mrk>t</target>
+        <target>Koonti<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">tapahtuma</mrk>t</target>
       </segment>
     </unit>
     <unit id="u-40d9f8eee0cc" name="Dialog.ProjectOptions.AssemblyInfo.AssemblyVersion" lx:written="274aa38173db" its:tool="Claude Opus 5.5">
@@ -1736,22 +1736,22 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Arvo</mrk>t ovat <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n lähdekoodissa (GenerateAssemblyInfo ei ole true). Tämä <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk> ei muuta mitään.</target>
       </segment>
     </unit>
-    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="b044a1114974" its:tool="Claude Opus 5.5">
+    <unit id="u-ec909acc5893" name="Dialog.ProjectOptions.BuildEvents.PostBuild" lx:written="8eebcdf8dbe5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;ost-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target>&amp;Rakennuksen jälkeisen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">tapahtuma</mrk>n <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">komentorivi</mrk>:</target>
+        <target>Koonnin jälkeisen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">tapahtuma</mrk>n <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">komento&amp;rivi</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="8bcfeb7820ad" its:tool="Claude Opus 5.5">
+    <unit id="u-1e8601c670e4" name="Dialog.ProjectOptions.BuildEvents.PreBuild" lx:written="e8c887826a10" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>P&amp;re-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">command line</mrk>:</source>
-        <target>R&amp;akennusta edeltävän <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">tapahtuma</mrk>n <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">komentorivi</mrk>:</target>
+        <target>Koonti&amp;a edeltävän <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">tapahtuma</mrk>n <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-command-line">komentorivi</mrk>:</target>
       </segment>
     </unit>
-    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="f598fac4fed9" its:tool="Claude Opus 5.5">
+    <unit id="u-bf5e3e277f90" name="Dialog.ProjectOptions.BuildEvents.RunPostBuild" lx:written="a0a5ab482db7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Run the post-build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>:</source>
-        <target>&amp;Suorita rakennuksen jälkeinen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">tapahtuma</mrk>:</target>
+        <target>&amp;Suorita koonnin jälkeinen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">tapahtuma</mrk>:</target>
       </segment>
     </unit>
     <unit id="u-edc798039f02" name="Dialog.ProjectOptions.BuildOptions" lx:written="e2d3761df39d" its:person="SharpDevelop translators">
@@ -1952,16 +1952,16 @@ Llisää <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>
         <target>Aina</target>
       </segment>
     </unit>
-    <unit id="u-914b77dafb35" name="Dialog.ProjectOptions.RunPostBuildEvent.OnOutputUpdated" lx:written="0ca336766dcb" its:tool="Claude Opus 5.5">
+    <unit id="u-914b77dafb35" name="Dialog.ProjectOptions.RunPostBuildEvent.OnOutputUpdated" lx:written="60dbedec7a3a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>When the build updates the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> output</source>
-        <target>Kun rakennus päivittää <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n tuloksen</target>
+        <target>Kun koonti päivittää <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n tuloksen</target>
       </segment>
     </unit>
-    <unit id="u-d569419268c6" name="Dialog.ProjectOptions.RunPostBuildEvent.OnSuccessfulBuild" lx:written="4777d088909a" its:person="SharpDevelop translators">
+    <unit id="u-d569419268c6" name="Dialog.ProjectOptions.RunPostBuildEvent.OnSuccessfulBuild" lx:written="555c67b86c35" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>On successful build</source>
-        <target>Kun onnistunut luomaan</target>
+        <target>Kun koonti onnistuu</target>
       </segment>
     </unit>
     <unit id="u-c9bb393150e8" name="Dialog.ProjectOptions.SelectFolderTitle" lx:written="ce783236686d" its:person="SharpDevelop translators">
@@ -2745,10 +2745,10 @@ sinulla on kirjoitusoikeus kansioon ja <mrk id="m7" type="term" ref="../OpenDeve
         <target>Normi asettelu</target>
       </segment>
     </unit>
-    <unit id="u-247c3af36f47" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine" lx:written="d2e221b7095b" its:person="SharpDevelop translators">
+    <unit id="u-247c3af36f47" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.InvalidProjectOrCombine" lx:written="7fd127d33d15" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> '<mrk id="m2" translate="no">${FileName}</mrk>'. It is no valid <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> or <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
-        <target>Ei voi avata tiedotoa '<mrk id="m2" translate="no">${FileName}</mrk>'. Viallinen <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk> tai yhdistelmä-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk>a '<mrk id="m2" translate="no">${FileName}</mrk>' ei voi avata. Se ei ole kelvollinen ratkaisu- tai <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk><mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-35dc7902a281" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject" lx:written="c7bd042c4441" its:tool="Claude Opus 5.6">
@@ -2857,10 +2857,10 @@ has been changed externally. Do you want to reload it?</source>
         <target>Jäsennetään</target>
       </segment>
     </unit>
-    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="4915a8c01b45" its:person="SharpDevelop translators">
+    <unit id="u-8f6a4abe5e13" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction" lx:written="3014ed597258" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build action</source>
-        <target>Luo komento</target>
+        <target>Koontitoiminto</target>
       </segment>
     </unit>
     <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="41b2c972a5be" its:tool="Claude Opus 5.6">
@@ -2869,10 +2869,10 @@ has been changed externally. Do you want to reload it?</source>
         <target>Tämän <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>n koontitoiminto</target>
       </segment>
     </unit>
-    <unit id="u-5c7e8884859e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" lx:written="543afca0a71d" its:person="SharpDevelop translators">
+    <unit id="u-5c7e8884859e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" lx:written="3f7b0d5ad9d4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Copy to output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk></source>
-        <target>Kopioi tuotos kansioon</target>
+        <target>Kopioi tulostekansioon</target>
       </segment>
     </unit>
     <unit id="u-61babe0a5f61" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory.Description" lx:written="559f2c40bb89" its:person="SharpDevelop translators">
@@ -2881,10 +2881,10 @@ has been changed externally. Do you want to reload it?</source>
         <target>Määrittää voiko <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>n kopioida kohdekansioon</target>
       </segment>
     </unit>
-    <unit id="u-6c510af18b96" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool" lx:written="549d9c7dd02c" its:person="SharpDevelop translators">
+    <unit id="u-6c510af18b96" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool" lx:written="6c320e1675c7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tool</mrk></source>
-        <target>Mukauta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>ja</target>
+        <target>Mukautettu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk></target>
       </segment>
     </unit>
     <unit id="u-cd16c71ceaa3" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomTool.Description" lx:written="df6bb26d8d0b" its:person="SharpDevelop translators">
@@ -2893,10 +2893,10 @@ has been changed externally. Do you want to reload it?</source>
         <target>Määritä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>, joka muuntaa <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>n</target>
       </segment>
     </unit>
-    <unit id="u-9c87ecf00b6a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" lx:written="f094cd7d8f72" its:person="SharpDevelop translators">
+    <unit id="u-9c87ecf00b6a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace" lx:written="4ec6d972123e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tool</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">Namespace</mrk></source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">Nimiavaruus</mrk> räätälöidyille <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>ille</target>
+        <target>Mukautetun <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>n <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">nimiavaruus</mrk></target>
       </segment>
     </unit>
     <unit id="u-257333e6909e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CustomToolNamespace.Description" lx:written="40b6c03df2a7" its:tool="Claude Opus 5.5">
@@ -3001,10 +3001,10 @@ has been changed externally. Do you want to reload it?</source>
         <target>Viittaa <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">kokoonpano</mrk>on</target>
       </segment>
     </unit>
-    <unit id="u-be6fc7056eac" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" lx:written="fc3263183530" its:tool="Claude Opus 5.5">
+    <unit id="u-be6fc7056eac" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.ReferenceOutputAssembly.Description" lx:written="55954ceb7248" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>If set to false, this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> specifies only a build-order dependency and does not cause the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> to be referenced.</source>
-        <target>Jos arvo on false, viittaus määrittää vain rakennusjärjestysriippuvuuden eikä aiheuta <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">kokoonpano</mrk>n viittausta.</target>
+        <target>Jos arvo on false, viittaus määrittää vain koontijärjestysriippuvuuden eikä aiheuta <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-assembly">kokoonpano</mrk>n viittausta.</target>
       </segment>
     </unit>
     <unit id="u-d86db12cdf65" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.SpecificVersion" lx:written="eaa6a9ef2d23" its:person="SharpDevelop translators">
@@ -3291,16 +3291,16 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
         <target>Ei voi ladata ulkoisten <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>jen asetus<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>a</target>
       </segment>
     </unit>
-    <unit id="u-fbde8e1855e4" name="MainWindow.CompilerMessages.BuildCancelled" lx:written="9b037348c6ad" its:tool="Claude Opus 5.5">
+    <unit id="u-fbde8e1855e4" name="MainWindow.CompilerMessages.BuildCancelled" lx:written="0508729c960d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build was cancelled.</source>
-        <target>Rakennus peruutettiin.</target>
+        <target>Koonti peruutettiin.</target>
       </segment>
     </unit>
-    <unit id="u-b768dbbfae0f" name="MainWindow.CompilerMessages.BuildFailed" lx:written="4fea887903ec" its:tool="Claude Opus 5.5">
+    <unit id="u-b768dbbfae0f" name="MainWindow.CompilerMessages.BuildFailed" lx:written="1904ff44e5dc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build failed.</source>
-        <target>Rakennus epäonnistui.</target>
+        <target>Koonti epäonnistui.</target>
       </segment>
     </unit>
     <unit id="u-528063518928" name="MainWindow.CompilerMessages.ErrorCount" lx:written="cb6174413858" its:tool="Claude Opus 5.5">
@@ -3387,28 +3387,28 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
         <target><mrk id="m1" translate="no">${Count}</mrk> ilmoitus</target>
       </segment>
     </unit>
-    <unit id="u-cc438bfbec59" name="MainWindow.CompilerMessages.BuildFinished" lx:written="b0e998d42467" its:tool="Claude Opus 5.5">
+    <unit id="u-cc438bfbec59" name="MainWindow.CompilerMessages.BuildFinished" lx:written="09b538c09d19" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build finished successfully.</source>
-        <target>Rakennus valmistui onnistuneesti.</target>
+        <target>Koonti valmistui onnistuneesti.</target>
       </segment>
     </unit>
-    <unit id="u-d75770533268" name="MainWindow.CompilerMessages.ProjectsNotBuilt" lx:written="37bccd32b2f9" its:tool="Claude Opus 5.6">
+    <unit id="u-d75770533268" name="MainWindow.CompilerMessages.ProjectsNotBuilt" lx:written="378f219c497e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Not built, because it could not be loaded: <mrk id="m1" translate="no">${Names}</mrk>.</source>
-        <target>Ei käännetty, koska lataaminen epäonnistui: <mrk id="m1" translate="no">${Names}</mrk>.</target>
+        <target>Ei koostettu, koska lataaminen epäonnistui: <mrk id="m1" translate="no">${Names}</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-61ffb2e511c6" name="MainWindow.CompilerMessages.BuildStarted" lx:written="05303063a621" its:tool="Claude Opus 5.5">
+    <unit id="u-61ffb2e511c6" name="MainWindow.CompilerMessages.BuildStarted" lx:written="163eee9af0e4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build started.</source>
-        <target>Rakennus alkoi.</target>
+        <target>Koonti alkoi.</target>
       </segment>
     </unit>
-    <unit id="u-9ba3ba686fa5" name="MainWindow.CompilerMessages.BuildVerb" lx:written="12f4c983654d" its:person="SharpDevelop translators">
+    <unit id="u-9ba3ba686fa5" name="MainWindow.CompilerMessages.BuildVerb" lx:written="7414d82151ab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Building</source>
-        <target>Luo</target>
+        <target>Koostetaan</target>
       </segment>
     </unit>
     <unit id="u-8bfae1f4a371" name="MainWindow.CompilerMessages.MSBuildAlreadyRunning" lx:written="54192ff24ed3" its:tool="Claude Opus 5.5">
@@ -3645,16 +3645,16 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
         <target>Tälle asiakirjalle ei ole jäsennyssisältöä.</target>
       </segment>
     </unit>
-    <unit id="u-2fc13709c6d8" name="MainWindow.Windows.OutputWindow" lx:written="8151af73faf1" its:person="SharpDevelop translators">
+    <unit id="u-2fc13709c6d8" name="MainWindow.Windows.OutputWindow" lx:written="c7570daf253d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Output</source>
-        <target>Ulostulo</target>
+        <target>Tuloste</target>
       </segment>
     </unit>
-    <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="12f4c983654d" its:person="SharpDevelop translators">
+    <unit id="u-32fad3ea0dd7" name="MainWindow.Windows.OutputWindow.BuildCategory" lx:written="ef6e6d3f0809" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build</source>
-        <target>Luo</target>
+        <target>Koonti</target>
       </segment>
     </unit>
     <unit id="u-e5ee47a40a8d" name="MainWindow.Windows.OutputWindow.DebugCategory" lx:written="08a48909ed74" its:tool="Claude Opus 5.6">
@@ -3903,10 +3903,10 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
         <target>Lisää</target>
       </segment>
     </unit>
-    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="6154543b588d" its:tool="Claude Opus 5.6">
+    <unit id="u-e308464d588e" name="ProjectComponent.ContextMenu.Build" lx:written="b3ffa19a8b86" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Build</source>
-        <target>K&amp;ehitä</target>
+        <target>K&amp;oosta</target>
       </segment>
     </unit>
     <unit id="u-9887b46a6d50" name="ProjectComponent.ContextMenu.EditProjectFile" lx:written="701916fa9a6f" its:tool="Claude Opus 5.5">
@@ -3969,16 +3969,16 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
         <target>&amp;Avaa</target>
       </segment>
     </unit>
-    <unit id="u-a46240c8e9db" name="ProjectComponent.ContextMenu.OpenProjectOutputFolder" lx:written="06901d9e747f" its:person="SharpDevelop translators">
+    <unit id="u-a46240c8e9db" name="ProjectComponent.ContextMenu.OpenProjectOutputFolder" lx:written="f4018778d98f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open Output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
-        <target>Avaa projektin ulostulo<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk></target>
+        <target>Avaa projektin tuloste<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="db56b96f2fd6" its:tool="Claude Opus 5.6">
+    <unit id="u-f227ceb730b6" name="ProjectComponent.ContextMenu.Rebuild" lx:written="c328fef01c87" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;ebuild</source>
-        <target>Kehitä &amp;uudelleen</target>
+        <target>Koosta &amp;uudelleen</target>
       </segment>
     </unit>
     <unit id="u-e5b57b727a69" name="ProjectComponent.ContextMenu.RunProject" lx:written="6578f1068f35" its:tool="Claude Opus 5.6">
@@ -4320,10 +4320,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Ei voi tallentaa <mrk id="m1" translate="no">{0}</mrk>:\n<mrk id="m2" translate="no">{1}</mrk>\n\nVarmista, että <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>on voi kirjoittaa.</target>
       </segment>
     </unit>
-    <unit id="u-069edf6420b4" name="SharpDevelop.Solution.UnknownSolutionVersion" lx:written="f82a4f4633bd" its:person="SharpDevelop translators">
+    <unit id="u-069edf6420b4" name="SharpDevelop.Solution.UnknownSolutionVersion" lx:written="4c45ca017b6b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't read Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> format <mrk id="m3" translate="no">{0}</mrk>.</source>
-        <target>Ei voi lukea Microsoft kokoonpano <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>a <mrk id="m3" translate="no">{0}</mrk>.</target>
+        <target>Microsoftin ratkaisu<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>n muotoa <mrk id="m3" translate="no">{0}</mrk> ei voi lukea.</target>
       </segment>
     </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="08e4bf9146e9" its:person="SharpDevelop translators">
@@ -4692,16 +4692,16 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Luo uuden texti-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>n</target>
       </segment>
     </unit>
-    <unit id="u-47b257ea1886" name="Templates.File.UnitTest.Description" lx:written="e7bbbb7c8688" its:person="SharpDevelop translators">
+    <unit id="u-47b257ea1886" name="Templates.File.UnitTest.Description" lx:written="53c86415928b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Creates a basic unit test.</source>
-        <target>Luo normaali yksikkö testi.</target>
+        <target>Luo yksinkertaisen yksikkötestin.</target>
       </segment>
     </unit>
-    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="a62d6a41def1" its:person="SharpDevelop translators">
+    <unit id="u-8c3c60e9e59b" name="Templates.File.UnitTest.Name" lx:written="1f8db224bfd7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Test</source>
-        <target>Yksikkö testi</target>
+        <target>Yksikkötesti</target>
       </segment>
     </unit>
     <unit id="u-ca4cd01406fb" name="Templates.File.WebControl.Description" lx:written="763ddca0be31" its:tool="Claude Opus 5.5">
@@ -5040,34 +5040,34 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>&amp;Analyysi</target>
       </segment>
     </unit>
-    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="3f5da8517b40" its:tool="Claude Opus 5.6">
+    <unit id="u-6e1546af8fe7" name="XML.MainMenu.BuildMenu" lx:written="03d62bd78568" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>B&amp;uild</source>
-        <target>&amp;Kehitä</target>
+        <target>&amp;Koosta</target>
       </segment>
     </unit>
-    <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="8f7f28d77436" its:tool="Claude Opus 5.5">
+    <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="43faa914d4e6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Abort build</source>
-        <target>Keskeytä rakennus</target>
+        <target>Keskeytä koonti</target>
       </segment>
     </unit>
-    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="952cb16045f7" its:tool="Claude Opus 5.6">
+    <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="fe936a53e775" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>B&amp;uild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>K&amp;ehitä <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
+        <target>K&amp;oosta <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="f56c86f572eb" its:tool="Claude Opus 5.5">
+    <unit id="u-216e226aaf19" name="XML.MainMenu.BuildMenu.BuildFileBasedApp" lx:written="210d23310fd7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>-Based App</source>
-        <target>Kehitä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>pohjainen sovellus</target>
+        <target>Koosta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>pohjainen sovellus</target>
       </segment>
     </unit>
-    <unit id="u-e0aa7a14042b" name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" lx:written="2d7bf4b98362" its:tool="Claude Opus 5.5">
+    <unit id="u-e0aa7a14042b" name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" lx:written="6d50b22aaa05" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>-Based App</source>
-        <target>Kehitä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>pohjainen sovellus uudelleen</target>
+        <target>Koosta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>pohjainen sovellus uudelleen</target>
       </segment>
     </unit>
     <unit id="u-657650446ece" name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" lx:written="fb01511d049a" its:tool="Claude Opus 5.5">
@@ -5106,10 +5106,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>(Ei käynnistys<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">profi</mrk>ileja)</target>
       </segment>
     </unit>
-    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="a1ebca0e795a" its:tool="Claude Opus 5.6">
+    <unit id="u-1d6b30eb7f9b" name="XML.MainMenu.BuildMenu.BuildSolution" lx:written="4094256f0a68" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>&amp;Kehitä Ratkaisu</target>
+        <target>&amp;Koosta ratkaisu</target>
       </segment>
     </unit>
     <unit id="u-3e7b6fe0bfb9" name="XML.MainMenu.BuildMenu.CleanProject" lx:written="9b51c1f5fdcb" its:tool="Claude Opus 5.6">
@@ -5130,16 +5130,16 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Editoi kokoonpanoja / alustoja</target>
       </segment>
     </unit>
-    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="b659eb7fefc0" its:tool="Claude Opus 5.6">
+    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="856906c64123" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>R&amp;ebuild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target>Kehitä <mrk id="m1" translate="no">${CurrentProjectName}</mrk> &amp;uudelleen</target>
+        <target>Koosta <mrk id="m1" translate="no">${CurrentProjectName}</mrk> &amp;uudelleen</target>
       </segment>
     </unit>
-    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="8b612b18bd64" its:tool="Claude Opus 5.6">
+    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="1187880ed331" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>Kehitä &amp;ratkaisu uudelleen</target>
+        <target>Koosta &amp;ratkaisu uudelleen</target>
       </segment>
     </unit>
     <unit id="u-e54a42dfc68f" name="XML.MainMenu.BuildMenu.SetConfiguration" lx:written="6aae0f9b47cc" its:person="SharpDevelop translators">
@@ -5202,22 +5202,22 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Poista kaikki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskoh</mrk>dat</target>
       </segment>
     </unit>
-    <unit id="u-808bc389eaf9" name="XML.MainMenu.DebugMenu.RunLastBuild" lx:written="f2e8b562fb1b" its:tool="Claude Opus 5.5">
+    <unit id="u-808bc389eaf9" name="XML.MainMenu.DebugMenu.RunLastBuild" lx:written="8567ad483ad9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run last build</source>
-        <target>Suorita viimeisin rakennus</target>
+        <target>Suorita viimeisin koontiversio</target>
       </segment>
     </unit>
-    <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="e60363e58d49" its:person="SharpDevelop translators">
+    <unit id="u-7128913b27c4" name="XML.MainMenu.DebugMenu.RunWithoutDebug" lx:written="40c1f27ebdad" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run &amp;without <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk></source>
-        <target>Aja &amp;ilman kääntäjää</target>
+        <target>Aja &amp;ilman virheenkorjausta</target>
       </segment>
     </unit>
-    <unit id="u-e22aded6a914" name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" lx:written="c938f72a0224" its:person="SharpDevelop translators">
+    <unit id="u-e22aded6a914" name="XML.MainMenu.DebugMenu.RunWithoutDebug.Description" lx:written="b7ab4fd514d1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Runs the program without attached <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>.</source>
-        <target>Aja ohjelmaa ilman kääntäjää</target>
+        <target>Suorittaa ohjelman ilman virheenkorjainta</target>
       </segment>
     </unit>
     <unit id="u-3a1ddcefa335" name="XML.MainMenu.DebugMenu.ApplyHotReload" lx:written="5b7fd8fc0596" its:tool="Claude Opus 5.5">
@@ -5616,10 +5616,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Asiayhteysohje</target>
       </segment>
     </unit>
-    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="4e6baf78db41" its:person="SharpDevelop translators">
+    <unit id="u-15dcf5ca49f7" name="XML.MainMenu.HelpMenu.Topics" lx:written="8ec39d65a4f7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Help Topics</source>
-        <target>&amp;Aiheet Netissä</target>
+        <target>Ohje&amp;aiheet</target>
       </segment>
     </unit>
     <unit id="u-691124f713b7" name="XML.MainMenu.HelpMenu.WebMenu" lx:written="5daecb5d0b34" its:tool="Claude Opus 5.6">
@@ -5652,36 +5652,36 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk></target>
       </segment>
     </unit>
-    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="7b0736d7a1aa" its:person="SharpDevelop translators">
+    <unit id="u-55dc14d05265" name="XML.MainMenu.RunMenu.BuildProject.Description" lx:written="fce8988c17ab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Builds the current <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
-        <target>Kehittää kyseisen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n</target>
+        <target>Koostaa nykyisen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n</target>
       </segment>
     </unit>
-    <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="4a66bed210a2" its:tool="Claude Opus 5.6">
+    <unit id="u-082106120d09" name="XML.MainMenu.RunMenu.BuildSolution.Description" lx:written="fc6488616106" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Builds all <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in the current <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
-        <target>Kehittää kaikki nykyisen ratkaisun <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t</target>
+        <target>Koostaa kaikki nykyisen ratkaisun <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t</target>
       </segment>
     </unit>
-    <unit id="u-5d71737104c5" name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" lx:written="79efb63f689e" its:tool="Claude Opus 5.5">
+    <unit id="u-5d71737104c5" name="XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion" lx:written="537e9fb2cdb1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>You have to stop the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> to build the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.
 Do you want to stop debugging?</source>
-        <target>Debugger on pysäytettävä, jotta <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> voidaan rakentaa.
+        <target>Debugger on pysäytettävä, jotta <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> voidaan koostaa.
 Haluatko lopettaa debuggauksen?</target>
       </segment>
     </unit>
-    <unit id="u-13a5b876cb24" name="XML.MainMenu.RunMenu.Compile.StopDebuggingTitle" lx:written="c60b929e2bbc" its:person="SharpDevelop translators">
+    <unit id="u-13a5b876cb24" name="XML.MainMenu.RunMenu.Compile.StopDebuggingTitle" lx:written="3dd21f0c7896" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop Debugging</source>
-        <target>Lopeta kehitys</target>
+        <target>Lopeta virheenkorjaus</target>
       </segment>
     </unit>
-    <unit id="u-59d9ef3e64f3" name="XML.MainMenu.RunMenu.Run" lx:written="6f6dda4bd853" its:person="SharpDevelop translators">
+    <unit id="u-59d9ef3e64f3" name="XML.MainMenu.RunMenu.Run" lx:written="a76659d11fde" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Run</source>
-        <target>&amp;AJA</target>
+        <target>&amp;Aja</target>
       </segment>
     </unit>
     <unit id="u-98d841b87590" name="XML.MainMenu.RunMenu.Run.Description" lx:written="9fcecf51791b" its:person="SharpDevelop translators">
@@ -6036,10 +6036,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target>Palauta</target>
       </segment>
     </unit>
-    <unit id="u-495ef0a2824d" name="Dialog.ProjectOptions.CustomTool.RunOnBuild" lx:written="682b7948ffcb" its:tool="Claude Opus 5.5">
+    <unit id="u-495ef0a2824d" name="Dialog.ProjectOptions.CustomTool.RunOnBuild" lx:written="79d9fa6cbc43" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run on Build</source>
-        <target>Suorita rakennuksen yhteydessä</target>
+        <target>Suorita koonnin yhteydessä</target>
       </segment>
     </unit>
     <unit id="u-c2adabdde10c" name="Dialog.ProjectOptions.CustomTool.Filenames" lx:written="b33c350772e7" its:tool="Claude Opus 5.5">
@@ -6066,10 +6066,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target>&lt;Teksti lyhennettiin, koska se oli liian pitkä&gt;</target>
       </segment>
     </unit>
-    <unit id="u-744464dd2ed0" name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" lx:written="d4775cc9d1e8" its:tool="Claude Opus 5.5">
+    <unit id="u-744464dd2ed0" name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" lx:written="417bd94f6a68" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Building <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" translate="no">${Name}</mrk> is not supported.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>n <mrk id="m2" translate="no">${Name}</mrk> rakentamista ei tueta.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>n <mrk id="m2" translate="no">${Name}</mrk> koostamista ei tueta.</target>
       </segment>
     </unit>
     <unit id="u-4bf124235824" name="SharpReport.Wizard.Welcome" lx:written="b24f69067dc2" its:tool="Claude Opus 5.5">
@@ -7368,10 +7368,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target>Päivitä</target>
       </segment>
     </unit>
-    <unit id="u-9c721fbc9653" name="ProjectBrowser.Toolbar.SwitchViews" lx:written="f6a7125ffdee" its:tool="Claude Opus 5.5">
+    <unit id="u-9c721fbc9653" name="ProjectBrowser.Toolbar.SwitchViews" lx:written="34ef8ec059dc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Switch between <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solutions</mrk> and available views</source>
-        <target>Vaihda kokoelmien ja käytettävissä olevien näkymien välillä</target>
+        <target>Vaihda ratkaisujen ja käytettävissä olevien näkymien välillä</target>
       </segment>
     </unit>
     <unit id="u-350a46382880" name="ProjectBrowser.Source" lx:written="02139cb10895" its:tool="Claude Opus 5.6">
@@ -7752,10 +7752,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target>Lisää mukautettu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">polku</mrk>...</target>
       </segment>
     </unit>
-    <unit id="u-beca4f81d21d" name="ProjectAndSolution.BuildVerbosity" lx:written="892f75322160" its:tool="Claude Opus 5.5">
+    <unit id="u-beca4f81d21d" name="ProjectAndSolution.BuildVerbosity" lx:written="c97814a24243" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build Verbosity:</source>
-        <target>Rakennuksen yksityiskohtaisuus:</target>
+        <target>Koonnin yksityiskohtaisuus:</target>
       </segment>
     </unit>
     <unit id="u-78f07b1ac618" name="DebugOptions.ClassLibraryHint" lx:written="56cd4a9be861" its:tool="Claude Opus 5.5">
@@ -9078,10 +9078,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target>Tuonnit</target>
       </segment>
     </unit>
-    <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="dc7efcfcf02f" its:tool="Claude Opus 5.5">
+    <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="a193770ee3ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No <mrk id="m1" translate="no">.NET</mrk> SDK was selected for this build.</source>
-        <target>Tähän rakennukseen ei valittu <mrk id="m1" translate="no">.NET</mrk> SDK:ta.</target>
+        <target>Tähän koontiin ei valittu <mrk id="m1" translate="no">.NET</mrk> SDK:ta.</target>
       </segment>
     </unit>
     <unit id="u-97a11517ec53" name="Build.Sdk.ReasonSelected" lx:written="090254f78f30" its:tool="Claude Opus 5.5">
@@ -9120,10 +9120,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target>Käytetään <mrk id="m1" translate="no">.NET</mrk> SDK:ta <mrk id="m2" translate="no">{0}</mrk> sijainnissa <mrk id="m3" translate="no">{1}</mrk>: <mrk id="m4" translate="no">{2}</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-de9850b568a3" name="Build.Sdk.DescribeFailed" lx:written="120eed4299ce" its:tool="Claude Opus 5.5">
+    <unit id="u-de9850b568a3" name="Build.Sdk.DescribeFailed" lx:written="932fcb56a3ae" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Could not describe the <mrk id="m1" translate="no">.NET</mrk> SDK for this build: <mrk id="m2" translate="no">{0}</mrk></source>
-        <target>Tämän rakennuksen <mrk id="m1" translate="no">.NET</mrk> SDK:ta ei voitu kuvata: <mrk id="m2" translate="no">{0}</mrk></target>
+        <target>Tämän koonnin <mrk id="m1" translate="no">.NET</mrk> SDK:ta ei voitu kuvata: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
     <unit id="u-ae8fd3696988" name="AddIns.Profiler.Attach.CpuPrompt" lx:written="14bd1a26e672" its:tool="Claude Opus 5.5">
@@ -9198,10 +9198,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target>Profilointi epäonnistui: <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b5e4d244df8d" name="AddIns.Profiler.Capture.Hint" lx:written="62ca482c9e24" its:tool="Claude Opus 5.5">
+    <unit id="u-b5e4d244df8d" name="AddIns.Profiler.Capture.Hint" lx:written="ec65bbbc85bf" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run the scenario you want to measure, then stop. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profile</mrk> a Release build for realistic numbers; the first run includes JIT and loading costs.</source>
-        <target>Suorita mitattava skenaario ja pysäytä sitten. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profi</mrk>loi Release-rakennus saadaksesi realistisia lukuja; ensimmäinen suoritus sisältää JIT- ja latauskustannukset.</target>
+        <target>Suorita mitattava skenaario ja pysäytä sitten. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profi</mrk>loi Release-koontiversio saadaksesi realistisia lukuja; ensimmäinen suoritus sisältää JIT- ja latauskustannukset.</target>
       </segment>
     </unit>
     <unit id="u-2d8e3bf13014" name="AddIns.Profiler.Capture.Mark" lx:written="429a3c32b2a5" its:tool="Claude Fable 5.2">
@@ -9276,10 +9276,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-profile">Profi</mrk>loi nykyinen <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> (suoritin)</target>
       </segment>
     </unit>
-    <unit id="u-23855432e8a8" name="AddIns.Profiler.Messages.BuildFirst" lx:written="1add3f716e71" its:tool="Claude Opus 5.5">
+    <unit id="u-23855432e8a8" name="AddIns.Profiler.Messages.BuildFirst" lx:written="f4ac0d19c4ba" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> '<mrk id="m2" translate="no">{0}</mrk>' has not been built. Build it before profiling.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>a '<mrk id="m2" translate="no">{0}</mrk>' ei ole rakennettu. Rakenna se ennen profilointia.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>a '<mrk id="m2" translate="no">{0}</mrk>' ei ole koostettu. Koosta se ennen profilointia.</target>
       </segment>
     </unit>
     <unit id="u-4c6618dc9812" name="AddIns.Profiler.Report.AllThreads" lx:written="f102b15ddaa1" its:tool="Claude Opus 5.5">
@@ -10572,7 +10572,7 @@ Trust the <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
 Luota <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on vain, jos tiedät, mistä se on peräisin.</target>
       </segment>
     </unit>
-    <unit id="u-e8d81041f850" name="WorkspaceTrust.Prompt.Text" lx:written="09d3a15ab34a" its:tool="Claude Opus 5.5">
+    <unit id="u-e8d81041f850" name="WorkspaceTrust.Prompt.Text" lx:written="2de6507f2ece" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>OpenDevelop is about to open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> from:
 
@@ -10585,27 +10585,27 @@ Trust the <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mr
 
 <mrk id="m2" translate="no">{0}</mrk>
 
-Rakennus<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>t, analysaattorit, <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">suunnittel</mrk>ijat, debuggerit ja testi-isännät voivat suorittaa tässä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>ssa olevaa koodia. Rajoitetussa tilassa OpenDevelop on tämän ratkaisun osalta tekstieditori, jossa on perus<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaksi</mrk>korostus: ei koodintäydennystä tai muuta semanttista analyysiä, ei <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-designer">suunnittel</mrk>ijoita (vain koodinäkymä), ei rakennusta, suoritusta, debuggausta tai testejä, ei analysaattoreita tai lähdegeneraattoreita eikä terminaaleja.
+Koonti<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>t, analysaattorit, <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">suunnittel</mrk>ijat, debuggerit ja testi-isännät voivat suorittaa tässä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>ssa olevaa koodia. Rajoitetussa tilassa OpenDevelop on tämän ratkaisun osalta tekstieditori, jossa on perus<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaksi</mrk>korostus: ei koodintäydennystä tai muuta semanttista analyysiä, ei <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-designer">suunnittel</mrk>ijoita (vain koodinäkymä), ei koostamista, suoritusta, debuggausta tai testejä, ei analysaattoreita tai lähdegeneraattoreita eikä terminaaleja.
 
 Luota <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on vain, jos tiedät, mistä se on peräisin.</target>
       </segment>
     </unit>
-    <unit id="u-1ad14bd2bc53" name="WorkspaceTrust.StatusMessage" lx:written="36564ed766c2" its:tool="Claude Opus 5.5">
+    <unit id="u-1ad14bd2bc53" name="WorkspaceTrust.StatusMessage" lx:written="7cc3462e10dd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Restricted Mode: code view with basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> highlighting only; semantic analysis, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designers</mrk>, build, run, debug, tests and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminals</mrk> are disabled. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust changes this.</source>
-        <target>Rajoitettu tila: vain koodinäkymä ja perus<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaksi</mrk>korostus; semanttinen analyysi, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">suunnittel</mrk>ijat, rakennus, suoritus, debuggaus, testit ja <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminaali</mrk>t on poistettu käytöstä. Tätä voi muuttaa kohdassa <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; Työtilan luottamus.</target>
+        <target>Rajoitettu tila: vain koodinäkymä ja perus<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaksi</mrk>korostus; semanttinen analyysi, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">suunnittel</mrk>ijat, koostaminen, suoritus, debuggaus, testit ja <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminaali</mrk>t on poistettu käytöstä. Tätä voi muuttaa kohdassa <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; Työtilan luottamus.</target>
       </segment>
     </unit>
-    <unit id="u-56f3083bf461" name="WorkspaceTrust.Badge.ToolTip" lx:written="89e1840d8f79" its:tool="Claude Opus 5.5">
+    <unit id="u-56f3083bf461" name="WorkspaceTrust.Badge.ToolTip" lx:written="8425dc21b3d4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Restricted Mode: code view with basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> highlighting only. Semantic analysis, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designers</mrk>, build, run, debug, tests and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminals</mrk> are disabled. Click to manage Workspace Trust.</source>
-        <target>Rajoitettu tila: vain koodinäkymä ja perus<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaksi</mrk>korostus. Semanttinen analyysi, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">suunnittel</mrk>ijat, rakennus, suoritus, debuggaus, testit ja <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminaali</mrk>t on poistettu käytöstä. Hallitse työtilan luottamusta napsauttamalla.</target>
+        <target>Rajoitettu tila: vain koodinäkymä ja perus<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaksi</mrk>korostus. Semanttinen analyysi, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">suunnittel</mrk>ijat, koostaminen, suoritus, debuggaus, testit ja <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminaali</mrk>t on poistettu käytöstä. Hallitse työtilan luottamusta napsauttamalla.</target>
       </segment>
     </unit>
-    <unit id="u-5835637327d7" name="WorkspaceTrust.Window.Heading" lx:written="76454225d713" its:tool="Claude Opus 5.5">
+    <unit id="u-5835637327d7" name="WorkspaceTrust.Window.Heading" lx:written="537c01a5f0a9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Trusted <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> (code in these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> may be built, run and analyzed):</source>
-        <target>Luotetut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>t (näissä <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>issa olevaa koodia saa rakentaa, suorittaa ja analysoida):</target>
+        <target>Luotetut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>t (näissä <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>issa olevaa koodia saa koostaa, suorittaa ja analysoida):</target>
       </segment>
     </unit>
     <unit id="u-6921330014a7" name="WorkspaceTrust.Window.RevokeSelected" lx:written="a159ced829ee" its:tool="Claude Opus 5.5">
@@ -10674,10 +10674,10 @@ Luota <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on
         <target>Analysaattoreiden ja lähdegeneraattoreiden lataus on poistettu käytöstä, koska tämä työtila on rajoitetussa tilassa. Luota siihen kohdassa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; Työtilan luottamus.</target>
       </segment>
     </unit>
-    <unit id="u-23fbae87a42d" name="WorkspaceTrust.Denied.ExecuteBuild" lx:written="2fb6fd9d3866" its:tool="Claude Opus 5.5">
+    <unit id="u-23fbae87a42d" name="WorkspaceTrust.Denied.ExecuteBuild" lx:written="45019fb3d75d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Restoring and building is disabled because this workspace is in Restricted Mode. Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; Workspace Trust to trust it.</source>
-        <target>Palautus ja rakennus on poistettu käytöstä, koska tämä työtila on rajoitetussa tilassa. Luota siihen kohdassa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; Työtilan luottamus.</target>
+        <target>Palautus ja koostaminen on poistettu käytöstä, koska tämä työtila on rajoitetussa tilassa. Luota siihen kohdassa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; Työtilan luottamus.</target>
       </segment>
     </unit>
     <unit id="u-56449a458aea" name="WorkspaceTrust.Denied.RunProgram" lx:written="86d5e31b7176" its:tool="Claude Opus 5.5">
@@ -10824,10 +10824,10 @@ Luota <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on
         <target>Palautus valmis: <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-18702472359a" name="Output.CodeCoverage.Building" lx:written="696c3fa7d101" its:tool="Claude Opus 5.5">
+    <unit id="u-18702472359a" name="Output.CodeCoverage.Building" lx:written="7d2f4317800e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Building <mrk id="m1" translate="no">{0}</mrk>...</source>
-        <target>Rakennetaan <mrk id="m1" translate="no">{0}</mrk>...</target>
+        <target>Koostetaan <mrk id="m1" translate="no">{0}</mrk>...</target>
       </segment>
     </unit>
     <unit id="u-82e56ef09434" name="Output.CodeCoverage.Instrumenting" lx:written="f2f4599aec71" its:tool="Claude Opus 5.5">
@@ -12480,10 +12480,10 @@ Paina uudelleen F5 ja lisää <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c
         <target>Pysähdy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk>an</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="85027eb277c5" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="cea330d33957" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Aseta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia <mrk id="m2" translate="no">Console.WriteLine</mrk>-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella ja käynnistä sitten virheenkorjain tällä <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">painik</mrk>keella. Kun ohjelma pysähtyy, katso i- ja name-muuttujia Paikalliset <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t -paneelista (Näytä &gt; Debug ikkuna &gt; Paikalliset <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t). F10 siirtyy seuraavalle <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle, F5 jatkaa.</target>
+        <target>Aseta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia <mrk id="m2" translate="no">Console.WriteLine</mrk>-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella ja käynnistä sitten virheenkorjain tällä <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">painik</mrk>keella. Kun ohjelma pysähtyy, katso i- ja name-muuttujia Paikalliset <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t -paneelista (Näytä &gt; Virheenkorjaus &gt; Paikalliset <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t). F10 siirtyy seuraavalle <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle, F5 jatkaa.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="f4570ff78fb8" its:tool="Claude Opus 5.6">
@@ -12492,12 +12492,12 @@ Paina uudelleen F5 ja lisää <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c
         <target>Anna sille argumentti</target>
       </segment>
     </unit>
-    <unit id="u-488c84619dc0" name="Walkthrough.File.Arguments.Text" lx:written="1c2bb6b92008" its:tool="Claude Opus 5.6">
+    <unit id="u-488c84619dc0" name="Walkthrough.File.Arguments.Text" lx:written="8df5070bcb90" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Debug &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>-Based App Launch <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk>. In the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> that opens, set the arguments, save it and run the program again:
 
 "<mrk id="m4" translate="no">commandLineArgs</mrk>": "<mrk id="m5" translate="no">Ada</mrk>"</source>
-        <target>Valitse Aja Koodi &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk>pohjaisen sovelluksen käynnistysasetukset. Aseta avautuvassa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>ssa argumentit, tallenna se ja suorita ohjelma uudelleen:
+        <target>Valitse Virheenkorjaus &gt; <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk>pohjaisen sovelluksen käynnistysasetukset. Aseta avautuvassa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>ssa argumentit, tallenna se ja suorita ohjelma uudelleen:
 
 "<mrk id="m4" translate="no">commandLineArgs</mrk>": "<mrk id="m5" translate="no">Ada</mrk>"</target>
       </segment>
@@ -12666,10 +12666,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Koostetaan <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n julkaisuversiota</target>
       </segment>
     </unit>
-    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="c6efaf4fd274" its:tool="Claude Opus 5.6">
+    <unit id="u-b43eddd65643" name="Publishing.Error.Build" lx:written="57e90f3a060e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was not built. The Output pad shows why.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>a ei koostettu. Syy näkyy Ulostulo-paneelissa.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>a ei koostettu. Syy näkyy Tuloste-paneelissa.</target>
       </segment>
     </unit>
     <unit id="u-69f823557e6d" name="Publishing.Error.NoName" lx:written="7677bf358811" its:tool="Claude Opus 5.6">
@@ -12848,10 +12848,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
     </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
-    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="aac009243e22" its:person="SharpDevelop translators">
+    <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="11cc690f7d17" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unit Tests</source>
-        <target>Yksikkö Testi</target>
+        <target>Yksikkötestit</target>
       </segment>
     </unit>
     <unit id="u-9ea8eeef59fe" name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" lx:written="bbe36a1bce7f" its:person="SharpDevelop translators">
@@ -12860,10 +12860,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Kaikki testit</target>
       </segment>
     </unit>
-    <unit id="u-bd5e9c43efc4" name="ICSharpCode.UnitTesting.OptionsPanel.CreateXmlOutputFile" lx:written="129f890d2376" its:person="SharpDevelop translators">
+    <unit id="u-bd5e9c43efc4" name="ICSharpCode.UnitTesting.OptionsPanel.CreateXmlOutputFile" lx:written="fbe7ff4bfd0b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Create XML output <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Tee XML ulostulo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk></target>
+        <target>Luo XML-tuloste<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk></target>
       </segment>
     </unit>
     <unit id="u-2fac12cfc951" name="ICSharpCode.UnitTesting.OptionsPanel.LabelEachTest" lx:written="2fa777896c6f" its:person="SharpDevelop translators">
@@ -12932,10 +12932,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>&amp;Testi</target>
       </segment>
     </unit>
-    <unit id="u-70d43d3a5b96" name="ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat" lx:written="a1a15461f826" its:person="SharpDevelop translators">
+    <unit id="u-70d43d3a5b96" name="ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat" lx:written="8c3cddd2f642" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Unable to run unit tests. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> '<mrk id="m2" translate="no">{0}</mrk>' cannot be found.</source>
-        <target>Ei voi ajaa osatestiä. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk>a '<mrk id="m2" translate="no">{0}</mrk>' ei löytynyt.</target>
+        <target>Yksikkötestejä ei voi ajaa. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk>a '<mrk id="m2" translate="no">{0}</mrk>' ei löytynyt.</target>
       </segment>
     </unit>
     <unit id="u-f735356bab34" name="ICSharpCode.UnitTesting.VsTestLearnMore" lx:written="dcd685c1e2b9" its:tool="Claude Opus 5.5">
@@ -13112,10 +13112,10 @@ End Class</target>
         <target>Aja testit</target>
       </segment>
     </unit>
-    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="90bebe647414" its:tool="Claude Opus 5.6">
+    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="bfa645279a3d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Analysis &gt; Test &gt; Run all tests, or use this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. OpenDevelop builds the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and runs the tests. The Unit Tests pad shows a green circle for each test that passed.</source>
-        <target>Valitse Analyysi &gt; Testi &gt; Aja kaikki testit, tai käytä tätä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>tta. OpenDevelop koostaa <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n ja ajaa testit. Paneeli "Yksikkö Testi" näyttää vihreän ympyrän jokaisen läpäistyn testin kohdalla.</target>
+        <target>Valitse Analyysi &gt; Testi &gt; Aja kaikki testit, tai käytä tätä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>tta. OpenDevelop koostaa <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n ja ajaa testit. Paneeli "Yksikkötestit" näyttää vihreän ympyrän jokaisen läpäistyn testin kohdalla.</target>
       </segment>
     </unit>
     <unit id="u-bf0cf4ffbe10" name="Walkthrough.UnitTests.Run.Button" lx:written="2bc0c303e271" its:tool="Claude Opus 5.6">
@@ -13142,10 +13142,10 @@ End Class</target>
         <target>Tutki testiä virheenkorjaimella</target>
       </segment>
     </unit>
-    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="90fc3b955805" its:tool="Claude Opus 5.6">
+    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="6c31721568d8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with price * percent. In the Unit Tests pad, right-click AddsTheTax and choose Run with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>. The program stops there, and you can look at price and percent.</source>
-        <target>Aseta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle, jolla on price * percent. Napsauta AddsTheTax-testiä paneelissa "Yksikkö Testi" hiiren kakkospainikkeella ja valitse "Kattavuusanalyysi Debuggerilla". Ohjelma pysähtyy siihen, ja voit katsoa price- ja percent-arvoja.</target>
+        <target>Aseta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle, jolla on price * percent. Napsauta AddsTheTax-testiä paneelissa "Yksikkötestit" hiiren kakkospainikkeella ja valitse "Kattavuusanalyysi Debuggerilla". Ohjelma pysähtyy siihen, ja voit katsoa price- ja percent-arvoja.</target>
       </segment>
     </unit>
     <unit id="u-b3debdf7ed49" name="Walkthrough.UnitTests.Values.Title" lx:written="10ba5c38a675" its:tool="Claude Opus 5.6">
@@ -13402,10 +13402,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Valitse julkaisun tuloste<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk></target>
       </segment>
     </unit>
-    <unit id="u-c81ef60c2b7b" name="AspNetCore.Publish.ExitCode" lx:written="3204dbff4d1e" its:tool="Claude Opus 5.6">
+    <unit id="u-c81ef60c2b7b" name="AspNetCore.Publish.ExitCode" lx:written="197245709d43" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>dotnet publish exited with code <mrk id="m1" translate="no">{0}</mrk>. See Build output for details.</source>
-        <target>dotnet publish päättyi koodiin <mrk id="m1" translate="no">{0}</mrk>. Lisätietoja on koontiversion tulosteessa.</target>
+        <target>dotnet publish päättyi koodiin <mrk id="m1" translate="no">{0}</mrk>. Lisätietoja on koonnin tulosteessa.</target>
       </segment>
     </unit>
     <unit id="u-dee866fa91a1" name="AspNetCore.Publish.Failed" lx:written="492d3bafeb5b" its:tool="Claude Opus 5.6">
@@ -14092,10 +14092,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Keskeytä kaikki ohjelmat, kun yksi niistä pysähtyy</target>
       </segment>
     </unit>
-    <unit id="u-f5585759bb1e" name="Dialog.Options.IDEOptions.Debugging.Exceptions" lx:written="c71122c3d681" its:person="SharpDevelop translators">
+    <unit id="u-f5585759bb1e" name="Dialog.Options.IDEOptions.Debugging.Exceptions" lx:written="5c2404d0e0be" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">Exceptions</mrk></source>
-        <target>Virheenkorjaus <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">Poikkeu</mrk>kset</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-exception">Poikkeu</mrk>kset</target>
       </segment>
     </unit>
     <unit id="u-5f2dbc4072d8" name="Dialog.Options.IDEOptions.Debugging.PauseOnHandledExceptions" lx:written="a34bd2d4c27d" its:tool="Claude Opus 5.5">
@@ -14230,10 +14230,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Tälle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pino</mrk>kehykselle ei ole lähdekoodia. Jos haluat nähdä tässä takaisinkäännetyn koodin, ota takaisinkääntäjän <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">asetu</mrk>ksissa käyttöön ”Takaisinkäännä <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">symboli</mrk>ton koodi virheenkorjauksen aikana”.</target>
       </segment>
     </unit>
-    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="c4c2e3340084" its:tool="Claude Opus 5.6">
+    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="814a560d5243" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The code of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame cannot be shown: its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">module</mrk> could not be decompiled. The reason is in the Output pad, under "<mrk id="m3" translate="no">${Category}</mrk>".</source>
-        <target>Tämän <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pino</mrk>kehyksen koodia ei voi näyttää: sen <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">moduuli</mrk>a ei voitu takaisinkääntää. Syy näkyy Ulostulo-paneelissa kohdassa ”<mrk id="m3" translate="no">${Category}</mrk>”.</target>
+        <target>Tämän <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pino</mrk>kehyksen koodia ei voi näyttää: sen <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">moduuli</mrk>a ei voitu takaisinkääntää. Syy näkyy Tuloste-paneelissa kohdassa ”<mrk id="m3" translate="no">${Category}</mrk>”.</target>
       </segment>
     </unit>
     <unit id="u-a27de27cf3ed" name="MainWindow.Windows.Debug.CallStack.ExternalMethods" lx:written="ed5e52d3fce7" its:tool="Claude Opus 5.5">
@@ -14458,10 +14458,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">Symboli</mrk>t</target>
       </segment>
     </unit>
-    <unit id="u-41784542903a" name="MainWindow.Windows.Debug.RunToCursor" lx:written="52000ae17806" its:person="SharpDevelop translators">
+    <unit id="u-41784542903a" name="MainWindow.Windows.Debug.RunToCursor" lx:written="8d075396bd16" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run to cursor</source>
-        <target>Aja kursorilla</target>
+        <target>Aja kohdistimeen asti</target>
       </segment>
     </unit>
     <unit id="u-b817f813d534" name="MainWindow.Windows.Debug.ForceRunToCursor" lx:written="006b87e445c0" its:tool="Claude Opus 5.5">
@@ -14470,10 +14470,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Pakota suoritus kohdistimeen</target>
       </segment>
     </unit>
-    <unit id="u-8fe0f1684f9b" name="MainWindow.Windows.Debug.ReattachToProcess" lx:written="fe4604282aa0" its:tool="Claude Opus 5.5">
+    <unit id="u-8fe0f1684f9b" name="MainWindow.Windows.Debug.ReattachToProcess" lx:written="d4edab0c0509" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Reattach to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk></source>
-        <target>Liitä uudelleen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">prosessi</mrk>in</target>
+        <target>Liity uudelleen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">prosessi</mrk>in</target>
       </segment>
     </unit>
     <unit id="u-cf9cf53ab7af" name="MainWindow.Windows.Debug.Reattach.NotRunning" lx:written="db668ca5bd15" its:tool="Claude Opus 5.5">
@@ -14800,10 +14800,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Liity</target>
       </segment>
     </unit>
-    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="a98dc19cb4b8" its:person="SharpDevelop translators">
+    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="145c2c3a28ca" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set current statement</source>
-        <target>Aseta nykytilanne</target>
+        <target>Aseta nykyinen lause</target>
       </segment>
     </unit>
     <unit id="u-887f256d7b28" name="MainWindow.Windows.Debug.ShowNextStatement" lx:written="b236d29b92ae" its:tool="Claude Opus 5.5">
@@ -16426,10 +16426,10 @@ static int Square(int n)
         <target>Tarkastele ja muuta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>ja</target>
       </segment>
     </unit>
-    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="4393a5fd75dc" its:tool="Claude Opus 5.6">
+    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="defaea4acace" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Put the caret on total and press Shift+F9. QuickWatch shows its <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> and also evaluates <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk> such as total / i. In the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) you can give i another <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>; the program goes on with it.</source>
-        <target>Vie kohdistin sanaan total ja paina Vaihto+F9. Pikavalvonta näyttää sen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>n ja laskee myös <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">lause</mrk>kkeita, kuten total / i. Paikalliset <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t -paneelissa (Näytä &gt; Debug ikkuna &gt; Paikalliset <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t) voit antaa i:lle toisen <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>n, jolla ohjelma jatkaa.</target>
+        <target>Vie kohdistin sanaan total ja paina Vaihto+F9. Pikavalvonta näyttää sen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>n ja laskee myös <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">lause</mrk>kkeita, kuten total / i. Paikalliset <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t -paneelissa (Näytä &gt; Virheenkorjaus &gt; Paikalliset <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t) voit antaa i:lle toisen <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>n, jolla ohjelma jatkaa.</target>
       </segment>
     </unit>
     <unit id="u-513b7509ecab" name="Walkthrough.Debugging.Step.Title" lx:written="e37c08ba8580" its:tool="Claude Opus 5.6">
@@ -16438,10 +16438,10 @@ static int Square(int n)
         <target>Astu sinne, minne haluat</target>
       </segment>
     </unit>
-    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="949e46e828c1" its:tool="Claude Opus 5.6">
+    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="98b28e55104d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>F11 goes into Square, Shift+F11 comes back out, F10 goes over a call. Right-click a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and choose Run to cursor to go there at once, or Set current statement to continue from there without running the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between.</source>
-        <target>F11 siirtyy Square-metodiin, Vaihto+F11 palaa sieltä ja F10 ohittaa kutsun. Napsauta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>ä hiiren kakkospainikkeella ja valitse "Aja kursorilla" päästäksesi sinne kerralla tai "Aseta nykytilanne" jatkaaksesi sieltä suorittamatta välissä olevia rivejä.</target>
+        <target>F11 siirtyy Square-metodiin, Vaihto+F11 palaa sieltä ja F10 ohittaa kutsun. Napsauta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>ä hiiren kakkospainikkeella ja valitse "Aja kohdistimeen asti" päästäksesi sinne kerralla tai "Aseta nykyinen lause" jatkaaksesi sieltä suorittamatta välissä olevia rivejä.</target>
       </segment>
     </unit>
     <unit id="u-6a4ce004d9c0" name="Walkthrough.Debugging.Log.Title" lx:written="31abce01809e" its:tool="Claude Opus 5.6">
@@ -16450,7 +16450,7 @@ static int Square(int n)
         <target>Kirjoita tulosteeseen pysähtymisen sijaan</target>
       </segment>
     </unit>
-    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="b4457fccbff0" its:tool="Claude Opus 5.6">
+    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="277099de322f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, clear the condition, choose Log and enter this text:
 
@@ -16461,7 +16461,7 @@ Press F5. The program does not stop, and the Output pad shows the <mrk id="m3" t
 
 <mrk id="m2" translate="no">{i}: {total}</mrk>
 
-Paina F5. Ohjelma ei pysähdy, ja Ulostulo-paneeli näyttää jokaisen kierroksen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>t.</target>
+Paina F5. Ohjelma ei pysähdy, ja Tuloste-paneeli näyttää jokaisen kierroksen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>t.</target>
       </segment>
     </unit>
     <unit id="u-3a78d3abc40c" name="Walkthrough.Debugging.Exceptions.Title" lx:written="a41d93320c9a" its:tool="Claude Opus 5.6">
@@ -16482,10 +16482,10 @@ Paina F5. Ohjelma ei pysähdy, ja Ulostulo-paneeli näyttää jokaisen kierrokse
         <target>Tarkastele <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">säik</mrk>eitä ja tehtäviä</target>
       </segment>
     </unit>
-    <unit id="u-fc96d9f0f327" name="Walkthrough.Debugging.Threads.Text" lx:written="0862291caaf3" its:tool="Claude Opus 5.6">
+    <unit id="u-fc96d9f0f327" name="Walkthrough.Debugging.Threads.Text" lx:written="d6dfc741c27a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>While a program is paused, View &gt; Debug has pads for this: Parallel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Stacks</mrk> draws the calls of all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">threads</mrk> in one picture, Tasks lists the asynchronous work that is not finished, and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">Threads</mrk> lets you switch to a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk> or freeze it.</source>
-        <target>Kun ohjelma on keskeytetty, Näytä &gt; Aja Koodi sisältää paneelit tähän: Rinnakkaiset <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pino</mrk>t piirtää kaikkien <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">säik</mrk>eiden kutsut yhteen kuvaan, Tehtävät luettelee keskeneräiset asynkroniset työt ja Kierteet antaa vaihtaa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">säik</mrk>eeseen tai jäädyttää sen.</target>
+        <target>Kun ohjelma on keskeytetty, Näytä &gt; Virheenkorjaus sisältää paneelit tähän: Rinnakkaiset <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">pino</mrk>t piirtää kaikkien <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">säik</mrk>eiden kutsut yhteen kuvaan, Tehtävät luettelee keskeneräiset asynkroniset työt ja <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">Säik</mrk>eet antaa vaihtaa <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-thread">säik</mrk>eeseen tai jäädyttää sen.</target>
       </segment>
     </unit>
     <unit id="u-8913730bd86f" name="Walkthrough.Debugging.HotReload.Title" lx:written="335bdb78f600" its:tool="Claude Opus 5.6">
@@ -16494,7 +16494,7 @@ Paina F5. Ohjelma ei pysähdy, ja Ulostulo-paneeli näyttää jokaisen kierrokse
         <target>Muuta koodia ohjelman ollessa käynnissä</target>
       </segment>
     </unit>
-    <unit id="u-c873f61ca7dd" name="Walkthrough.Debugging.HotReload.Text" lx:written="d22433a61176" its:tool="Claude Opus 5.6">
+    <unit id="u-c873f61ca7dd" name="Walkthrough.Debugging.HotReload.Text" lx:written="7e3a419d7903" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop the program and replace the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above Square with these:
 
@@ -16513,7 +16513,7 @@ while (true)
     <mrk id="m4" translate="no">Thread.Sleep(1000);</mrk>
 <mrk id="m5" translate="no">}</mrk>
 
-Paina F5. Muuta sitten n * n muotoon n + n ja valitse Aja Koodi &gt; Ota Hot Reload -muutokset käyttöön. Käynnissä oleva ohjelma tulostaa uuden tuloksen.</target>
+Paina F5. Muuta sitten n * n muotoon n + n ja valitse Virheenkorjaus &gt; Ota Hot Reload -muutokset käyttöön. Käynnissä oleva ohjelma tulostaa uuden tuloksen.</target>
       </segment>
     </unit>
     <unit id="u-9c4ebef719d0" name="Walkthrough.Debugging.Attach.Title" lx:written="6a607b584554" its:tool="Claude Opus 5.6">
@@ -16522,10 +16522,10 @@ Paina F5. Muuta sitten n * n muotoon n + n ja valitse Aja Koodi &gt; Ota Hot Rel
         <target>Virheenkorjaa jo käynnissä oleva ohjelma</target>
       </segment>
     </unit>
-    <unit id="u-8749485b966a" name="Walkthrough.Debugging.Attach.Text" lx:written="54b611d80679" its:tool="Claude Opus 5.6">
+    <unit id="u-8749485b966a" name="Walkthrough.Debugging.Attach.Text" lx:written="06f290e09713" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Debug &gt; Attach to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> connects to a running <mrk id="m2" translate="no">.NET</mrk> program, and Detach lets it run on. Debug &gt; Save Dump As keeps the state of a paused program in a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, which Debug <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-memory">Memory</mrk> Dump opens later.</source>
-        <target>Aja Koodi &gt; Liity <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">prosessi</mrk>in yhdistää käynnissä olevaan <mrk id="m2" translate="no">.NET</mrk>-ohjelmaan, ja "Irrota" antaa sen jatkaa. Aja Koodi &gt; Tallenna vedos nimellä säilyttää keskeytetyn ohjelman tilan <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>on, jonka "Virheenkorjaa <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-memory">muisti</mrk>vedos" avaa myöhemmin.</target>
+        <target>Virheenkorjaus &gt; Liity <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">prosessi</mrk>in yhdistää käynnissä olevaan <mrk id="m2" translate="no">.NET</mrk>-ohjelmaan, ja "Irrota" antaa sen jatkaa. Virheenkorjaus &gt; Tallenna vedos nimellä säilyttää keskeytetyn ohjelman tilan <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>on, jonka "Virheenkorjaa <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-memory">muisti</mrk>vedos" avaa myöhemmin.</target>
       </segment>
     </unit>
     <unit id="u-b2f77ac799ac" name="Walkthrough.Debugging.More.Title" lx:written="07c00ba3d59e" its:tool="Claude Opus 5.6">
@@ -18422,16 +18422,16 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Lomake skaalattiin <mrk id="m1" translate="no">.NET</mrk>in oletusfontille, kuten ohjelmakin tekee: AutoScaleDimensions <mrk id="m2" translate="no">{0}</mrk>. Uudet luvut kirjoitettiin tämän muutoksen mukana.</target>
       </segment>
     </unit>
-    <unit id="u-a83eeab67d93" name="FormsDesigner.MissingPackage" lx:written="2192580ff38a" its:tool="Claude Opus 5.6">
+    <unit id="u-a83eeab67d93" name="FormsDesigner.MissingPackage" lx:written="31802231b04d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>This component is in the NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> <mrk id="m2" translate="no">{0}</mrk>. Install the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, build the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and then add the component again.</source>
-        <target>Tämä komponentti on NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk>issa <mrk id="m2" translate="no">{0}</mrk>. Asenna <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">paketti</mrk> tähän <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>in, käännä <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> ja lisää komponentti sitten uudelleen.</target>
+        <target>Tämä komponentti on NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk>issa <mrk id="m2" translate="no">{0}</mrk>. Asenna <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-package">paketti</mrk> tähän <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>in, koosta <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> ja lisää komponentti sitten uudelleen.</target>
       </segment>
     </unit>
-    <unit id="u-e1e39eef93f3" name="FormsDesigner.MissingComponents" lx:written="8be45409da7c" its:tool="Claude Opus 5.6">
+    <unit id="u-e1e39eef93f3" name="FormsDesigner.MissingComponents" lx:written="569523cea101" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Not loaded, because the type was not found: <mrk id="m1" translate="no">{1}</mrk>. The code stays as it is. Add the missing <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> or <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk>, or build the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, and open the form again.</source>
-        <target>Ei ladattu, koska tyyppiä ei löytynyt: <mrk id="m1" translate="no">{1}</mrk>. Koodi säilyy ennallaan. Lisää puuttuva <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">paketti</mrk> tai viittaus tai käännä <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> ja avaa lomake uudelleen.</target>
+        <target>Ei ladattu, koska tyyppiä ei löytynyt: <mrk id="m1" translate="no">{1}</mrk>. Koodi säilyy ennallaan. Lisää puuttuva <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">paketti</mrk> tai viittaus tai koosta <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> ja avaa lomake uudelleen.</target>
       </segment>
     </unit>
     <unit id="u-26511f8b06f6" name="FormsDesigner.FailedComponents" lx:written="f31f64a7c385" its:tool="Claude Opus 5.6">
@@ -20964,10 +20964,10 @@ iOS: asenna Xcode App Storesta ja avaa se kerran.</target>
         <target>Valitse, missä se suoritetaan</target>
       </segment>
     </unit>
-    <unit id="u-00215d32dee4" name="Walkthrough.Mobile.Target.Text" lx:written="d0962519da01" its:tool="Claude Opus 5.6">
+    <unit id="u-00215d32dee4" name="Walkthrough.Mobile.Target.Text" lx:written="9da2c0cfa768" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The list beside the Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> has the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk>, emulators and simulators. Automatic takes one that is ready.</source>
-        <target>Työkalurivin Suorita-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">painik</mrk>keen vieressä olevassa luettelossa ovat <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">lait</mrk>teet, emulaattorit ja simulaattorit. "Automaattinen" valitsee jonkin valmiina olevan.</target>
+        <target>Työkalurivin Aja-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">painik</mrk>keen vieressä olevassa luettelossa ovat <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-device">lait</mrk>teet, emulaattorit ja simulaattorit. "Automaattinen" valitsee jonkin valmiina olevan.</target>
       </segment>
     </unit>
     <unit id="u-35fd5df56688" name="Walkthrough.Mobile.Run.Title" lx:written="ba5d09abbf21" its:tool="Claude Opus 5.6">
@@ -20976,10 +20976,10 @@ iOS: asenna Xcode App Storesta ja avaa se kerran.</target>
         <target>Suorita sovellus</target>
       </segment>
     </unit>
-    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="fb70a369bea4" its:tool="Claude Opus 5.6">
+    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="e885667a80b9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Press F5. OpenDevelop builds the app, installs it on the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> and starts it. The first time takes a few minutes; the Output pad shows how far it is.</source>
-        <target>Paina F5. OpenDevelop koostaa sovelluksen, asentaa sen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">lait</mrk>teeseen ja käynnistää sen. Ensimmäinen kerta kestää muutaman minuutin; Ulostulo-paneeli näyttää, missä mennään.</target>
+        <target>Paina F5. OpenDevelop koostaa sovelluksen, asentaa sen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">lait</mrk>teeseen ja käynnistää sen. Ensimmäinen kerta kestää muutaman minuutin; Tuloste-paneeli näyttää, missä mennään.</target>
       </segment>
     </unit>
     <unit id="u-7a264639ba91" name="Walkthrough.Mobile.Breakpoint.Title" lx:written="a301ecd1ae9d" its:tool="Claude Opus 5.6">
@@ -21012,7 +21012,7 @@ iOS: asenna Xcode App Storesta ja avaa se kerran.</target>
         <target>Suorita se omassa puhelimessasi</target>
       </segment>
     </unit>
-    <unit id="u-aac688031cba" name="Walkthrough.Mobile.Phone.Text" lx:written="2906384a48c3" its:tool="Claude Opus 5.6">
+    <unit id="u-aac688031cba" name="Walkthrough.Mobile.Phone.Text" lx:written="442a5f6c11a4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Android: turn on USB debugging in the developer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk> of the phone and connect it.
 
@@ -21023,7 +21023,7 @@ The phone then appears in the list beside the Run <mrk id="m4" type="term" ref="
 
 iOS: muodosta iPhonen tai iPadin ja Macin välille laitepari. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk> tarvitsee lisäksi allekirjoitusidentiteetin ja valmistelu<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profiili</mrk>n.
 
-Puhelin näkyy sitten Suorita-<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">painik</mrk>keen viereisessä luettelossa.</target>
+Puhelin näkyy sitten Aja-<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">painik</mrk>keen viereisessä luettelossa.</target>
       </segment>
     </unit>
     <unit id="u-e517ce323d6d" name="Walkthrough.Mobile.Phone.Button" lx:written="9c3089683918" its:tool="Claude Opus 5.6">
@@ -21954,10 +21954,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Julkaise</target>
       </segment>
     </unit>
-    <unit id="u-817e950aa958" name="Publishing.Run.Description" lx:written="19098e691adc" its:tool="Claude Opus 5.6">
+    <unit id="u-817e950aa958" name="Publishing.Run.Description" lx:written="11a8ef1e1d78" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Details are in the Output pad.</source>
-        <target>Lisätietoja on Ulostulo-paneelissa.</target>
+        <target>Lisätietoja on Tuloste-paneelissa.</target>
       </segment>
     </unit>
     <unit id="u-820caf36bc29" name="Publishing.Run.Done" lx:written="8f55df5afa06" its:tool="Claude Opus 5.6">
@@ -21980,10 +21980,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Komento</mrk> omia komentosarjojasi varten:</target>
       </segment>
     </unit>
-    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="690f396c5c04" its:tool="Claude Opus 5.6">
+    <unit id="u-2ddb659ad68e" name="Publishing.Error.NoResult" lx:written="a306b544e5a4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The build did not make the expected result. The Output pad shows more.</source>
-        <target>Koostaminen ei tuottanut odotettua tulosta. Lisätietoja on Ulostulo-paneelissa.</target>
+        <target>Koostaminen ei tuottanut odotettua tulosta. Lisätietoja on Tuloste-paneelissa.</target>
       </segment>
     </unit>
     <unit id="u-206006202a27" name="Publishing.Error.NoFormat" lx:written="644d016edadb" its:tool="Claude Opus 5.6">
@@ -22938,10 +22938,10 @@ Säilytä tämän tiedoston kopio ja sen <mrk id="m3" type="term" ref="../OpenDe
         <target>Poista viimeaikaisten <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>en luettelosta</target>
       </segment>
     </unit>
-    <unit id="u-f440201d4b85" name="StartPage.StartPageContentName" lx:written="5544a50d4814" its:person="SharpDevelop translators">
+    <unit id="u-f440201d4b85" name="StartPage.StartPageContentName" lx:written="31fd9d174ab1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Start <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
-        <target>Aloitus <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk></target>
+        <target>Aloitus<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk></target>
       </segment>
     </unit>
     <unit id="u-f77702287790" name="StartPage.CopyrightLabel" lx:written="3b8f33e310f8" its:tool="Claude Opus 5.5">
@@ -26102,10 +26102,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Kirjautuneena</target>
       </segment>
     </unit>
-    <unit id="u-708060af02a3" name="GitHub.Compare.Projects" lx:written="1673a955650a" its:tool="Claude Opus 5.6">
+    <unit id="u-708060af02a3" name="GitHub.Compare.Projects" lx:written="80c99605af07" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Create, edit, build and debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
-        <target>Luo, muokkaa, käännä ja debuggaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eja</target>
+        <target>Luo, muokkaa, koosta ja debuggaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eja</target>
       </segment>
     </unit>
     <unit id="u-34298b937e6b" name="GitHub.Compare.Public" lx:written="23004e2ac8bf" its:tool="Claude Opus 5.6">
