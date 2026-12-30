@@ -33,6 +33,14 @@ public sealed class FileUtilityTests
 		Assert.False(FileUtility.IsUrl(FileName.Create(root + "a/b.cs")));
 	}
 
+	/// <summary>The nodes of the target frameworks below Dependencies in the Projects pad have no path.</summary>
+	[Theory]
+	[InlineData("/a", "")]
+	[InlineData("", "/a")]
+	[InlineData("/a", null)]
+	public void NothingIsInOrBelowAnEmptyPath(string baseDirectory, string testDirectory)
+		=> Assert.False(FileUtility.IsBaseDirectory(baseDirectory, testDirectory));
+
 	/// <summary>The External Tools page of the options parses this for its default tools, on every system.</summary>
 	[Fact]
 	public void AToolThatNoSdkHasIsNotFound()

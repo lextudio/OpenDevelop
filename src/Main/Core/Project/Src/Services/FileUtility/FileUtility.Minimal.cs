@@ -140,7 +140,7 @@ namespace ICSharpCode.Core
 		
 		public static bool IsBaseDirectory(string baseDirectory, string testDirectory)
 		{
-			if (baseDirectory == null || testDirectory == null)
+			if (string.IsNullOrEmpty(baseDirectory) || string.IsNullOrEmpty(testDirectory))
 				return false;
 			baseDirectory = NormalizePath(baseDirectory);
 			if (baseDirectory == ".")
