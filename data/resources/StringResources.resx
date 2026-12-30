@@ -6202,7 +6202,7 @@ Then mark this step as done.</value>
     <value>Or open a folder</value>
   </data>
   <data name="Walkthrough.Existing.Folder.Text" xml:space="preserve">
-    <value>File &gt; Open &gt; Folder opens a folder without a solution, as other editors do. The Projects pad shows its files, and a Node.js program or a web page in .vscode/launch.json can be started. Then mark this step as done.</value>
+    <value>File &gt; Open &gt; Open Folder opens a folder without a solution, as other editors do. The Projects pad shows its files, and a Node.js program or a web page in .vscode/launch.json can be started. Then mark this step as done.</value>
   </data>
   <data name="Walkthrough.Existing.More.Text" xml:space="preserve">
     <value>The manual says more about solutions, folders and older projects.</value>
