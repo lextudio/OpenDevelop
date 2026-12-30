@@ -98,6 +98,33 @@ namespace ICSharpCode.Core.Presentation
 					cmi.UpdateStatus();
 			}
 		}
+
+		/// <summary>
+		/// Hides the separators that separate nothing because the entries beside them are hidden: the first and the last of the
+		/// menu, and all but one of several in a row.
+		/// </summary>
+		static void HideExtraSeparators(IEnumerable menuItems)
+		{
+			bool afterEntry = false;
+			ConditionalSeparator last = null;
+			foreach (UIElement item in menuItems.OfType<UIElement>().Where(item => item.Visibility == Visibility.Visible)) {
+				if (item is not Separator) {
+					afterEntry = true;
+					last = null;
+					continue;
+				}
+				if (!afterEntry && item is ConditionalSeparator extra) {
+					extra.Visibility = Visibility.Collapsed;
+					continue;
+				}
+				if (last != null && !afterEntry)
+					last.Visibility = Visibility.Collapsed;
+				last = item as ConditionalSeparator;
+				afterEntry = false;
+			}
+			if (last != null)
+				last.Visibility = Visibility.Collapsed;
+		}
 		
 		public static void UpdateText(IEnumerable menuItems)
 		{
@@ -256,6 +283,7 @@ namespace ICSharpCode.Core.Presentation
 					}
 				}
 			}
+			HideExtraSeparators(result);
 			if (addDummyEntryIfMenuEmpty && result.Count == 0) {
 				result.Add(new MenuItem { Header = "(empty menu)", IsEnabled = false });
 			}

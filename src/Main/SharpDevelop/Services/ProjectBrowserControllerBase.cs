@@ -1483,8 +1483,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             return false;
         }
 
-        return target.IsFileLike || target.Kind == ProjectBrowserNodeKind.Folder;
+        return target.IsFileLike || target.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.WorkspaceFile
+            // Not the folder that is open itself.
+            || target.Kind == ProjectBrowserNodeKind.WorkspaceFolder && !FileUtility.IsEqualFileName(target.FullPath, FolderWorkspace.Root);
     }
+
+    private static bool IsFolder(ProjectBrowserNodeContext node) => node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.WorkspaceFolder;
 
     public bool CanPaste(ProjectBrowserNodeContext? node = null)
     {
@@ -1602,7 +1606,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     private void SetClipboard(IEnumerable<ProjectBrowserNodeContext> nodes, bool isCut)
     {
         _clipboardItems.Clear();
-        _clipboardItems.AddRange(nodes.Select(node => (node.FullPath, node.Kind == ProjectBrowserNodeKind.Folder)));
+        _clipboardItems.AddRange(nodes.Select(node => (node.FullPath, IsFolder(node))));
         _clipboardIsCut = isCut;
         // A file manager knows nothing of the files that belong to a form.
         _clipboardFiles = WithDependentFiles(_clipboardItems.Select(item => item.Path));
@@ -1715,7 +1719,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             // Back in its folder it does not depend on another file any more.
             return isAlone && node.Kind == ProjectBrowserNodeKind.File && _explorerService.HasParentFile(node.FullPath) ? ProjectBrowserDrop.Move : ProjectBrowserDrop.None;
         }
-        if (node.Kind == ProjectBrowserNodeKind.Folder && FileUtility.IsBaseDirectory(node.FullPath, directory))
+        if (IsFolder(node) && FileUtility.IsBaseDirectory(node.FullPath, directory))
         {
             return ProjectBrowserDrop.None;
         }
@@ -1752,7 +1756,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 }
 
                 var drops = nodes.ToLookup(node => node.Kind == ProjectBrowserNodeKind.LinkedFile ? ProjectBrowserDrop.None : GetDropInFolder(directory, node, nodes.Count == 1, copy),
-                    node => (Path: node.FullPath, IsDirectory: node.Kind == ProjectBrowserNodeKind.Folder));
+                    node => (Path: node.FullPath, IsDirectory: IsFolder(node)));
                 foreach (var link in nodes.Where(node => node.Kind == ProjectBrowserNodeKind.LinkedFile))
                 {
                     _explorerService.LinkInto(directory, link.FullPath, GetProjectFile(link));

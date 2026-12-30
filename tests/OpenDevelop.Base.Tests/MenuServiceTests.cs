@@ -32,6 +32,14 @@ public sealed class MenuServiceTests : IDisposable
       </MenuItem>
     </MenuItem>
   </Path>
+  <Path name="/Test/Separators">
+    <MenuItem id="S1" type="Separator"/>
+    <MenuItem id="A" label="A" link="https://example.com/"/>
+    <MenuItem id="S2" type="Separator"/>
+    <MenuItem id="S3" type="Separator"/>
+    <MenuItem id="B" label="B" link="https://example.com/"/>
+    <MenuItem id="S4" type="Separator"/>
+  </Path>
 </AddIn>
 """;
 
@@ -72,6 +80,20 @@ public sealed class MenuServiceTests : IDisposable
         Assert.Contains(leaf, mid.Items.OfType<MenuItem>());
         Assert.Contains(mid, top.Items.OfType<MenuItem>());
         Assert.Equal("Leaf Item", Assert.Single(leaf.Items.OfType<MenuItem>()).Header);
+    }
+
+    [Xunit.UIFact]
+    public void SeparatorsThatSeparateNothingAreHidden()
+    {
+        var tree = (AddInTreeImpl)SD.GetRequiredService<IAddInTree>();
+        AddIn addIn = AddIn.Load(tree, new StringReader(Manifest));
+        addIn.Enabled = true;
+        tree.InsertAddIn(addIn);
+
+        var items = MenuService.CreateMenuItems(new Border(), null, "/Test/Separators", "Test").OfType<UIElement>();
+
+        Assert.Equal(["-", "A", "-", "-", "B", "-"], items.Select(item => item is MenuItem entry ? entry.Header : "-"));
+        Assert.Equal([false, true, true, false, true, false], items.Select(item => item.Visibility == Visibility.Visible));
     }
 
     [Xunit.UIFact]

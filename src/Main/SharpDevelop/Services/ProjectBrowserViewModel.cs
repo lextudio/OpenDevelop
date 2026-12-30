@@ -1102,7 +1102,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
             return null;
         var updated = All(roots).ToLookup(node => (node.Kind, node.FullPath));
         ProjectBrowserNodeModel selected = null;
-        foreach (var node in All(RootNodes).Where(node => node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.Folder)) {
+        foreach (var node in All(RootNodes).Where(node => node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.Folder
+            or ProjectBrowserNodeKind.WorkspaceFile or ProjectBrowserNodeKind.WorkspaceFolder)) {
             string path = NewPath(node.FullPath);
             if (path == node.FullPath)
                 continue;
