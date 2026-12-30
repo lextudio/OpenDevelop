@@ -75,6 +75,34 @@ public sealed class HotReloadLaunchBaselineTests
 		} finally { directory.Delete(true); }
 	}
 
+	[Theory]
+	[InlineData(1)]
+	[InlineData(2)]
+	public async Task Send_WhenTheHostEnds_TriesOnceMore(int hostsThatEnd)
+	{
+		var transport = new EndingTransport { HostsThatEnd = hostsThatEnd };
+		using var protocol = new RemoteRoslynLanguageProtocol(transport);
+		var send = HotReloadLaunchBaseline.SendAsync(protocol,
+			new HotReloadBaselineRequest(new HotReloadProjectId("/tmp/App.csproj", null), new byte[] { 1 }, new byte[] { 2 }), CancellationToken.None);
+
+		if (hostsThatEnd == 1)
+			Assert.Equal(ProtocolHotReloadDeltaStatus.Applied, (await send).Status);
+		else
+			await Assert.ThrowsAsync<IOException>(() => send);
+		Assert.Equal(2, transport.Calls);
+	}
+
+	sealed class EndingTransport : IRoslynProtocolTransport
+	{
+		public int HostsThatEnd { get; init; }
+		public int Calls { get; private set; }
+
+		public Task<T> InvokeAsync<T>(string method, object arguments, CancellationToken token) =>
+			++Calls <= HostsThatEnd
+				? Task.FromException<T>(new IOException("The designer host ended before it completed the call."))
+				: Task.FromResult((T)(object)new HotReloadDeltaResponse(ProtocolHotReloadDeltaStatus.Applied, null, "captured"));
+	}
+
 	sealed class CapturingTransport : IRoslynProtocolTransport
 	{
 		public HotReloadBaselineRequest? Request { get; private set; }

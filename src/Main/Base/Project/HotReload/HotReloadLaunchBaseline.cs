@@ -4,6 +4,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
 using ProtocolHotReloadDeltaStatus = ICSharpCode.SharpDevelop.LanguageServices.Protocol.HotReloadDeltaStatus;
 
@@ -75,14 +76,21 @@ public static class HotReloadLaunchBaseline
 		}
 	}
 
-	public static Task<HotReloadDeltaResponse> SendAsync(IRoslynLanguageProtocol protocol,
+	/// <summary>Sends the baseline, once more when the host ends meanwhile, as it does when the solution is opened again: the
+	/// protocol starts another host for the next request, and a baseline that is sent twice only replaces itself.</summary>
+	public static async Task<HotReloadDeltaResponse> SendAsync(IRoslynLanguageProtocol protocol,
 		HotReloadBaselineRequest request, CancellationToken cancellationToken)
 	{
 		if (protocol is null)
 			throw new ArgumentNullException(nameof(protocol));
 		if (request is null)
 			throw new ArgumentNullException(nameof(request));
-		return protocol.RoslynHotReloadCaptureBaselineAsync(request, cancellationToken);
+		try {
+			return await protocol.RoslynHotReloadCaptureBaselineAsync(request, cancellationToken).ConfigureAwait(false);
+		} catch (IOException ex) when (!cancellationToken.IsCancellationRequested) {
+			LoggingService.Info("Hot Reload: the baseline is sent once more: " + ex.Message);
+			return await protocol.RoslynHotReloadCaptureBaselineAsync(request, cancellationToken).ConfigureAwait(false);
+		}
 	}
 
 	public static async Task<HotReloadDeltaResponse> CaptureAsync(IRoslynLanguageProtocol protocol,
