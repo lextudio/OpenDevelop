@@ -174,7 +174,9 @@ public sealed class SplitViewRebuildTests : IDisposable
 		{
 			var body = Assert.IsType<Grid>(Content);
 			Assert.Equal(3, body.RowDefinitions.Count);
-			Assert.Equal(3, body.Children.Count);
+			// The panes, and in the lane between them the splitter below the bar: it resizes the rows of its parent.
+			Assert.Equal(4, body.Children.Count);
+			Assert.Equal(1, Grid.GetRow(Assert.Single(body.Children.OfType<SplitBarThumb>())));
 			Assert.Same(top, Pane("splitTopHost")!.Content);
 			Assert.Same(bottom, Pane("splitBottomHost")!.Content);
 		}
