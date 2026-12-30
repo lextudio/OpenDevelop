@@ -67,14 +67,22 @@ namespace ICSharpCode.UnitTesting
 		protected override void OnDebugStopped()
 		{
 			BaseDebuggerService.DebugMessagePrinted -= OnDebugMessagePrinted;
-			var resultType = ParseSummaryResult(debugOutput.ToString(), out var message);
+			string output = debugOutput.ToString();
+			var resultType = ParseSummaryResult(output, out var message);
 			if (resultType == TestResultType.None)
 				return;
 
+			var entries = TestHostOutput.Read(output);
+			// The host lists the tests that did not pass: the others passed, if the method of every listed failure is known.
+			bool othersPassed = resultType == TestResultType.Failure && entries.Any(e => e.ResultType == TestResultType.Failure)
+				&& entries.Where(e => e.ResultType == TestResultType.Failure).All(e => debuggedMethods.Any(m => TestHostOutput.Find([e], m.FullyQualifiedName) != null));
 			foreach (var method in debuggedMethods) {
+				// A single test may have a name of its own that says nothing about its method.
+				var entry = TestHostOutput.Find(entries, method.FullyQualifiedName) ?? (debuggedMethods.Count == 1 && entries.Count == 1 ? entries[0] : null);
 				OnTestFinished(this, new TestFinishedEventArgs(new MtpTestResult(method.TargetFramework + "\0" + method.DisplayName) {
-					Message = message,
-					ResultType = resultType
+					Message = string.IsNullOrEmpty(entry?.Message) ? message : entry.Message,
+					ResultType = entry?.ResultType ?? (othersPassed ? TestResultType.Success : resultType),
+					StackTrace = entry?.StackTrace ?? string.Empty
 				}));
 			}
 		}
