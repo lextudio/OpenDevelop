@@ -16533,10 +16533,10 @@ Potom tento krok označte jako hotový.</target>
         <target>Vytvoření a kontrola</target>
       </segment>
     </unit>
-    <unit id="u-460b45aebf98" name="Debugger.MacSigning.Run.Description" lx:written="ecd2557849aa" its:tool="Claude Opus 5.6">
+    <unit id="u-460b45aebf98" name="Debugger.MacSigning.Run.Description" lx:written="652fde1266d1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>With a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificate</mrk> the result is sent to Apple's notary <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk>, which looks for malicious code. That takes some minutes. macOS may ask for the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of your keychain.</source>
-        <target>S <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certifikát</mrk>em se výsledek odešle notářské <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">služ</mrk>bě Applu, která hledá škodlivý kód. Trvá to několik minut. macOS se může zeptat na <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">heslo</mrk> ke klíčence.</target>
+        <source>With a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificate</mrk> the result is sent to Apple's notary <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk>, which looks for malicious code. That takes some minutes. macOS may ask for the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of your keychain; select “Always Allow”, or it asks again for each <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>S <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certifikát</mrk>em se výsledek odešle notářské <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">služ</mrk>bě Applu, která hledá škodlivý kód. Trvá to několik minut. macOS se může zeptat na <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">heslo</mrk> ke klíčence; vyberte „Povolit vždy“, jinak se bude ptát znovu u každého <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u.</target>
       </segment>
     </unit>
     <unit id="u-5aa9e074dfa2" name="Debugger.MacSigning.Step.Sign" lx:written="021382974a3e" its:tool="Claude Opus 5.6">
@@ -16551,10 +16551,22 @@ Potom tento krok označte jako hotový.</target>
         <target>Vytváření <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">obraz</mrk>u disku…</target>
       </segment>
     </unit>
+    <unit id="u-f94c2225c68f" name="Debugger.MacSigning.Step.Upload" its:tool="Claude Opus 5.6" lx:written="15d64cd3d877">
+      <segment state="translated">
+        <source>Sending it to Apple…</source>
+        <target>Odesílání Applu…</target>
+      </segment>
+    </unit>
     <unit id="u-50a4aff6a848" name="Debugger.MacSigning.Step.Notarize" lx:written="1cd6ae919b6b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Waiting for Apple's check…</source>
         <target>Čekání na kontrolu Applem…</target>
+      </segment>
+    </unit>
+    <unit id="u-edffbbc0a63e" name="Debugger.MacSigning.Step.NotarizeHint" its:tool="Claude Opus 5.6" lx:written="307c613b64ce">
+      <segment state="translated">
+        <source>Usually a few minutes, sometimes longer.</source>
+        <target>Obvykle několik minut, někdy déle.</target>
       </segment>
     </unit>
     <unit id="u-980b30f805bc" name="Debugger.MacSigning.Step.Staple" lx:written="5e4906ea7045" its:tool="Claude Opus 5.6">
@@ -16581,6 +16593,12 @@ Potom tento krok označte jako hotový.</target>
       <segment state="translated">
         <source>This is no Mac application.</source>
         <target>Toto není aplikace pro Mac.</target>
+      </segment>
+    </unit>
+    <unit id="u-bba42ebf2bff" name="Debugger.MacSigning.Error.FolderWithDot" its:tool="Claude Opus 5.6" lx:written="818bf5300e56">
+      <segment state="translated">
+        <source>macOS cannot sign this application, because the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">{0}</mrk> has a dot in its name. Such <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> belong in <mrk id="m4" translate="no">Contents/Resources</mrk>.</source>
+        <target>macOS nemůže tuto aplikaci podepsat, protože <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">složka</mrk> <mrk id="m2" translate="no">{0}</mrk> má v názvu tečku. Takové <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ky patří do <mrk id="m4" translate="no">Contents/Resources</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-6ca1612fa730" name="Debugger.MacSigning.Error.NoCertificate" lx:written="addcda337d93" its:tool="Claude Opus 5.6">

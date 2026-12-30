@@ -16615,10 +16615,10 @@ Then mark this step as done.</source>
         <target>作成と確認</target>
       </segment>
     </unit>
-    <unit id="u-460b45aebf98" name="Debugger.MacSigning.Run.Description" lx:written="188ca212ac50" its:tool="Claude Opus 5.6">
+    <unit id="u-460b45aebf98" name="Debugger.MacSigning.Run.Description" lx:written="b63fda93c169" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>With a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificate</mrk> the result is sent to Apple's notary <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk>, which looks for malicious code. That takes some minutes. macOS may ask for the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of your keychain.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">証明書</mrk>がある場合、結果は Apple の公証<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">サービス</mrk>に送信され、悪意のあるコードがないか検査されます。これには数分かかります。macOS がキーチェーンの<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">パスワード</mrk>を求めることがあります。</target>
+        <source>With a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificate</mrk> the result is sent to Apple's notary <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk>, which looks for malicious code. That takes some minutes. macOS may ask for the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of your keychain; select “Always Allow”, or it asks again for each <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">証明書</mrk>がある場合、結果は Apple の公証<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">サービス</mrk>に送信され、悪意のあるコードがないか検査されます。これには数分かかります。macOS がキーチェーンの<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">パスワード</mrk>を求めることがあります。「常に許可」を選択してください。選択しないと、<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>ごとに再度求められます。</target>
       </segment>
     </unit>
     <unit id="u-5aa9e074dfa2" name="Debugger.MacSigning.Step.Sign" lx:written="403a95022ecf" its:tool="Claude Opus 5.6">
@@ -16633,10 +16633,22 @@ Then mark this step as done.</source>
         <target>ディスク<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">イメージ</mrk>を作成しています…</target>
       </segment>
     </unit>
+    <unit id="u-f94c2225c68f" name="Debugger.MacSigning.Step.Upload" its:tool="Claude Opus 5.6" lx:written="152a454db4b9">
+      <segment state="translated">
+        <source>Sending it to Apple…</source>
+        <target>Apple に送信しています…</target>
+      </segment>
+    </unit>
     <unit id="u-50a4aff6a848" name="Debugger.MacSigning.Step.Notarize" lx:written="1ceced2aed9a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Waiting for Apple's check…</source>
         <target>Apple の検査を待っています…</target>
+      </segment>
+    </unit>
+    <unit id="u-edffbbc0a63e" name="Debugger.MacSigning.Step.NotarizeHint" its:tool="Claude Opus 5.6" lx:written="1ffd8860e0de">
+      <segment state="translated">
+        <source>Usually a few minutes, sometimes longer.</source>
+        <target>通常は数分ですが、それ以上かかることもあります。</target>
       </segment>
     </unit>
     <unit id="u-980b30f805bc" name="Debugger.MacSigning.Step.Staple" lx:written="988035a944a3" its:tool="Claude Opus 5.6">
@@ -16663,6 +16675,12 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>This is no Mac application.</source>
         <target>これは Mac アプリケーションではありません。</target>
+      </segment>
+    </unit>
+    <unit id="u-bba42ebf2bff" name="Debugger.MacSigning.Error.FolderWithDot" its:tool="Claude Opus 5.6" lx:written="b3fbd4af839e">
+      <segment state="translated">
+        <source>macOS cannot sign this application, because the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">{0}</mrk> has a dot in its name. Such <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> belong in <mrk id="m4" translate="no">Contents/Resources</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk> <mrk id="m2" translate="no">{0}</mrk> の名前にドットが含まれているため、macOS はこのアプリケーションに署名できません。このような<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>は <mrk id="m4" translate="no">Contents/Resources</mrk> に置いてください。</target>
       </segment>
     </unit>
     <unit id="u-6ca1612fa730" name="Debugger.MacSigning.Error.NoCertificate" lx:written="03236f5fbc91" its:tool="Claude Opus 5.6">

@@ -88,9 +88,13 @@ public class MacNotarizationTests
 				Assert.Equal(new[] { "app.deps.json", "helper", "My App.app" }, (await MacNotarization.FindCodeAsync(application, default)).Select(Path.GetFileName));
 			}
 			Assert.True(MacNotarization.IsApplication(application));
+			Assert.Null(MacNotarization.FindUnsignableFolder(application));
 			var steps = new List<string>();
-			string image = Assert.Single(await MacNotarization.CreateAsync(new MacPackage(application, "-", null, work.FullName), steps.Add, default));
+			var counts = new List<(int Done, int Total)>();
+			string image = Assert.Single(await MacNotarization.CreateAsync(new MacPackage(application, "-", null, work.FullName), steps.Add, default, (_, done, total) => counts.Add((done, total))));
 			Assert.Equal(new[] { "Step.Sign", "Step.Image" }, steps);
+			Assert.Equal(0, counts[0].Done);
+			Assert.Equal(counts[0].Total - 1, counts[^1].Done);
 			Assert.StartsWith("My App-1.", Path.GetFileName(image));
 			string volume = Directory.CreateDirectory(Path.Combine(work.FullName, "volume")).FullName;
 			Assert.Equal(0, (await IosProvisioning.RunToolAsync("/usr/bin/hdiutil", new[] { "attach", "-nobrowse", "-noautoopen", "-readonly", "-mountpoint", volume, image }, default)).ExitCode);
@@ -106,6 +110,11 @@ public class MacNotarizationTests
 				await IosProvisioning.RunToolAsync("/usr/bin/hdiutil", new[] { "detach", volume, "-quiet" }, default);
 			}
 			Assert.EndsWith(" 2.dmg", await MacNotarization.ChooseNameAsync(application, work.FullName, ".dmg", default));
+			// codesign would refuse it at the end; a bundle is no such folder
+			Directory.CreateDirectory(Path.Combine(application, "Contents", "MacOS", "Tool.app"));
+			Assert.Null(MacNotarization.FindUnsignableFolder(application));
+			Directory.CreateDirectory(Path.Combine(application, "Contents", "MacOS", "Sdks", "My.Sdk"));
+			Assert.Equal(Path.Combine("Contents", "MacOS", "Sdks", "My.Sdk"), MacNotarization.FindUnsignableFolder(application));
 		} finally {
 			work.Delete(true);
 		}

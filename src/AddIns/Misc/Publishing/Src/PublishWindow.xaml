@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="http://icsharpcode.net/sharpdevelop/core"
+        xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui;assembly=ICSharpCode.SharpDevelop"
         xmlns:xctk="clr-namespace:Xceed.Wpf.Toolkit;assembly=Xceed.Wpf.Toolkit"
         Style="{x:Static core:GlobalStyles.DialogWindowStyle}"
         Foreground="{DynamicResource Foreground}"
@@ -63,14 +64,7 @@
                      Title="{core:Localize Publishing.Run.Title}" Description="{core:Localize Publishing.Run.Description}">
       <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-          <ProgressBar x:Name="runProgress" IsIndeterminate="True" Height="6" Margin="0,4,0,12" />
-          <ItemsControl x:Name="runSteps">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Text="{Binding}" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+          <gui:StepList x:Name="runSteps" />
           <TextBox x:Name="runResult" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Margin="0,4,0,8" Visibility="Collapsed"
                    AutomationProperties.Name="{core:Localize Publishing.Run.Title}" />
           <Button x:Name="showButton" HorizontalAlignment="Left" Padding="8,3" Margin="0,0,0,12" Click="ShowResult" Visibility="Collapsed">

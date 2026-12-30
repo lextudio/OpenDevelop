@@ -93,7 +93,7 @@ namespace Debugger.AddIn.Ios.Signing
 			var mac = MacProject.Read(project, framework);
 			string application = await MacPublisher.PublishAsync(mac, run, cancellationToken).ConfigureAwait(false);
 			var package = new MacPackage(application, identity, team, run.Folder, isDiskImage, run.Values.IsSet(Zip), mac.Entitlements, mac.DiskImageScript);
-			return await MacNotarization.CreateAsync(package, step => run.Report("${res:Debugger.MacSigning." + step + "}"), cancellationToken).ConfigureAwait(false);
+			return await MacNotarization.CreateAsync(package, step => run.Report("${res:Debugger.MacSigning." + step + "}"), cancellationToken, run.ReportProgress).ConfigureAwait(false);
 		}
 	}
 }

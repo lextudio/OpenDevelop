@@ -1,0 +1,43 @@
+<UserControl x:Class="ICSharpCode.SharpDevelop.Gui.StepList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource Foreground}">
+  <StackPanel>
+    <ProgressBar x:Name="progress" IsIndeterminate="True" Height="6" Margin="0,4,0,12" />
+    <ItemsControl x:Name="items" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="22" />
+              <ColumnDefinition />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Path x:Name="tick" Data="M 1,7 L 5,11 L 13,2" Stroke="{DynamicResource Foreground}" StrokeThickness="1.5" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" Visibility="Hidden" />
+            <TextBlock x:Name="text" Grid.Column="1" TextWrapping="Wrap" Text="{Binding Text}" />
+            <TextBlock x:Name="time" Grid.Column="2" Margin="12,0,0,0" Text="{Binding Time}" Foreground="{DynamicResource MutedForeground}" />
+            <TextBlock x:Name="detail" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" Text="{Binding Detail}" Foreground="{DynamicResource MutedForeground}" />
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+          </Grid>
+          <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="Waiting">
+              <Setter TargetName="text" Property="Foreground" Value="{DynamicResource MutedForeground}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Running">
+              <Setter TargetName="text" Property="FontWeight" Value="Bold" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Done">
+              <Setter TargetName="tick" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Detail}" Value="">
+              <Setter TargetName="detail" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </DataTemplate.Triggers>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

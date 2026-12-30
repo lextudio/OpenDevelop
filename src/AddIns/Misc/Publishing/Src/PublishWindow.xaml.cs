@@ -28,7 +28,6 @@ namespace ICSharpCode.Publishing
 
 		readonly MSBuildBasedProject? project;
 		readonly CancellationTokenSource closing = new();
-		readonly ObservableCollection<string> steps = new();
 		readonly List<FieldRow> rows = new();
 		PublishFormat? format;
 		string? result;
@@ -40,7 +39,6 @@ namespace ICSharpCode.Publishing
 			this.project = project;
 			InitializeComponent();
 			Title = Text("Title") + (project == null ? "" : " - " + project.Name);
-			runSteps.ItemsSource = steps;
 			folderBox.Text = Remembered("Folder", project == null ? "" : Path.Combine(project.Directory, "bin", "Publish"));
 			string last = Remembered("Format", "");
 			var possible = formats.Where(one => one.Problem == null).ToList();
@@ -185,19 +183,19 @@ namespace ICSharpCode.Publishing
 
 		async Task RunAsync()
 		{
-			steps.Clear();
+			runSteps.Reset();
 			result = null;
 			runResult.Visibility = showButton.Visibility = commandPanel.Visibility = Visibility.Collapsed;
-			runProgress.Visibility = Visibility.Visible;
 			runPage.CanFinish = runPage.CanSelectPreviousPage = false;
-			IProgress<string> report = new Progress<string>(steps.Add);
+			IProgress<string> report = new Progress<string>(runSteps.Begin);
+			IProgress<(string Detail, int Done, int Total)> progress = new Progress<(string Detail, int Done, int Total)>(now => runSteps.Report(now.Detail, now.Done, now.Total));
 			DirectoryInfo? work = null;
 			try {
 				Save();
 				ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll();
 				string folder = Directory.CreateDirectory(folderBox.Text.Trim()).FullName;
 				work = Directory.CreateTempSubdirectory("opendevelop-publish-");
-				var run = new PublishRun(project!.FileName, Values, folder, work.FullName, report.Report, (arguments, environment) => SD.MainThread.InvokeAsync(() => RunDotNetAsync(arguments, environment)).Unwrap());
+				var run = new PublishRun(project!.FileName, Values, folder, work.FullName, report.Report, (arguments, environment) => SD.MainThread.InvokeAsync(() => RunDotNetAsync(arguments, environment)).Unwrap(), (detail, done, total) => progress.Report((detail, done, total)));
 				var results = await Task.Run(() => format!.PublishAsync(run, closing.Token));
 				result = results[0];
 				runResult.Text = string.Format(Text("Run.Done"), string.Join("\n", results));
@@ -216,7 +214,7 @@ namespace ICSharpCode.Publishing
 					_ = Task.Run(() => DeleteAsync(work));
 			}
 			runResult.Visibility = Visibility.Visible;
-			runProgress.Visibility = Visibility.Collapsed;
+			runSteps.End(result != null);
 		}
 
 		/// <summary>A stopped build may hold its files a moment longer than it runs.</summary>

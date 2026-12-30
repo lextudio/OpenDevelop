@@ -33,7 +33,6 @@ namespace Debugger.AddIn.Ios.Signing
 	public sealed partial class MacNotarizationWindow : Window
 	{
 		readonly CancellationTokenSource closing = new();
-		readonly ObservableCollection<string> steps = new();
 		IosSigningTeam? team;
 		string? identity;
 		string? request;
@@ -44,7 +43,6 @@ namespace Debugger.AddIn.Ios.Signing
 		internal MacNotarizationWindow()
 		{
 			InitializeComponent();
-			runSteps.ItemsSource = steps;
 			wizard.CurrentPage = applicationPage;
 			applicationPage.NextPage = resultPage;
 			resultPage.PreviousPage = applicationPage;
@@ -150,13 +148,27 @@ namespace Debugger.AddIn.Ios.Signing
 		void UpdateApplicationPage()
 		{
 			bool isApplication = MacNotarization.IsApplication(ApplicationPath);
-			applicationProblem.Text = isApplication || ApplicationPath.Length == 0 ? string.Empty : Text("Error.NoApplication");
-			applicationPage.CanSelectNextPage = isApplication;
+			string? unsignable = isApplication ? MacNotarization.FindUnsignableFolder(ApplicationPath) : null;
+			applicationProblem.Text = unsignable != null ? string.Format(Text("Error.FolderWithDot"), unsignable)
+				: isApplication || ApplicationPath.Length == 0 ? string.Empty : Text("Error.NoApplication");
+			applicationPage.CanSelectNextPage = isApplication && unsignable == null;
 			if (isApplication)
 				folderBox.Text = Path.GetDirectoryName(Path.GetFullPath(ApplicationPath));
 		}
 
-		void BrowseApplication(object sender, RoutedEventArgs e) => Browse(applicationBox, Text("Application") + " (*.app)|*.app", null);
+		void BrowseApplication(object sender, RoutedEventArgs e) => BrowseApplicationAsync().FireAndForget();
+
+		/// <summary>With macOS's own window: an application is a folder there, and the usual dialog for files opens it instead of choosing it.</summary>
+		async Task BrowseApplicationAsync()
+		{
+			try {
+				var (exitCode, output) = await IosProvisioning.RunToolAsync("/usr/bin/osascript", MacNotarization.ChooseApplicationScript, closing.Token);
+				// Cancel is an error of the script
+				if (exitCode == 0 && output.Trim() is { Length: > 0 } chosen)
+					applicationBox.Text = Path.TrimEndingDirectorySeparator(chosen);
+			} catch (OperationCanceledException) {
+			}
+		}
 
 		void BrowseCertificate(object sender, RoutedEventArgs e) => Browse(certificateBox, Text("Certificate.File") + " (*.cer)|*.cer", Downloads);
 
@@ -264,15 +276,15 @@ namespace Debugger.AddIn.Ios.Signing
 
 		async Task RunAsync()
 		{
-			steps.Clear();
 			result = null;
 			runResult.Visibility = showButton.Visibility = Visibility.Collapsed;
-			runProgress.Visibility = Visibility.Visible;
 			runPage.CanFinish = runPage.CanSelectPreviousPage = false;
-			var report = new Progress<string>(name => steps.Add(Text(name)));
 			var package = new MacPackage(ApplicationPath, IsSigned ? identity! : "-", IsSigned ? team : null, folderBox.Text.Trim(), imageButton.IsChecked == true, zipBox.IsChecked == true);
+			runSteps.Reset(MacNotarization.GetSteps(package).Select(Text));
+			IProgress<string> report = new Progress<string>(name => runSteps.Begin(Text(name)));
+			IProgress<(string Detail, int Done, int Total)> progress = new Progress<(string Detail, int Done, int Total)>(now => runSteps.Report(now.Detail, now.Done, now.Total));
 			try {
-				var results = await Task.Run(() => MacNotarization.CreateAsync(package, ((IProgress<string>)report).Report, closing.Token));
+				var results = await Task.Run(() => MacNotarization.CreateAsync(package, report.Report, closing.Token, (detail, done, total) => progress.Report((StringParser.Parse(detail), done, total))));
 				result = results[0];
 				runResult.Text = string.Format(Text(IsSigned ? "Run.Done" : "Run.DoneUnsigned"), string.Join("\n", results));
 				showButton.Visibility = Visibility.Visible;
@@ -287,7 +299,7 @@ namespace Debugger.AddIn.Ios.Signing
 				runPage.CanSelectPreviousPage = true;
 			}
 			runResult.Visibility = Visibility.Visible;
-			runProgress.Visibility = Visibility.Collapsed;
+			runSteps.End(result != null);
 		}
 
 		void ShowImage(object sender, RoutedEventArgs e)

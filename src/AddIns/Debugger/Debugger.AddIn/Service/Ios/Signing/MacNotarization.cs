@@ -114,14 +114,52 @@ namespace Debugger.AddIn.Ios.Signing
 			return path;
 		}
 
+		/// <summary>Lets the user choose an application; the script prints its path.</summary>
+		public static IReadOnlyList<string> ChooseApplicationScript { get; } = new[] { "-e", "POSIX path of (choose file of type {\"com.apple.application-bundle\"} default location (path to applications folder))" };
+
+		/// <summary>codesign takes a folder with a dot in its name for a bundle when it lies beside the program, and refuses the application at the very end.</summary>
+		/// <returns>The first such folder, seen from the application, or null.</returns>
+		public static string? FindUnsignableFolder(string application)
+		{
+			string code = Path.Combine(application, "Contents", "MacOS");
+			return Find(code) is { } folder ? Path.GetRelativePath(application, folder) : null;
+
+			static string? Find(string folder)
+			{
+				foreach (var inner in new DirectoryInfo(folder).EnumerateDirectories().Where(inner => inner.LinkTarget == null).OrderBy(inner => inner.Name, StringComparer.Ordinal)) {
+					if (bundles.Contains(inner.Extension, StringComparer.OrdinalIgnoreCase))
+						continue;
+					if (inner.Name.Contains('.', StringComparison.Ordinal))
+						return inner.FullName;
+					if (Find(inner.FullName) is { } found)
+						return found;
+				}
+				return null;
+			}
+		}
+
+		/// <summary>The names of the steps' texts, in their order.</summary>
+		public static IReadOnlyList<string> GetSteps(MacPackage package)
+		{
+			var steps = new List<string> { "Step.Sign" };
+			if (package.DiskImage)
+				steps.Add("Step.Image");
+			if (package.Identity != "-")
+				steps.AddRange(new[] { "Step.Upload", "Step.Notarize", "Step.Staple" });
+			return steps;
+		}
+
 		/// <param name="report">Gets the names of the steps' texts.</param>
+		/// <param name="reportProgress">Gets what the step does now, and how much is done of how much; 0 when that is not known.</param>
 		/// <returns>What was made, the one to show first. The application itself is not changed.</returns>
 		/// <exception cref="IosSigningException">With a text for the user.</exception>
-		public static async Task<IReadOnlyList<string>> CreateAsync(MacPackage package, Action<string> report, CancellationToken cancellationToken)
+		public static async Task<IReadOnlyList<string>> CreateAsync(MacPackage package, Action<string> report, CancellationToken cancellationToken, Action<string, int, int>? reportProgress = null)
 		{
 			string application = Path.TrimEndingDirectorySeparator(Path.GetFullPath(package.Application));
 			string identity = package.Identity;
 			bool notarizes = identity != "-";
+			if (FindUnsignableFolder(application) is { } unsignable)
+				throw new IosSigningException("${res:Debugger.MacSigning.Error.FolderWithDot}", unsignable);
 			var results = new List<string>();
 			var work = Directory.CreateTempSubdirectory("opendevelop-mac-signing-");
 			try {
@@ -129,7 +167,7 @@ namespace Debugger.AddIn.Ios.Signing
 				string content = Directory.CreateDirectory(Path.Combine(work.FullName, "content")).FullName;
 				string copy = Path.Combine(content, Path.GetFileName(application));
 				await RunAsync("/usr/bin/ditto", new[] { application, copy }, cancellationToken).ConfigureAwait(false);
-				await SignAsync(copy, identity, package.Entitlements, work.FullName, cancellationToken).ConfigureAwait(false);
+				await SignAsync(copy, identity, package.Entitlements, work.FullName, reportProgress, cancellationToken).ConfigureAwait(false);
 				Directory.CreateDirectory(package.Folder);
 
 				if (package.DiskImage) {
@@ -145,8 +183,7 @@ namespace Debugger.AddIn.Ios.Signing
 					}
 					await RunAsync("/usr/bin/codesign", new[] { "--force", "--sign", identity, Timestamp(identity), image }, cancellationToken).ConfigureAwait(false);
 					if (notarizes) {
-						report("Step.Notarize");
-						await NotarizeAsync(image, package.Team!, work.FullName, cancellationToken).ConfigureAwait(false);
+						await NotarizeAsync(image, package.Team!, work.FullName, report, reportProgress, cancellationToken).ConfigureAwait(false);
 						report("Step.Staple");
 						await RunAsync("/usr/bin/xcrun", new[] { "stapler", "staple", image }, cancellationToken).ConfigureAwait(false);
 						await RunAsync("/usr/sbin/spctl", new[] { "--assess", "--type", "open", "--context", "context:primary-signature", image }, cancellationToken).ConfigureAwait(false);
@@ -158,10 +195,10 @@ namespace Debugger.AddIn.Ios.Signing
 				}
 
 				if (notarizes) {
-					report("Step.Notarize");
+					report("Step.Upload");
 					string upload = Path.Combine(work.FullName, "upload.zip");
 					await ZipAsync(copy, upload, cancellationToken).ConfigureAwait(false);
-					await NotarizeAsync(upload, package.Team!, work.FullName, cancellationToken).ConfigureAwait(false);
+					await NotarizeAsync(upload, package.Team!, work.FullName, report, reportProgress, cancellationToken).ConfigureAwait(false);
 					report("Step.Staple");
 					await RunAsync("/usr/bin/xcrun", new[] { "stapler", "staple", copy }, cancellationToken).ConfigureAwait(false);
 					await RunAsync("/usr/sbin/spctl", new[] { "--assess", "--type", "execute", copy }, cancellationToken).ConfigureAwait(false);
@@ -191,14 +228,16 @@ namespace Debugger.AddIn.Ios.Signing
 		static string Timestamp(string identity) => identity == "-" ? "--timestamp=none" : "--timestamp";
 
 		/// <param name="entitlements">Those of the application in place of what its signature says; null to keep them.</param>
-		static async Task SignAsync(string application, string identity, string? entitlements, string work, CancellationToken cancellationToken)
+		static async Task SignAsync(string application, string identity, string? entitlements, string work, Action<string, int, int>? reportProgress, CancellationToken cancellationToken)
 		{
 			string file = Path.Combine(work, "entitlements.plist");
 			// With the hardened runtime a program loads only libraries of its own team, and without a certificate there is no team: it would not start
 			var options = new[] { "--force", "--sign", identity, Timestamp(identity) }.Concat(identity == "-" ? Array.Empty<string>() : new[] { "--options", "runtime" }).ToArray();
 			bool usesSharedRuntime = UsesSharedRuntime(application);
 			var plain = new List<string>();
-			foreach (string item in await FindCodeAsync(application, cancellationToken).ConfigureAwait(false)) {
+			var items = await FindCodeAsync(application, cancellationToken).ConfigureAwait(false);
+			int done = 0;
+			foreach (string item in items) {
 				bool isProgram = Directory.Exists(item) ? !item.EndsWith(".framework", StringComparison.OrdinalIgnoreCase) : IsProgram(item);
 				if (!isProgram && !Directory.Exists(item)) {
 					plain.Add(item);
@@ -206,6 +245,7 @@ namespace Debugger.AddIn.Ios.Signing
 				}
 				// What lies in a bundle is signed before it
 				await SignPlainAsync().ConfigureAwait(false);
+				Tell(item);
 				if (isProgram) {
 					string existing = item == application && entitlements != null ? await File.ReadAllTextAsync(entitlements, cancellationToken).ConfigureAwait(false)
 						: (await IosProvisioning.RunToolAsync("/usr/bin/codesign", new[] { "-d", "--entitlements", "-", "--xml", item }, cancellationToken).ConfigureAwait(false)).Output;
@@ -214,13 +254,20 @@ namespace Debugger.AddIn.Ios.Signing
 				} else {
 					await RunAsync("/usr/bin/codesign", options.Append(item), cancellationToken).ConfigureAwait(false);
 				}
+				done++;
 			}
 			await RunAsync("/usr/bin/codesign", new[] { "--verify", "--deep", "--strict", application }, cancellationToken).ConfigureAwait(false);
 
+			void Tell(string item) => reportProgress?.Invoke($"{done + 1} / {items.Count}  {Path.GetFileName(item)}", done, items.Count);
+
 			async Task SignPlainAsync()
 			{
-				foreach (var some in plain.Chunk(100))
+				// Few at a time: Apple's server gives each file its time, and the user sees that it goes on
+				foreach (var some in plain.Chunk(10)) {
+					Tell(some[0]);
 					await RunAsync("/usr/bin/codesign", options.Concat(some), cancellationToken).ConfigureAwait(false);
+					done += some.Length;
+				}
 				plain.Clear();
 			}
 		}
@@ -317,17 +364,26 @@ namespace Debugger.AddIn.Ios.Signing
 			return new XElement("plist", new XAttribute("version", "1.0"), dict).ToString().Replace(" />", "/>", StringComparison.Ordinal);
 		}
 
-		static async Task NotarizeAsync(string image, IosSigningTeam team, string work, CancellationToken cancellationToken)
+		static async Task NotarizeAsync(string image, IosSigningTeam team, string work, Action<string> report, Action<string, int, int>? reportProgress, CancellationToken cancellationToken)
 		{
 			string key = IosSigningSettings.ReadKey(team) ?? throw new IosSigningException("${res:Debugger.IosSigning.Error.KeyMissing}");
 			string file = Path.Combine(work, "key.p8");
 			await File.WriteAllTextAsync(file, key, cancellationToken).ConfigureAwait(false);
 			var account = new[] { "--key", file, "--key-id", team.KeyId!, "--issuer", team.IssuerId!, "--output-format", "json" };
-			var (exitCode, output) = await IosProvisioning.RunToolAsync("/usr/bin/xcrun", new[] { "notarytool", "submit", image, "--wait" }.Concat(account), cancellationToken).ConfigureAwait(false);
+			report("Step.Upload");
+			reportProgress?.Invoke($"{new FileInfo(image).Length / 1_000_000} MB", 0, 0);
+			var (exitCode, output) = await IosProvisioning.RunToolAsync("/usr/bin/xcrun", new[] { "notarytool", "submit", image }.Concat(account), cancellationToken).ConfigureAwait(false);
 			var (id, status) = ReadAnswer(output);
+			if (exitCode != 0 || id == null)
+				throw new IosSigningException("${res:Debugger.MacSigning.Error.Tool}", Tail(output));
+			report("Step.Notarize");
+			reportProgress?.Invoke("${res:Debugger.MacSigning.Step.NotarizeHint}", 0, 0);
+			(_, output) = await IosProvisioning.RunToolAsync("/usr/bin/xcrun", new[] { "notarytool", "wait", id }.Concat(account), cancellationToken).ConfigureAwait(false);
+			(_, status) = ReadAnswer(output);
 			if (status == "Accepted")
 				return;
-			if (id == null)
+			// No answer at all, such as without a network: there is no report either
+			if (status == null)
 				throw new IosSigningException("${res:Debugger.MacSigning.Error.Tool}", Tail(output));
 			(_, output) = await IosProvisioning.RunToolAsync("/usr/bin/xcrun", new[] { "notarytool", "log", id }.Concat(account.SkipLast(2)), cancellationToken).ConfigureAwait(false);
 			throw new IosSigningException("${res:Debugger.MacSigning.Error.Refused}", ReadProblems(output) ?? Tail(output));

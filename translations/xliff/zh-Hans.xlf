@@ -16644,10 +16644,10 @@ Then mark this step as done.</source>
         <target>生成并检查</target>
       </segment>
     </unit>
-    <unit id="u-460b45aebf98" name="Debugger.MacSigning.Run.Description" lx:written="41d7643c5db5" its:tool="Claude Opus 5.6">
+    <unit id="u-460b45aebf98" name="Debugger.MacSigning.Run.Description" lx:written="479464343635" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>With a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificate</mrk> the result is sent to Apple's notary <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk>, which looks for malicious code. That takes some minutes. macOS may ask for the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of your keychain.</source>
-        <target>使用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">证书</mrk>时，结果会发送到 Apple 的公证<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">服务</mrk>，由它检查是否含有恶意代码，需要几分钟。macOS 可能会要求输入钥匙串的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">密码</mrk>。</target>
+        <source>With a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificate</mrk> the result is sent to Apple's notary <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk>, which looks for malicious code. That takes some minutes. macOS may ask for the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of your keychain; select “Always Allow”, or it asks again for each <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>使用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">证书</mrk>时，结果会发送到 Apple 的公证<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">服务</mrk>，由它检查是否含有恶意代码，需要几分钟。macOS 可能会要求输入钥匙串的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">密码</mrk>；请选择“始终允许”，否则每个<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>都会再次询问。</target>
       </segment>
     </unit>
     <unit id="u-5aa9e074dfa2" name="Debugger.MacSigning.Step.Sign" lx:written="64fb04ff5cb0" its:tool="Claude Opus 5.6">
@@ -16662,10 +16662,22 @@ Then mark this step as done.</source>
         <target>正在制作磁盘<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">映像</mrk>…</target>
       </segment>
     </unit>
+    <unit id="u-f94c2225c68f" name="Debugger.MacSigning.Step.Upload" its:tool="Claude Opus 5.6" lx:written="58c52fce9912">
+      <segment state="translated">
+        <source>Sending it to Apple…</source>
+        <target>正在发送给苹果…</target>
+      </segment>
+    </unit>
     <unit id="u-50a4aff6a848" name="Debugger.MacSigning.Step.Notarize" lx:written="94ed0c335b0e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Waiting for Apple's check…</source>
         <target>正在等待苹果检查…</target>
+      </segment>
+    </unit>
+    <unit id="u-edffbbc0a63e" name="Debugger.MacSigning.Step.NotarizeHint" its:tool="Claude Opus 5.6" lx:written="689917ad45ae">
+      <segment state="translated">
+        <source>Usually a few minutes, sometimes longer.</source>
+        <target>通常需要几分钟，有时更久。</target>
       </segment>
     </unit>
     <unit id="u-980b30f805bc" name="Debugger.MacSigning.Step.Staple" lx:written="a3469fb0e290" its:tool="Claude Opus 5.6">
@@ -16692,6 +16704,12 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>This is no Mac application.</source>
         <target>这不是 Mac 应用程序。</target>
+      </segment>
+    </unit>
+    <unit id="u-bba42ebf2bff" name="Debugger.MacSigning.Error.FolderWithDot" its:tool="Claude Opus 5.6" lx:written="2882fd07d7a1">
+      <segment state="translated">
+        <source>macOS cannot sign this application, because the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">{0}</mrk> has a dot in its name. Such <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> belong in <mrk id="m4" translate="no">Contents/Resources</mrk>.</source>
+        <target>macOS 无法为此应用程序签名，因为<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">文件夹</mrk> <mrk id="m2" translate="no">{0}</mrk> 的名称中含有点号。这类<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">文件夹</mrk>应放在 <mrk id="m4" translate="no">Contents/Resources</mrk> 中。</target>
       </segment>
     </unit>
     <unit id="u-6ca1612fa730" name="Debugger.MacSigning.Error.NoCertificate" lx:written="8d04a7a2bf9c" its:tool="Claude Opus 5.6">

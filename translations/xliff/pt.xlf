@@ -16141,10 +16141,10 @@ Depois marque este passo como concluído.</target>
         <target>Criar e verificar</target>
       </segment>
     </unit>
-    <unit id="u-460b45aebf98" name="Debugger.MacSigning.Run.Description" lx:written="a9ef64282035" its:tool="Claude Opus 5.6">
+    <unit id="u-460b45aebf98" name="Debugger.MacSigning.Run.Description" lx:written="44c288fd1010" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>With a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificate</mrk> the result is sent to Apple's notary <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk>, which looks for malicious code. That takes some minutes. macOS may ask for the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of your keychain.</source>
-        <target>Com um <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificado</mrk>, o resultado é enviado para o <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">serviço</mrk> de notarização da Apple, que procura código malicioso. Isto demora alguns minutos. O macOS pode pedir a palavra-passe do seu porta-chaves.</target>
+        <source>With a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificate</mrk> the result is sent to Apple's notary <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk>, which looks for malicious code. That takes some minutes. macOS may ask for the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-password">password</mrk> of your keychain; select “Always Allow”, or it asks again for each <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Com um <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-certificate">certificado</mrk>, o resultado é enviado para o <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">serviço</mrk> de notarização da Apple, que procura código malicioso. Isto demora alguns minutos. O macOS pode pedir a palavra-passe do seu porta-chaves; selecione "Permitir sempre", caso contrário volta a pedi-la para cada <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">ficheiro</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-5aa9e074dfa2" name="Debugger.MacSigning.Step.Sign" lx:written="a53b5ffd0421" its:tool="Claude Opus 5.6">
@@ -16159,10 +16159,22 @@ Depois marque este passo como concluído.</target>
         <target>A criar a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">imagem</mrk> de disco…</target>
       </segment>
     </unit>
+    <unit id="u-f94c2225c68f" name="Debugger.MacSigning.Step.Upload" its:tool="Claude Opus 5.6" lx:written="9ed5cf5da4fd">
+      <segment state="translated">
+        <source>Sending it to Apple…</source>
+        <target>A enviar para a Apple…</target>
+      </segment>
+    </unit>
     <unit id="u-50a4aff6a848" name="Debugger.MacSigning.Step.Notarize" lx:written="9b567db03f96" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Waiting for Apple's check…</source>
         <target>A aguardar a verificação da Apple…</target>
+      </segment>
+    </unit>
+    <unit id="u-edffbbc0a63e" name="Debugger.MacSigning.Step.NotarizeHint" its:tool="Claude Opus 5.6" lx:written="1f68012fe080">
+      <segment state="translated">
+        <source>Usually a few minutes, sometimes longer.</source>
+        <target>Normalmente alguns minutos, por vezes mais.</target>
       </segment>
     </unit>
     <unit id="u-980b30f805bc" name="Debugger.MacSigning.Step.Staple" lx:written="7df3e1d1c78f" its:tool="Claude Opus 5.6">
@@ -16189,6 +16201,12 @@ Depois marque este passo como concluído.</target>
       <segment state="translated">
         <source>This is no Mac application.</source>
         <target>Isto não é uma aplicação Mac.</target>
+      </segment>
+    </unit>
+    <unit id="u-bba42ebf2bff" name="Debugger.MacSigning.Error.FolderWithDot" its:tool="Claude Opus 5.6" lx:written="6475cb3a75bd">
+      <segment state="translated">
+        <source>macOS cannot sign this application, because the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">{0}</mrk> has a dot in its name. Such <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folders</mrk> belong in <mrk id="m4" translate="no">Contents/Resources</mrk>.</source>
+        <target>O macOS não consegue assinar esta aplicação porque o nome da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">pasta</mrk> <mrk id="m2" translate="no">{0}</mrk> contém um ponto. As <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">pasta</mrk>s deste tipo devem ficar em <mrk id="m4" translate="no">Contents/Resources</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-6ca1612fa730" name="Debugger.MacSigning.Error.NoCertificate" lx:written="d3e942053eb3" its:tool="Claude Opus 5.6">

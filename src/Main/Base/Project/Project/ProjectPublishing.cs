@@ -154,15 +154,18 @@ namespace ICSharpCode.SharpDevelop.Project.Publishing
 	public sealed class PublishRun
 	{
 		readonly Action<string> report;
+		readonly Action<string, int, int>? reportProgress;
 		readonly Func<IReadOnlyList<string>, IReadOnlyDictionary<string, string>?, Task<int>> runDotNet;
 
 		/// <param name="report">Shows the user a step.</param>
 		/// <param name="runDotNet">Runs dotnet with these arguments and environment variables, and gives its exit code.</param>
-		public PublishRun(string projectFile, PublishValues values, string folder, string workFolder, Action<string> report, Func<IReadOnlyList<string>, IReadOnlyDictionary<string, string>?, Task<int>> runDotNet)
+		/// <param name="reportProgress">Shows what the step does now, and how much is done of how much.</param>
+		public PublishRun(string projectFile, PublishValues values, string folder, string workFolder, Action<string> report, Func<IReadOnlyList<string>, IReadOnlyDictionary<string, string>?, Task<int>> runDotNet, Action<string, int, int>? reportProgress = null)
 		{
 			(ProjectFile, Values, Folder, WorkFolder) = (projectFile, values, folder, workFolder);
 			this.report = report;
 			this.runDotNet = runDotNet;
+			this.reportProgress = reportProgress;
 		}
 
 		public string ProjectFile { get; }
@@ -177,6 +180,10 @@ namespace ICSharpCode.SharpDevelop.Project.Publishing
 
 		/// <summary>Names the step that begins.</summary>
 		public void Report(string text) => report(StringParser.Parse(text));
+
+		/// <summary>Says what the step does now, such as the file.</summary>
+		/// <param name="total">0 when nobody knows how much there is.</param>
+		public void ReportProgress(string detail, int done = 0, int total = 0) => reportProgress?.Invoke(StringParser.Parse(detail), done, total);
 
 		/// <summary>dotnet publish for release, into a new folder below <see cref="WorkFolder"/>.</summary>
 		/// <param name="properties">More arguments, those of <see cref="Property"/>.</param>

@@ -373,6 +373,18 @@ public sealed class ThemeControlTemplateChildTests
 			Assert.False(WizardCommands.NextPage.CanExecute(null, macWizard));
 			Picture(macWizard, theme + "-mac-" + page.Name);
 		}
+		var macSteps = new ICSharpCode.SharpDevelop.Gui.StepList();
+		macSteps.Resources.MergedDictionaries.Add(dictionary);
+		macSteps.Reset(new[] { "Sign", "Image", "Upload" });
+		macSteps.Begin("Sign");
+		macSteps.Begin("Image");
+		macSteps.Report("60 / 87  libexample.dylib", 59, 87);
+		Assert.Equal(new[] { "Done", "Running", "Waiting" }, macSteps.Steps.Select(step => step.State.ToString()));
+		Assert.Equal("60 / 87  libexample.dylib", macSteps.Steps[1].Detail);
+		Lay(macSteps, new Size(560, 160));
+		Picture(macSteps, theme + "-steps");
+		macSteps.End(false);
+		Assert.Equal("Running", macSteps.Steps[1].State.ToString());
 		var publishWizard = (Wizard)Create(typeof(ICSharpCode.Publishing.PublishWindow), null!, new ICSharpCode.SharpDevelop.Project.Publishing.PublishFormat[] { new SampleFormat("macOS", null), new SampleFormat("Windows", "Only on Windows.") }).Content;
 		foreach (WizardPage page in publishWizard.Items.Cast<WizardPage>().ToArray()) {
 			publishWizard.CurrentPage = page;
