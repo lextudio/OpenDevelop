@@ -17,6 +17,10 @@ public sealed class DesignerCanvasToolTests
 		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_glyph_over_a_handle_takes_its_own_press");
 
 	[Fact]
+	public void A_click_on_the_drawn_title_bar_selects_the_window()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_click_on_the_drawn_title_bar_selects_the_window");
+
+	[Fact]
 	public void A_chosen_control_is_drawn_or_clicked()
 		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_chosen_control_is_drawn_or_clicked");
 }
@@ -60,6 +64,39 @@ public sealed class DesignerCanvasToolChildTests
 		surface.ExtensionLayer.Children.Add(new System.Windows.Controls.RichTextBox { Document = document });
 		Assert.False(IsTaken(run, corner.Value));
 		Assert.False(IsTaken(document, corner.Value));
+	}
+
+	[UIFact]
+	public void A_click_on_the_drawn_title_bar_selects_the_window()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by DesignerCanvasToolTests in a fresh process.");
+		// As the designers of the add-ins (GTK, MewUI) set the canvas up.
+		var surface = new DesignSurface { WindowTitleBarSelectsRoot = true };
+		using var controller = new DesignSurfaceController(surface, DesignSurfaceKeying.Id) { ClearsSelectionOnEmptyClick = true };
+		var root = new DesignerElementNode { Id = "window", Type = "GtkWindow", Width = 300, Height = 200 };
+		root.Children.Add(new() { Id = "one", Path = "0", Type = "GtkButton", X = 20, Y = 30, Width = 80, Height = 25 });
+		controller.ApplySnapshot(new DesignerSessionState { Accepted = true, Version = 1, Tree = root });
+		surface.Measure(new Size(800, 600));
+		surface.Arrange(new Rect(0, 0, 800, 600));
+		surface.UpdateLayout();
+		surface.SetRender(new DesignerRenderFrame { Width = 300, Height = 200, Dpi = 1, Data = DesignerFrameCodec.EncodeDeflateBase64(new byte[300 * 200 * 4]) });
+		surface.DeviceChrome = DesignerDeviceChrome.ForWindow(new DesignerWindowChrome { Platform = DesignerWindowChromePlatforms.Gnome, Title = "Window" }, false);
+		surface.UpdateLayout();
+		Point? bar = null;
+		for (var y = 0; y < 600 && bar == null; y += 2)
+			if (surface.IsOverWindowTitleBar(new Point(150, y))) bar = new Point(150, y);
+		Assert.NotNull(bar);
+		var onBar = new System.Numerics.Vector2((float)bar.Value.X, (float)bar.Value.Y + 2);
+
+		controller.SelectElement("one");
+		controller.SelectForContextMenu(onBar);
+		Assert.Equal(["window"], controller.SelectedNames);
+		Assert.Equal(("window", null), controller.ResolveNameAtWithPath(onBar));
+
+		// Beside the window there is still nothing.
+		controller.SelectForContextMenu(new System.Numerics.Vector2(700, onBar.Y));
+		Assert.Empty(controller.SelectedNames);
 	}
 
 	[UIFact]

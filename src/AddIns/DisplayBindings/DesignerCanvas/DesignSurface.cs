@@ -1524,14 +1524,9 @@ public class DesignSurface : DesignerCanvas
 	DesignerWindowChrome? lastWindowChrome;
 	bool windowChromeApplied, lastWindowChromeShow, lastWindowChromeFollowSystem;
 
-	/// <summary>
-	/// Frames the design as the window a host described (<see cref="DesignerSessionState.WindowChrome"/>),
-	/// in the style the Options choose, or removes the frame for null. Cheap to call on every
-	/// snapshot: the frame is rebuilt only when the description or the Options changed.
-	/// </summary>
 	/// <summary>Whether a press on the IDE-drawn window title bar picks the design root, as it does in a
 	/// designer whose root is a window with a default event (a WinForms Form's Load, a WPF Window's
-	/// Loaded): a click selects the window and a double-click opens that handler. Off (GTK), the title
+	/// Loaded): a click selects the window and a double-click opens that handler. Off, the title
 	/// bar hits no element. A drag from it always starts a rubber band, since the root is never dragged.</summary>
 	public bool WindowTitleBarSelectsRoot { get; set; }
 
@@ -1545,6 +1540,11 @@ public class DesignSurface : DesignerCanvas
 		return local.X >= 0 && local.Y >= 0 && local.X < chromeTitleBar.Width && local.Y < chromeTitleBar.Height;
 	}
 
+	/// <summary>
+	/// Frames the design as the window a host described (<see cref="DesignerSessionState.WindowChrome"/>),
+	/// in the style the Options choose, or removes the frame for null. Cheap to call on every
+	/// snapshot: the frame is rebuilt only when the description or the Options changed.
+	/// </summary>
 	public void ApplyWindowChrome(DesignerWindowChrome? window)
 	{
 		bool show = DesignerWindowChromeOptions.Show, followSystem = DesignerWindowChromeOptions.FollowsSystem;

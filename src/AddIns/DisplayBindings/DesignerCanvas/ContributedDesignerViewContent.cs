@@ -965,6 +965,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		canvas.Capabilities = BaseCapabilities;
 		canvas.ResizeHandlesEnabled = false;
+		// A host describes a frame only for a design whose root is a window.
+		canvas.WindowTitleBarSelectsRoot = true;
 		UpdateContextCommands();
 		canvas.ContextCommandCanExecute = command => command.StartsWith(VerbCommandPrefix, StringComparison.Ordinal)
 			? VerbFor(command) is { Enabled: true } && host?.IsAlive == true
