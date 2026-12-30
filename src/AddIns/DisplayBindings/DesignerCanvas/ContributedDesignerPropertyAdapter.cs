@@ -116,13 +116,19 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 		((IPropertyGridEventSource)this).SetEventHandler(item.Name, (node.Name ?? node.Id).TrimStart('$') + "_" + item.Name.Replace('-', '_'));
 	}
 
+	/// <summary>A double click on the element: as on the row of its default event. Without one nothing happens.</summary>
+	public void BindDefaultEvent()
+	{
+		if (node.Events.FirstOrDefault(e => e.IsDefault) is { } item) ((IEventBindingHost)this).BindEvent(item.Name);
+	}
+
 	public EventDescriptorCollection GetEvents() => new(node.Events.Select(e => (EventDescriptor)new RemoteEventDescriptor(e)).ToArray(), true);
 	public EventDescriptorCollection GetEvents(Attribute[]? attributes) => GetEvents();
 	public AttributeCollection GetAttributes() => AttributeCollection.Empty;
 	public string GetClassName() => node.Type;
 	public string GetComponentName() => node.Name ?? node.Id;
 	public TypeConverter? GetConverter() => null;
-	public EventDescriptor? GetDefaultEvent() => GetEvents().Cast<EventDescriptor>().FirstOrDefault();
+	public EventDescriptor? GetDefaultEvent() => node.Events.FirstOrDefault(e => e.IsDefault) is { } item ? new RemoteEventDescriptor(item) : null;
 	public PropertyDescriptor? GetDefaultProperty() => null;
 	public object? GetEditor(Type editorBaseType) => null;
 	public object GetPropertyOwner(PropertyDescriptor? pd) => this;

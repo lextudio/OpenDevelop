@@ -66,4 +66,28 @@ public sealed class ContributedDesignerPropertyAdapterTests
 		await refused.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 		Assert.Equal("", events.GetEventHandler("clicked"));
 	}
+
+	[Theory]
+	[InlineData("", "ok_clicked", null)]
+	[InlineData("OnOk", null, "OnOk")]
+	public void ADoubleClickBindsTheDefaultEventOrGoesToItsHandler(string handler, string? bound, string? shown)
+	{
+		var node = new DesignerElementNode { Id = "ok", Type = "Button" };
+		node.Events.Add(new DesignerEventInfo { Name = "activate" });
+		node.Events.Add(new DesignerEventInfo { Name = "clicked", Handler = handler, IsDefault = true });
+		string? setHandler = null, goneTo = null;
+		var target = new ContributedDesignerPropertyAdapter(node, (_, _) => answer.Task,
+			(name, value) => { Assert.Equal("clicked", name); setHandler = value; return answer.Task; }, _ => answer.Task, goToHandler: value => goneTo = value);
+		target.BindDefaultEvent();
+		Assert.Equal(bound, setHandler);
+		Assert.Equal(shown, goneTo);
+	}
+
+	[Fact]
+	public void ADoubleClickWithoutADefaultEventBindsNothing()
+	{
+		adapter.BindDefaultEvent();
+		Assert.Equal("", ((IPropertyGridEventSource)adapter).GetEventHandler("clicked"));
+		Assert.Null(adapter.GetDefaultEvent());
+	}
 }

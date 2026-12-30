@@ -974,6 +974,9 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		canvasController.ClearsSelectionOnEmptyClick = true;
 		canvasController.SelectionChanged += (_, ids) => { if (!ids.SequenceEqual(selection.SelectedIds)) { pads.CommitSelection(ids); MarkChosenSelection(); } };
 		canvasController.ElementPicked += (_, id) => { if (!selection.SelectedIds.Contains(id)) Chosen(SelectById(id)); };
+		canvasController.ElementDoubleClicked += (_, element) => {
+			if (codeBehind != null && element != null && selection.Find(element.Name) is { } node) Adapter(node).BindDefaultEvent();
+		};
 		canvasController.ElementDragCommitted += (_, drag) => _ = CommitCanvasDragAsync(drag);
 		canvasController.ElementGroupDragCommitted += (_, moves) => {
 			// Every element of a group drag moves by the same distance.

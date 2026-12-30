@@ -791,6 +791,9 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public string Category { get; set; } = "";
 		public string HandlerTypeName { get; set; } = "";
 		public string Handler { get; set; } = "";
+		/// <summary>The event that a double click on the element in the picture binds, at most one per element. Optional: without
+		/// one, a double click binds nothing.</summary>
+		public bool IsDefault { get; set; }
 	}
 
 	public sealed class DesignerPropertyInfo
