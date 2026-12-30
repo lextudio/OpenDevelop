@@ -2427,6 +2427,24 @@ U kunt de <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-setting">instellin
         <target>Openen met...</target>
       </segment>
     </unit>
+    <unit id="u-524f0efe08e1" name="Gui.ProjectBrowser.OpenWith.AddProgram.DialogTitle" its:person="SharpDevelop translators" lx:written="70b3077d8884">
+      <segment state="translated">
+        <source>Add program</source>
+        <target>Voeg programma toe</target>
+      </segment>
+    </unit>
+    <unit id="u-9be5516748ab" name="Gui.ProjectBrowser.OpenWith.AddProgram.DisplayName" its:person="SharpDevelop translators" lx:written="57652b64c674">
+      <segment state="translated">
+        <source>&amp;Display name:</source>
+        <target>Naam:</target>
+      </segment>
+    </unit>
+    <unit id="u-bc0658c895d4" name="Gui.ProjectBrowser.OpenWith.AddProgram.Program" its:person="SharpDevelop translators" lx:written="d0edc55f483a">
+      <segment state="translated">
+        <source>&amp;Program:</source>
+        <target>&amp;Programma:</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="555b18191467" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
@@ -2437,6 +2455,30 @@ U kunt de <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-setting">instellin
       <segment state="translated">
         <source>Resource editor</source>
         <target>Resource-editor</target>
+      </segment>
+    </unit>
+    <unit id="u-203f7f38a0cc" name="Gui.ProjectBrowser.OpenWith.ChooseProgram" its:person="SharpDevelop translators" lx:written="7e21d148e002">
+      <segment state="translated">
+        <source>Choose the program you want to use to open this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:</source>
+        <target>Selecteer het programma waarmee u dit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> wilt openen:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfc6f301424e" name="Gui.ProjectBrowser.OpenWith.Default" its:tool="Claude Opus 5.6" lx:written="ee5c2e8c51cf">
+      <segment state="translated">
+        <source>Default</source>
+        <target>Standaard</target>
+      </segment>
+    </unit>
+    <unit id="u-8825a64d167d" name="Gui.ProjectBrowser.OpenWith.DialogTitle" its:person="SharpDevelop translators" lx:written="b4770c16418d">
+      <segment state="translated">
+        <source>Open With</source>
+        <target>Openen met</target>
+      </segment>
+    </unit>
+    <unit id="u-ee2c82e08b5e" name="Gui.ProjectBrowser.OpenWith.SetAsDefault" its:person="SharpDevelop translators" lx:written="c773b32f8b7a">
+      <segment state="translated">
+        <source>Set as Default</source>
+        <target>Als standaard instellen</target>
       </segment>
     </unit>
     <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="763f4bb3951c" its:tool="Claude Opus 5.6">

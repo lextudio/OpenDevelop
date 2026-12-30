@@ -1049,15 +1049,10 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
         try
         {
-            // Windows asks which program to use; the other systems open the file in the one they have for it.
-            if (ShellOpener.Registered is null && RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            // Where the system opens all files in its own way (the tablets), there is nothing to choose.
+            if (ShellOpener.Registered is null)
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "rundll32.exe",
-                    Arguments = "shell32.dll,OpenAs_RunDLL \"" + target.FullPath + "\"",
-                    UseShellExecute = true
-                });
+                SD.FileService.ShowOpenWithDialog([FileName.Create(target.FullPath)]);
             }
             else
             {
@@ -1066,7 +1061,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }
         catch (Exception ex)
         {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "Failed to open with the system chooser.");
+            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "Failed to open the file.");
         }
     }
 

@@ -1089,7 +1089,7 @@ Doriți să adăugați fișierul nou la <mrk id="m5" type="term" ref="../OpenDev
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Limb</mrk>a interfeței</target>
       </segment>
     </unit>
-    <unit id="u-e2742b5ce862" name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" lx:written="dc0e1891b3f0" lx:current="5114b3445fdb" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-e2742b5ce862" name="Dialog.Options.IDEOptions.SelectStyle.ShowExtensionsCheckBox" lx:written="5114b3445fdb" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Show <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extensions</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> scout</source>
         <target>Afișează &amp;<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extensi</mrk>ile fișierelor în panoul de <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e</target>
@@ -1161,7 +1161,7 @@ Doriți să adăugați fișierul nou la <mrk id="m5" type="term" ref="../OpenDev
         <target>Afișează titlul filei selectate cu &amp;caractere îngroșate</target>
       </segment>
     </unit>
-    <unit id="u-b94009765067" name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel" lx:written="10705fbea76e" lx:current="0ed203f82211" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
+    <unit id="u-b94009765067" name="Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel" lx:written="0ed203f82211" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>C&amp;olor tabs by:</source>
         <target>C&amp;olorează filele după:</target>
@@ -1209,7 +1209,7 @@ Doriți să adăugați fișierul nou la <mrk id="m5" type="term" ref="../OpenDev
         <target>&amp;Grupează lista filelor după <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> (file în stânga sau dreapta)</target>
       </segment>
     </unit>
-    <unit id="u-1e000ec19e02" name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" lx:written="c170c627894b" lx:current="600f16ec89fe" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
+    <unit id="u-1e000ec19e02" name="Dialog.Options.IDEOptions.SelectStyle.PreviewSelectedFilesCheckBox" lx:written="600f16ec89fe" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Pre&amp;view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> clicked in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad</source>
         <target>Pre&amp;vizualizează fișierele pe care faceți clic în panoul de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e</target>
@@ -1809,7 +1809,7 @@ Doriți să adăugați fișierul nou la <mrk id="m5" type="term" ref="../OpenDev
         <target>Tipuri de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referință</mrk> care acceptă null:</target>
       </segment>
     </unit>
-    <unit id="u-baae1e40786e" name="Dialog.ProjectOptions.BuildOptions.OtherFlags" lx:written="a53300c3bf53" lx:current="78dbb129bcad" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-baae1e40786e" name="Dialog.ProjectOptions.BuildOptions.OtherFlags" lx:written="78dbb129bcad" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Other flags:</source>
         <target>Alte opțiuni:</target>
@@ -2427,6 +2427,24 @@ Puteți, de asemenea, alege să stocați setarea în fișierul <mrk id="m15" tra
         <target>Deschide cu...</target>
       </segment>
     </unit>
+    <unit id="u-524f0efe08e1" name="Gui.ProjectBrowser.OpenWith.AddProgram.DialogTitle" its:person="SharpDevelop translators" lx:written="9382b2d2ebfe">
+      <segment state="translated">
+        <source>Add program</source>
+        <target>Adaugă program</target>
+      </segment>
+    </unit>
+    <unit id="u-9be5516748ab" name="Gui.ProjectBrowser.OpenWith.AddProgram.DisplayName" its:person="SharpDevelop translators" lx:written="c081cda0538d">
+      <segment state="translated">
+        <source>&amp;Display name:</source>
+        <target>&amp;Nume afișat:</target>
+      </segment>
+    </unit>
+    <unit id="u-bc0658c895d4" name="Gui.ProjectBrowser.OpenWith.AddProgram.Program" its:person="SharpDevelop translators" lx:written="1ae153b4e7c0">
+      <segment state="translated">
+        <source>&amp;Program:</source>
+        <target>&amp;Program:</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="ee77314c0eef" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
@@ -2437,6 +2455,30 @@ Puteți, de asemenea, alege să stocați setarea în fișierul <mrk id="m15" tra
       <segment state="translated">
         <source>Resource editor</source>
         <target>Editor de resurse</target>
+      </segment>
+    </unit>
+    <unit id="u-203f7f38a0cc" name="Gui.ProjectBrowser.OpenWith.ChooseProgram" its:person="SharpDevelop translators" lx:written="eb370f78485b">
+      <segment state="translated">
+        <source>Choose the program you want to use to open this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:</source>
+        <target>Alegeți programul cu care doriți să deschideți acest fișier:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfc6f301424e" name="Gui.ProjectBrowser.OpenWith.Default" its:person="SharpDevelop translators" lx:written="509b359509d5">
+      <segment state="translated">
+        <source>Default</source>
+        <target>Implicit</target>
+      </segment>
+    </unit>
+    <unit id="u-8825a64d167d" name="Gui.ProjectBrowser.OpenWith.DialogTitle" its:person="SharpDevelop translators" lx:written="a9241ddd1182">
+      <segment state="translated">
+        <source>Open With</source>
+        <target>Deschide cu</target>
+      </segment>
+    </unit>
+    <unit id="u-ee2c82e08b5e" name="Gui.ProjectBrowser.OpenWith.SetAsDefault" its:person="SharpDevelop translators" lx:written="4ed6eb5da8f6">
+      <segment state="translated">
+        <source>Set as Default</source>
+        <target>Setează ca implicit</target>
       </segment>
     </unit>
     <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="d720109787a6" its:tool="Claude Opus 5.5">
@@ -5205,7 +5247,7 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Elimină toate punctele de întrerupere</target>
       </segment>
     </unit>
-    <unit id="u-808bc389eaf9" name="XML.MainMenu.DebugMenu.RunLastBuild" lx:written="b8a00e8f7d10" lx:current="e9ce3bac42be" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
+    <unit id="u-808bc389eaf9" name="XML.MainMenu.DebugMenu.RunLastBuild" lx:written="e9ce3bac42be" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Run last build</source>
         <target>Rulează ultima versiune compilată cu succes</target>
@@ -5253,37 +5295,37 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Pornește aplicația cu Hot Reload activat.</target>
       </segment>
     </unit>
-    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="2db2d4f005d6" lx:current="b13253a518da" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-d0cda4f3ca3a" name="XML.MainMenu.DebugMenu.StepInto" lx:written="b13253a518da" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step into</source>
         <target>Intră în funcție</target>
       </segment>
     </unit>
-    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="2db2d4f005d6" lx:current="b13253a518da" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="b13253a518da" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step into</source>
         <target>Intră în funcție</target>
       </segment>
     </unit>
-    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="e7c4552a1945" lx:current="8a435ecdcf91" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="8a435ecdcf91" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step out</source>
         <target>Ieși din funcție</target>
       </segment>
     </unit>
-    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="e7c4552a1945" lx:current="8a435ecdcf91" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="8a435ecdcf91" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step out</source>
         <target>Ieși din funcție</target>
       </segment>
     </unit>
-    <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="a66c5698befa" lx:current="9304619789cb" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="9304619789cb" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>&amp;Step over</source>
         <target>&amp;Sari peste</target>
       </segment>
     </unit>
-    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="e4229f8695f3" lx:current="b27c61fe0034" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="b27c61fe0034" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step over</source>
         <target>Sari peste</target>
@@ -14143,19 +14185,19 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Estompează în timpul depanării codul pe care acest apel nu îl va mai executa</target>
       </segment>
     </unit>
-    <unit id="u-678d6c9dd1e2" name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" lx:written="4f5bf0c04ad5" lx:current="d40fb7af9c61" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
+    <unit id="u-678d6c9dd1e2" name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverAllProperties" lx:written="d40fb7af9c61" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step over all properties</source>
         <target>Sari peste toate proprietățile</target>
       </segment>
     </unit>
-    <unit id="u-2473f4b0eda8" name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverDebuggerAttributes" lx:written="ffce32ac43f8" lx:current="b51673937f4a" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
+    <unit id="u-2473f4b0eda8" name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverDebuggerAttributes" lx:written="b51673937f4a" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step over code marked with <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> attributes</source>
         <target>Sari peste codul marcat cu atribute de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">depana</mrk>re</target>
       </segment>
     </unit>
-    <unit id="u-d232dc02eac0" name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverFieldAccessProperties" lx:written="8ec8be70fa86" lx:current="c3924e7784e6" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
+    <unit id="u-d232dc02eac0" name="Dialog.Options.IDEOptions.Debugging.Stepping.StepOverFieldAccessProperties" lx:written="c3924e7784e6" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step over field access properties</source>
         <target>Sari peste proprietățile de acces la câmpuri</target>
@@ -15187,7 +15229,7 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Pornește o instanță nouă</target>
       </segment>
     </unit>
-    <unit id="u-f0bf44d46435" name="ProjectComponent.ContextMenu.StepIntoNewInstance" lx:written="071daf7b65e4" lx:current="968afe4f8b38" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-f0bf44d46435" name="ProjectComponent.ContextMenu.StepIntoNewInstance" lx:written="968afe4f8b38" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step Into New Instance</source>
         <target>Pornește o nouă instanță pas cu pas</target>
@@ -15205,7 +15247,7 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Acțiunea nu poate fi efectuată deoarece niciun <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">proces</mrk> nu este în depanare.</target>
       </segment>
     </unit>
-    <unit id="u-9ec8a20df2d0" name="XML.MainMenu.DebugMenu.StepIntoSpecific" lx:written="49df7eb39f3f" lx:current="63293219f5dc" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
+    <unit id="u-9ec8a20df2d0" name="XML.MainMenu.DebugMenu.StepIntoSpecific" lx:written="63293219f5dc" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Step Into Specific</source>
         <target>Intră într-o anumită funcție</target>
@@ -17617,13 +17659,13 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Clase derivate din <mrk id="m1" translate="no">${Name}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-a38e67fd511e" name="SharpDevelop.Refactoring.ClipboardRingCommand" lx:written="aa317c8da90b" lx:current="f068fbf887fb" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
+    <unit id="u-a38e67fd511e" name="SharpDevelop.Refactoring.ClipboardRingCommand" lx:written="f068fbf887fb" its:tool="Claude Opus 5.6" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Paste from clipboard ring...</source>
         <target>Lipește din istoricul clipboard...</target>
       </segment>
     </unit>
-    <unit id="u-04104848c0e3" name="SharpDevelop.Refactoring.ClipboardRingEmpty" lx:written="6e1a8f1cc640" lx:current="051db04074fe" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
+    <unit id="u-04104848c0e3" name="SharpDevelop.Refactoring.ClipboardRingEmpty" lx:written="051db04074fe" its:tool="Claude Opus 5.5" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Clipboard ring is empty</source>
         <target>Istoricul clipboard este gol</target>
@@ -17647,7 +17689,7 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Afișează indiciile inline pentru parametri și tipuri</target>
       </segment>
     </unit>
-    <unit id="u-97dea239bc23" name="SharpDevelop.SideBar.ClipboardRing" lx:written="670fb24cea28" lx:current="37f192739eaf" its:person="SharpDevelop translators" its:revPerson="Daniel Spatari">
+    <unit id="u-97dea239bc23" name="SharpDevelop.SideBar.ClipboardRing" lx:written="37f192739eaf" its:person="SharpDevelop translators" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Clipboard Ring</source>
         <target>Istoric clipboard</target>
@@ -24365,7 +24407,7 @@ Fără <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a cu 
         <target>Diff</target>
       </segment>
     </unit>
-    <unit id="u-148988f3dda0" name="AddIns.Subversion.ShowLog" lx:written="91662a98ddb8" lx:current="a5f18fc406ed" its:person="SharpDevelop translators" its:revPerson="Daniel Spatari">
+    <unit id="u-148988f3dda0" name="AddIns.Subversion.ShowLog" lx:written="a5f18fc406ed" its:person="SharpDevelop translators" its:revPerson="Daniel Spatari">
       <segment state="reviewed">
         <source>Show Log</source>
         <target>Afișează istoricul</target>

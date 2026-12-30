@@ -619,13 +619,16 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (codons.Count == 0)
 				return Enumerable.Empty<IViewContent>();
 			
-			// OpenWithDialog (WinForms "choose display binding" dialog) is out of MVP scope - always use
-			// the default binding rather than prompting the user to choose.
 			int defaultCodonIndex = codons.IndexOf(displayBindingService.GetDefaultCodonPerFileName(fileNamesList[0]));
 			if (defaultCodonIndex < 0)
 				defaultCodonIndex = 0;
-			var chosenBinding = codons[defaultCodonIndex];
+			var dialog = new OpenWithDialog(codons, defaultCodonIndex, Path.GetExtension(fileNamesList[0])) {
+				Owner = SD.Workbench.MainWindow
+			};
 			var result = new List<IViewContent>();
+			if (dialog.ShowDialog() != true)
+				return result;
+			var chosenBinding = dialog.SelectedBinding;
 			foreach (var fileName in fileNamesList) {
 				IViewContent vc = OpenFileWith(fileName, chosenBinding.Binding, switchToOpenedView);
 				if (vc != null)

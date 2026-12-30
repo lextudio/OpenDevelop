@@ -1354,11 +1354,32 @@ You can also choose to store the setting in the .user-file instead of the projec
     <value>Open With...</value>
     <comment>Open file with non-default tool</comment>
   </data>
+  <data name="Gui.ProjectBrowser.OpenWith.AddProgram.DialogTitle" xml:space="preserve">
+    <value>Add program</value>
+  </data>
+  <data name="Gui.ProjectBrowser.OpenWith.AddProgram.DisplayName" xml:space="preserve">
+    <value>&amp;Display name:</value>
+  </data>
+  <data name="Gui.ProjectBrowser.OpenWith.AddProgram.Program" xml:space="preserve">
+    <value>&amp;Program:</value>
+  </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" xml:space="preserve">
     <value>Use the default Windows application for this file</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" xml:space="preserve">
     <value>Resource editor</value>
+  </data>
+  <data name="Gui.ProjectBrowser.OpenWith.ChooseProgram" xml:space="preserve">
+    <value>Choose the program you want to use to open this file:</value>
+  </data>
+  <data name="Gui.ProjectBrowser.OpenWith.Default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="Gui.ProjectBrowser.OpenWith.DialogTitle" xml:space="preserve">
+    <value>Open With</value>
+  </data>
+  <data name="Gui.ProjectBrowser.OpenWith.SetAsDefault" xml:space="preserve">
+    <value>Set as Default</value>
   </data>
   <data name="ICSharpCode.CodeCoverage.CodeCovered" xml:space="preserve">
     <value>Code Covered</value>

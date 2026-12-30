@@ -2427,6 +2427,24 @@ Voit myös tallentaa asetuksen <mrk id="m15" translate="no">.user</mrk>-<mrk id=
         <target>Avaa sovelluksessa...</target>
       </segment>
     </unit>
+    <unit id="u-524f0efe08e1" name="Gui.ProjectBrowser.OpenWith.AddProgram.DialogTitle" its:person="SharpDevelop translators" lx:written="ef7859eae993">
+      <segment state="translated">
+        <source>Add program</source>
+        <target>Lisää ohjelma</target>
+      </segment>
+    </unit>
+    <unit id="u-9be5516748ab" name="Gui.ProjectBrowser.OpenWith.AddProgram.DisplayName" its:person="SharpDevelop translators" lx:written="253c1426f103">
+      <segment state="translated">
+        <source>&amp;Display name:</source>
+        <target>&amp;Näytä nimi:</target>
+      </segment>
+    </unit>
+    <unit id="u-bc0658c895d4" name="Gui.ProjectBrowser.OpenWith.AddProgram.Program" its:person="SharpDevelop translators" lx:written="1cc85e775a9f">
+      <segment state="translated">
+        <source>&amp;Program:</source>
+        <target>&amp;Ohjelma:</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="4d0423687f99" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
@@ -2437,6 +2455,30 @@ Voit myös tallentaa asetuksen <mrk id="m15" translate="no">.user</mrk>-<mrk id=
       <segment state="translated">
         <source>Resource editor</source>
         <target>Resurssieditori</target>
+      </segment>
+    </unit>
+    <unit id="u-203f7f38a0cc" name="Gui.ProjectBrowser.OpenWith.ChooseProgram" its:person="SharpDevelop translators" lx:written="066f1a308ecc">
+      <segment state="translated">
+        <source>Choose the program you want to use to open this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:</source>
+        <target>Valitse ohjelma, jolla tämä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk> avataan:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfc6f301424e" name="Gui.ProjectBrowser.OpenWith.Default" its:person="SharpDevelop translators" lx:written="70e3565d5edd">
+      <segment state="translated">
+        <source>Default</source>
+        <target>Oletus</target>
+      </segment>
+    </unit>
+    <unit id="u-8825a64d167d" name="Gui.ProjectBrowser.OpenWith.DialogTitle" its:person="SharpDevelop translators" lx:written="b6e6293ec91b">
+      <segment state="translated">
+        <source>Open With</source>
+        <target>Avaa sovelluksessa</target>
+      </segment>
+    </unit>
+    <unit id="u-ee2c82e08b5e" name="Gui.ProjectBrowser.OpenWith.SetAsDefault" its:person="SharpDevelop translators" lx:written="e64fb06ce1ec">
+      <segment state="translated">
+        <source>Set as Default</source>
+        <target>Aseta oletukseksi</target>
       </segment>
     </unit>
     <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="bacfb7c9fdea" its:tool="Claude Opus 5.6">

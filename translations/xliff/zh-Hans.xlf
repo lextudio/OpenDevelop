@@ -2622,6 +2622,24 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>打开方式...</target>
       </segment>
     </unit>
+    <unit id="u-524f0efe08e1" name="Gui.ProjectBrowser.OpenWith.AddProgram.DialogTitle" its:person="SharpDevelop translators" lx:written="738a80ebc2c0">
+      <segment state="translated">
+        <source>Add program</source>
+        <target>添加程序</target>
+      </segment>
+    </unit>
+    <unit id="u-9be5516748ab" name="Gui.ProjectBrowser.OpenWith.AddProgram.DisplayName" its:person="SharpDevelop translators" lx:written="1e3586b50ca7">
+      <segment state="translated">
+        <source>&amp;Display name:</source>
+        <target>显示名称(&amp;D)：</target>
+      </segment>
+    </unit>
+    <unit id="u-bc0658c895d4" name="Gui.ProjectBrowser.OpenWith.AddProgram.Program" its:person="SharpDevelop translators" lx:written="4b87c0b561a9">
+      <segment state="translated">
+        <source>&amp;Program:</source>
+        <target>程序(&amp;P):</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="cd4be6c3bf53" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
@@ -2632,6 +2650,30 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
       <segment state="translated">
         <source>Resource editor</source>
         <target>资源编辑器</target>
+      </segment>
+    </unit>
+    <unit id="u-203f7f38a0cc" name="Gui.ProjectBrowser.OpenWith.ChooseProgram" its:person="SharpDevelop translators" lx:written="85daad576fb8">
+      <segment state="translated">
+        <source>Choose the program you want to use to open this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:</source>
+        <target>选择您要打开这个<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>的程序：</target>
+      </segment>
+    </unit>
+    <unit id="u-bfc6f301424e" name="Gui.ProjectBrowser.OpenWith.Default" its:person="SharpDevelop translators" lx:written="844b8cc8dff7">
+      <segment state="translated">
+        <source>Default</source>
+        <target>默认</target>
+      </segment>
+    </unit>
+    <unit id="u-8825a64d167d" name="Gui.ProjectBrowser.OpenWith.DialogTitle" its:person="SharpDevelop translators" lx:written="ff1804eeb7de">
+      <segment state="translated">
+        <source>Open With</source>
+        <target>打开方式</target>
+      </segment>
+    </unit>
+    <unit id="u-ee2c82e08b5e" name="Gui.ProjectBrowser.OpenWith.SetAsDefault" its:person="SharpDevelop translators" lx:written="357211096f78">
+      <segment state="translated">
+        <source>Set as Default</source>
+        <target>设为默认</target>
       </segment>
     </unit>
     <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="235fea3b28a7" its:person="SharpDevelop translators">

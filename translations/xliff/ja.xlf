@@ -2622,6 +2622,24 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>プログラムから開く...</target>
       </segment>
     </unit>
+    <unit id="u-524f0efe08e1" name="Gui.ProjectBrowser.OpenWith.AddProgram.DialogTitle" its:person="SharpDevelop translators" lx:written="d833078eb84e">
+      <segment state="translated">
+        <source>Add program</source>
+        <target>プログラムの追加</target>
+      </segment>
+    </unit>
+    <unit id="u-9be5516748ab" name="Gui.ProjectBrowser.OpenWith.AddProgram.DisplayName" its:person="SharpDevelop translators" lx:written="ef7e75f41582">
+      <segment state="translated">
+        <source>&amp;Display name:</source>
+        <target>表示名(&amp;D):</target>
+      </segment>
+    </unit>
+    <unit id="u-bc0658c895d4" name="Gui.ProjectBrowser.OpenWith.AddProgram.Program" its:person="SharpDevelop translators" lx:written="c4cad0919fa6">
+      <segment state="translated">
+        <source>&amp;Program:</source>
+        <target>プログラム(&amp;P):</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="a753f0906ad7" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
@@ -2632,6 +2650,30 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
       <segment state="translated">
         <source>Resource editor</source>
         <target>リソース エディター</target>
+      </segment>
+    </unit>
+    <unit id="u-203f7f38a0cc" name="Gui.ProjectBrowser.OpenWith.ChooseProgram" its:person="SharpDevelop translators" lx:written="3877d24ea8f4">
+      <segment state="translated">
+        <source>Choose the program you want to use to open this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:</source>
+        <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を開くプログラムを選択してください:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfc6f301424e" name="Gui.ProjectBrowser.OpenWith.Default" its:person="SharpDevelop translators" lx:written="3f0577f9b1e5">
+      <segment state="translated">
+        <source>Default</source>
+        <target>既定</target>
+      </segment>
+    </unit>
+    <unit id="u-8825a64d167d" name="Gui.ProjectBrowser.OpenWith.DialogTitle" its:person="SharpDevelop translators" lx:written="9adc95c2a843">
+      <segment state="translated">
+        <source>Open With</source>
+        <target>プログラムから開く</target>
+      </segment>
+    </unit>
+    <unit id="u-ee2c82e08b5e" name="Gui.ProjectBrowser.OpenWith.SetAsDefault" its:person="SharpDevelop translators" lx:written="6ddd51c35d88">
+      <segment state="translated">
+        <source>Set as Default</source>
+        <target>既定に設定</target>
       </segment>
     </unit>
     <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="d117e9e63cc3" its:tool="Claude Opus 5.5">

@@ -2571,6 +2571,24 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>Abrir Com...</target>
       </segment>
     </unit>
+    <unit id="u-524f0efe08e1" name="Gui.ProjectBrowser.OpenWith.AddProgram.DialogTitle" its:person="SharpDevelop translators" lx:written="9e54aa8bece7">
+      <segment state="translated">
+        <source>Add program</source>
+        <target>Adicionar programa</target>
+      </segment>
+    </unit>
+    <unit id="u-9be5516748ab" name="Gui.ProjectBrowser.OpenWith.AddProgram.DisplayName" its:person="SharpDevelop translators" lx:written="861c8cb14a36">
+      <segment state="translated">
+        <source>&amp;Display name:</source>
+        <target>&amp;Exibir nome:</target>
+      </segment>
+    </unit>
+    <unit id="u-bc0658c895d4" name="Gui.ProjectBrowser.OpenWith.AddProgram.Program" its:person="SharpDevelop translators" lx:written="d033aee62b2e">
+      <segment state="translated">
+        <source>&amp;Program:</source>
+        <target>&amp;Programa:</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="14b6c513dedb" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
@@ -2581,6 +2599,30 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
       <segment state="translated">
         <source>Resource editor</source>
         <target>Editor de recursos</target>
+      </segment>
+    </unit>
+    <unit id="u-203f7f38a0cc" name="Gui.ProjectBrowser.OpenWith.ChooseProgram" its:person="SharpDevelop translators" lx:written="7991e2e16d5f">
+      <segment state="translated">
+        <source>Choose the program you want to use to open this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:</source>
+        <target>Escolher o programa para abrir este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">arquivo</mrk>:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfc6f301424e" name="Gui.ProjectBrowser.OpenWith.Default" its:person="SharpDevelop translators" lx:written="0758c00e6ea0">
+      <segment state="translated">
+        <source>Default</source>
+        <target>Padrão</target>
+      </segment>
+    </unit>
+    <unit id="u-8825a64d167d" name="Gui.ProjectBrowser.OpenWith.DialogTitle" its:person="SharpDevelop translators" lx:written="06232a878ef3">
+      <segment state="translated">
+        <source>Open With</source>
+        <target>Abrir com</target>
+      </segment>
+    </unit>
+    <unit id="u-ee2c82e08b5e" name="Gui.ProjectBrowser.OpenWith.SetAsDefault" its:person="SharpDevelop translators" lx:written="0cc7be2edd25">
+      <segment state="translated">
+        <source>Set as Default</source>
+        <target>Definir como padrão</target>
       </segment>
     </unit>
     <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="0900bbc90482" its:person="SharpDevelop translators">
