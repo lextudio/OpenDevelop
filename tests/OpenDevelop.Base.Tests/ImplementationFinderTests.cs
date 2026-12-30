@@ -57,7 +57,6 @@ public class ImplementationFinderTests
 	[InlineData(-1)]
 	public void AReferenceAssemblyFromNuGet_HasItsCodeInTheRuntime(int olderBy)
 	{
-		string root = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
 		var packages = Directory.CreateTempSubdirectory("opendevelop-ref-");
 		try {
 			int major = Environment.Version.Major + olderBy;
@@ -65,12 +64,17 @@ public class ImplementationFinderTests
 			Directory.CreateDirectory(folder);
 			string file = Path.Combine(folder, "System.Console.dll");
 			File.Copy(Reference("System.Console"), file);
-			var emptyRoot = Directory.CreateDirectory(Path.Combine(packages.FullName, "dotnet"));
+			var emptyRoot = Directory.CreateDirectory(Path.Combine(packages.FullName, "empty"));
+			// An installation with the runtime of this process only: the machine may have the older one too.
+			string root = Path.Combine(packages.FullName, "dotnet");
+			string runtime = Path.Combine(root, "shared", "Microsoft.NETCore.App", Environment.Version.ToString(3));
+			Directory.CreateDirectory(runtime);
+			File.Copy(typeof(Console).Assembly.Location, Path.Combine(runtime, "System.Console.dll"));
 
 			var found = ImplementationFinder.Find(file, "M:System.Console.WriteLine(System.String)", emptyRoot.FullName, root);
 
 			Assert.Equal("Void WriteLine(System.String)", found == null ? null : Resolve(found)?.ToString());
-			Assert.StartsWith(Path.Combine(root, "shared", "Microsoft.NETCore.App"), found!.AssemblyFile);
+			Assert.StartsWith(runtime, found!.AssemblyFile);
 		} finally {
 			packages.Delete(recursive: true);
 		}

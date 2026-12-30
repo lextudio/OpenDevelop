@@ -36,6 +36,7 @@ public sealed class UnsavedFilesTests : IDisposable
 
 	public void Dispose()
 	{
+		UnsavedFiles.Forget(); // the restored folder holds its lock, and Windows deletes no open file
 		SD.TearDownForUnitTests();
 		Directory.Delete(root, true);
 	}

@@ -1,14 +1,20 @@
 using ICSharpCode.PackageManagement;
+using ICSharpCode.SharpDevelop;
 using NuGet.Configuration;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class PackageSourceMappingRulesTests : IDisposable
 {
 	readonly string directory = Path.Combine(Path.GetTempPath(), "od-mapping-" + Guid.NewGuid().ToString("N"));
 
-	public PackageSourceMappingRulesTests() => Directory.CreateDirectory(directory);
+	public PackageSourceMappingRulesTests()
+	{
+		SD.TearDownForUnitTests(); // the texts are the English ones only without the resource service that another test may have left
+		Directory.CreateDirectory(directory);
+	}
 
 	public void Dispose() => Directory.Delete(directory, recursive: true);
 

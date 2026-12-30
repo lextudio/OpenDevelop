@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.Translations;
 using LeXtudio.Translation;
 using Xunit;
@@ -9,9 +10,12 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>What the Translator shows about the selected entry of a translation project: the related entries, and where the program has the text.</summary>
+[Collection(ProcessWideStateCollection.Name)]
 public sealed class TranslatorHelpTests : IDisposable
 {
 	readonly string folder = Directory.CreateTempSubdirectory("od-translator-").FullName;
+
+	public TranslatorHelpTests() => SD.TearDownForUnitTests(); // no resource service that another test may have left
 
 	public void Dispose() => Directory.Delete(folder, true);
 
