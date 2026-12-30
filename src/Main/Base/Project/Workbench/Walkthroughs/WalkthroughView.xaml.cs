@@ -40,12 +40,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				service.Changed += OnChanged;
 				WalkthroughCards.HiddenChanged -= OnChanged;
 				WalkthroughCards.HiddenChanged += OnChanged;
+				SD.ResourceService.LanguageChanged -= OnLanguageChanged;
+				SD.ResourceService.LanguageChanged += OnLanguageChanged;
 				timer.Start();
-				OnChanged(null, EventArgs.Empty);
+				Relocalize(); // the language can have changed while another pad was in front
 			};
 			Unloaded += (_, _) => {
 				service.Changed -= OnChanged;
 				WalkthroughCards.HiddenChanged -= OnChanged;
+				SD.ResourceService.LanguageChanged -= OnLanguageChanged;
 				timer.Stop();
 			};
 			ShowList();
@@ -95,14 +98,31 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			service.Open = shown = walkthrough;
 			rows = walkthrough.Steps.Select(step => new WalkthroughStepRow(step)).ToArray();
-			titleText.Text = walkthrough.Title;
-			descriptionText.Text = walkthrough.Description;
+			ShowTitle();
 			progressBar.Maximum = rows.Count;
 			steps.ItemsSource = rows;
 			Expand(rows.FirstOrDefault(row => !row.IsDone));
 			UpdateProgress();
 			listPage.Visibility = Visibility.Collapsed;
 			stepsPage.Visibility = Visibility.Visible;
+		}
+
+		void ShowTitle()
+		{
+			titleText.Text = shown!.Title;
+			descriptionText.Text = shown.Description;
+		}
+
+		void OnLanguageChanged(object? sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(Relocalize);
+
+		/// <summary>Shows the texts in the IDE's language; what is open and done stays.</summary>
+		internal void Relocalize()
+		{
+			if (shown != null)
+				ShowTitle();
+			foreach (WalkthroughStepRow row in rows)
+				row.Relocalize();
+			OnChanged(null, EventArgs.Empty);
 		}
 
 		void OnChanged(object? sender, EventArgs e)
@@ -222,6 +242,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			WasDone = IsDone;
 			Raise(nameof(IsDone));
 			Raise(nameof(MarkText));
+		}
+
+		public void Relocalize()
+		{
+			foreach (string property in new[] { nameof(Title), nameof(Text), nameof(ActionText), nameof(PictureDescription), nameof(MarkText) })
+				Raise(property);
 		}
 
 		void Raise(string property) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));

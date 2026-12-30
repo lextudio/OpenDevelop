@@ -104,6 +104,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         FolderWorkspace.Changed += ProjectServiceChanged;
         ReadOnlyProjects.Changed += ReadOnlyProjectsChanged;
         ReadOnlyProjects.NodesChanged += ReadOnlyNodesChanged;
+        SD.ResourceService.LanguageChanged += LanguageChanged;
         workbenchChangedSubscription = MessageBus<WorkbenchContextChangedEventArgs>.Subscribe(WorkbenchContextChanged);
         SD.ParserService.ParseInformationUpdated += ParseInformationUpdated;
         editTimer.Tick += (_, _) => UpdateEditedFile();
@@ -424,6 +425,7 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         FolderWorkspace.Changed -= ProjectServiceChanged;
         ReadOnlyProjects.Changed -= ReadOnlyProjectsChanged;
         ReadOnlyProjects.NodesChanged -= ReadOnlyNodesChanged;
+        SD.ResourceService.LanguageChanged -= LanguageChanged;
         SD.ParserService.ParseInformationUpdated -= ParseInformationUpdated;
         workbenchChangedSubscription.Dispose();
         FollowEditor(null);
@@ -952,6 +954,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
     }
 
     private void ReadOnlyProjectsChanged(object sender, EventArgs e) => RefreshSolutionTree(keepNodes: true);
+
+    // Dependencies and its groups have their names from the resources.
+    private void LanguageChanged(object sender, EventArgs e) => RefreshSolutionTree(keepNodes: true);
 
     private void ReadOnlyNodesChanged(object sender, EventArgs e)
         => SD.MainThread.InvokeAsyncAndForget(() => {

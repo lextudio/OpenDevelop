@@ -19,6 +19,7 @@ static class ChatStrings
 
 	static readonly IReadOnlyDictionary<string, string> english = LoadEnglish();
 	static IReadOnlyDictionary<string, string>? localized;
+	static int followsLanguage;
 
 	/// <summary>The text of <c>OpenDevelop.Chat.<paramref name="name"/></c>.</summary>
 	public static string Text(string name)
@@ -38,6 +39,15 @@ static class ChatStrings
 	/// </summary>
 	public static async Task LoadAsync(OpenDevelopExtensibility extensibility, CancellationToken cancellationToken, bool reload = false)
 	{
+		// The options pages show these texts too, also when the Chat window, which follows the language itself, was never open.
+		if (Interlocked.Exchange(ref followsLanguage, 1) == 0) {
+			try {
+				await extensibility.Shell().SubscribeUILanguageChangedAsync(() => _ = LoadAsync(extensibility, CancellationToken.None, reload: true), CancellationToken.None).ConfigureAwait(false);
+			} catch (Exception ex) {
+				followsLanguage = 0;
+				Console.Error.WriteLine("Chat does not follow the language of the IDE: " + ex.Message);
+			}
+		}
 		if (localized != null && !reload)
 			return;
 		string[] keys = english.Keys.ToArray();

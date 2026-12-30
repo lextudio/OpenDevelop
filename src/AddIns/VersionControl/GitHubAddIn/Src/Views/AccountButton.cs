@@ -24,6 +24,7 @@ sealed class AccountButton : Button
 		ToolTipService.SetShowOnDisabled(this, true);
 		AutomationProperties.SetAutomationId(this, "GitHubAccount");
 		account.Changed += (_, _) => Update();
+		SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(Update);
 		Update();
 	}
 

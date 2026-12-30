@@ -154,6 +154,16 @@ public sealed class WalkthroughViewChildTests
 			Assert.Equal([learn.Steps[0].Text], Open(view, learn));
 			Picture(view, "steps");
 
+			// Another language of the IDE: the open walkthrough shows it, and the open step stays open.
+			foreach (string key in texts.Keys.ToArray())
+				texts[key] = "~" + texts[key];
+			strings.Language = "de";
+			Layout();
+			Assert.StartsWith("~", learn.Title);
+			Assert.Equal(learn.Title, ((TextBlock)view.FindName("titleText")).Text);
+			Assert.Equal(learn.Description, ((TextBlock)view.FindName("descriptionText")).Text);
+			Assert.Equal([learn.Steps[0].Text], Open(view, learn));
+
 			facts.Values["Solution.ProjectCapabilities"] = "CSharp";
 			service.Refresh();
 			Layout();
