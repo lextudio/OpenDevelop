@@ -244,7 +244,7 @@
 					<DataGridTemplateColumn.CellTemplate>
 						<DataTemplate>
 							<Border BorderBrush="{DynamicResource Border}"  BorderThickness="0 0 1 0">
-								<TextBlock Margin="6 0" Text="{Binding Path=Type, Mode=OneWay}" VerticalAlignment="Top"></TextBlock>
+								<TextBlock Margin="6 0" Text="{Binding Path=TypeText, Mode=OneWay}" VerticalAlignment="Top"></TextBlock>
 							</Border>
 						</DataTemplate>
 					</DataGridTemplateColumn.CellTemplate>
