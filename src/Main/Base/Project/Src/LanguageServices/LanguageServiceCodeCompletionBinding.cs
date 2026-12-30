@@ -44,7 +44,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				return false;
 			var features = service as ILanguageServerFeatures;
 			// Both go on next to completion: they belong to the same key press and show elsewhere, or nothing.
-			if (features?.FormattingTriggerCharacters.Contains(ch) == true)
+			if (features?.FormattingTriggerCharacters.Contains(ch) == true && TypingAssistance.IsWanted(ch))
 				FormatTypedAsync(editor, service, features, ch);
 			if (features?.SignatureTriggerCharacters.Contains(ch) == true)
 				SignatureHelp.Show(editor, service, features);

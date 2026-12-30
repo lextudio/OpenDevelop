@@ -15,10 +15,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 	/// </summary>
 	public static class TypingAssistance
 	{
+		/// <summary>False for a character that only moves its line, or the next, while the user has smart indentation off.</summary>
+		internal static bool IsWanted(char ch)
+			=> ch is not ('\n' or '{' or '}' or ':') || SD.GetService<IEditorControlService>()?.GlobalOptions is not ICodeEditorOptions { UseSmartIndentation: false };
+
 		/// <param name="ch">The character that was typed, in the document already; a line feed for Enter.</param>
 		public static void OnTyped(ITextEditor editor, char ch)
 		{
-			if (editor?.FileName != null && SD.GetService<LanguageServiceRegistry>() is { } registry && registry.TryGetService(editor.FileName, out var service)
+			if (IsWanted(ch) && editor?.FileName != null && SD.GetService<LanguageServiceRegistry>() is { } registry && registry.TryGetService(editor.FileName, out var service)
 				&& service is ILanguageServerFeatures features && features.TypingCharacters.Contains(ch))
 				CompleteAsync(editor, service, features, ch).FireAndForget();
 		}

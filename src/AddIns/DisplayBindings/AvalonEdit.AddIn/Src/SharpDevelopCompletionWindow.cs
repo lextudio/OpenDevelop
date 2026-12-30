@@ -119,6 +119,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (hidesNotImported)
 				ApplyFilter();
 			textArea.Caret.PositionChanged += UpdateTypedText;
+			CommandManager.AddPreviewExecutedHandler(textArea, CloseOnUndo);
 			// The list is filtered only while the window opens, and the word may match nothing from the start.
 			Loaded += delegate { UpdateEmptyList(); };
 		}
@@ -129,7 +130,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			isDetached = true;
 			this.TextArea.Caret.PositionChanged -= UpdateTypedText;
+			CommandManager.RemovePreviewExecutedHandler(this.TextArea, CloseOnUndo);
 			base.DetachEvents();
+		}
+
+		// The list is for the text that was typed; the caret alone does not say that this is gone.
+		void CloseOnUndo(object sender, ExecutedRoutedEventArgs e)
+		{
+			if (e.Command == ApplicationCommands.Undo || e.Command == ApplicationCommands.Redo)
+				Close();
 		}
 
 		public static readonly DependencyProperty TypedTextProperty =
