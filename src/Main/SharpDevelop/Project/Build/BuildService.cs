@@ -39,16 +39,16 @@ namespace ICSharpCode.SharpDevelop.Project
 		public event EventHandler<BuildEventArgs> BuildStarted;
 		public event EventHandler<BuildEventArgs> BuildFinished;
 		
-		CancellationTokenSource guiBuildCancellation;
+		RunningBuild guiBuild;
 		
 		public bool IsBuilding {
-			get { return guiBuildCancellation != null; }
+			get { return guiBuild != null; }
 		}
 		
 		public void CancelBuild()
 		{
-			if (guiBuildCancellation != null)
-				guiBuildCancellation.Cancel();
+			if (guiBuild != null)
+				guiBuild.Cancel();
 		}
 		
 		public async Task<BuildResults> BuildAsync(IEnumerable<IProject> projects, BuildOptions options)
@@ -67,7 +67,10 @@ namespace ICSharpCode.SharpDevelop.Project
 				WorkspaceTrust.Demand(TrustCapability.ExecuteBuild);
 				return denied;
 			}
-			if (guiBuildCancellation != null) {
+			var turn = await RunningBuild.WaitForTurnAsync(() => guiBuild, () => StartAfterDesignerBuild.Instance.IsBuilding, () => SD.ProjectService.CurrentSolution);
+			if (turn == RunningBuild.Turn.Cancelled)
+				return new BuildResults { Result = BuildResultCode.Cancelled };
+			if (turn == RunningBuild.Turn.Refused) {
 				BuildResults results = new BuildResults();
 				SD.StatusBar.SetMessage(ResourceService.GetString("MainWindow.CompilerMessages.MSBuildAlreadyRunning"));
 				BuildError error = new BuildError(null, ResourceService.GetString("MainWindow.CompilerMessages.MSBuildAlreadyRunning"));
@@ -77,13 +80,13 @@ namespace ICSharpCode.SharpDevelop.Project
 				return results;
 			}
 			var projectsList = projects.ToList();
-			guiBuildCancellation = new CancellationTokenSource();
+			var build = guiBuild = new RunningBuild();
 			// Build menu/toolbar commands key their enabled state off IsBuilding; a build started
 			// programmatically (e.g. by the designer) raises no input event that would make WPF
 			// re-query them, so do it explicitly on both transitions.
 			CommandManager.InvalidateRequerySuggested();
 			try {
-				using (var progressMonitor = SD.StatusBar.CreateProgressMonitor(guiBuildCancellation.Token)) {
+				using (var progressMonitor = SD.StatusBar.CreateProgressMonitor(build.Token)) {
 					if (BuildStarted != null)
 						BuildStarted(this, new BuildEventArgs(projectsList, options));
 					
@@ -132,7 +135,8 @@ namespace ICSharpCode.SharpDevelop.Project
 					return results;
 				}
 			} finally {
-				guiBuildCancellation = null;
+				guiBuild = null;
+				build.End();
 				CommandManager.InvalidateRequerySuggested();
 			}
 		}
