@@ -20,6 +20,13 @@ public class ExtensionSettingsPanelTests
 		 {"Id":"t.style","Kind":"Enum","DisplayName":"Style","Default":"b","Choices":[{"Id":"a","DisplayName":"A"},{"Id":"b","DisplayName":"B"}]}]
 		""";
 
+	[Xunit.Theory]
+	[Xunit.InlineData("Loading timeout", "Loading timeout:")]
+	[Xunit.InlineData("Loading timeout (seconds):", "Loading timeout (seconds):")]
+	[Xunit.InlineData("加载超时：", "加载超时：")]
+	public void AnEditorsLabel_EndsWithOneColon(string name, string label)
+		=> Xunit.Assert.Equal(label, ICSharpCode.SharpDevelop.Extensibility.ExtensionSettingsPanel.EditorLabel(name));
+
 	[Xunit.UIFactAttribute]
 	public void Panel_HeadsEachCategory_AndShowsDescriptions()
 	{

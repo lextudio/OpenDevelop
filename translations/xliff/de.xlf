@@ -8144,10 +8144,10 @@ Soll der Debugger angehalten werden?</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Ereignis</mrk>se</target>
       </segment>
     </unit>
-    <unit id="u-efa6daef90ea" name="PropertyPad.SearchProperties" lx:written="e54476a6643b" its:tool="Claude Opus 5.5">
+    <unit id="u-efa6daef90ea" name="PropertyPad.SearchProperties" lx:written="3900316640a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Search properties</source>
-        <target>Eigenschaften durchsuchen</target>
+        <target>Eigenschaften suchen</target>
       </segment>
     </unit>
     <unit id="u-2b30d7e717d0" name="PropertyPad.ChooseEventHandler" lx:written="476534dbcf30" its:tool="Claude Opus 5.6">
@@ -8228,10 +8228,10 @@ Soll der Debugger angehalten werden?</target>
         <target>Der Name einer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">Methode</mrk> beginnt mit einem Buchstaben oder _ und enthält nur Buchstaben, Ziffern und _.</target>
       </segment>
     </unit>
-    <unit id="u-53b43c5219a0" name="PropertyPad.SearchEvents" lx:written="3e435a96f60d" its:tool="Claude Opus 5.5">
+    <unit id="u-53b43c5219a0" name="PropertyPad.SearchEvents" lx:written="4d97507993f9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">events</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Ereignis</mrk>se durchsuchen</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Ereignis</mrk>se suchen</target>
       </segment>
     </unit>
     <unit id="u-ce71dfe8e844" name="Pad.SearchResults.Title" lx:written="275e2cb46bd9" its:tool="Claude Opus 5.5">

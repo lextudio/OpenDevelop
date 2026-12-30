@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <gui:OptionPanel
 	x:Class="ICSharpCode.SharpDevelop.Gui.OptionPanels.SelectStylePanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui" xmlns:core="http://icsharpcode.net/sharpdevelop/core" xmlns:local="clr-namespace:ICSharpCode.SharpDevelop.Gui.OptionPanels">
+	<gui:OptionPanel.Resources>
+		<DataTemplate x:Key="wrappedLabel">
+			<AccessText Text="{Binding}" TextWrapping="Wrap" />
+		</DataTemplate>
+	</gui:OptionPanel.Resources>
 	<StackPanel>
 		
 		<GroupBox Margin="2,8,2,2"
@@ -25,16 +30,16 @@
 		<GroupBox Margin="2,8,2,2"
 			Header="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsGroupBox}">
 			<StackPanel Margin="2">
-				<StackPanel Orientation="Horizontal" Margin="2">
-					<Label Padding="0,0,8,0" VerticalAlignment="Center"
-						Target="{Binding ElementName=documentTabsPlacementComboBox}"
-						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLabel}"></Label>
-					<ComboBox x:Name="documentTabsPlacementComboBox" MinWidth="120">
+				<DockPanel HorizontalAlignment="Left" Margin="2">
+					<ComboBox DockPanel.Dock="Right" VerticalAlignment="Center" x:Name="documentTabsPlacementComboBox" MinWidth="120">
 						<ComboBoxItem Tag="Top" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementTop}"></ComboBoxItem>
 						<ComboBoxItem Tag="Left" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLeft}"></ComboBoxItem>
 						<ComboBoxItem Tag="Right" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementRight}"></ComboBoxItem>
 					</ComboBox>
-				</StackPanel>
+					<Label ContentTemplate="{StaticResource wrappedLabel}" Padding="0,0,8,0" VerticalAlignment="Center"
+						Target="{Binding ElementName=documentTabsPlacementComboBox}"
+						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabsPlacementLabel}"></Label>
+				</DockPanel>
 				<CheckBox Margin="2"
 					x:Name="pinnedTabsInSeparateRowCheckBox"
 					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.PinnedTabsInSeparateRowCheckBox}"></CheckBox>
@@ -56,28 +61,28 @@
 				<CheckBox Margin="2"
 					x:Name="boldSelectedTabCheckBox"
 					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.BoldSelectedTabCheckBox}"></CheckBox>
-				<StackPanel Orientation="Horizontal" Margin="2">
-					<Label Padding="0,0,8,0" VerticalAlignment="Center"
-						Target="{Binding ElementName=documentTabColoringComboBox}"
-						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel}"></Label>
-					<ComboBox x:Name="documentTabColoringComboBox" MinWidth="120">
+				<DockPanel HorizontalAlignment="Left" Margin="2">
+					<ComboBox DockPanel.Dock="Right" VerticalAlignment="Center" x:Name="documentTabColoringComboBox" MinWidth="120">
 						<ComboBoxItem Tag="None" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringNone}"></ComboBoxItem>
 						<ComboBoxItem Tag="Project" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringProject}"></ComboBoxItem>
 						<ComboBoxItem Tag="FileExtension" Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringFileExtension}"></ComboBoxItem>
 					</ComboBox>
-				</StackPanel>
-				<StackPanel Orientation="Horizontal" Margin="2">
-					<Label Padding="0,0,8,0" VerticalAlignment="Center"
+					<Label ContentTemplate="{StaticResource wrappedLabel}" Padding="0,0,8,0" VerticalAlignment="Center"
+						Target="{Binding ElementName=documentTabColoringComboBox}"
+						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.DocumentTabColoringLabel}"></Label>
+				</DockPanel>
+				<DockPanel HorizontalAlignment="Left" Margin="2">
+					<TextBox DockPanel.Dock="Right" VerticalAlignment="Center" x:Name="minTabWidthTextBox" Width="60"></TextBox>
+					<Label ContentTemplate="{StaticResource wrappedLabel}" Padding="0,0,8,0" VerticalAlignment="Center"
 						Target="{Binding ElementName=minTabWidthTextBox}"
 						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.MinTabWidthLabel}"></Label>
-					<TextBox x:Name="minTabWidthTextBox" Width="60"></TextBox>
-				</StackPanel>
-				<StackPanel Orientation="Horizontal" Margin="2">
-					<Label Padding="0,0,8,0" VerticalAlignment="Center"
+				</DockPanel>
+				<DockPanel HorizontalAlignment="Left" Margin="2">
+					<TextBox DockPanel.Dock="Right" VerticalAlignment="Center" x:Name="maxTabWidthTextBox" Width="60"></TextBox>
+					<Label ContentTemplate="{StaticResource wrappedLabel}" Padding="0,0,8,0" VerticalAlignment="Center"
 						Target="{Binding ElementName=maxTabWidthTextBox}"
 						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel}"></Label>
-					<TextBox x:Name="maxTabWidthTextBox" Width="60"></TextBox>
-				</StackPanel>
+				</DockPanel>
 				<CheckBox Margin="2"
 					x:Name="sortTabListByNameCheckBox"
 					Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox}"></CheckBox>

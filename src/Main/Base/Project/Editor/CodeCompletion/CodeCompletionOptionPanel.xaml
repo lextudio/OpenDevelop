@@ -79,13 +79,12 @@
 					Content="{core:Localize Dialog.Options.IDEOptions.CodeCompletion.UseInsight}"
 					IsChecked="{core:OptionBinding sd:CodeCompletionOptions.InsightEnabled}" />
 				
-				<StackPanel Grid.Row="9" Orientation="Horizontal" Margin="0,10">
-					<TextBlock Text="{core:Localize Dialog.Options.IDEOptions.CodeCompletion.TooltipLinkTarget}" Margin="0,2,5,0" />
-					
-					<ComboBox
+				<DockPanel HorizontalAlignment="Left" Margin="0,10">
+					<ComboBox DockPanel.Dock="Right" VerticalAlignment="Center"
 						sd:EnumBinding.EnumType="{x:Type sd:TooltipLinkTarget}"
 						SelectedValue="{core:OptionBinding sd:CodeCompletionOptions.TooltipLinkTarget}" />
-				</StackPanel>
+					<TextBlock TextWrapping="Wrap" Text="{core:Localize Dialog.Options.IDEOptions.CodeCompletion.TooltipLinkTarget}" Margin="0,2,5,0" />
+				</DockPanel>
 			</widgets:StackPanelWithSpacing>
 		</GroupBox>
 	</widgets:StackPanelWithSpacing>

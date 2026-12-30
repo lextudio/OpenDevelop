@@ -31,6 +31,23 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return System.Text.RegularExpressions.Regex.Replace(text, @"\s*\(&\w\)|&(.)", "$1");
 		}
 
+		/// <summary>The label of an editor: with one colon at its end, whether or not the text brings its own.</summary>
+		public static string EditorLabel(string displayName)
+			=> displayName.EndsWith(':') || displayName.EndsWith('：') ? displayName : displayName + ":";
+
+		// A string shown over several lines where the page is narrow; the usual presenter cuts it.
+		static readonly DataTemplate wrappedText = WrappedText();
+
+		static DataTemplate WrappedText()
+		{
+			var text = new FrameworkElementFactory(typeof(TextBlock));
+			text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding());
+			text.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+			var template = new DataTemplate { VisualTree = text };
+			template.Seal();
+			return template;
+		}
+
 		/// <summary>One setting, as the manifest describes it.</summary>
 		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[] Choices = null)
 		{
@@ -436,17 +453,17 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 				Control editor;
 				if (setting.Kind == BooleanKind) {
-					editor = new CheckBox { Content = displayName, Margin = new Thickness(0, 4, 0, 4) };
+					editor = new CheckBox { Content = displayName, ContentTemplate = wrappedText, Margin = new Thickness(0, 4, 0, 4) };
 					Grid.SetColumnSpan(editor, 2);
 				} else {
-					var label = new Label { Content = displayName + ":", Padding = new Thickness(0, 4, 8, 4) };
+					var label = new Label { Content = EditorLabel(displayName), ContentTemplate = wrappedText, MaxWidth = 280, Padding = new Thickness(0, 4, 8, 4) };
 					Grid.SetRow(label, row);
 					grid.Children.Add(label);
 					Part(setting.Id, label);
 					if (setting.Kind == EnumKind) {
 						var combo = new ComboBox { Margin = new Thickness(0, 4, 0, 4) };
 						foreach (SettingChoice choice in setting.Choices ?? Array.Empty<SettingChoice>())
-							combo.Items.Add(new ComboBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
+							combo.Items.Add(new ComboBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), ContentTemplate = wrappedText, Tag = choice.Id });
 						editor = combo;
 					} else if (setting.Kind == ObjectArrayKind) {
 						editor = ObjectArrayGrid(setting);
@@ -860,7 +877,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					string chosen = (combo.SelectedItem as ComboBoxItem)?.Tag as string;
 					combo.Items.Clear();
 					foreach (SettingChoice choice in next)
-						combo.Items.Add(new ComboBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), Tag = choice.Id });
+						combo.Items.Add(new ComboBoxItem { Content = ICSharpCode.Core.StringParser.Parse(choice.DisplayName ?? choice.Id), ContentTemplate = wrappedText, Tag = choice.Id });
 					combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == chosen);
 				} else if (current.Editor is ListBox list) {
 					var chosen = new HashSet<string>(list.SelectedItems.OfType<ListBoxItem>().Select(i => i.Tag as string), StringComparer.Ordinal);

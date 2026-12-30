@@ -31,6 +31,13 @@ sealed class MessageBoxWindow : Window
 
 	internal MessageBoxResult Result { get; private set; }
 
+	/// <summary>A short text would make the window narrower than its title, which is cut then. With room for the buttons of the title bar.</summary>
+	internal static double WidthOfTitle(string title)
+	{
+		var text = new TextBlock { Text = title, FontFamily = SystemFonts.CaptionFontFamily, FontSize = SystemFonts.CaptionFontSize, FontWeight = SystemFonts.CaptionFontWeight };
+		text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+		return text.DesiredSize.Width + 110;
+	}
 	internal MessageBoxWindow(string text, string caption, MessageBoxButton buttons, MessageBoxImage image)
 	{
 		this.text = text ?? "";
@@ -41,8 +48,8 @@ sealed class MessageBoxWindow : Window
 		Title = caption ?? "";
 		ResizeMode = ResizeMode.NoResize;
 		SizeToContent = SizeToContent.WidthAndHeight;
-		MinWidth = 260;
 		MaxWidth = 620;
+		MinWidth = Math.Min(MaxWidth, Math.Max(260, WidthOfTitle(Title)));
 
 		var message = new ScrollViewer {
 			VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
