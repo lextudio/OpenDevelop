@@ -94,7 +94,8 @@ internal sealed class ToolsPadViewModel : ToolPaneModel, IToolsPadHost
         // same SharedToolbox control. Re-parenting that control on a focus change needlessly
         // rebuilds the pad and loses keyboard/drag state. ToolsContent is still evaluated above:
         // a facade may use that call to select its framework scopes before returning the control.
-        if (ReferenceEquals(hostedContent, nextContent))
+        // At the start there is nothing in the pad yet, not even the sentence for a document without tools.
+        if (ReferenceEquals(hostedContent, nextContent) && contentControl.Content != null)
             return;
 
         hostedContent = nextContent;
