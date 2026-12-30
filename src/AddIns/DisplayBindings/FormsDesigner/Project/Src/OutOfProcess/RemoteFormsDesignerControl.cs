@@ -1566,6 +1566,14 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			UpdateAdorners();
 		}
 
+		/// <summary>The code could not be loaded again: the last picture stays, pale, and takes no edits. The next load brings a new control.</summary>
+		public void ShowOutdated()
+		{
+			controller.ClearSelection();
+			canvasScroller.IsHitTestVisible = trayRegion.IsHitTestVisible = false;
+			canvasScroller.Opacity = trayRegion.Opacity = 0.5;
+		}
+
 		public void ShowDisconnected(string message)
 		{
 			disconnectedText.Text = message;

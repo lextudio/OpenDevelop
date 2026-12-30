@@ -424,6 +424,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
+		/// <summary>
+		/// Occurs after the file has been read again from the disk. Of the views only the current one has loaded it; a file that is part
+		/// of a design may have no current view.
+		/// </summary>
+		public event EventHandler ReloadedFromDisk;
+
 		public virtual void ReloadFromDisk()
 		{
 			var r = FileUtility.ObservedLoad(ReloadFromDiskInternal, FileName);
@@ -450,7 +456,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				} finally {
 					inLoadOperation = false;
 				}
+			} else {
+				// Nothing keeps the changes any more.
+				IsDirty = false;
 			}
+			ReloadedFromDisk?.Invoke(this, EventArgs.Empty);
 		}
 
 		/// <summary>A design is a secondary view of its source and can stand beside it. The source would load the new text only when it

@@ -87,6 +87,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		Trace("session/open validated envelope");
 		Validate(snapshot);
 		Trace("session/open validated snapshot");
+		if (SyntaxErrorIn(snapshot) is { } broken)
+			return Rejected(snapshot.Version, broken);
 		TakeIn(snapshot);
 		CreateDesignSurface(snapshot);
 		Trace("session/open created design surface");
@@ -127,6 +129,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			return Rejected(snapshot.Version, "No designer session is open.");
 		if (snapshot.Version <= current.Version)
 			return Rejected(snapshot.Version, $"Stale document baseVersion {snapshot.Version}; current baseVersion is {current.Version}.");
+		if (SyntaxErrorIn(snapshot) is { } broken)
+			return Rejected(snapshot.Version, broken);
 		TakeIn(snapshot);
 		if (!OnlyCodeChanged(snapshot)) {
 			CreateDesignSurface(snapshot);

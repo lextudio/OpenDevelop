@@ -115,10 +115,36 @@ public class SourcePaneTests
 				return;
 			file.SwitchedToView(source);
 			design.Loaded = "";
+			var reloads = 0;
+			file.ReloadedFromDisk += (_, _) => reloads++;
 			File.WriteAllText(path, "<Later />");
 			file.ReloadFromDisk();
 			Assert.Equal("<Later />", source.Document.Text);
 			Assert.Equal("", design.Loaded);
+			Assert.Equal(1, reloads);
+		} finally {
+			File.Delete(path);
+		}
+	}
+
+	/// <summary>Form1.Designer.cs is part of a design but has no view of its own.</summary>
+	[Fact]
+	public void AFileWithoutACurrentView_TellsThatItWasReloaded()
+	{
+		var path = Path.GetTempFileName();
+		try {
+			var file = new SimpleOpenedFile(path);
+			file.SetData([1]);
+			file.MakeDirty();
+			var reloads = 0;
+			file.ReloadedFromDisk += (_, _) => reloads++;
+
+			file.ReloadFromDisk();
+
+			Assert.Equal(1, reloads);
+			Assert.False(file.IsDirty);
+			using var stream = file.OpenRead();
+			Assert.Equal(0, stream.Length);
 		} finally {
 			File.Delete(path);
 		}

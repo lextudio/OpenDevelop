@@ -693,6 +693,12 @@ namespace ICSharpCode.FormsDesigner
 		async System.Threading.Tasks.Task<DesignerSessionState> ApplyRemoteEditAsync(Func<System.Threading.Tasks.Task<DesignerSessionState>> edit)
 		{
 			EnsureRemoteDesignerLoaded();
+			if (changedSources?.IsEnabled == true) {
+				// The edit would write the old code over the new one.
+				changedSources.Stop();
+				LoadChangedSources();
+				throw new FormsDesignerLoadException("The source changed while the designer applied an edit. The edit was not applied.");
+			}
 			var client = remoteClient;
 			var control = remoteControl;
 			var before = CaptureRemoteDocuments();
@@ -1005,6 +1011,7 @@ namespace ICSharpCode.FormsDesigner
 							AddInLog.Log.Debug("Forms designer: Unloading file '" + f.FileName + "' because it no longer belongs to the designed form");
 							this.Files.Remove(f);
 							this.sourceCodeStorage.RemoveFile(f);
+							f.ReloadedFromDisk -= OnSourceReloaded;
 						}
 					}
 					
@@ -1012,6 +1019,7 @@ namespace ICSharpCode.FormsDesigner
 					foreach (OpenedFile f in sourceFiles.Except(this.Files).ToArray()) {
 						this.sourceCodeStorage.AddFile(f);
 						this.Files.Add(f);
+						f.ReloadedFromDisk += OnSourceReloaded;
 						// The remote snapshot is created immediately below. Merely registering a
 						// companion Foo.Designer.cs leaves its document empty until the normal
 						// OpenedFile load pass reaches it, so the first child-host request cannot
@@ -1079,19 +1087,51 @@ namespace ICSharpCode.FormsDesigner
 				sourceCodeStorage[file].Text = text;
 		}
 
+		// Another program changed Form1.Designer.cs. No view owns it before the design was ever active, so nobody has loaded it.
+		void OnSourceReloaded(object sender, EventArgs e)
+		{
+			if (((OpenedFile)sender).CurrentView == this) return;
+			if (changedSources == null) {
+				changedSources = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+				changedSources.Tick += (_, _) => {
+					changedSources.Stop();
+					LoadChangedSources();
+				};
+			}
+			changedSources.Stop();
+			changedSources.Start();
+		}
+
+		/// <summary>Runs while files that changed outside wait to be loaded together: git or a tool often writes several, or one in steps.</summary>
+		System.Windows.Threading.DispatcherTimer changedSources;
+
+		/// <summary>What the last load could not show, for example code with a syntax error; null when it went well.</summary>
+		RemoteDocumentSet failedDocuments;
+
+		void ShowLoadFailure(DesignerCanvas canvas, RemoteDocumentSet documents, string status)
+		{
+			failedDocuments = documents;
+			(canvas as RemoteFormsDesignerControl)?.ShowOutdated();
+			propertyContainer.Clear();
+			canvas.SetLoading(false);
+			canvas.ShowStatusBar = true;
+			canvas.StatusText = status;
+		}
+
 		/// <summary>
 		/// Form1.Designer.cs can be changed in an editor of its own, also by unsaved text that is restored at the start. A design beside
 		/// the code is on the screen again without becoming the active view, which would load the file.
 		/// </summary>
 		void LoadChangedSources()
 		{
-			if (disposing || !IsRemoteDesignerLoaded || !remoteControl.IsVisible) return;
+			if (disposing || !IsRemoteDesignerLoaded && failedDocuments == null && inFlightDocuments == null || UserContent is not System.Windows.UIElement { IsVisible: true }) return;
 			try {
 				// With a view that is not a text editor the file would give its old text from the disk.
 				foreach (var file in SourceFiles.Select(source => source.Key)
 					.Where(file => file != PrimaryFile && file.CurrentView != this && (file.CurrentView == null || LiveEditor(file) != null)).ToArray())
 					LoadSource(file);
-				LoadRemoteDesigner();
+				if (failedDocuments == null || !RemoteDocumentsUnchanged(CaptureRemoteDocuments(), failedDocuments))
+					LoadRemoteDesigner();
 			} catch (Exception exception) {
 				AddInLog.Log.Error("Forms designer: showing the design with the changed files failed", exception);
 			}
@@ -1242,6 +1282,7 @@ namespace ICSharpCode.FormsDesigner
 			var myGeneration = ++loadGeneration;
 			StartNewRemoteOperations();
 			inFlightDocuments = currentTexts;
+			failedDocuments = null;
 			// Keep showing the last-rendered canvas (dimmed by the loading overlay) across a
 			// reload when one already exists; only fall back to a bare placeholder on this view's
 			// very first load.
@@ -1474,9 +1515,7 @@ namespace ICSharpCode.FormsDesigner
 					// The canvas shows only the first line; the Output pad keeps the full exception (type, message
 					// and stack) so a failed load can be diagnosed without the log file.
 					OutputChannel.WriteResource("WinForms", "Output.WinForms.HostFailed", "Design host failed to start for {0}: {1}", PrimaryFile.FileName, exception);
-					loadingCanvas.SetLoading(false);
-					loadingCanvas.ShowStatusBar = true;
-					loadingCanvas.StatusText = string.Format(ResourceService.GetString("FormsDesigner.DesignerStartupFailed"), exception.Message);
+					ShowLoadFailure(loadingCanvas, documents, string.Format(ResourceService.GetString("FormsDesigner.DesignerStartupFailed"), exception.Message));
 				});
 				return;
 			}
@@ -1492,9 +1531,7 @@ namespace ICSharpCode.FormsDesigner
 					// Not "opened": the host answered but rejected the document, and says why.
 					OutputChannel.WriteResource("WinForms", "Output.WinForms.HostRejected", "Design host rejected {0}: {1}", PrimaryFile.FileName, state.Error);
 					client.Dispose();
-					loadingCanvas.SetLoading(false);
-					loadingCanvas.ShowStatusBar = true;
-					loadingCanvas.StatusText = string.Format(ResourceService.GetString("FormsDesigner.LoadDesignerFailed"), state.Error);
+					ShowLoadFailure(loadingCanvas, documents, string.Format(ResourceService.GetString("FormsDesigner.LoadDesignerFailed"), state.Error));
 					return;
 				}
 				OutputChannel.WriteResource("WinForms", "Output.WinForms.HostOpened", "Design host opened for {0}", PrimaryFile.FileName);
@@ -2776,6 +2813,9 @@ namespace ICSharpCode.FormsDesigner
 				base.Dispose();
 			} finally {
 				SD.FileService.FileRemoving -= this.FileServiceFileRemoving;
+				foreach (var source in SourceFiles)
+					source.Key.ReloadedFromDisk -= OnSourceReloaded;
+				changedSources?.Stop();
 				
 				this.UnloadRemoteDesigner();
 				
