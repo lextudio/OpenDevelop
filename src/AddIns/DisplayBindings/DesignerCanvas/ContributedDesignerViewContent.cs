@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -79,6 +80,9 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	long dropPlanVersion;
 	(string Type, double X, double Y)? dropPlanKey;
 	long dropPlanRequest;
+	// The element being dragged among siblings its container orders, the pointer, and where it lands: what the indicator shows.
+	(DesignerElementReference Element, Vector2 Pointer)? reordering;
+	(DesignerStandardCommands.ReorderPlan Plan, long Version)? landing;
 	readonly Border dropIndicator = new() {
 		IsHitTestVisible = false, Visibility = Visibility.Collapsed, BorderThickness = new Thickness(2),
 		BorderBrush = new SolidColorBrush(Color.FromRgb(0x00, 0x78, 0xD4)), Background = new SolidColorBrush(Color.FromArgb(0x30, 0x00, 0x78, 0xD4)),
@@ -988,7 +992,12 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		canvasController.ElementDoubleClicked += (_, element) => {
 			if (codeBehind != null && element != null && selection.Find(element.Name) is { } node) Adapter(node).BindDefaultEvent();
 		};
+		canvasController.ElementsMoving += (_, moves) => FollowReorder(moves);
 		canvasController.ElementDragCommitted += (_, drag) => _ = CommitCanvasDragAsync(drag);
+		canvas.SurfaceElementDragStarted += (_, _) => EndReorder();
+		canvas.SurfaceElementDragCancelled += (_, _) => EndReorder();
+		// A drag whose release never came ends without an event at the next press.
+		canvas.AddHandler(UIElement.PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => EndReorder()), handledEventsToo: true);
 		canvasController.ElementGroupDragCommitted += (_, moves) => {
 			// Every element of a group drag moves by the same distance.
 			_ = OrRestoreAsync(moves.Count == 0 ? Task.FromResult(false) : MoveElementsAsync(moves.Select(move => move.Name).ToArray(), moves[0].DX, moves[0].DY));
@@ -1156,8 +1165,13 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		dropPlan = plan;
 		if (plan == null) { dropPlanKey = null; dropPlanRequest++; }
+		DrawIndicator(plan?.Indicator);
+	}
+
+	void DrawIndicator(double[]? bounds)
+	{
 		if (!canvas.ExtensionLayer.Children.Contains(dropIndicator)) canvas.ExtensionLayer.Children.Add(dropIndicator);
-		if (plan?.Indicator is not { Length: 4 } rect) { dropIndicator.Visibility = Visibility.Collapsed; return; }
+		if (bounds is not { Length: 4 } rect) { dropIndicator.Visibility = Visibility.Collapsed; return; }
 		var origin = canvas.DesignToContentPoint(rect[0], rect[1]);
 		Canvas.SetLeft(dropIndicator, origin.X);
 		Canvas.SetTop(dropIndicator, origin.Y);
@@ -1185,10 +1199,41 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		DesignerStandardCommands.SharesOneParent(state.Tree, selection.SelectedIds),
 		DesignerStandardCommands.SelectedHasChildren(state.Tree, selection.SelectedIds));
 
+	/// <summary>Shows where an element dragged among ordered siblings lands. The lines that align it with its siblings go: they
+	/// say nothing about its place.</summary>
+	void FollowReorder(IReadOnlyList<(string Name, double DX, double DY)> moves)
+	{
+		if (state.Tree == null || moves.Count == 0 || DesignerStandardCommands.ParentOf(state.Tree, moves[0].Name)?.ChildOrder == null) return;
+		canvas.SetSnapGuides(Array.Empty<(bool, double)>());
+		if (moves.Count > 1) return;
+		reordering = (reordering?.Element ?? elements.Take(moves[0].Name), canvas.DragPointer);
+		PlanLanding();
+	}
+
+	/// <summary>Finds the landing place in the tree shown now; a new tree during a drag can have other bounds, or lack the
+	/// element.</summary>
+	void PlanLanding()
+	{
+		if (reordering is not { } drag) return;
+		var plan = state.Tree != null && elements.Resolve(drag.Element) is { } id && DesignerStandardCommands.Flatten(state.Tree).FirstOrDefault(node => node.Id == id) is { } source
+			? DesignerStandardCommands.PlanReorder(state.Tree, source, drag.Pointer.X, drag.Pointer.Y) : null;
+		landing = plan == null ? null : (plan, state.Version);
+		DrawIndicator(plan == null ? null : new[] { plan.X, plan.Y, plan.Width, plan.Height });
+	}
+
+	void EndReorder()
+	{
+		if (reordering == null) return;
+		(reordering, landing) = (null, null);
+		DrawIndicator(null);
+	}
+
 	/// <summary>A drag positions an element whose container lays it out absolutely; otherwise it reorders siblings.</summary>
 	Task<bool> CommitCanvasDragAsync(ElementDragInfo drag)
 	{
-		var element = elements.Take(drag.Name);
+		var element = reordering?.Element ?? elements.Take(drag.Name);
+		var shown = landing;
+		EndReorder();
 		var id = "";
 		return OrRestoreAsync(EditAsync(async target => {
 			id = IdOf(element);
@@ -1199,6 +1244,9 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 				return await target.SetBoundsAsync(state.Version, source.Id, drag.EndX - parent.X, drag.EndY - parent.Y,
 					resized ? drag.EndWidth : -1, resized ? drag.EndHeight : -1);
 			}
+			// Only the place the line showed: without a line, or in another version of the document, the element stays.
+			if (parent?.ChildOrder != null)
+				return shown is { } place && place.Version == state.Version ? await target.ReorderAsync(state.Version, id, place.Plan.Delta) : null;
 			return NodeAt(state.Tree, new Point(drag.EndX + drag.EndWidth / 2, drag.EndY + drag.EndHeight / 2), source) is { } over
 				&& DesignerStandardCommands.ReorderDelta(state.Tree, source, over) is not 0 and var delta ? await target.ReorderAsync(state.Version, id, delta) : null;
 		}, movesElements: true, select: () => SelectById(id)));
@@ -1254,6 +1302,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		if (!state.RenderPending) canvas.ApplyWindowChrome(state.WindowChrome);
 		canvasController.ApplySnapshot(CanvasSnapshot());
 		canvasController.RestoreSelection(selection.SelectedIds);
+		PlanLanding();
 	}
 
 	IReadOnlyList<DesignerElementNode> Roots()

@@ -133,6 +133,68 @@ public sealed class DesignerStandardCommandsTests
 		Assert.False(DesignerStandardCommands.SelectedHasChildren(null, new[] { "a" }));
 	}
 
+	static DesignerElementNode At(DesignerElementNode node, double x, double y, double width, double height)
+	{
+		(node.X, node.Y, node.Width, node.Height) = (x, y, width, height);
+		return node;
+	}
+
+	// Three elements of 20 with gaps of 20, along either axis; h and i have no size.
+	static DesignerElementNode Ordered(string? order, params string[] ids)
+	{
+		var (children, shown) = (new List<DesignerElementNode>(), 0);
+		foreach (var id in ids) {
+			var hidden = id is "h" or "i";
+			var start = hidden ? 0 : shown++ * 40;
+			children.Add(order == "Horizontal" ? At(Node(id), start, 0, hidden ? 0 : 20, hidden ? 0 : 100) : At(Node(id), 0, start, hidden ? 0 : 100, hidden ? 0 : 20));
+		}
+		var box = order == "Horizontal" ? At(Node("box", children.ToArray()), 0, 0, 120, 100) : At(Node("box", children.ToArray()), 0, 0, 100, 120);
+		box.ChildOrder = order;
+		return Node("root", box);
+	}
+
+	[Theory]
+	[InlineData("a b c", "a", 55, 1, 69)] // the far half of the neighbour
+	[InlineData("a b c", "a", 70, 1, 69)] // a gap
+	[InlineData("a b c", "a", 95, 2, 99)] // last: the outer edge
+	[InlineData("a b c", "a", 118, 2, 99)]
+	[InlineData("a b c", "c", 5, -2, -1)] // first: the outer edge
+	[InlineData("a b c", "c", 45, -1, 29)]
+	[InlineData("a b c", "a", 45, 0, 0)] // the near half of the neighbour
+	[InlineData("a b c", "b", 50, 0, 0)] // its own place, and the gaps beside it
+	[InlineData("a b c", "b", 30, 0, 0)]
+	[InlineData("a b c", "b", 70, 0, 0)]
+	[InlineData("a h b c", "b", 30, 0, 0)] // a hidden sibling directly before it
+	[InlineData("a b h c", "b", 70, 0, 0)] // and directly after it
+	[InlineData("a b h c", "a", 70, 1, 69)]
+	[InlineData("h a b c", "c", 5, -2, -1)]
+	[InlineData("a h b i c", "a", 95, 4, 99)]
+	public void PlanReorder_LandsBetweenTheVisibleSiblingsAroundThePointer(string ids, string source, double along, int delta, double line)
+	{
+		foreach (var order in new[] { "Vertical", "Horizontal" }) {
+			var root = Ordered(order, ids.Split(' '));
+			var node = root.Children[0].Children.Single(child => child.Id == source);
+			var vertical = order == "Vertical";
+			var plan = DesignerStandardCommands.PlanReorder(root, node, vertical ? 50 : along, vertical ? along : 50);
+			Assert.Equal(delta == 0 ? null : vertical ? new DesignerStandardCommands.ReorderPlan(delta, 0, line, 100, 2) : new DesignerStandardCommands.ReorderPlan(delta, line, 0, 2, 100), plan);
+		}
+	}
+
+	[Fact]
+	public void PlanReorder_NeedsAnOrderedParentUnderThePointer()
+	{
+		var root = Ordered("Vertical", "a", "b", "c");
+		var a = root.Children[0].Children[0];
+		Assert.NotNull(DesignerStandardCommands.PlanReorder(root, a, 50, 110));
+		Assert.Null(DesignerStandardCommands.PlanReorder(root, a, 101, 110));
+		Assert.Null(DesignerStandardCommands.PlanReorder(root, a, 50, 121));
+		Assert.Null(DesignerStandardCommands.PlanReorder(root, root.Children[0], 50, 50));
+		root = Ordered(null, "a", "b", "c");
+		Assert.Null(DesignerStandardCommands.PlanReorder(root, root.Children[0].Children[0], 50, 110));
+		root = Ordered("Vertical", "a");
+		Assert.Null(DesignerStandardCommands.PlanReorder(root, root.Children[0].Children[0], 50, 110));
+	}
+
 	static readonly string[] Wraps = { "Box", "Frame" };
 	static bool OneChild(string container) => container == "Frame";
 	static DesignerStandardCommands.Context Ctx(bool alive = true, int selected = 1, bool clipboard = false, bool point = false,

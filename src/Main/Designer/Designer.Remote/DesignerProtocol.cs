@@ -534,6 +534,10 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		/// retain <c>Unknown</c> when a host cannot identify the parent container. Values are from
 		/// <see cref="DesignerLayoutMode"/>.</summary>
 		public string LayoutMode { get; set; } = DesignerLayoutMode.Unknown;
+		/// <summary>Set on a container whose children lie one after the other in the order of the document, so that a drag
+		/// among them changes that order: the axis they lie along, a value of <see cref="DesignerChildOrder"/>. Null (also from
+		/// a host that does not know the field) makes no such claim; clients must not guess it from the type.</summary>
+		public string? ChildOrder { get; set; }
 		/// <summary>True only when the host's design model exposes this node's content as an
 		/// appendable collection. This is deliberately separate from <see cref="LayoutMode"/>:
 		/// a control type may look like a layout container yet have one already-occupied Content
@@ -583,6 +587,13 @@ namespace ICSharpCode.SharpDevelop.Designer.Remote
 		public List<DesignerPropertyInfo> Properties { get; set; } = new List<DesignerPropertyInfo>();
 		/// <summary>Events/signals supported by this element and their current handler names.</summary>
 		public List<DesignerEventInfo> Events { get; set; } = new List<DesignerEventInfo>();
+	}
+
+	/// <summary>Values of <see cref="DesignerElementNode.ChildOrder"/>: from top to bottom, or from left to right.</summary>
+	public static class DesignerChildOrder
+	{
+		public const string Vertical = "Vertical";
+		public const string Horizontal = "Horizontal";
 	}
 
 	/// <summary>Portable vocabulary for <see cref="DesignerElementNode.LayoutMode"/>. Hosts infer

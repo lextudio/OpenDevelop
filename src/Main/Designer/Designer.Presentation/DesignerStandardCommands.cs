@@ -185,6 +185,36 @@ namespace ICSharpCode.SharpDevelop.Designer.Presentation
 			return parent == null ? 0 : parent.Children.IndexOf(target) - parent.Children.IndexOf(source);
 		}
 
+		/// <summary>A move among siblings: by how many places, and the line that shows where, in design coordinates.</summary>
+		public sealed record ReorderPlan(int Delta, double X, double Y, double Width, double Height);
+
+		/// <summary>Where <paramref name="source"/> lands among its siblings when it is dropped at a point (design coordinates of the
+		/// pointer): after every sibling whose middle lies before the point along the axis of <see cref="DesignerElementNode.ChildOrder"/>.
+		/// Null when the parent orders no children, when the point is outside of it, and when the element would stay between the
+		/// visible neighbours it has now. A sibling without a size (not shown) takes no part.</summary>
+		public static ReorderPlan? PlanReorder(DesignerElementNode root, DesignerElementNode source, double x, double y)
+		{
+			if (ParentOf(root, source.Id) is not { ChildOrder: DesignerChildOrder.Vertical or DesignerChildOrder.Horizontal } parent
+				|| x < parent.X || y < parent.Y || x > parent.X + parent.Width || y > parent.Y + parent.Height)
+				return null;
+			var vertical = parent.ChildOrder == DesignerChildOrder.Vertical;
+			double Start(DesignerElementNode node) => vertical ? node.Y : node.X;
+			double End(DesignerElementNode node) => vertical ? node.Y + node.Height : node.X + node.Width;
+			var from = parent.Children.IndexOf(source);
+			var rest = parent.Children.Where(node => node != source).ToList();
+			var shown = rest.Where(node => node.Width > 0 && node.Height > 0).ToList();
+			var place = shown.Count(node => (Start(node) + End(node)) / 2 < (vertical ? y : x));
+			if (place == shown.Count(node => parent.Children.IndexOf(node) < from))
+				return null;
+			var before = place > 0 ? shown[place - 1] : null;
+			var after = place < shown.Count ? shown[place] : null;
+			var index = before != null ? rest.IndexOf(before) + 1 : rest.IndexOf(after!);
+			const double thickness = 2;
+			var line = (before == null ? Start(after!) : after == null ? End(before) : (End(before) + Start(after)) / 2) - thickness / 2;
+			return vertical ? new ReorderPlan(index - from, parent.X, line, parent.Width, thickness)
+				: new ReorderPlan(index - from, line, parent.Y, thickness, parent.Height);
+		}
+
 		/// <summary>Whether every selected node has the same (non-null) parent.</summary>
 		public static bool SharesOneParent(DesignerElementNode? root, IReadOnlyList<string> selectedIds)
 		{

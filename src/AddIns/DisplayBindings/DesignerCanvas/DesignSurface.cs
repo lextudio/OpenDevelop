@@ -401,6 +401,10 @@ public class DesignSurface : DesignerCanvas
 	/// <summary>Raised during a drag with the cumulative surface delta from the drag start.</summary>
 	public event EventHandler<(double DX, double DY)> SurfaceElementDragDelta;
 
+	/// <summary>The pointer of the drag <see cref="SurfaceElementDragDelta"/> reports, in design coordinates and without the
+	/// snapping that moves the outline.</summary>
+	public Vector2 DragPointer { get; private set; }
+
 	/// <summary>Raised when a drag ends (with the final cumulative surface delta).</summary>
 	public event EventHandler<(double DX, double DY)> SurfaceElementDragCommitted;
 
@@ -628,6 +632,7 @@ public class DesignSurface : DesignerCanvas
 			return null;
 		var delta = (dx * ViewportScale, dy * ViewportScale);
 		SurfaceElementDragStarted?.Invoke(this, (name, ""));
+		DragPointer = new Vector2((float)(from.X + dx), (float)(from.Y + dy));
 		SurfaceElementDragDelta?.Invoke(this, delta);
 		SurfaceElementDragCommitted?.Invoke(this, delta);
 		return name;
@@ -2354,6 +2359,7 @@ public class DesignSurface : DesignerCanvas
 		{
 			var dx = position.X - dragStartSurface.X;
 			var dy = position.Y - dragStartSurface.Y;
+			DragPointer = ToDesignPoint(position);
 			SurfaceElementDragDelta?.Invoke(this, (dx, dy));
 			e.Handled = true;
 			return;
