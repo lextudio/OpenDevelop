@@ -6959,4 +6959,149 @@ Esc to cancel editing.</value>
   <data name="Designer.Session.Rendering" xml:space="preserve">
     <value>Rendering the first frame…</value>
   </data>
+  <data name="Designer.Edit.Transform" xml:space="preserve">
+    <value>Edit transform</value>
+  </data>
+  <data name="Designer.Edit.Images" xml:space="preserve">
+    <value>Edit images</value>
+  </data>
+  <data name="Designer.Edit.FormattedText" xml:space="preserve">
+    <value>Edit formatted text</value>
+  </data>
+  <data name="Designer.FormattedText.Title" xml:space="preserve">
+    <value>Formatted text</value>
+  </data>
+  <data name="Designer.FormattedText.NotSaved" xml:space="preserve">
+    <value>Only direct text runs with supported formatting can be saved.</value>
+  </data>
+  <data name="Designer.FormattedText.CannotCommit" xml:space="preserve">
+    <value>This content cannot be saved as direct formatted text. Remove it or press Esc to cancel.</value>
+  </data>
+  <data name="Designer.FormattedText.Keys" xml:space="preserve">
+    <value>Enter commits; Shift+Enter inserts a line break; Esc cancels.</value>
+  </data>
+  <data name="Designer.FormattedText.LosesData" xml:space="preserve">
+    <value>This RTF content cannot be edited without losing data.</value>
+  </data>
+  <data name="Designer.FormattedText.Bold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Designer.FormattedText.Italic" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+  <data name="Designer.FormattedText.Underline" xml:space="preserve">
+    <value>Underline</value>
+  </data>
+  <data name="Designer.FormattedText.Strikethrough" xml:space="preserve">
+    <value>Strikethrough</value>
+  </data>
+  <data name="Designer.FormattedText.FontFamily" xml:space="preserve">
+    <value>Font family</value>
+  </data>
+  <data name="Designer.FormattedText.FontSize" xml:space="preserve">
+    <value>Font size</value>
+  </data>
+  <data name="Designer.Items.TypeHere" xml:space="preserve">
+    <value>Type Here</value>
+  </data>
+  <data name="Designer.Items.TypeName" xml:space="preserve">
+    <value>Type a name to add a new item; Enter keeps adding, Esc cancels.</value>
+  </data>
+  <data name="Designer.Items.TypeNameTab" xml:space="preserve">
+    <value>Type a name to add a new item; Enter keeps adding, Tab commits, Esc cancels.</value>
+  </data>
+  <data name="Designer.Items.DragToReorder" xml:space="preserve">
+    <value>Drag to reorder</value>
+  </data>
+  <data name="Designer.Items.Insert" xml:space="preserve">
+    <value>Insert new item</value>
+  </data>
+  <data name="Designer.Host.Restart" xml:space="preserve">
+    <value>Restart designer</value>
+  </data>
+  <data name="Designer.Images.Choose" xml:space="preserve">
+    <value>Choose an image</value>
+  </data>
+  <data name="Designer.Images.Replace" xml:space="preserve">
+    <value>Replace resource image</value>
+  </data>
+  <data name="Designer.Toolbox.Choose" xml:space="preserve">
+    <value>Choose Toolbox Items</value>
+  </data>
+  <data name="Designer.Toolbox.AddFolder" xml:space="preserve">
+    <value>Add directory...</value>
+  </data>
+  <data name="Designer.Toolbox.Folders" xml:space="preserve">
+    <value>Custom component directories</value>
+  </data>
+  <data name="Designer.Toolbox.Components" xml:space="preserve">
+    <value>Available WinForms controls and components</value>
+  </data>
+  <data name="Designer.Toolbox.SelectFolder" xml:space="preserve">
+    <value>Select a directory containing WinForms component assemblies</value>
+  </data>
+  <data name="Designer.Grid.EditRowsAndColumns" xml:space="preserve">
+    <value>Edit Rows and Columns</value>
+  </data>
+  <data name="Designer.Grid.Rows" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="Designer.Grid.Columns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="Designer.Grid.Row" xml:space="preserve">
+    <value>Row {0}</value>
+  </data>
+  <data name="Designer.Grid.Column" xml:space="preserve">
+    <value>Column {0}</value>
+  </data>
+  <data name="Designer.Grid.SizeType" xml:space="preserve">
+    <value>Size type</value>
+  </data>
+  <data name="Designer.Grid.HeightOrWidth" xml:space="preserve">
+    <value>Height / width</value>
+  </data>
+  <data name="Designer.Grid.Together" xml:space="preserve">
+    <value>Changes are applied together
+when you choose OK.</value>
+  </data>
+  <data name="Designer.Properties.Language" xml:space="preserve">
+    <value>The language that the designer shows. Texts and layout that you change are stored for this language.</value>
+  </data>
+  <data name="Designer.Surface.Binding" xml:space="preserve">
+    <value>Binding: {0}</value>
+  </data>
+  <data name="Designer.Surface.MoveGradient" xml:space="preserve">
+    <value>Drag to move this point of the gradient: {0}</value>
+  </data>
+  <data name="Designer.Surface.SourceTookOver" xml:space="preserve">
+    <value>The designer has taken over changes from the source. Please repeat the edit.</value>
+  </data>
+  <data name="Designer.Surface.CannotDraw" xml:space="preserve">
+    <value>The design host could not draw this document: {0}</value>
+  </data>
+  <data name="Designer.Surface.CannotRefresh" xml:space="preserve">
+    <value>The design host could not refresh the preview: {0}</value>
+  </data>
+  <data name="Designer.Host.CannotRestart" xml:space="preserve">
+    <value>The design host could not be restarted: {0}</value>
+  </data>
+  <data name="Designer.Host.NotDeployed" xml:space="preserve">
+    <value>{0} design host is not deployed on this platform.</value>
+  </data>
+  <data name="Designer.Surface.DesignChanged" xml:space="preserve">
+    <value>The design changed before this edit could be made. Please repeat the edit.</value>
+  </data>
+  <data name="Designer.Grid.WrongNumber" xml:space="preserve">
+    <value>Enter a non-negative number within the supported track-size range.</value>
+  </data>
+  <data name="Designer.Host.Starting" xml:space="preserve">
+    <value>Starting {0} design host…</value>
+  </data>
+  <data name="Designer.Images.IconFiles" xml:space="preserve">
+    <value>Icon files</value>
+  </data>
+  <data name="Designer.Images.AllFiles" xml:space="preserve">
+    <value>All files</value>
+  </data>
 </root>

@@ -819,7 +819,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		if (loading || loadedText == null) {
 			// The load is behind this edit in the queue, or it has failed and the host may still have the design before it.
-			diagnostic.Text = "The designer has taken over changes from the source. Please repeat the edit.";
+			diagnostic.Text = DesignerText.Get("Designer.Surface.SourceTookOver", "The designer has taken over changes from the source. Please repeat the edit.");
 			return false;
 		}
 		if (designedFile.CurrentView is not { } current || current == this) return true;
@@ -827,7 +827,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		MakeCurrentView();
 		if (designedFile.CurrentView == this && generation == loadGeneration) return true;
 		diagnostic.Text = designedFile.CurrentView == this
-			? "The designer has taken over changes from the source. Please repeat the edit."
+			? DesignerText.Get("Designer.Surface.SourceTookOver", "The designer has taken over changes from the source. Please repeat the edit.")
 			: "The source view is the active one. Activate the designer before editing in it.";
 		commands.Invalidate();
 		return false;
@@ -923,7 +923,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 
 	/// <summary>The id the element has in this turn. An edit of an element that cannot be found any more is not made.</summary>
 	string IdOf(DesignerElementReference element)
-		=> elements.Resolve(element) ?? throw new InvalidOperationException("The design changed before this edit could be made. Please repeat the edit.");
+		=> elements.Resolve(element) ?? throw new InvalidOperationException(DesignerText.Get("Designer.Surface.DesignChanged", "The design changed before this edit could be made. Please repeat the edit."));
 
 	void MarkChosenSelection()
 	{
@@ -1380,7 +1380,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			renderUnsupported = true;
 		} catch (Exception exception) when (!token.IsCancellationRequested) {
 			// A newer edit refuses this version as stale; any other failure is shown, and the next edit asks again.
-			if (state.Version == version) diagnostic.Text = "The design host could not draw this document: " + exception.GetBaseException().Message;
+			if (state.Version == version) diagnostic.Text = string.Format(DesignerText.Get("Designer.Surface.CannotDraw", "The design host could not draw this document: {0}"), exception.GetBaseException().Message);
 		}
 	}
 
@@ -1447,7 +1447,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			if (restart) await RestartHostAsync().ConfigureAwait(true);
 			else QueueRender();
 		} catch (Exception exception) {
-			diagnostic.Text = "The design host could not refresh the preview: " + exception.GetBaseException().Message;
+			diagnostic.Text = string.Format(DesignerText.Get("Designer.Surface.CannotRefresh", "The design host could not refresh the preview: {0}"), exception.GetBaseException().Message);
 		}
 	}
 
@@ -1611,7 +1611,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 
 	void HostRecoveryFailed(object? sender, Exception exception)
 	{
-		SD.MainThread.InvokeAsyncAndForget(() => diagnostic.Text = "The design host could not be restarted: " + exception.GetBaseException().Message);
+		SD.MainThread.InvokeAsyncAndForget(() => diagnostic.Text = string.Format(DesignerText.Get("Designer.Host.CannotRestart", "The design host could not be restarted: {0}"), exception.GetBaseException().Message));
 	}
 
 	public override void Dispose()

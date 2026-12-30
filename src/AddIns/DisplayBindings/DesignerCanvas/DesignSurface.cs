@@ -900,7 +900,7 @@ public class DesignSurface : DesignerCanvas
 		}
 		if (bindingTelemetry.Count != 0)
 		{
-			var label = new TextBlock { Text = "Binding: " + string.Join(", ", bindingTelemetry.Select(binding => binding.Property)), FontSize = 9, Foreground = Brushes.MediumPurple, Background = new SolidColorBrush(Color.FromArgb(0xDD, 0xFF, 0xFF, 0xFF)), Padding = new Thickness(2, 0, 2, 0), IsHitTestVisible = false };
+			var label = new TextBlock { Text = string.Format(DesignerText.Get("Designer.Surface.Binding", "Binding: {0}"), string.Join(", ", bindingTelemetry.Select(binding => binding.Property))), FontSize = 9, Foreground = Brushes.MediumPurple, Background = new SolidColorBrush(Color.FromArgb(0xDD, 0xFF, 0xFF, 0xFF)), Padding = new Thickness(2, 0, 2, 0), IsHitTestVisible = false };
 			layoutInsetLabels.Add(label);
 			overlay.Children.Add(label);
 			Canvas.SetLeft(label, left);
@@ -968,7 +968,7 @@ public class DesignSurface : DesignerCanvas
 		{
 			var dot = new Ellipse {
 				Width = 11, Height = 11, Fill = Brushes.White, Stroke = accent, StrokeThickness = 2,
-				Tag = new BrushHandleTag(handle.Name), Cursor = Cursors.Cross, ToolTip = "Drag to move the gradient's " + handle.Name
+				Tag = new BrushHandleTag(handle.Name), Cursor = Cursors.Cross, ToolTip = string.Format(DesignerText.Get("Designer.Surface.MoveGradient", "Drag to move this point of the gradient: {0}"), handle.Name)
 			};
 			Add(dot, handle.X * scale - 5.5, handle.Y * scale - 5.5);
 		}

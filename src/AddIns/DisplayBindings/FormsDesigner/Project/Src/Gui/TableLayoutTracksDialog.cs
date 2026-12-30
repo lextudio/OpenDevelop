@@ -15,13 +15,13 @@ sealed class TableLayoutTracksDialog : Window
 	readonly ListBox tracks = new() { MinWidth = 210, Margin = new Thickness(8) };
 	readonly ComboBox sizeType = new() { Width = 130, Margin = new Thickness(8, 3, 8, 3) };
 	readonly TextBox value = new() { Width = 130, Margin = new Thickness(8, 3, 8, 3) };
-	readonly RadioButton rowButton = new() { Content = "Rows", IsChecked = true, Margin = new Thickness(0, 0, 12, 0) };
-	readonly RadioButton columnButton = new() { Content = "Columns" };
+	readonly RadioButton rowButton = new() { Content = DesignerText.Get("Designer.Grid.Rows", "Rows"), IsChecked = true, Margin = new Thickness(0, 0, 12, 0) };
+	readonly RadioButton columnButton = new() { Content = DesignerText.Get("Designer.Grid.Columns", "Columns") };
 	bool editing;
 
 	TableLayoutTracksDialog(Window? owner, DesignerTableLayoutTracks source)
 	{
-		Owner = owner; Title = "Edit Rows and Columns"; Width = 410; Height = 315;
+		Owner = owner; Title = DesignerText.Get("Designer.Grid.EditRowsAndColumns", "Edit Rows and Columns"); Width = 410; Height = 315;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner; ResizeMode = ResizeMode.CanResize;
 		model = new TableLayoutTracksEditModel(source);
 		var root = new DockPanel();
@@ -37,11 +37,11 @@ sealed class TableLayoutTracksDialog : Window
 		var content = new Grid(); content.ColumnDefinitions.Add(new ColumnDefinition()); content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 		tracks.SelectionChanged += (_, _) => SelectTrack(); Grid.SetColumn(tracks, 0); content.Children.Add(tracks);
 		var editor = new StackPanel { Margin = new Thickness(4, 8, 8, 8) };
-		editor.Children.Add(new TextBlock { Text = "Size type" });
+		editor.Children.Add(new TextBlock { Text = DesignerText.Get("Designer.Grid.SizeType", "Size type") });
 		sizeType.Items.Add("Absolute"); sizeType.Items.Add("Percent"); sizeType.Items.Add("AutoSize");
 		sizeType.SelectionChanged += (_, _) => { if (!editing) UpdateValueEnabled(); };
-		editor.Children.Add(sizeType); editor.Children.Add(new TextBlock { Text = "Height / width" }); editor.Children.Add(value);
-		editor.Children.Add(new TextBlock { Text = "Changes are applied together\nwhen you choose OK.", Margin = new Thickness(8, 12, 8, 0), TextWrapping = TextWrapping.Wrap });
+		editor.Children.Add(sizeType); editor.Children.Add(new TextBlock { Text = DesignerText.Get("Designer.Grid.HeightOrWidth", "Height / width") }); editor.Children.Add(value);
+		editor.Children.Add(new TextBlock { Text = DesignerText.Get("Designer.Grid.Together", "Changes are applied together\nwhen you choose OK."), Margin = new Thickness(8, 12, 8, 0), TextWrapping = TextWrapping.Wrap });
 		Grid.SetColumn(editor, 1); content.Children.Add(editor); root.Children.Add(content);
 		Content = root; Refresh();
 	}
@@ -50,7 +50,7 @@ sealed class TableLayoutTracksDialog : Window
 	{
 		editing = true; tracks.Items.Clear();
 		var current = model.ShowingRows ? model.Rows : model.Columns;
-		for (var i = 0; i < current.Count; i++) tracks.Items.Add($"{(model.ShowingRows ? "Row" : "Column")} {i + 1}");
+		for (var i = 0; i < current.Count; i++) tracks.Items.Add(String.Format(model.ShowingRows ? DesignerText.Get("Designer.Grid.Row", "Row {0}") : DesignerText.Get("Designer.Grid.Column", "Column {0}"), i + 1));
 		tracks.SelectedIndex = model.SelectedIndex; editing = false; ShowSelection();
 	}
 	void SwitchAxis(bool rows)

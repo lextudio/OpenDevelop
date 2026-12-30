@@ -50,8 +50,8 @@ namespace ICSharpCode.FormsDesigner.Services
 		internal static string FileFilterFor(PropertyItem propertyItem) => FileFilterFor(propertyItem?.PropertyDescriptor);
 		static string FileFilterFor(PropertyDescriptor property)
 			=> property is IResourceImageProperty { TypeName: "System.Drawing.Icon" }
-				? "Icon files|*.ico|All files|*.*"
-				: "Image files|*.png;*.bmp;*.gif;*.jpg;*.jpeg;*.ico|All files|*.*";
+				? DesignerText.Get("Designer.Images.IconFiles", "Icon files") + "|*.ico|" + DesignerText.Get("Designer.Images.AllFiles", "All files") + "|*.*"
+				: DesignerText.Get("SharpDevelop.FileFilter.ImageFiles", "Image files") + "|*.png;*.bmp;*.gif;*.jpg;*.jpeg;*.ico|" + DesignerText.Get("Designer.Images.AllFiles", "All files") + "|*.*";
 
 		public FrameworkElement ResolveEditor(PropertyItem propertyItem)
 		{
@@ -59,7 +59,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			var button = new Button {
 				Name = ReplaceButtonName,
 				Content = "…",
-				ToolTip = "Choose an image",
+				ToolTip = DesignerText.Get("Designer.Images.Choose", "Choose an image"),
 				MinWidth = 22,
 				Padding = new Thickness(3, 0, 3, 0)
 			};
@@ -169,7 +169,7 @@ namespace ICSharpCode.FormsDesigner.Services
 				var fileName = TestFileNameSelector?.Invoke();
 				if (String.IsNullOrEmpty(fileName)) {
 					var dialog = new OpenFileDialog {
-						Title = property is IResourceImageProperty { ResourceFileName: { Length: > 0 } } ? "Replace resource image" : "",
+						Title = property is IResourceImageProperty { ResourceFileName: { Length: > 0 } } ? DesignerText.Get("Designer.Images.Replace", "Replace resource image") : "",
 						Filter = FileFilterFor(property),
 						CheckFileExists = true,
 						Multiselect = false

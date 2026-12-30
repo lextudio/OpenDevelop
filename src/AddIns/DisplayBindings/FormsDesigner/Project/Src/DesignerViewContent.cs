@@ -1497,7 +1497,7 @@ namespace ICSharpCode.FormsDesigner
 					if (generation != loadGeneration || disposing) return;
 					loadingCanvas.SetLoading(false);
 					loadingCanvas.ShowStatusBar = true;
-					loadingCanvas.StatusText = backendName + " design host is not deployed on this platform.";
+					loadingCanvas.StatusText = String.Format(DesignerText.Get("Designer.Host.NotDeployed", "{0} design host is not deployed on this platform."), backendName);
 				});
 				return;
 			}

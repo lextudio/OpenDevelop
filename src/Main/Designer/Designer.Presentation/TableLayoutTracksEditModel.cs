@@ -55,7 +55,7 @@ public sealed class TableLayoutTracksEditModel
 			Current[SelectedIndex].SizeType = sizeType; Current[SelectedIndex].Value = 0; error = ""; return true;
 		}
 		if (!Double.TryParse(value, NumberStyles.Float, CultureInfo.CurrentCulture, out var parsed) || !Double.IsFinite(parsed) || parsed < 0 || parsed > Single.MaxValue) {
-			error = "Enter a non-negative number within the supported track-size range."; return false;
+			error = DesignerText.Get("Designer.Grid.WrongNumber", "Enter a non-negative number within the supported track-size range."); return false;
 		}
 		Current[SelectedIndex].SizeType = sizeType; Current[SelectedIndex].Value = parsed; error = ""; return true;
 	}

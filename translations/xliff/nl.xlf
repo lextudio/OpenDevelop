@@ -13513,6 +13513,296 @@ Esc annuleert het bewerken.</target>
         <target>Het eerste beeld weergeven…</target>
       </segment>
     </unit>
+    <unit id="u-7e8f72bce29b" name="Designer.Edit.Transform" its:tool="Claude Opus 5.6" lx:written="d808ac4804d4">
+      <segment state="translated">
+        <source>Edit transform</source>
+        <target>Transformatie bewerken</target>
+      </segment>
+    </unit>
+    <unit id="u-11f85afe07cd" name="Designer.Edit.Images" its:tool="Claude Opus 5.6" lx:written="800ec07cef41">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk></source>
+        <target>Afbeeldingen bewerken</target>
+      </segment>
+    </unit>
+    <unit id="u-1387184a5d6e" name="Designer.Edit.FormattedText" its:tool="Claude Opus 5.6" lx:written="60a861e5ab33">
+      <segment state="translated">
+        <source>Edit formatted text</source>
+        <target>Opgemaakte tekst bewerken</target>
+      </segment>
+    </unit>
+    <unit id="u-cff8993f99ee" name="Designer.FormattedText.Title" its:tool="Claude Opus 5.6" lx:written="8e2b3d85e2b6">
+      <segment state="translated">
+        <source>Formatted text</source>
+        <target>Opgemaakte tekst</target>
+      </segment>
+    </unit>
+    <unit id="u-9344ff630d6c" name="Designer.FormattedText.NotSaved" its:tool="Claude Opus 5.6" lx:written="56693c56b982">
+      <segment state="translated">
+        <source>Only direct text runs with supported formatting can be saved.</source>
+        <target>Alleen directe tekstgedeelten met ondersteunde opmaak kunnen worden opgeslagen.</target>
+      </segment>
+    </unit>
+    <unit id="u-1f988e0f9ec3" name="Designer.FormattedText.CannotCommit" its:tool="Claude Opus 5.6" lx:written="692aa3ed017a">
+      <segment state="translated">
+        <source>This content cannot be saved as direct formatted text. Remove it or press Esc to cancel.</source>
+        <target>Deze inhoud kan niet als directe opgemaakte tekst worden opgeslagen. Verwijder de inhoud of druk op Esc om te annuleren.</target>
+      </segment>
+    </unit>
+    <unit id="u-d677cd87543a" name="Designer.FormattedText.Keys" its:tool="Claude Opus 5.6" lx:written="4fded80cadcc">
+      <segment state="translated">
+        <source>Enter commits; Shift+Enter inserts a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> break; Esc cancels.</source>
+        <target>Enter bevestigt; Shift+Enter voegt een <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk>einde in; Esc annuleert.</target>
+      </segment>
+    </unit>
+    <unit id="u-695faf71392b" name="Designer.FormattedText.LosesData" its:tool="Claude Opus 5.6" lx:written="b35b1d81c7bd">
+      <segment state="translated">
+        <source>This RTF content cannot be edited without losing data.</source>
+        <target>Deze RTF-inhoud kan niet worden bewerkt zonder gegevensverlies.</target>
+      </segment>
+    </unit>
+    <unit id="u-53d26eac3e88" name="Designer.FormattedText.Bold" its:tool="Claude Opus 5.6" lx:written="dfc55d684969">
+      <segment state="translated">
+        <source>Bold</source>
+        <target>Vet</target>
+      </segment>
+    </unit>
+    <unit id="u-57dfc511a232" name="Designer.FormattedText.Italic" its:tool="Claude Opus 5.6" lx:written="1c120ff835ef">
+      <segment state="translated">
+        <source>Italic</source>
+        <target>Cursief</target>
+      </segment>
+    </unit>
+    <unit id="u-3572d4a7fd2b" name="Designer.FormattedText.Underline" its:tool="Claude Opus 5.6" lx:written="c633900d09d7">
+      <segment state="translated">
+        <source>Underline</source>
+        <target>Onderstrepen</target>
+      </segment>
+    </unit>
+    <unit id="u-f8f31667e7e0" name="Designer.FormattedText.Strikethrough" its:tool="Claude Opus 5.6" lx:written="08ee87211f26">
+      <segment state="translated">
+        <source>Strikethrough</source>
+        <target>Doorhalen</target>
+      </segment>
+    </unit>
+    <unit id="u-06313a8730a1" name="Designer.FormattedText.FontFamily" its:tool="Claude Opus 5.6" lx:written="f448da5647a4">
+      <segment state="translated">
+        <source>Font family</source>
+        <target>Lettertypefamilie</target>
+      </segment>
+    </unit>
+    <unit id="u-e4381e4f7cd2" name="Designer.FormattedText.FontSize" its:tool="Claude Opus 5.6" lx:written="a16d9595e32f">
+      <segment state="translated">
+        <source>Font size</source>
+        <target>Tekengrootte</target>
+      </segment>
+    </unit>
+    <unit id="u-e8c9efd5973b" name="Designer.Items.TypeHere" its:tool="Claude Opus 5.6" lx:written="d3c735854b92">
+      <segment state="translated">
+        <source>Type Here</source>
+        <target>Typ hier</target>
+      </segment>
+    </unit>
+    <unit id="u-3b5a99a06a3c" name="Designer.Items.TypeName" its:tool="Claude Opus 5.6" lx:written="684ae107f58c">
+      <segment state="translated">
+        <source>Type a name to add a new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk>; Enter keeps adding, Esc cancels.</source>
+        <target>Typ een naam om een nieuw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> toe te voegen; Enter gaat door met toevoegen, Esc annuleert.</target>
+      </segment>
+    </unit>
+    <unit id="u-b54a82866b59" name="Designer.Items.TypeNameTab" its:tool="Claude Opus 5.6" lx:written="0bf3f5547d95">
+      <segment state="translated">
+        <source>Type a name to add a new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk>; Enter keeps adding, Tab commits, Esc cancels.</source>
+        <target>Typ een naam om een nieuw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> toe te voegen; Enter gaat door met toevoegen, Tab bevestigt, Esc annuleert.</target>
+      </segment>
+    </unit>
+    <unit id="u-892f7c68dbaa" name="Designer.Items.DragToReorder" its:tool="Claude Opus 5.6" lx:written="1285205ad725">
+      <segment state="translated">
+        <source>Drag to reorder</source>
+        <target>Sleep om de volgorde te wijzigen</target>
+      </segment>
+    </unit>
+    <unit id="u-5f0b5a372c45" name="Designer.Items.Insert" its:tool="Claude Opus 5.6" lx:written="46147a6044de">
+      <segment state="translated">
+        <source>Insert new <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk></source>
+        <target>Nieuw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> invoegen</target>
+      </segment>
+    </unit>
+    <unit id="u-136739e560b6" name="Designer.Host.Restart" its:tool="Claude Opus 5.6" lx:written="f06dab5b8a7a">
+      <segment state="translated">
+        <source>Restart <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk></source>
+        <target>Ontwerper opnieuw starten</target>
+      </segment>
+    </unit>
+    <unit id="u-f32e99a135f8" name="Designer.Images.Choose" its:tool="Claude Opus 5.6" lx:written="bc7b6a83fcd6">
+      <segment state="translated">
+        <source>Choose an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk></source>
+        <target>Een afbeelding kiezen</target>
+      </segment>
+    </unit>
+    <unit id="u-b58cbb2739e5" name="Designer.Images.Replace" its:tool="Claude Opus 5.6" lx:written="1801bcec7a36">
+      <segment state="translated">
+        <source>Replace resource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk></source>
+        <target>Resourceafbeelding vervangen</target>
+      </segment>
+    </unit>
+    <unit id="u-9654199529f4" name="Designer.Toolbox.Choose" its:tool="Claude Opus 5.6" lx:written="34d7cbf17517">
+      <segment state="translated">
+        <source>Choose Toolbox <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>Werkset<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk>s kiezen</target>
+      </segment>
+    </unit>
+    <unit id="u-bbacb4f300ae" name="Designer.Toolbox.AddFolder" its:tool="Claude Opus 5.6" lx:written="92bb27e87557">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">Map</mrk> toevoegen...</target>
+      </segment>
+    </unit>
+    <unit id="u-9a3c7d5bfaf9" name="Designer.Toolbox.Folders" its:tool="Claude Opus 5.6" lx:written="62760867eaba">
+      <segment state="translated">
+        <source>Custom component directories</source>
+        <target>Mappen met aangepaste onderdelen</target>
+      </segment>
+    </unit>
+    <unit id="u-a540a9587d91" name="Designer.Toolbox.Components" its:tool="Claude Opus 5.6" lx:written="257527950eaf">
+      <segment state="translated">
+        <source>Available WinForms controls and components</source>
+        <target>Beschikbare WinForms-besturingselementen en -onderdelen</target>
+      </segment>
+    </unit>
+    <unit id="u-268364d97fb5" name="Designer.Toolbox.SelectFolder" its:tool="Claude Opus 5.6" lx:written="3c764c38fa38">
+      <segment state="translated">
+        <source>Select a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> containing WinForms component assemblies</source>
+        <target>Selecteer een <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">map</mrk> met assembly's van WinForms-onderdelen</target>
+      </segment>
+    </unit>
+    <unit id="u-55244ac2c7dd" name="Designer.Grid.EditRowsAndColumns" its:tool="Claude Opus 5.6" lx:written="7c0cd904d7eb">
+      <segment state="translated">
+        <source>Edit Rows and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>
+        <target>Rijen en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolom</mrk>men bewerken</target>
+      </segment>
+    </unit>
+    <unit id="u-76b1455c8757" name="Designer.Grid.Rows" its:tool="Claude Opus 5.6" lx:written="b6b02b292ed6">
+      <segment state="translated">
+        <source>Rows</source>
+        <target>Rijen</target>
+      </segment>
+    </unit>
+    <unit id="u-d8a5876ff50d" name="Designer.Grid.Columns" its:tool="Claude Opus 5.6" lx:written="5e7279c175fc">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Kolom</mrk>men</target>
+      </segment>
+    </unit>
+    <unit id="u-85ecd9603d00" name="Designer.Grid.Row" its:tool="Claude Opus 5.6" lx:written="55ab9079ec5c">
+      <segment state="translated">
+        <source>Row <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Rij <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c0e7b564f635" name="Designer.Grid.Column" its:tool="Claude Opus 5.6" lx:written="0e2353b2c22d">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> <mrk id="m2" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Kolom</mrk> <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-58ede086f07a" name="Designer.Grid.SizeType" its:tool="Claude Opus 5.6" lx:written="234d1394787a">
+      <segment state="translated">
+        <source>Size type</source>
+        <target>Type grootte</target>
+      </segment>
+    </unit>
+    <unit id="u-b841d03179de" name="Designer.Grid.HeightOrWidth" its:tool="Claude Opus 5.6" lx:written="e97f874d6288">
+      <segment state="translated">
+        <source>Height / width</source>
+        <target>Hoogte / breedte</target>
+      </segment>
+    </unit>
+    <unit id="u-acfb661f1671" name="Designer.Grid.Together" its:tool="Claude Opus 5.6" lx:written="7ad2cb14663b">
+      <segment state="translated">
+        <source>Changes are applied together
+when you choose OK.</source>
+        <target>Wijzigingen worden samen toegepast
+wanneer u OK kiest.</target>
+      </segment>
+    </unit>
+    <unit id="u-a00acfef43ca" name="Designer.Properties.Language" its:tool="Claude Opus 5.6" lx:written="2eedb31e4002">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> that the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> shows. Texts and layout that you change are stored for this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>.</source>
+        <target>De <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk> die de ontwerper toont. Teksten en indeling die u wijzigt, worden voor deze <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk> opgeslagen.</target>
+      </segment>
+    </unit>
+    <unit id="u-ae812310d4e2" name="Designer.Surface.Binding" its:tool="Claude Opus 5.6" lx:written="becd93030f87">
+      <segment state="translated">
+        <source>Binding: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Binding: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-209adf273d9b" name="Designer.Surface.MoveGradient" its:tool="Claude Opus 5.6" lx:written="8d3d56a9e920">
+      <segment state="translated">
+        <source>Drag to move this point of the gradient: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Sleep om dit punt van het kleurverloop te verplaatsen: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3840ba575fc7" name="Designer.Surface.SourceTookOver" its:tool="Claude Opus 5.6" lx:written="a86313181d45">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> has taken over changes from the source. Please repeat the edit.</source>
+        <target>De ontwerper heeft wijzigingen uit de bron overgenomen. Herhaal de bewerking.</target>
+      </segment>
+    </unit>
+    <unit id="u-91274df55f49" name="Designer.Surface.CannotDraw" its:tool="Claude Opus 5.6" lx:written="833129bb8187">
+      <segment state="translated">
+        <source>The design host could not draw this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk>: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>De ontwerphost kon dit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk> niet tekenen: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f5a77b25a274" name="Designer.Surface.CannotRefresh" its:tool="Claude Opus 5.6" lx:written="21a6c82df5aa">
+      <segment state="translated">
+        <source>The design host could not refresh the preview: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>De ontwerphost kon het voorbeeld niet vernieuwen: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1c203db13f4d" name="Designer.Host.CannotRestart" its:tool="Claude Opus 5.6" lx:written="d4ed0bfdbb80">
+      <segment state="translated">
+        <source>The design host could not be restarted: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>De ontwerphost kon niet opnieuw worden gestart: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-4541c6178e7c" name="Designer.Host.NotDeployed" its:tool="Claude Opus 5.6" lx:written="a11414a96b51">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> design host is not deployed on this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-platform">platform</mrk>.</source>
+        <target>De ontwerphost <mrk id="m1" translate="no">{0}</mrk> is niet beschikbaar op dit <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-platform">platform</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-cc55607b65c3" name="Designer.Surface.DesignChanged" its:tool="Claude Opus 5.6" lx:written="4f63a61152f1">
+      <segment state="translated">
+        <source>The design changed before this edit could be made. Please repeat the edit.</source>
+        <target>Het ontwerp is gewijzigd voordat deze bewerking kon worden uitgevoerd. Herhaal de bewerking.</target>
+      </segment>
+    </unit>
+    <unit id="u-1aaec4a882aa" name="Designer.Grid.WrongNumber" its:tool="Claude Opus 5.6" lx:written="f0d83e3f65b9">
+      <segment state="translated">
+        <source>Enter a non-negative number within the supported track-size range.</source>
+        <target>Voer een niet-negatief getal binnen het ondersteunde groottebereik in.</target>
+      </segment>
+    </unit>
+    <unit id="u-b322e2b30aeb" name="Designer.Host.Starting" its:tool="Claude Opus 5.6" lx:written="6f65b141742e">
+      <segment state="translated">
+        <source>Starting <mrk id="m1" translate="no">{0}</mrk> design host…</source>
+        <target>Ontwerphost van <mrk id="m1" translate="no">{0}</mrk> starten…</target>
+      </segment>
+    </unit>
+    <unit id="u-a96a60245516" name="Designer.Images.IconFiles" its:tool="Claude Opus 5.6" lx:written="fab2cadda830">
+      <segment state="translated">
+        <source>Icon <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
+        <target>Pictogram<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>en</target>
+      </segment>
+    </unit>
+    <unit id="u-c1868255b353" name="Designer.Images.AllFiles" its:tool="Claude Opus 5.6" lx:written="89c8eb570ce2">
+      <segment state="translated">
+        <source>All <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk></source>
+        <target>Alle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>en</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="536b9cf19722" its:tool="Claude Opus 5.6">

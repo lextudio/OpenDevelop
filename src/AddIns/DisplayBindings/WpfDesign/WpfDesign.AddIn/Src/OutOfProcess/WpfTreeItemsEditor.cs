@@ -21,7 +21,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		public FrameworkElement ResolveEditor(PropertyItem propertyItem)
 		{
 			var panel = new DockPanel { LastChildFill = true };
-			var button = new Button { Name = EditButtonName, Content = "…", ToolTip = "Edit tree items", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0) };
+			var button = new Button { Name = EditButtonName, Content = "…", ToolTip = DesignerText.Get("Designer.Edit.TreeItems", "Edit Tree Items"), MinWidth = 22, Padding = new Thickness(3, 0, 3, 0) };
 			button.Click += (_, _) => TreeItemsEditing.Edit(propertyItem.Instance, propertyItem.PropertyDescriptor,
 				Window.GetWindow(button), exception => { AddInLog.Log.Error(exception.Message, exception); SD.MessageService.ShowError(exception.Message); });
 			DockPanel.SetDock(button, Dock.Right); panel.Children.Add(button);

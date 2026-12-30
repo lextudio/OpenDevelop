@@ -27,7 +27,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			var button = new Button {
 				Name = EditButtonName,
 				Content = "…",
-				ToolTip = "Edit transform",
+				ToolTip = DesignerText.Get("Designer.Edit.Transform", "Edit transform"),
 				MinWidth = 22,
 				Padding = new Thickness(3, 0, 3, 0)
 			};

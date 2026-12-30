@@ -22,7 +22,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		public FrameworkElement ResolveEditor(PropertyItem propertyItem)
 		{
 			var panel = new DockPanel { LastChildFill = true };
-			var button = new Button { Content = "…", ToolTip = "Edit formatted text", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0) };
+			var button = new Button { Content = "…", ToolTip = DesignerText.Get("Designer.Edit.FormattedText", "Edit formatted text"), MinWidth = 22, Padding = new Thickness(3, 0, 3, 0) };
 			button.Click += (_, _) => Edit(propertyItem, button);
 			DockPanel.SetDock(button, Dock.Right); panel.Children.Add(button);
 			panel.Children.Add(new TextBlock { Text = Convert.ToString(propertyItem.Value), Margin = new Thickness(5, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center });
@@ -34,7 +34,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (item.Instance is not WpfSurfaceElementPropertyAdapter adapter || item.PropertyDescriptor is not WpfSurfacePropertyDescriptor descriptor)
 				return;
 			var editor = CreateBox(descriptor.RichTextRuns);
-			var dialog = new Window { Title = "Edit formatted text", Owner = Window.GetWindow(owner), Width = 560, Height = 360, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+			var dialog = new Window { Title = DesignerText.Get("Designer.Edit.FormattedText", "Edit formatted text"), Owner = Window.GetWindow(owner), Width = 560, Height = 360, WindowStartupLocation = WindowStartupLocation.CenterOwner };
 			var root = new DockPanel();
 			var toolbar = new ToolBar { Margin = new Thickness(8, 8, 8, 0) };
 			toolbar.Items.Add(Button("B", () => editor.Selection.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Bold)));
@@ -47,7 +47,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
 			ok.Click += async (_, _) => {
 				if (!TryExtract(editor, out var runs)) {
-					MessageBox.Show(dialog, "Only direct text runs with supported formatting can be saved.", "Formatted text", MessageBoxButton.OK, MessageBoxImage.Warning);
+					MessageBox.Show(dialog, DesignerText.Get("Designer.FormattedText.NotSaved", "Only direct text runs with supported formatting can be saved."), DesignerText.Get("Designer.FormattedText.Title", "Formatted text"), MessageBoxButton.OK, MessageBoxImage.Warning);
 					return;
 				}
 				ok.IsEnabled = false;
@@ -58,10 +58,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					if (result.Accepted)
 						dialog.DialogResult = true;
 					else
-						MessageBox.Show(dialog, result.Error, "Formatted text", MessageBoxButton.OK, MessageBoxImage.Warning);
+						MessageBox.Show(dialog, result.Error, DesignerText.Get("Designer.FormattedText.Title", "Formatted text"), MessageBoxButton.OK, MessageBoxImage.Warning);
 				} catch (Exception ex) {
 					if (dialog.IsVisible)
-						MessageBox.Show(dialog, ex.Message, "Formatted text", MessageBoxButton.OK, MessageBoxImage.Warning);
+						MessageBox.Show(dialog, ex.Message, DesignerText.Get("Designer.FormattedText.Title", "Formatted text"), MessageBoxButton.OK, MessageBoxImage.Warning);
 				} finally {
 					if (dialog.IsVisible) {
 						ok.IsEnabled = true;

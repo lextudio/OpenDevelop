@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Workbench;
 
@@ -64,7 +65,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			var property = new DesignerPropertyInfo {
 				Name = LanguageProperty, DisplayName = LanguageProperty, Category = "Design", Kind = "Enum", TypeName = "System.String",
-				Description = "The language that the designer shows. Texts and layout that you change are stored for this language.",
+				Description = DesignerText.Get("Designer.Properties.Language", "The language that the designer shows. Texts and layout that you change are stored for this language."),
 				Value = LanguageText(CultureInfo.GetCultureInfo(designLanguage))
 			};
 			var existing = resourceStore.ExistingLanguages().Select(name => languageNames.Value.FirstOrDefault(text => text.EndsWith(" [" + name + "]", StringComparison.OrdinalIgnoreCase)))

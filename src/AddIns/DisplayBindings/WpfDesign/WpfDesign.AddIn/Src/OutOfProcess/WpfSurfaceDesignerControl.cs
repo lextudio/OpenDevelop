@@ -183,8 +183,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			BorderThickness = new Thickness(1),
 			Padding = new Thickness(6, 2, 6, 2),
 			Cursor = Cursors.IBeam,
-			ToolTip = "Type a name to add a new item; Enter keeps adding, Esc cancels.",
-			Child = new TextBlock { Text = "Type Here", FontSize = 11, Foreground = Brushes.DimGray }
+			ToolTip = DesignerText.Get("Designer.Items.TypeName", "Type a name to add a new item; Enter keeps adding, Esc cancels."),
+			Child = new TextBlock { Text = DesignerText.Get("Designer.Items.TypeHere", "Type Here"), FontSize = 11, Foreground = Brushes.DimGray }
 		};
 		string? menuTypeHereHotspotMenuId;
 		double menuTypeHereHotspotContainerLeft, menuTypeHereHotspotContainerRight;
@@ -238,21 +238,21 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			textEditor.LostKeyboardFocus += OnTextEditorLostFocus;
 			ExtensionLayer.Children.Add(textEditor);
 			var richTextPanel = new DockPanel();
-			var fontFamily = new ComboBox { Width = 135, Margin = new Thickness(2), ToolTip = "Font family", ItemsSource = Fonts.SystemFontFamilies };
+			var fontFamily = new ComboBox { Width = 135, Margin = new Thickness(2), ToolTip = DesignerText.Get("Designer.FormattedText.FontFamily", "Font family"), ItemsSource = Fonts.SystemFontFamilies };
 			fontFamily.SelectionChanged += (_, _) => {
 				if (fontFamily.SelectedItem is FontFamily value)
 					richTextEditor.Selection.ApplyPropertyValue(TextElement.FontFamilyProperty, value);
 			};
 			richTextTools.Children.Add(fontFamily);
-			var fontSize = new ComboBox { Width = 52, Margin = new Thickness(2), ToolTip = "Font size", IsEditable = true,
+			var fontSize = new ComboBox { Width = 52, Margin = new Thickness(2), ToolTip = DesignerText.Get("Designer.FormattedText.FontSize", "Font size"), IsEditable = true,
 				ItemsSource = new[] { "8", "9", "10", "11", "12", "14", "16", "18", "20", "24", "28", "36" } };
 			fontSize.SelectionChanged += (_, _) => ApplyRichTextFontSize(fontSize.Text);
 			fontSize.LostKeyboardFocus += (_, _) => ApplyRichTextFontSize(fontSize.Text);
 			richTextTools.Children.Add(fontSize);
-			richTextTools.Children.Add(RichTextTool("B", "Bold (Ctrl+B)", () => EditingCommands.ToggleBold.Execute(null, richTextEditor)));
-			richTextTools.Children.Add(RichTextTool("I", "Italic (Ctrl+I)", () => EditingCommands.ToggleItalic.Execute(null, richTextEditor)));
-			richTextTools.Children.Add(RichTextTool("U", "Underline (Ctrl+U)", () => EditingCommands.ToggleUnderline.Execute(null, richTextEditor)));
-			richTextTools.Children.Add(RichTextTool("S", "Strikethrough", ToggleStrikethrough));
+			richTextTools.Children.Add(RichTextTool("B", DesignerText.Get("Designer.FormattedText.Bold", "Bold") + " (Ctrl+B)", () => EditingCommands.ToggleBold.Execute(null, richTextEditor)));
+			richTextTools.Children.Add(RichTextTool("I", DesignerText.Get("Designer.FormattedText.Italic", "Italic") + " (Ctrl+I)", () => EditingCommands.ToggleItalic.Execute(null, richTextEditor)));
+			richTextTools.Children.Add(RichTextTool("U", DesignerText.Get("Designer.FormattedText.Underline", "Underline") + " (Ctrl+U)", () => EditingCommands.ToggleUnderline.Execute(null, richTextEditor)));
+			richTextTools.Children.Add(RichTextTool("S", DesignerText.Get("Designer.FormattedText.Strikethrough", "Strikethrough"), ToggleStrikethrough));
 			DockPanel.SetDock(richTextTools, Dock.Top);
 			richTextPanel.Children.Add(richTextTools);
 			richTextPanel.Children.Add(richTextEditor);
@@ -421,7 +421,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		string? failedEdit;
 		long lastAcceptedUpdateVersion;
 
-		const string DesignChanged = "The design changed before this edit could be made. Please repeat the edit.";
+		static string DesignChanged => DesignerText.Get("Designer.Surface.DesignChanged", "The design changed before this edit could be made. Please repeat the edit.");
 
 		/// <summary>Edits that are not part of the document yet.</summary>
 		internal bool HasPendingEdits => operations.PendingEdits > 0;
@@ -1426,7 +1426,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			foreach (var value in runs)
 				paragraph.Inlines.Add(CreateRichTextRun(value));
 			richTextBefore = ExtractRichTextRuns();
-			richTextOverlay.ToolTip = "Enter commits; Shift+Enter inserts a line break; Esc cancels.";
+			richTextOverlay.ToolTip = DesignerText.Get("Designer.FormattedText.Keys", "Enter commits; Shift+Enter inserts a line break; Esc cancels.");
 			richTextOverlay.Visibility = Visibility.Visible;
 			LayoutRichTextEditor();
 			richTextEditor.Focus();
@@ -1513,7 +1513,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				// Pasting an inline graph (for example a Hyperlink) must never turn into a
 				// successful-looking no-op or a destructive flattened save.  Keep the editor
 				// open so the user can remove it or cancel with Esc.
-				richTextOverlay.ToolTip = "This content cannot be saved as direct formatted text. Remove it or press Esc to cancel.";
+				richTextOverlay.ToolTip = DesignerText.Get("Designer.FormattedText.CannotCommit", "This content cannot be saved as direct formatted text. Remove it or press Esc to cancel.");
 				return;
 			}
 			richTextEditing = false;
@@ -1789,9 +1789,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				Background = Brushes.White,
 				Padding = new Thickness(14, 4, 32, 4),
 				Cursor = Cursors.IBeam,
-				ToolTip = "Type a name to add a new item; Enter keeps adding, Esc cancels.",
+				ToolTip = DesignerText.Get("Designer.Items.TypeName", "Type a name to add a new item; Enter keeps adding, Esc cancels."),
 				Child = new TextBlock {
-					Text = "Type Here", FontSize = 11, Foreground = Brushes.DimGray,
+					Text = DesignerText.Get("Designer.Items.TypeHere", "Type Here"), FontSize = 11, Foreground = Brushes.DimGray,
 					VerticalAlignment = VerticalAlignment.Center
 				},
 				Tag = "@type-here"
@@ -1840,7 +1840,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			Width = 20,
 			Background = Brushes.Transparent,
 			Cursor = Cursors.SizeNS,
-			ToolTip = "Drag to reorder",
+			ToolTip = DesignerText.Get("Designer.Items.DragToReorder", "Drag to reorder"),
 			Child = new TextBlock {
 				Text = "⋮⋮", // two vertical-dots glyphs side by side, a conventional drag-grip affordance
 				FontSize = 12,

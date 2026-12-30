@@ -27,7 +27,7 @@ public sealed class ContributedItemsCollectionEditor : ITypeEditor
 		var button = new Button {
 			Name = EditButtonName,
 			Content = "\u2026",
-			ToolTip = "Edit items",
+			ToolTip = DesignerText.Get("Designer.Edit.Items", "Edit Items"),
 			MinWidth = 22,
 			Padding = new Thickness(3, 0, 3, 0)
 		};

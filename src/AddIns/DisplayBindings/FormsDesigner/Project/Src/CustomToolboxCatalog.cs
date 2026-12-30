@@ -35,7 +35,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			if (contextActionRegistered) return;
 			contextActionRegistered = true;
-			SharedToolbox.Instance.RegisterContextAction(Scope, "Choose Toolbox Items...", ShowChooser);
+			SharedToolbox.Instance.RegisterContextAction(Scope, DesignerText.Get("Designer.Toolbox.Choose", "Choose Toolbox Items") + "...", ShowChooser);
 			Rebuild();
 		}
 
@@ -154,7 +154,7 @@ namespace ICSharpCode.FormsDesigner
 
 		public ChooseToolboxItemsDialog()
 		{
-			Title = "Choose Toolbox Items";
+			Title = DesignerText.Get("Designer.Toolbox.Choose", "Choose Toolbox Items");
 			Width = 760; Height = 560; WindowStartupLocation = WindowStartupLocation.CenterOwner;
 			selected = CustomToolboxCatalog.LoadSelections().Select(item => item.AssemblyPath + "\n" + item.TypeName)
 				.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -173,16 +173,16 @@ namespace ICSharpCode.FormsDesigner
 			var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), Width = 88, IsCancel = true, Margin = new Thickness(4) };
 			buttons.Children.Add(ok); buttons.Children.Add(cancel); Grid.SetRow(buttons, 5); root.Children.Add(buttons);
 			var directoryButtons = new StackPanel { Orientation = Orientation.Horizontal };
-			var addDirectory = new Button { Content = "Add directory...", Margin = new Thickness(0, 0, 6, 6) };
+			var addDirectory = new Button { Content = DesignerText.Get("Designer.Toolbox.AddFolder", "Add directory..."), Margin = new Thickness(0, 0, 6, 6) };
 			addDirectory.Click += (_, _) => AddDirectory();
 			var removeDirectory = new Button { Content = DesignerText.Button("Global.RemoveButtonText", "Remove"), Margin = new Thickness(0, 0, 0, 6) };
 			removeDirectory.Click += (_, _) => { if (directories.SelectedItem is string path) { directoryPaths.Remove(path); selected.RemoveWhere(key => key.StartsWith(path + "\n", StringComparison.OrdinalIgnoreCase)); Refresh(); } };
 			directoryButtons.Children.Add(addDirectory); directoryButtons.Children.Add(removeDirectory);
-			var directoryLabel = new TextBlock { Text = "Custom component directories", Margin = new Thickness(0, 0, 0, 4) };
+			var directoryLabel = new TextBlock { Text = DesignerText.Get("Designer.Toolbox.Folders", "Custom component directories"), Margin = new Thickness(0, 0, 0, 4) };
 			Grid.SetRow(directoryLabel, 0); root.Children.Add(directoryLabel);
 			Grid.SetRow(directoryButtons, 1); root.Children.Add(directoryButtons);
 			Grid.SetRow(directories, 2); root.Children.Add(directories);
-			var candidatesLabel = new TextBlock { Text = "Available WinForms controls and components", Margin = new Thickness(0, 10, 0, 4) };
+			var candidatesLabel = new TextBlock { Text = DesignerText.Get("Designer.Toolbox.Components", "Available WinForms controls and components"), Margin = new Thickness(0, 10, 0, 4) };
 			Grid.SetRow(candidatesLabel, 3); root.Children.Add(candidatesLabel);
 			Grid.SetRow(candidates, 4); root.Children.Add(candidates); Content = root;
 			Refresh();
@@ -190,7 +190,7 @@ namespace ICSharpCode.FormsDesigner
 
 		void AddDirectory()
 		{
-			var path = SD.FileService.BrowseForFolder("Select a directory containing WinForms component assemblies", directoryPaths.FirstOrDefault());
+			var path = SD.FileService.BrowseForFolder(DesignerText.Get("Designer.Toolbox.SelectFolder", "Select a directory containing WinForms component assemblies"), directoryPaths.FirstOrDefault());
 			if (String.IsNullOrEmpty(path)) return;
 			if (!directoryPaths.Contains(path, StringComparer.OrdinalIgnoreCase)) directoryPaths.Add(path);
 			Refresh();

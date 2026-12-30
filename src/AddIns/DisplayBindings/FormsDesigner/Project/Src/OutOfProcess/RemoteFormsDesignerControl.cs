@@ -222,7 +222,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		DesignerComponentInfo typeHereTarget;
 		/// <summary>Placeholder text of the "Type Here" cell, matching
 		/// SR.ToolStripDesignerTemplateNodeEnterText.</summary>
-		const string TypeHereText = "Type Here";
+		static string TypeHereText => DesignerText.Get("Designer.Items.TypeHere", "Type Here");
 		/// <summary>The ToolStrip/MenuStrip/StatusStrip the insert-item glyph currently targets -
 		/// either the selected component itself, or (when a child ToolStripItem is selected
 		/// instead, matching real VS behavior) that item's owning strip.  NULL hides the glyph.</summary>
@@ -279,7 +279,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			adorners = ExtensionLayer;
 			Capabilities = DesignerCanvasCapabilities.Zoom | DesignerCanvasCapabilities.Fit
 				| DesignerCanvasCapabilities.StatusBar | DesignerCanvasCapabilities.ShowNames | DesignerCanvasCapabilities.Gridlines;
-			StatusText = $"Starting {BackendName} design host…";
+			StatusText = String.Format(DesignerText.Get("Designer.Host.Starting", "Starting {0} design host…"), BackendName);
 			// Undo/redo is an IDE command for this designer, and Delete, arrows, Tab, Esc, F2 and
 			// Ctrl+. are its own (OnKeyDown): the canvas must not consume them first. Right-click
 			// raises ContextMenuRequested, and the host builds that menu from the designer verbs.
@@ -342,7 +342,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				BorderThickness = new Thickness(1),
 				Visibility = Visibility.Collapsed,
 				Cursor = Cursors.IBeam,
-				ToolTip = "Type a name to add a new item; Enter keeps adding, Tab commits, Esc cancels.",
+				ToolTip = DesignerText.Get("Designer.Items.TypeNameTab", "Type a name to add a new item; Enter keeps adding, Tab commits, Esc cancels."),
 				Child = new Grid { Children = { typeHereLabel, typeHereEditor } }
 			};
 			// A click anywhere on the cell starts editing, mirroring CenterLabelClick.
@@ -368,7 +368,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			adorners.Children.Add(renameEditor);
 
 			disconnectedText = new TextBlock { Foreground = Brushes.Black, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
-			var restartButton = new Button { Content = "Restart designer", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 5, 12, 5) };
+			var restartButton = new Button { Content = DesignerText.Get("Designer.Host.Restart", "Restart designer"), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(12, 5, 12, 5) };
 			restartButton.Click += (sender, args) => RestartRequested?.Invoke(this, EventArgs.Empty);
 			disconnectedOverlay = new Border {
 				Background = new SolidColorBrush(Color.FromArgb(230, 255, 255, 255)),
@@ -1109,7 +1109,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				Cursor = Cursors.Hand,
 				Visibility = Visibility.Collapsed,
 				Child = row,
-				ToolTip = "Insert new item"
+				ToolTip = DesignerText.Get("Designer.Items.Insert", "Insert new item")
 			};
 		}
 
@@ -2421,7 +2421,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			this.owner = owner;
 			this.ownerElementId = ownerElementId;
 			label = new TextBlock {
-				Text = "Type Here", FontSize = 11, Foreground = Brushes.DimGray,
+				Text = DesignerText.Get("Designer.Items.TypeHere", "Type Here"), FontSize = 11, Foreground = Brushes.DimGray,
 				VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 0, 3, 0)
 			};
 			editor = new TextBox {
@@ -2431,7 +2431,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			Cell = new Border {
 				Background = Brushes.White, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1),
 				Cursor = Cursors.IBeam,
-				ToolTip = "Type a name to add a new item here; Enter keeps adding, Tab commits, Esc cancels.",
+				ToolTip = DesignerText.Get("Designer.Items.TypeNameTab", "Type a name to add a new item; Enter keeps adding, Tab commits, Esc cancels."),
 				Child = new Grid { Children = { label, editor } }
 			};
 			Cell.MouseLeftButtonDown += (_, args) => { args.Handled = true; Begin(); };

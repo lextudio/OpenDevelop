@@ -25,7 +25,7 @@ namespace ICSharpCode.FormsDesigner.Services
 			var button = new Button {
 				Name = EditButtonName,
 				Content = "…",
-				ToolTip = "Edit images",
+				ToolTip = DesignerText.Get("Designer.Edit.Images", "Edit images"),
 				MinWidth = 22,
 				Padding = new Thickness(3, 0, 3, 0)
 			};
