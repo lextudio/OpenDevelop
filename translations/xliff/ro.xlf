@@ -13869,6 +13869,96 @@ când alegeți OK.</target>
         <target>Toate fișierele</target>
       </segment>
     </unit>
+    <unit id="u-3d93b72d665b" name="OpenLens.References" its:tool="Claude Opus 5.6" lx:written="ef906831b40e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">referi</mrk>nțe</target>
+      </segment>
+    </unit>
+    <unit id="u-1e3fb4f209ea" name="OpenLens.References.One" its:tool="Claude Opus 5.6" lx:written="c42ba220ccc3">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk></source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">referință</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-550a9d317a87" name="OpenLens.Implementations" its:tool="Claude Opus 5.6" lx:written="a25288260fc6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementations</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> implementări</target>
+      </segment>
+    </unit>
+    <unit id="u-7350b41baa27" name="OpenLens.Implementations.One" its:tool="Claude Opus 5.6" lx:written="4c9a1c06800c">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementation</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> implementare</target>
+      </segment>
+    </unit>
+    <unit id="u-bae6f84d9003" name="OpenLens.Overrides" its:tool="Claude Opus 5.6" lx:written="46d121429c3a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> overrides</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> suprascrieri</target>
+      </segment>
+    </unit>
+    <unit id="u-d7c2b0f7a6e4" name="OpenLens.Overrides.One" its:tool="Claude Opus 5.6" lx:written="395b15372088">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> override</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> suprascriere</target>
+      </segment>
+    </unit>
+    <unit id="u-e9af53859d04" name="Xaml.Unavailable.UnknownRuntime" its:tool="Claude Opus 5.6" lx:written="9fe4e09ad3bb">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the runtime of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unknown (<mrk id="m3" translate="no">{0}</mrk>). Open the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it.</source>
+        <target>Fără suport pentru <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul XAML: mediul de execuție al acestui fișier este necunoscut (<mrk id="m3" translate="no">{0}</mrk>). Deschideți <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția al cărei <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> îl conține.</target>
+      </segment>
+    </unit>
+    <unit id="u-e8bfdadc25aa" name="Xaml.Unavailable.NoServer" its:tool="Claude Opus 5.6" lx:written="1e09b560d441">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" translate="no">{0}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of the WPF <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed.</source>
+        <target>Fără suport pentru <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul XAML: <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>ul de <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>aj <mrk id="m2" translate="no">{0}</mrk> din suplimentul <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>ului WPF nu este instalat.</target>
+      </segment>
+    </unit>
+    <unit id="u-1b93f28414db" name="Xaml.Unavailable.NoWinUIDesigner" its:tool="Claude Opus 5.6" lx:written="ec0ad0417718">
+      <segment state="translated">
+        <source>This is <mrk id="m1" translate="no">{0}</mrk> XAML, but the <mrk id="m2" translate="no">WinUI/Uno</mrk> XAML <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed. Install it to get the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> and XAML <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support.</source>
+        <target>Acesta este XAML pentru <mrk id="m1" translate="no">{0}</mrk>, dar suplimentul <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>ului XAML pentru <mrk id="m2" translate="no">WinUI/Uno</mrk> nu este instalat. Instalați-l pentru a avea <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>ul și suportul pentru <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul XAML.</target>
+      </segment>
+    </unit>
+    <unit id="u-8a404a5f671c" name="Xaml.Unavailable.ServerStopped" its:tool="Claude Opus 5.6" lx:written="3caacbfc6e53">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> stopped <mrk id="m5" translate="no">{0}</mrk> times and is not started again.</source>
+        <target>Fără suport pentru <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul XAML: <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>ul de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>aj al acestui fișier s-a oprit de <mrk id="m5" translate="no">{0}</mrk> ori și nu mai este repornit.</target>
+      </segment>
+    </unit>
+    <unit id="u-53bec6598b0d" name="Xaml.Unavailable.CannotTell" its:tool="Claude Opus 5.6" lx:written="4f826b9c39f2">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: cannot tell which <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> serves this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. <mrk id="m5" translate="no">{0}</mrk></source>
+        <target>Fără suport pentru <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul XAML: nu se poate stabili ce <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>aj deservește acest fișier. <mrk id="m5" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b88f8561062f" name="Xaml.Unavailable.NoProject" its:tool="Claude Opus 5.6" lx:written="467b0ea7fc7e">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the open <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> contains this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Niciun <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> din <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția deschisă nu conține acest fișier</target>
+      </segment>
+    </unit>
+    <unit id="u-29f046f6a39e" name="Xaml.Unavailable.NoProjectFile" its:tool="Claude Opus 5.6" lx:written="7695c79823ad">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unavailable</source>
+        <target>Fișierul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> nu este disponibil</target>
+      </segment>
+    </unit>
+    <unit id="u-3426aa00c91a" name="Xaml.Unavailable.NoFramework" its:tool="Claude Opus 5.6" lx:written="e147b3f23776">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> has no recognized XAML framework marker</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>ul nu indică niciun framework XAML cunoscut</target>
+      </segment>
+    </unit>
+    <unit id="u-1310d3b57e67" name="Xaml.Unavailable.ProjectUnreadable" its:tool="Claude Opus 5.6" lx:written="48e1e330d980">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> parse failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Fișierul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> nu a putut fi citit: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="810a13c8655b" its:tool="Claude Opus 5.6">
@@ -19889,6 +19979,12 @@ Apoi marcați acest pas ca terminat.</target>
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> has taken over changes from the source. Please repeat the edit.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk>ul a preluat modificări din codul sursă. Repetați editarea.</target>
+      </segment>
+    </unit>
+    <unit id="u-537527aa8d48" name="WpfDesign.Status.NeedsProject" its:tool="Claude Opus 5.6" lx:written="6b2b35f03c66">
+      <segment state="translated">
+        <source>The design view needs this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>'s <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to tell Microsoft WPF from OpenAvalon. Open the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it (<mrk id="m5" translate="no">{0}</mrk>).</source>
+        <target>Vizualizarea de design are nevoie de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul acestui fișier pentru a deosebi Microsoft WPF de OpenAvalon. Deschideți <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția al cărei <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> îl conține (<mrk id="m5" translate="no">{0}</mrk>).</target>
       </segment>
     </unit>
     <unit id="u-829a28d53e10" name="WpfDesign.Status.DropRejected" lx:written="e014efaa2544" its:tool="Claude Opus 5.5">

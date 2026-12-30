@@ -14295,6 +14295,96 @@ when you choose OK.</source>
         <target>모든 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk></target>
       </segment>
     </unit>
+    <unit id="u-3d93b72d665b" name="OpenLens.References" its:tool="Claude Opus 5.6" lx:written="a71017ed0874">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk> <mrk id="m1" translate="no">${Count}</mrk>개</target>
+      </segment>
+    </unit>
+    <unit id="u-1e3fb4f209ea" name="OpenLens.References.One" its:tool="Claude Opus 5.6" lx:written="a71017ed0874">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk> <mrk id="m1" translate="no">${Count}</mrk>개</target>
+      </segment>
+    </unit>
+    <unit id="u-550a9d317a87" name="OpenLens.Implementations" its:tool="Claude Opus 5.6" lx:written="cf388bfe504f">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementations</source>
+        <target>구현 <mrk id="m1" translate="no">${Count}</mrk>개</target>
+      </segment>
+    </unit>
+    <unit id="u-7350b41baa27" name="OpenLens.Implementations.One" its:tool="Claude Opus 5.6" lx:written="cf388bfe504f">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementation</source>
+        <target>구현 <mrk id="m1" translate="no">${Count}</mrk>개</target>
+      </segment>
+    </unit>
+    <unit id="u-bae6f84d9003" name="OpenLens.Overrides" its:tool="Claude Opus 5.6" lx:written="be0e2b1f5be0">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> overrides</source>
+        <target>재정의 <mrk id="m1" translate="no">${Count}</mrk>개</target>
+      </segment>
+    </unit>
+    <unit id="u-d7c2b0f7a6e4" name="OpenLens.Overrides.One" its:tool="Claude Opus 5.6" lx:written="be0e2b1f5be0">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> override</source>
+        <target>재정의 <mrk id="m1" translate="no">${Count}</mrk>개</target>
+      </segment>
+    </unit>
+    <unit id="u-e9af53859d04" name="Xaml.Unavailable.UnknownRuntime" its:tool="Claude Opus 5.6" lx:written="d7bb80e89ddb">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the runtime of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unknown (<mrk id="m3" translate="no">{0}</mrk>). Open the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it.</source>
+        <target>XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> 지원 없음: 이 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>의 런타임을 알 수 없습니다(<mrk id="m3" translate="no">{0}</mrk>). 이 파일이 포함된 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>의 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 여세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-e8bfdadc25aa" name="Xaml.Unavailable.NoServer" its:tool="Claude Opus 5.6" lx:written="aec8c65ffde8">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" translate="no">{0}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of the WPF <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed.</source>
+        <target>XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> 지원 없음: WPF <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">디자이너</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">추가 기능</mrk>의 <mrk id="m2" translate="no">{0}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">서버</mrk>가 설치되어 있지 않습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-1b93f28414db" name="Xaml.Unavailable.NoWinUIDesigner" its:tool="Claude Opus 5.6" lx:written="4e3a395998f5">
+      <segment state="translated">
+        <source>This is <mrk id="m1" translate="no">{0}</mrk> XAML, but the <mrk id="m2" translate="no">WinUI/Uno</mrk> XAML <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed. Install it to get the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> and XAML <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support.</source>
+        <target>이 파일은 <mrk id="m1" translate="no">{0}</mrk> XAML이지만 <mrk id="m2" translate="no">WinUI/Uno</mrk> XAML <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-designer">디자이너</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">추가 기능</mrk>이 설치되어 있지 않습니다. <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">디자이너</mrk>와 XAML <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> 지원을 사용하려면 설치하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-8a404a5f671c" name="Xaml.Unavailable.ServerStopped" its:tool="Claude Opus 5.6" lx:written="d0937ab8fe7d">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> stopped <mrk id="m5" translate="no">{0}</mrk> times and is not started again.</source>
+        <target>XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> 지원 없음: 이 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>의 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">서버</mrk>가 <mrk id="m5" translate="no">{0}</mrk>번 중지되어 다시 시작하지 않습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-53bec6598b0d" name="Xaml.Unavailable.CannotTell" its:tool="Claude Opus 5.6" lx:written="7cb181205f95">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: cannot tell which <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> serves this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. <mrk id="m5" translate="no">{0}</mrk></source>
+        <target>XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> 지원 없음: 이 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 담당하는 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">서버</mrk>를 확인할 수 없습니다. <mrk id="m5" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b88f8561062f" name="Xaml.Unavailable.NoProject" its:tool="Claude Opus 5.6" lx:written="b3280cbe76c4">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the open <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> contains this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>열려 있는 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>에 이 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>이 포함된 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>가 없습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-29f046f6a39e" name="Xaml.Unavailable.NoProjectFile" its:tool="Claude Opus 5.6" lx:written="6d1aa18668d3">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unavailable</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 사용할 수 없습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-3426aa00c91a" name="Xaml.Unavailable.NoFramework" its:tool="Claude Opus 5.6" lx:written="a5c18e790ddc">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> has no recognized XAML framework marker</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>에 알려진 XAML 프레임워크가 지정되어 있지 않습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-1310d3b57e67" name="Xaml.Unavailable.ProjectUnreadable" its:tool="Claude Opus 5.6" lx:written="6d89b5137bbd">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> parse failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 파일을 읽지 못했습니다: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a5d19893b7db" its:tool="Claude Opus 5.6">
@@ -20387,6 +20477,12 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> has taken over changes from the source. Please repeat the edit.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">디자이너</mrk>가 소스의 변경 내용을 가져왔습니다. 편집을 다시 하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-537527aa8d48" name="WpfDesign.Status.NeedsProject" its:tool="Claude Opus 5.6" lx:written="706651ce3092">
+      <segment state="translated">
+        <source>The design view needs this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>'s <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to tell Microsoft WPF from OpenAvalon. Open the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it (<mrk id="m5" translate="no">{0}</mrk>).</source>
+        <target>디자인 보기에서 Microsoft WPF와 OpenAvalon을 구분하려면 이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>의 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>가 필요합니다. 이 파일이 포함된 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>의 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 여세요(<mrk id="m5" translate="no">{0}</mrk>).</target>
       </segment>
     </unit>
     <unit id="u-829a28d53e10" name="WpfDesign.Status.DropRejected" lx:written="750fe8ccfe20" its:tool="Claude Opus 5.5">

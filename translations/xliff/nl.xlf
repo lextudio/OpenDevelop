@@ -13869,6 +13869,96 @@ wanneer u OK kiest.</target>
         <target>Alle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>en</target>
       </segment>
     </unit>
+    <unit id="u-3d93b72d665b" name="OpenLens.References" its:tool="Claude Opus 5.6" lx:written="66133fec0089">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">verwijzing</mrk>en</target>
+      </segment>
+    </unit>
+    <unit id="u-1e3fb4f209ea" name="OpenLens.References.One" its:tool="Claude Opus 5.6" lx:written="1adbbfee0340">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk></source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">verwijzing</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-550a9d317a87" name="OpenLens.Implementations" its:tool="Claude Opus 5.6" lx:written="0ea3fb90acc3">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementations</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> implementaties</target>
+      </segment>
+    </unit>
+    <unit id="u-7350b41baa27" name="OpenLens.Implementations.One" its:tool="Claude Opus 5.6" lx:written="1ed9d80bb9e7">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementation</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> implementatie</target>
+      </segment>
+    </unit>
+    <unit id="u-bae6f84d9003" name="OpenLens.Overrides" its:tool="Claude Opus 5.6" lx:written="510a38a912ff">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> overrides</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> overschrijvingen</target>
+      </segment>
+    </unit>
+    <unit id="u-d7c2b0f7a6e4" name="OpenLens.Overrides.One" its:tool="Claude Opus 5.6" lx:written="2d5fc66003e7">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> override</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> overschrijving</target>
+      </segment>
+    </unit>
+    <unit id="u-e9af53859d04" name="Xaml.Unavailable.UnknownRuntime" its:tool="Claude Opus 5.6" lx:written="d8ade81f62c7">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the runtime of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unknown (<mrk id="m3" translate="no">{0}</mrk>). Open the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it.</source>
+        <target>Geen XAML-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk>ondersteuning: de runtime van dit <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> is onbekend (<mrk id="m3" translate="no">{0}</mrk>). Open de <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">oplossing</mrk> waarvan het <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> dit bestand bevat.</target>
+      </segment>
+    </unit>
+    <unit id="u-e8bfdadc25aa" name="Xaml.Unavailable.NoServer" its:tool="Claude Opus 5.6" lx:written="23b401ee16f5">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" translate="no">{0}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of the WPF <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed.</source>
+        <target>Geen XAML-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk>ondersteuning: de <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk><mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> voor <mrk id="m2" translate="no">{0}</mrk> van de <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">invoegtoepassing</mrk> van de WPF-ontwerper is niet geïnstalleerd.</target>
+      </segment>
+    </unit>
+    <unit id="u-1b93f28414db" name="Xaml.Unavailable.NoWinUIDesigner" its:tool="Claude Opus 5.6" lx:written="af4da1eba5cf">
+      <segment state="translated">
+        <source>This is <mrk id="m1" translate="no">{0}</mrk> XAML, but the <mrk id="m2" translate="no">WinUI/Uno</mrk> XAML <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed. Install it to get the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> and XAML <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support.</source>
+        <target>Dit is XAML voor <mrk id="m1" translate="no">{0}</mrk>, maar de <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">invoegtoepassing</mrk> met de XAML-ontwerper voor <mrk id="m2" translate="no">WinUI/Uno</mrk> is niet geïnstalleerd. Installeer deze voor de ontwerper en XAML-<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk>ondersteuning.</target>
+      </segment>
+    </unit>
+    <unit id="u-8a404a5f671c" name="Xaml.Unavailable.ServerStopped" its:tool="Claude Opus 5.6" lx:written="c2c025bd36dd">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> stopped <mrk id="m5" translate="no">{0}</mrk> times and is not started again.</source>
+        <target>Geen XAML-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk>ondersteuning: de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> van dit <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> is <mrk id="m5" translate="no">{0}</mrk> keer gestopt en wordt niet opnieuw gestart.</target>
+      </segment>
+    </unit>
+    <unit id="u-53bec6598b0d" name="Xaml.Unavailable.CannotTell" its:tool="Claude Opus 5.6" lx:written="3ac03c769483">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: cannot tell which <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> serves this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. <mrk id="m5" translate="no">{0}</mrk></source>
+        <target>Geen XAML-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk>ondersteuning: kan niet bepalen welke <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> dit <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> bedient. <mrk id="m5" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b88f8561062f" name="Xaml.Unavailable.NoProject" its:tool="Claude Opus 5.6" lx:written="9a5b9eb9eb33">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the open <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> contains this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Geen enkel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in de geopende <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">oplossing</mrk> bevat dit <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-29f046f6a39e" name="Xaml.Unavailable.NoProjectFile" its:tool="Claude Opus 5.6" lx:written="a8749d3a7147">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unavailable</source>
+        <target>Het <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> is niet beschikbaar</target>
+      </segment>
+    </unit>
+    <unit id="u-3426aa00c91a" name="Xaml.Unavailable.NoFramework" its:tool="Claude Opus 5.6" lx:written="e56d87a11666">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> has no recognized XAML framework marker</source>
+        <target>Het <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> noemt geen bekend XAML-framework</target>
+      </segment>
+    </unit>
+    <unit id="u-1310d3b57e67" name="Xaml.Unavailable.ProjectUnreadable" its:tool="Claude Opus 5.6" lx:written="34e7cc6ad2cd">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> parse failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Kan het <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>bestand niet lezen: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="536b9cf19722" its:tool="Claude Opus 5.6">
@@ -19889,6 +19979,12 @@ Markeer deze stap daarna als voltooid.</target>
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> has taken over changes from the source. Please repeat the edit.</source>
         <target>De ontwerper heeft wijzigingen uit de broncode overgenomen. Voer de bewerking opnieuw uit.</target>
+      </segment>
+    </unit>
+    <unit id="u-537527aa8d48" name="WpfDesign.Status.NeedsProject" its:tool="Claude Opus 5.6" lx:written="5aa90ad5e45d">
+      <segment state="translated">
+        <source>The design view needs this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>'s <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to tell Microsoft WPF from OpenAvalon. Open the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it (<mrk id="m5" translate="no">{0}</mrk>).</source>
+        <target>De ontwerpweergave heeft het <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> van dit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> nodig om Microsoft WPF van OpenAvalon te onderscheiden. Open de <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">oplossing</mrk> waarvan het <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> dit bestand bevat (<mrk id="m5" translate="no">{0}</mrk>).</target>
       </segment>
     </unit>
     <unit id="u-829a28d53e10" name="WpfDesign.Status.DropRejected" lx:written="3a95dd9e11af" its:tool="Claude Opus 5.5">

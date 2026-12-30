@@ -25,6 +25,7 @@
   "WpfDesign.Status.SourceUnfinished": "The design shows the last complete text. The source has an error: {0}",
   "WpfDesign.Status.SourceIsActive": "The source view is the active one. Activate the designer before editing in it.",
   "WpfDesign.Status.SourceTakenOver": "The designer has taken over changes from the source. Please repeat the edit.",
+  "WpfDesign.Status.NeedsProject": "The design view needs this file's project to tell Microsoft WPF from OpenAvalon. Open the solution whose project contains it ({0}).",
   "WpfDesign.Status.DropRejected": "the drop was rejected.",
   "WpfDesign.Status.NeedsWindowsForms": "the project does not use Windows Forms. To use WindowsFormsHost, set UseWindowsForms to true in the project file and build the project.",
   "WpfDesign.Toolbox.CommonControls": "Common WPF Controls",

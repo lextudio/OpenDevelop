@@ -417,11 +417,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 				if (!CanPublish(languageService, context, result != null))
 					return item;
 				int count = CountNodes(result?.Nodes);
-				var (singular, plural) = item.LensId == OverridesLensId
-					? ("override", "overrides")
-					: ("implementation", "implementations");
+				var (resource, singular, plural) = item.LensId == OverridesLensId
+					? ("OpenLens.Overrides", "override", "overrides")
+					: ("OpenLens.Implementations", "implementation", "implementations");
 				return item with {
-					Presentation = new OpenLensPresentation(FormatCount(count, singular, plural)),
+					Presentation = new OpenLensPresentation(FormatCount(count, resource, singular, plural)),
 					Command = new OpenLensCommand("OpenLens.ShowImplementations", anchor),
 					IsResolved = true,
 				};
@@ -444,9 +444,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 
 		/// <summary>"99+ references" as in Visual Studio, where the counting ends too.</summary>
 		static string FormatReferenceCount(int count) => count >= LensAnchorResult.ReferenceCountLimit
-			? $"{LensAnchorResult.ReferenceCountLimit - 1}+ references"
-			: FormatCount(count, "reference", "references");
+			? FormatCount(count, "OpenLens.References", "reference", "references", $"{LensAnchorResult.ReferenceCountLimit - 1}+")
+			: FormatCount(count, "OpenLens.References", "reference", "references");
 
-		static string FormatCount(int count, string singular, string plural) => count == 1 ? $"1 {singular}" : $"{count} {plural}";
+		static string FormatCount(int count, string resource, string singular, string plural, string? shownCount = null)
+			=> (count == 1 ? ResourceText.Get(resource + ".One", "${Count} " + singular) : ResourceText.Get(resource, "${Count} " + plural))
+				.Replace("${Count}", shownCount ?? count.ToString());
 	}
 }

@@ -14346,6 +14346,96 @@ when you choose OK.</source>
         <target>所有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk></target>
       </segment>
     </unit>
+    <unit id="u-3d93b72d665b" name="OpenLens.References" its:tool="Claude Opus 5.6" lx:written="19b7875dc1ef">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 个<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1e3fb4f209ea" name="OpenLens.References.One" its:tool="Claude Opus 5.6" lx:written="19b7875dc1ef">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk></source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 个<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-550a9d317a87" name="OpenLens.Implementations" its:tool="Claude Opus 5.6" lx:written="81917216f1e8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementations</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 个实现</target>
+      </segment>
+    </unit>
+    <unit id="u-7350b41baa27" name="OpenLens.Implementations.One" its:tool="Claude Opus 5.6" lx:written="81917216f1e8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementation</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 个实现</target>
+      </segment>
+    </unit>
+    <unit id="u-bae6f84d9003" name="OpenLens.Overrides" its:tool="Claude Opus 5.6" lx:written="05a4edab870d">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> overrides</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 个重写</target>
+      </segment>
+    </unit>
+    <unit id="u-d7c2b0f7a6e4" name="OpenLens.Overrides.One" its:tool="Claude Opus 5.6" lx:written="05a4edab870d">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> override</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 个重写</target>
+      </segment>
+    </unit>
+    <unit id="u-e9af53859d04" name="Xaml.Unavailable.UnknownRuntime" its:tool="Claude Opus 5.6" lx:written="c224e0927502">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the runtime of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unknown (<mrk id="m3" translate="no">{0}</mrk>). Open the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it.</source>
+        <target>无 XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>支持：此<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>的运行时未知（<mrk id="m3" translate="no">{0}</mrk>）。请打开包含此文件的<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>所在的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-e8bfdadc25aa" name="Xaml.Unavailable.NoServer" its:tool="Claude Opus 5.6" lx:written="49877f1132f3">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" translate="no">{0}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of the WPF <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed.</source>
+        <target>无 XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>支持：未安装 WPF <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">设计器</mrk><mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">插件</mrk>的 <mrk id="m2" translate="no">{0}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk><mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">服务器</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-1b93f28414db" name="Xaml.Unavailable.NoWinUIDesigner" its:tool="Claude Opus 5.6" lx:written="68646ca11d0e">
+      <segment state="translated">
+        <source>This is <mrk id="m1" translate="no">{0}</mrk> XAML, but the <mrk id="m2" translate="no">WinUI/Uno</mrk> XAML <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed. Install it to get the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> and XAML <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support.</source>
+        <target>这是 <mrk id="m1" translate="no">{0}</mrk> XAML，但未安装 <mrk id="m2" translate="no">WinUI/Uno</mrk> XAML <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-designer">设计器</mrk><mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">插件</mrk>。请安装该插件，以使用<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">设计器</mrk>和 XAML <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>支持。</target>
+      </segment>
+    </unit>
+    <unit id="u-8a404a5f671c" name="Xaml.Unavailable.ServerStopped" its:tool="Claude Opus 5.6" lx:written="c55a3e11c85d">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> stopped <mrk id="m5" translate="no">{0}</mrk> times and is not started again.</source>
+        <target>无 XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>支持：此<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">服务器</mrk>已停止 <mrk id="m5" translate="no">{0}</mrk> 次，不再重新启动。</target>
+      </segment>
+    </unit>
+    <unit id="u-53bec6598b0d" name="Xaml.Unavailable.CannotTell" its:tool="Claude Opus 5.6" lx:written="08d77b6ac69f">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: cannot tell which <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> serves this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. <mrk id="m5" translate="no">{0}</mrk></source>
+        <target>无 XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>支持：无法确定由哪个<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">服务器</mrk>处理此<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>。<mrk id="m5" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b88f8561062f" name="Xaml.Unavailable.NoProject" its:tool="Claude Opus 5.6" lx:written="0f2ee3d3a4d9">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the open <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> contains this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>打开的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>中没有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>包含此<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-29f046f6a39e" name="Xaml.Unavailable.NoProjectFile" its:tool="Claude Opus 5.6" lx:written="ba8a6f7bef23">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unavailable</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>不可用</target>
+      </segment>
+    </unit>
+    <unit id="u-3426aa00c91a" name="Xaml.Unavailable.NoFramework" its:tool="Claude Opus 5.6" lx:written="377b8cf0848f">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> has no recognized XAML framework marker</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>未指明已知的 XAML 框架</target>
+      </segment>
+    </unit>
+    <unit id="u-1310d3b57e67" name="Xaml.Unavailable.ProjectUnreadable" its:tool="Claude Opus 5.6" lx:written="4832712a6698">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> parse failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>无法读取<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>文件：<mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a064a6e578e2" its:person="SharpDevelop translators">
@@ -20459,6 +20549,12 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> has taken over changes from the source. Please repeat the edit.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">设计器</mrk>已接收源代码中的更改。请重新执行此编辑。</target>
+      </segment>
+    </unit>
+    <unit id="u-537527aa8d48" name="WpfDesign.Status.NeedsProject" its:tool="Claude Opus 5.6" lx:written="3056368b53bf">
+      <segment state="translated">
+        <source>The design view needs this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>'s <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to tell Microsoft WPF from OpenAvalon. Open the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it (<mrk id="m5" translate="no">{0}</mrk>).</source>
+        <target>设计视图需要此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>所属的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>，才能区分 Microsoft WPF 和 OpenAvalon。请打开包含此文件的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>所在的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>（<mrk id="m5" translate="no">{0}</mrk>）。</target>
       </segment>
     </unit>
     <unit id="u-829a28d53e10" name="WpfDesign.Status.DropRejected" lx:written="0c2670a83b12" its:tool="AI (model unknown)">

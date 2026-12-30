@@ -73,16 +73,16 @@ public static class XamlLanguageServers
 	{
 		var key = ResolveKey(xamlFileName);
 		if (key == null)
-			return "No XAML language support: the runtime of this file is unknown (" + XamlFrameworkDetector.Detect(xamlFileName).Evidence
-				+ "). Open the solution whose project contains it.";
+			return string.Format(ResourceText.Get("Xaml.Unavailable.UnknownRuntime", "No XAML language support: the runtime of this file is unknown ({0}). Open the solution whose project contains it."),
+				XamlFrameworkDetector.Detect(xamlFileName).Evidence);
 		lock (servers)
 			if (servers.ContainsKey(key))
 				return null;
 		return key switch {
-			MicrosoftWinUI or Uno => "This is " + (key == Uno ? "Uno" : "WinUI") + " XAML, but the WinUI/Uno XAML designer add-in is not installed. "
-				+ "Install it to get the designer and XAML language support.",
-			MicrosoftWpf or LibreWpf => "No XAML language support: the " + (key == LibreWpf ? "OpenAvalon" : "Microsoft WPF")
-				+ " language server of the WPF designer add-in is not installed.",
+			MicrosoftWinUI or Uno => string.Format(ResourceText.Get("Xaml.Unavailable.NoWinUIDesigner", "This is {0} XAML, but the WinUI/Uno XAML designer add-in is not installed. "
+				+ "Install it to get the designer and XAML language support."), key == Uno ? "Uno" : "WinUI"),
+			MicrosoftWpf or LibreWpf => string.Format(ResourceText.Get("Xaml.Unavailable.NoServer", "No XAML language support: the {0} language server of the WPF designer add-in is not installed."),
+				key == LibreWpf ? "OpenAvalon" : "Microsoft WPF"),
 			// The key of an out-of-tree dialect comes from the add-in that registered it, so that add-in is there, and its designer needs no server.
 			_ => null
 		};

@@ -266,8 +266,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// determined is not guessed at - either way no design host is started.
 			if (framework.Runtime == XamlRuntimeKind.Unknown) {
 				canvas.BackendName = "WPF";
-				canvas.ShowUnavailable("The design view needs this file's project to tell Microsoft WPF from OpenAvalon. "
-					+ "Open the solution whose project contains it (" + framework.Evidence + ").");
+				canvas.ShowUnavailable(string.Format(ResourceService.GetString("WpfDesign.Status.NeedsProject"), framework.Evidence));
 				return;
 			}
 			backend = WpfSurfaceHostClient.ResolveBackend(framework.Runtime == XamlRuntimeKind.MicrosoftWpf);

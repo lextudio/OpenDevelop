@@ -46,7 +46,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Xaml
 			// a project file merely sitting nearby on disk may not be the one that builds this file.
 			var project = FindOwningProject(xamlFileName);
 			if (project == null)
-				return Unknown("No project in the open solution contains this file");
+				return Unknown(ResourceText.Get("Xaml.Unavailable.NoProject", "No project in the open solution contains this file"));
 			var context = DetectProjectFile(project.FileName);
 			// The project file may say nothing itself: the property can come from Directory.Build.props or an import.
 			if (context.Runtime == XamlRuntimeKind.Unknown && project is MSBuildBasedProject evaluated) {
@@ -61,7 +61,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Xaml
 		public static XamlFrameworkContext DetectProjectFile(string projectFileName)
 		{
 			if (string.IsNullOrEmpty(projectFileName) || !File.Exists(projectFileName))
-				return Unknown("Project file is unavailable", projectFileName);
+				return Unknown(ResourceText.Get("Xaml.Unavailable.NoProjectFile", "Project file is unavailable"), projectFileName);
 			try {
 				var document = XDocument.Load(projectFileName, LoadOptions.None);
 				var root = document.Root;
@@ -100,9 +100,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Xaml
 					// reports that this OS cannot design it instead (the same rule as WinUI above).
 					return new XamlFrameworkContext(XamlFrameworkKind.Wpf, XamlRuntimeKind.MicrosoftWpf, projectFileName, "WPF property");
 				}
-				return Unknown("Project has no recognized XAML framework marker", projectFileName);
+				return Unknown(ResourceText.Get("Xaml.Unavailable.NoFramework", "Project has no recognized XAML framework marker"), projectFileName);
 			} catch (Exception ex) {
-				return Unknown("Project parse failed: " + ex.Message, projectFileName);
+				return Unknown(string.Format(ResourceText.Get("Xaml.Unavailable.ProjectUnreadable", "Project parse failed: {0}"), ex.Message), projectFileName);
 			}
 		}
 

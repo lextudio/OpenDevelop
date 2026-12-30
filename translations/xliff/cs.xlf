@@ -14340,6 +14340,96 @@ po stisknutí tlačítka OK.</target>
         <target>Všechny <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>y</target>
       </segment>
     </unit>
+    <unit id="u-3d93b72d665b" name="OpenLens.References" its:tool="Claude Opus 5.6" lx:written="1018c121ea41">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <target>Odkazy: <mrk id="m1" translate="no">${Count}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1e3fb4f209ea" name="OpenLens.References.One" its:tool="Claude Opus 5.6" lx:written="1018c121ea41">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk></source>
+        <target>Odkazy: <mrk id="m1" translate="no">${Count}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-550a9d317a87" name="OpenLens.Implementations" its:tool="Claude Opus 5.6" lx:written="b8b67b067879">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementations</source>
+        <target>Implementace: <mrk id="m1" translate="no">${Count}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-7350b41baa27" name="OpenLens.Implementations.One" its:tool="Claude Opus 5.6" lx:written="b8b67b067879">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> implementation</source>
+        <target>Implementace: <mrk id="m1" translate="no">${Count}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-bae6f84d9003" name="OpenLens.Overrides" its:tool="Claude Opus 5.6" lx:written="9fe09e1d974e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> overrides</source>
+        <target>Přepsání: <mrk id="m1" translate="no">${Count}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-d7c2b0f7a6e4" name="OpenLens.Overrides.One" its:tool="Claude Opus 5.6" lx:written="9fe09e1d974e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> override</source>
+        <target>Přepsání: <mrk id="m1" translate="no">${Count}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e9af53859d04" name="Xaml.Unavailable.UnknownRuntime" its:tool="Claude Opus 5.6" lx:written="afcce026a339">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the runtime of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unknown (<mrk id="m3" translate="no">{0}</mrk>). Open the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it.</source>
+        <target>Bez podpory <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>a XAML: modul runtime tohoto <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u není znám (<mrk id="m3" translate="no">{0}</mrk>). Otevřete <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>, jehož <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> soubor obsahuje.</target>
+      </segment>
+    </unit>
+    <unit id="u-e8bfdadc25aa" name="Xaml.Unavailable.NoServer" its:tool="Claude Opus 5.6" lx:written="2304097335f6">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" translate="no">{0}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of the WPF <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed.</source>
+        <target>Bez podpory <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>a XAML: <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>ový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> <mrk id="m2" translate="no">{0}</mrk> z <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-add-in">dopl</mrk>ňku návrháře WPF není nainstalován.</target>
+      </segment>
+    </unit>
+    <unit id="u-1b93f28414db" name="Xaml.Unavailable.NoWinUIDesigner" its:tool="Claude Opus 5.6" lx:written="3093ae59ce9a">
+      <segment state="translated">
+        <source>This is <mrk id="m1" translate="no">{0}</mrk> XAML, but the <mrk id="m2" translate="no">WinUI/Uno</mrk> XAML <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is not installed. Install it to get the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> and XAML <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support.</source>
+        <target>Toto je XAML pro <mrk id="m1" translate="no">{0}</mrk>, ale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-add-in">doplněk</mrk> návrháře XAML pro <mrk id="m2" translate="no">WinUI/Uno</mrk> není nainstalován. Nainstalujte ho, abyste získali návrháře a podporu <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>a XAML.</target>
+      </segment>
+    </unit>
+    <unit id="u-8a404a5f671c" name="Xaml.Unavailable.ServerStopped" its:tool="Claude Opus 5.6" lx:written="69beba817089">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> of this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> stopped <mrk id="m5" translate="no">{0}</mrk> times and is not started again.</source>
+        <target>Bez podpory <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>a XAML: <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>ový <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> tohoto <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u se zastavil (počet: <mrk id="m5" translate="no">{0}</mrk>) a znovu se nespustí.</target>
+      </segment>
+    </unit>
+    <unit id="u-53bec6598b0d" name="Xaml.Unavailable.CannotTell" its:tool="Claude Opus 5.6" lx:written="9f612f2b99d7">
+      <segment state="translated">
+        <source>No XAML <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> support: cannot tell which <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> serves this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. <mrk id="m5" translate="no">{0}</mrk></source>
+        <target>Bez podpory <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>a XAML: nelze určit, který <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>ový <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> tento <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> obsluhuje. <mrk id="m5" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b88f8561062f" name="Xaml.Unavailable.NoProject" its:tool="Claude Opus 5.6" lx:written="0666ea8d507a">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in the open <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> contains this <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Žádný <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> v otevřeném <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk> tento <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> neobsahuje</target>
+      </segment>
+    </unit>
+    <unit id="u-29f046f6a39e" name="Xaml.Unavailable.NoProjectFile" its:tool="Claude Opus 5.6" lx:written="bd1d28fca0a5">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is unavailable</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u není k dispozici</target>
+      </segment>
+    </unit>
+    <unit id="u-3426aa00c91a" name="Xaml.Unavailable.NoFramework" its:tool="Claude Opus 5.6" lx:written="ef240b79aaa7">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> has no recognized XAML framework marker</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> neuvádí žádnou známou architekturu XAML</target>
+      </segment>
+    </unit>
+    <unit id="u-1310d3b57e67" name="Xaml.Unavailable.ProjectUnreadable" its:tool="Claude Opus 5.6" lx:written="b73df90ce244">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> parse failed: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Soubor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u se nepodařilo přečíst: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="8ff78bc9ec99" its:tool="Claude Opus 5.6">
@@ -20441,6 +20531,12 @@ Potom tento krok označte jako hotový.</target>
       <segment state="translated">
         <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> has taken over changes from the source. Please repeat the edit.</source>
         <target>Návrhář převzal změny ze zdrojového kódu. Proveďte úpravu znovu.</target>
+      </segment>
+    </unit>
+    <unit id="u-537527aa8d48" name="WpfDesign.Status.NeedsProject" its:tool="Claude Opus 5.6" lx:written="0e9a96b79558">
+      <segment state="translated">
+        <source>The design view needs this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>'s <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to tell Microsoft WPF from OpenAvalon. Open the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> contains it (<mrk id="m5" translate="no">{0}</mrk>).</source>
+        <target>Zobrazení návrhu potřebuje <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> tohoto <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u, aby rozlišilo Microsoft WPF a OpenAvalon. Otevřete <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>, jehož <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> soubor obsahuje (<mrk id="m5" translate="no">{0}</mrk>).</target>
       </segment>
     </unit>
     <unit id="u-829a28d53e10" name="WpfDesign.Status.DropRejected" lx:written="dcfc294f8f0e" its:tool="Claude Opus 5.5">

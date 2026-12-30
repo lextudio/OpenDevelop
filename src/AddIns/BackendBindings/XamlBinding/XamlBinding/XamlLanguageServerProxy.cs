@@ -266,7 +266,8 @@ namespace ICSharpCode.XamlBinding
 				}
 			} catch (Exception ex) {
 				log($"XAML language server proxy: cannot resolve the server of {uri}: {ex.Message}");
-				error = "No XAML language support: cannot tell which language server serves this file. " + ex.Message;
+				error = string.Format(ICSharpCode.Core.ResourceService.GetString("Xaml.Unavailable.CannotTell")
+					?? "No XAML language support: cannot tell which language server serves this file. {0}", ex.Message);
 			}
 			lock (gate) {
 				// Closed, opened again or served meanwhile.
@@ -276,7 +277,8 @@ namespace ICSharpCode.XamlBinding
 					document.Launch = launch;
 					Backend? backend = GetOrStart(launch, out bool started);
 					if (backend == null && starts.GetValueOrDefault(launch.Key) >= MaxStarts)
-						error = "No XAML language support: the language server of this file stopped " + MaxStarts + " times and is not started again.";
+						error = string.Format(ICSharpCode.Core.ResourceService.GetString("Xaml.Unavailable.ServerStopped")
+							?? "No XAML language support: the language server of this file stopped {0} times and is not started again.", MaxStarts);
 					// A new backend opens every document of its key itself. Sent here, so that no change of the text comes first.
 					if (!started)
 						backend?.Send(document.DidOpen());
