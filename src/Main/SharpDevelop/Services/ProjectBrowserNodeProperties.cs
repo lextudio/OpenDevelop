@@ -38,7 +38,7 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
 
     public override PropertyDescriptorCollection GetProperties(Attribute[]? attributes) => GetProperties();
 
-    /// <summary>The rows a file of a project has are shown for such a file only.</summary>
+    /// <summary>Rows that say nothing about the node are left out: those of a file, of a file in a project and of a reference are for these only.</summary>
     public override PropertyDescriptorCollection GetProperties()
     {
         var file = EditableFile;
@@ -47,6 +47,10 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
             nameof(ItemType) => file is null,
             nameof(BuildAction) or nameof(CopyToOutputDirectory) or nameof(CustomTool) => file is not null,
             nameof(CustomToolNamespace) => !string.IsNullOrEmpty(file?.CustomTool),
+            nameof(Extension) or nameof(Size) or nameof(ReadOnly) => _node.IsFileNode,
+            nameof(LastModified) => _node.IsFileNode
+                || _node.Kind is ProjectBrowserNodeKind.Folder or ProjectBrowserNodeKind.GhostFolder or ProjectBrowserNodeKind.WorkspaceFolder,
+            nameof(HintPath) or nameof(Version) or nameof(Private) => ReferenceItemType is not null,
             _ => true,
         };
         return new PropertyDescriptorCollection(TypeDescriptor.GetProperties(typeof(ProjectBrowserNodeProperties)).Cast<PropertyDescriptor>()
@@ -59,6 +63,15 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
     private FileProjectItem? EditableFile =>
         _node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile
             && ProjectItem is FileProjectItem { Project: not MSBuildBasedProject { IsBuiltByDotNet: false } } file ? file : null;
+
+    /// <summary>The item type behind a node that stands for a reference.</summary>
+    private string? ReferenceItemType => _node.Kind switch
+    {
+        ProjectBrowserNodeKind.PackageReference => "PackageReference",
+        ProjectBrowserNodeKind.ProjectReference => "ProjectReference",
+        ProjectBrowserNodeKind.Reference => "Reference",
+        _ => null,
+    };
 
     [LocalizedProperty("${res:Global.Name}",
         Description = "${res:ProjectBrowser.Property.Name.Description}", Category = "General")]
@@ -75,7 +88,7 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
     [LocalizedProperty("${res:ProjectBrowser.Property.Extension}",
         Description = "${res:ProjectBrowser.Property.Extension.Description}", Category = "File")]
     public string Extension =>
-        _node.IsFileLike ? Path.GetExtension(_node.FullPath) : string.Empty;
+        _node.IsFileNode ? Path.GetExtension(_node.FullPath) : string.Empty;
 
     [LocalizedProperty("${res:ProjectBrowser.Property.Size}",
         Description = "${res:ProjectBrowser.Property.Size.Description}", Category = "File")]
@@ -85,7 +98,7 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         {
             try
             {
-                return _node.IsFileLike && File.Exists(_node.FullPath)
+                return _node.IsFileNode && File.Exists(_node.FullPath)
                     ? new FileInfo(_node.FullPath).Length
                     : 0;
             }
@@ -125,7 +138,7 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         {
             try
             {
-                return _node.IsFileLike
+                return _node.IsFileNode
                     && File.Exists(_node.FullPath)
                     && (File.GetAttributes(_node.FullPath) & System.IO.FileAttributes.ReadOnly) == System.IO.FileAttributes.ReadOnly;
             }
@@ -235,7 +248,8 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
 
     [LocalizedProperty("${res:ProjectBrowser.Property.Include}",
         Description = "${res:ProjectBrowser.Property.Include.Description}", Category = "Project Item")]
-    public string Include => ProjectItem?.Include ?? _node.IncludeHint ?? string.Empty;
+    public string Include => ProjectItem?.Include
+        ?? (_node.Kind == ProjectBrowserNodeKind.PackageReference ? _node.PackageId : _node.IncludeHint) ?? string.Empty;
 
     [LocalizedProperty("${res:ProjectBrowser.Property.DependentUpon}",
         Description = "${res:ProjectBrowser.Property.DependentUpon.Description}", Category = "Project Item")]
@@ -257,7 +271,25 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
 
     [LocalizedProperty("${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Version}",
         Description = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Version.Description}", Category = "Reference")]
-    public string Version => ProjectItem?.GetEvaluatedMetadata("Version") ?? string.Empty;
+    public string Version
+    {
+        get
+        {
+            var item = ProjectItem;
+            if (item?.GetEvaluatedMetadata("Version") is { Length: > 0 } version)
+            {
+                return version;
+            }
+            return _node.Kind switch
+            {
+                // The project does not say it, as with Directory.Packages.props: the caption is "PackageId (resolved version)".
+                ProjectBrowserNodeKind.PackageReference when _node.Name.Length > _node.PackageId.Length
+                    => _node.Name.Substring(_node.PackageId.Length).Trim(' ', '(', ')'),
+                ProjectBrowserNodeKind.Reference when item is ReferenceProjectItem reference => reference.Version?.ToString() ?? string.Empty,
+                _ => string.Empty,
+            };
+        }
+    }
 
     [LocalizedProperty("${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy}",
         Description = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description}", Category = "Reference")]
@@ -272,6 +304,11 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         }
 
         var items = project.Items.CreateSnapshot();
+        if (ReferenceItemType is { } itemType && items.FirstOrDefault(item =>
+            string.Equals(item.ItemType.ItemName, itemType, StringComparison.OrdinalIgnoreCase) && IsReferenced(item)) is { } referenceItem)
+        {
+            return referenceItem;
+        }
         if (!string.IsNullOrWhiteSpace(_node.IncludeHint))
         {
             var byInclude = items.FirstOrDefault(item =>
@@ -295,6 +332,20 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         }
 
         return null;
+    }
+
+    /// <summary>IncludeHint is the path of what a reference stands for: the Include of a project, the HintPath of an assembly, and nothing
+    /// that the project file knows for a package.</summary>
+    private bool IsReferenced(ProjectItem item)
+    {
+        bool IsSame(string? name, string? other) => !string.IsNullOrEmpty(name)
+            && string.Equals(name.Replace('\\', '/'), other?.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
+        if (_node.Kind == ProjectBrowserNodeKind.PackageReference)
+        {
+            return IsSame(item.Include, _node.PackageId);
+        }
+        return IsSame(item.Include, _node.IncludeHint) || IsSame(item.GetEvaluatedMetadata("HintPath"), _node.IncludeHint) || IsSame(item.Include, _node.Name)
+            || _node.Kind == ProjectBrowserNodeKind.Reference && item is ReferenceProjectItem reference && IsSame(reference.ShortName, _node.Name);
     }
 
     private IProject? ResolveProject()

@@ -20,7 +20,7 @@ public class ProjectFilePropertiesTests
 {
 	class LoadedProject(ProjectLoadInformation information) : MSBuildBasedProject(information)
 	{
-		public override ProjectItem CreateProjectItem(IProjectItemBackendStore item) => new FileProjectItem(this, item);
+		public override ProjectItem CreateProjectItem(IProjectItemBackendStore item) => item.ItemType == ItemType.Reference ? new ReferenceProjectItem(this, item) : new FileProjectItem(this, item);
 	}
 
 	sealed class CppProject(ProjectLoadInformation information) : LoadedProject(information)
@@ -29,6 +29,9 @@ public class ProjectFilePropertiesTests
 	}
 
 	internal static void With(bool isCpp, System.Action<ICustomTypeDescriptor, string> test, string properties = "")
+		=> WithNode(isCpp, "File", "a.txt", "a.txt", test, properties);
+
+	static void WithNode(bool isCpp, string kind, string name, string path, System.Action<ICustomTypeDescriptor, string> test, string properties = "")
 		=> WithProject(isCpp, (project, file) => {
 			// The rows as the pad gets them; the class is the shell's own.
 			System.Type Shell(string name) => Assembly.Load("OpenDevelop").GetType("ICSharpCode.SharpDevelop.Services.ProjectBrowserNode" + name, throwOnError: true)!;
@@ -37,7 +40,7 @@ public class ProjectFilePropertiesTests
 				var constructor = Shell(name).GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).OrderByDescending(c => c.GetParameters().Length).First();
 				return constructor.Invoke(constructor.GetParameters().Select((parameter, i) => i < values.Length ? values[i] : parameter.DefaultValue).ToArray());
 			}
-			var node = Make("Context", "a.txt", Path.Combine(Path.GetDirectoryName(file)!, "a.txt"), false, System.Enum.Parse(Shell("Kind"), "File"));
+			var node = Make("Context", name, Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, path)), false, System.Enum.Parse(Shell("Kind"), kind), null, null, null, kind == "File" ? null : path);
 			test((ICustomTypeDescriptor)Make("Properties", node, project), file);
 		}, properties);
 
@@ -122,16 +125,50 @@ public class ProjectFilePropertiesTests
 		return property.Converter.GetStandardValues(new Context(properties, property))!.Cast<string>().ToArray();
 	}
 
+	const string References = """
+		  <ItemGroup>
+		    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		    <PackageReference Include="Central.Package" />
+		    <ProjectReference Include="..\Lib\Lib.csproj" />
+		    <Reference Include="Named, Version=1.2.3.0, Culture=neutral"><HintPath>libs\Named.dll</HintPath><Private>false</Private></Reference>
+		    <Reference Include="System.Xml" />
+		  </ItemGroup>
+
+		""";
+
+	/// <summary>The path of a package node is one of its files, which the project file does not name.</summary>
+	[Theory]
+	[InlineData("PackageReference", "Newtonsoft.Json (13.0.4)", "../../packages/newtonsoft.json/13.0.4", "PackageReference", "Newtonsoft.Json", "13.0.4", "")]
+	[InlineData("PackageReference", "Central.Package (2.1.0-beta)", "../../packages/central.package/2.1.0-beta", "PackageReference", "Central.Package", "2.1.0-beta", "")]
+	[InlineData("PackageReference", "Transitive (3.0.0)", "../../packages/transitive/3.0.0", "", "Transitive", "3.0.0", "")]
+	[InlineData("ProjectReference", "Lib", "../Lib/Lib.csproj", "ProjectReference", "../Lib/Lib.csproj", "", "")]
+	[InlineData("Reference", "Named", "libs/Named.dll", "Reference", "Named, Version=1.2.3.0, Culture=neutral", "1.2.3.0", "false")]
+	[InlineData("Reference", "System.Xml", "System.Xml", "Reference", "System.Xml", "", "")]
+	public void AReferenceShowsItsItem(string kind, string name, string path, string itemType, string include, string version, string isPrivate) => WithNode(isCpp: false, kind, name, path, (properties, _) => {
+		string Value(string row) => (string)properties.GetProperties()[row]!.GetValue(properties)!;
+		Assert.Equal((itemType, include, version, isPrivate), (Value("ItemType"), Value("Include").Replace('\\', '/'), Value("Version"), Value("Private")));
+	}, References);
+
+	[Theory]
+	[InlineData("File", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]
+	[InlineData("SolutionItem", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]
+	[InlineData("Folder", ".", new[] { "LastModified" })]
+	[InlineData("PackageReference", "Newtonsoft.Json (13.0.4)", new[] { "HintPath", "Private", "Version" })]
+	[InlineData("DependenciesFolder", "Dependencies", new string[0])]
+	public void OnlyTheRowsOfTheNodeAreShown(string kind, string name, string[] rows) => WithNode(isCpp: false, kind, name, name, (properties, _) =>
+		Assert.Equal(rows, properties.GetProperties().Cast<PropertyDescriptor>().Where(row => row.Category is "File" or "Reference").Select(row => row.Name).Order()), References);
+
 	/// <summary>The name and the category of a row, which the pad, DevFlow and the tests look for, are the same in every language; what the
 	/// user reads comes from the resources.</summary>
-	[Fact]
-	public void TheTextsOfEveryRowAreTranslated() => With(isCpp: false, (properties, _) => {
+	[Theory]
+	[InlineData("File", "FullPath")]
+	[InlineData("PackageReference", "Private")]
+	public void TheTextsOfEveryRowAreTranslated(string kind, string shown) => WithNode(isCpp: false, kind, "a.txt", "a.txt", (properties, _) => {
 		SD.Services.RemoveService(typeof(IResourceService));
 		SD.Services.AddService(typeof(IResourceService), FileChangeWatcherTests.Answering<IResourceService>.Create((name, arguments) => name == "GetString" ? "key:" + arguments[0] : null));
 		var texts = System.Xml.Linq.XDocument.Load(TranslatedFiles.OfTheIde("StringResources.resx")).Root!.Elements("data").Select(data => "key:" + data.Attribute("name")!.Value).ToHashSet();
 		var rows = properties.GetProperties().Cast<PropertyDescriptor>().ToArray();
-		Assert.Contains(rows, row => row.Name == "FullPath");
-		Assert.Contains(rows, row => row.Name == "Private");
+		Assert.Contains(rows, row => row.Name == shown);
 		Assert.All(rows, row => {
 			Assert.Contains(row.DisplayName, texts);
 			Assert.Contains(row.Description, texts);
