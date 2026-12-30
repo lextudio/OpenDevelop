@@ -75,6 +75,7 @@
     <!-- The terminal's shortcut matching is pure; linking the source avoids the Terminal project's native libghostty payload. -->
     <Compile Include="..\..\src\AddIns\DisplayBindings\XmlEditor\Project\Src\XmlTextFormatter.cs" Link="Xml\XmlTextFormatter.cs" />
     <Compile Include="..\..\src\AddIns\Misc\SearchAndReplace\Project\Engine\FileTypeFilter.cs" Link="Search\FileTypeFilter.cs" />
+    <Compile Include="..\..\src\AddIns\Misc\SearchAndReplace\Project\Engine\EditorMatches.cs" Link="Search\EditorMatches.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\DesignerShortcuts.cs" Link="Designer\DesignerShortcuts.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\DesignerCanvas\SystemDoubleClickTime.cs" Link="Designer\SystemDoubleClickTime.cs" />
     <Compile Include="..\..\src\AddIns\DisplayBindings\WpfDesign\WpfDesign.AddIn\Src\OutOfProcess\WpfDefaultEvent.cs" Link="Designer\WpfDefaultEvent.cs" />

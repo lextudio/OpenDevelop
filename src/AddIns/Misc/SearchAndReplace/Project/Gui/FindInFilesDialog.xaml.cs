@@ -185,15 +185,15 @@ namespace SearchAndReplace
 
 		void FindNextClick(object sender, RoutedEventArgs e) => SelectNext(replacesSelected: false);
 
-		/// <summary>Replaces the match that is selected and goes to the next one; the first click only goes there.</summary>
+		/// <summary>Replaces the match that is selected and goes to the next one; with none selected it only goes there.</summary>
 		void ReplaceClick(object sender, RoutedEventArgs e) => SelectNext(replacesSelected: true);
 
 		void SelectNext(bool replacesSelected)
 		{
 			if (searchPatternCombo.Text.Length == 0 || CreateSearch() is not var (strategy, location))
 				return;
-			if (replacesSelected && SearchManager.IsResultSelected(lastMatch))
-				SearchManager.Replace(lastMatch, SearchOptions.ReplacePattern);
+			if (replacesSelected)
+				SearchManager.Replace(SearchManager.GetSelectedMatch(strategy, location, lastMatch), SearchOptions.ReplacePattern);
 			lastMatch = SearchManager.FindNext(strategy, location);
 			SearchManager.SelectResult(lastMatch);
 			// Going to a match in another file takes the focus there.

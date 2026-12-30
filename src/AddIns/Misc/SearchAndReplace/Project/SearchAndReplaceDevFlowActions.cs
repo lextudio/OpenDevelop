@@ -236,7 +236,7 @@ namespace SearchAndReplace
 			});
 		}
 
-		[DevFlowAction("od.search.dialog-replace", Description = "Fill the replacement box of the dialog that Search > Replace opened and press its Replace button (the first press selects a match, the next one replaces it and selects the next) or, with all, Replace All; report the active editor's text and selection")]
+		[DevFlowAction("od.search.dialog-replace", Description = "Fill the replacement box of the dialog that Search > Replace opened and press its Replace button (a press replaces the match that is selected and selects the next; with none selected it only does that) or, with all, Replace All; report the active editor's text and selection")]
 		public static string DialogReplace(string replacement, bool all = false)
 		{
 			var dialog = FindInFilesDialogInstance();
@@ -246,7 +246,7 @@ namespace SearchAndReplace
 			dialog.ReplacementCombo.Text = replacement;
 			(all ? dialog.ReplaceAllButton : dialog.ReplaceButton).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 			var editor = SearchManager.GetActiveTextEditor();
-			return JsonSerializer.Serialize(new { success = true, text = editor?.Document.Text, selected = editor?.SelectedText });
+			return JsonSerializer.Serialize(new { success = true, text = editor?.Document.Text, selected = editor?.SelectedText, selectionStart = editor?.SelectionStart });
 		}
 
 		[DevFlowAction("od.search.dialog-close", Description = "Close the Find in Files dialog if it is open")]

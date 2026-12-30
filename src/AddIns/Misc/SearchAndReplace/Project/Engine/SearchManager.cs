@@ -293,6 +293,14 @@ namespace SearchAndReplace
 			return result;
 		}
 		
+		static SearchResultMatch Match(FileName file, IDocument document, ICSharpCode.AvalonEdit.Search.ISearchResult result)
+		{
+			if (result == null)
+				return null;
+			return new AvalonEditSearchResultMatch(file, document.GetLocation(result.Offset), document.GetLocation(result.EndOffset),
+				result.Offset, result.Length, null, null, result);
+		}
+
 		class SearchRegion
 		{
 			FileName[] files;
@@ -314,7 +322,7 @@ namespace SearchAndReplace
 					if (editor.SelectionLength > 0)
 						searchOffset = editor.SelectionStart + editor.SelectionLength;
 					else
-						searchOffset = editor.Caret.Offset + 1;
+						searchOffset = editor.Caret.Offset;
 					var document = editor.Document;
 					
 					int length;
@@ -329,7 +337,7 @@ namespace SearchAndReplace
 					
 					// try to find a result
 					if (length > 0 && (searchOffset + length) <= document.TextLength)
-						result = Find(editor.FileName, document, searchOffset, length);
+						result = Match(editor.FileName, document, EditorMatches.Next(strategy, document, searchOffset, searchOffset + length));
 				}
 				
 				// try the other files until we find something, or have processed all of them
@@ -360,15 +368,7 @@ namespace SearchAndReplace
 			}
 
 			SearchResultMatch Find(FileName file, IDocument document, int searchOffset, int length)
-			{
-				var result = strategy.FindNext(document, searchOffset, length);
-				if (result != null) {
-					var start = document.GetLocation(result.Offset);
-					var end = document.GetLocation(result.EndOffset);
-					return new AvalonEditSearchResultMatch(file, start, end, result.Offset, result.Length, null, null, result);
-				}
-				return null;
-			}
+				=> Match(file, document, strategy.FindNext(document, searchOffset, length));
 			
 			int GetCurrentFileIndex()
 			{
@@ -451,8 +451,13 @@ namespace SearchAndReplace
 			if (lastMatch == null || ReadOnlyProjects.RefuseChange(lastMatch.FileName) || IsReadOnly(lastMatch.FileName))
 				return;
 			ITextEditor textArea = OpenTextArea(lastMatch.FileName);
-			if (textArea != null)
-				textArea.Document.Replace(lastMatch.StartOffset, lastMatch.Length, lastMatch.TransformReplacePattern(replacement));
+			if (textArea != null) {
+				string text = lastMatch.TransformReplacePattern(replacement);
+				textArea.Document.Replace(lastMatch.StartOffset, lastMatch.Length, text);
+				// The search goes on behind the new text, which may contain the pattern itself.
+				textArea.Select(lastMatch.StartOffset + text.Length, 0);
+				textArea.Caret.Offset = lastMatch.StartOffset + text.Length;
+			}
 		}
 
 		static bool IsReadOnly(FileName fileName)
@@ -557,7 +562,18 @@ namespace SearchAndReplace
 			}
 		}
 		
-		public static bool IsResultSelected(SearchResultMatch result)
+		/// <summary>The match that is selected in the active editor, also when the user has selected it. Within a selection, that selection is where
+		/// to search, so only <paramref name="lastMatch"/>, the one the search has selected, counts there. Null if there is none.</summary>
+		public static SearchResultMatch GetSelectedMatch(ISearchStrategy strategy, SearchLocation location, SearchResultMatch lastMatch)
+		{
+			var editor = GetActiveTextEditor();
+			if (editor == null || !IsResultSelected(lastMatch) && (editor.SelectionLength == 0 || location.Target == SearchTarget.CurrentSelection))
+				return null;
+			var match = EditorMatches.Selected(strategy, editor.Document, editor.SelectionStart, editor.SelectionLength);
+			return match != null && location.GenerateFileList().Contains(editor.FileName) ? Match(editor.FileName, editor.Document, match) : null;
+		}
+
+		static bool IsResultSelected(SearchResultMatch result)
 		{
 			if (result == null)
 				return false;

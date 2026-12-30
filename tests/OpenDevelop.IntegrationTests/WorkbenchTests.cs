@@ -2025,6 +2025,13 @@ public sealed class WorkbenchTests
             var all = await _app.InvokeAsync("od.search.dialog-replace", "Pin", true);
             Assert.Equal("// Pin Pin Pin Pin", all.GetProperty("text").GetString());
 
+            // A match that the user has selected is replaced by the first click.
+            await _app.InvokeAsync("od.search.dialog-type-text", "Pin");
+            await _app.InvokeAsync("od.editor.select", 7, 3);
+            var selected = await _app.InvokeAsync("od.search.dialog-replace", "Pin Pin");
+            Assert.Equal("// Pin Pin Pin Pin Pin", selected.GetProperty("text").GetString());
+            Assert.Equal((15, "Pin"), (selected.GetProperty("selectionStart").GetInt32(), selected.GetProperty("selected").GetString()));
+
             // What restore writes into obj is no file to search or to change.
             var everywhere = await _app.InvokeAsync("od.search.find", "e", "solution");
             Assert.True(everywhere.GetProperty("fileCount").GetInt32() > 0);
