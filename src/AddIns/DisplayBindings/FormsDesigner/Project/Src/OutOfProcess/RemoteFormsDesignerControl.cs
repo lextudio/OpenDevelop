@@ -546,7 +546,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		/// this designer's own selection, which the host, the Properties pad and the tray follow.</summary>
 		void OnCanvasSelectionChanged(IReadOnlyList<string> names)
 		{
-			names = FormsSelection.AfterCanvas(state?.Components, SelectedComponentNames, names, (Keyboard.Modifiers & ModifierKeys.Control) != 0);
+			names = FormsSelection.AfterCanvas(state?.Components, SelectedComponentNames, names, DesignerShortcuts.AddsToSelection(Keyboard.Modifiers));
 			selectedComponentNames.Clear();
 			foreach (var name in names)
 				selectedComponentNames.Add(name);
@@ -1381,7 +1381,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				var componentName = component.Name;
 				entry.MouseLeftButtonDown += (_, args) => {
 					args.Handled = true;
-					OnTrayEntryPressed(componentName, args.ClickCount, Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+					OnTrayEntryPressed(componentName, args.ClickCount, DesignerShortcuts.AddsToSelection(Keyboard.Modifiers));
 				};
 				// Right-click selects first, then asks for the menu - the same order as the design
 				// surface, and what real VS does. Handled stops it reaching the tray background's
@@ -1397,12 +1397,12 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			LayoutTrayCells();
 		}
 
-		/// <summary>A press on a tray entry: selects the component, adds it to the selection or takes it out with Ctrl,
+		/// <summary>A press on a tray entry: selects the component, adds it to the selection or takes it out with Ctrl or Shift,
 		/// and on the second press opens the handler of its default event (a Timer's Tick), as on the design surface.
 		/// The designer takes the focus, so that Delete and Copy act on what was pressed.</summary>
-		void OnTrayEntryPressed(string componentName, int clickCount, bool ctrl)
+		void OnTrayEntryPressed(string componentName, int clickCount, bool adds)
 		{
-			if (ctrl) {
+			if (adds) {
 				var names = selectedComponentNames.Contains(componentName)
 					? SelectedComponentNames.Where(name => name != componentName)
 					: SelectedComponentNames.Append(componentName);

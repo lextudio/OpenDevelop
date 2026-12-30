@@ -155,7 +155,7 @@ public class DesignSurface : DesignerCanvas
 	// Only an accepted press assigns it, which is sufficient: the mouse-up click paths are also
 	// reachable only for a press that set dragPossible/pageResizeEdge, so a rejected press cannot
 	// be read with an older value.
-	bool ctrlAtPress;
+	bool ctrlAtPress, addsAtPress;
 
 	public DesignSurface()
 	{
@@ -387,7 +387,7 @@ public class DesignSurface : DesignerCanvas
 	/// when multi-selecting). The runtime converts it to design coordinates (see
 	/// <see cref="ToDesignPoint"/>) - passing the design point here would double-convert.
 	/// </summary>
-	public event EventHandler<(Vector2 Point, bool Ctrl)> SurfacePointerPressed;
+	public event EventHandler<(Vector2 Point, bool Adds)> SurfacePointerPressed;
 
 	/// <summary>The left button went down on the empty canvas beside the design, without Ctrl.</summary>
 	public event EventHandler? EmptyCanvasPressed;
@@ -1836,9 +1836,9 @@ public class DesignSurface : DesignerCanvas
 
 	/// <summary>A press outside the design. On the empty canvas it clears the selection, unless the press belongs to something else:
 	/// Ctrl adds to the selection, Space moves the canvas, and a tool chosen in the Toolbox waits for its place.</summary>
-	void PressOutsideDesign(object originalSource, Point position, bool ctrl)
+	void PressOutsideDesign(object originalSource, Point position, bool adds)
 	{
-		if (!ctrl && !spacePanning && !middlePanning && IsBesideDesign(originalSource, position) && ChosenTool?.Invoke() == null)
+		if (!adds && !spacePanning && !middlePanning && IsBesideDesign(originalSource, position) && ChosenTool?.Invoke() == null)
 			EmptyCanvasPressed?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -2179,7 +2179,7 @@ public class DesignSurface : DesignerCanvas
 			return;
 		if (!IsDesignInteraction(e.OriginalSource, position))
 		{
-			PressOutsideDesign(e.OriginalSource, position, Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+			PressOutsideDesign(e.OriginalSource, position, DesignerShortcuts.AddsToSelection(Keyboard.Modifiers));
 			return;
 		}
 		// PreviewMouseLeftButtonDown is raised before PreviewMouseDown, and this handler marks the
@@ -2189,6 +2189,7 @@ public class DesignSurface : DesignerCanvas
 		// Delete, Tab and the arrow keys never reach the design.
 		Focus();
 		ctrlAtPress = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+		addsAtPress = DesignerShortcuts.AddsToSelection(Keyboard.Modifiers);
 		if (spacePanning || middlePanning)
 		{
 			lastPanPoint = position;
@@ -2415,7 +2416,7 @@ public class DesignSurface : DesignerCanvas
 			{
 				// Reserving a small edge hit band must not make the element under it impossible
 				// to select. A press that did not become an edge resize is the normal click path.
-				SurfacePointerPressed?.Invoke(this, (new Vector2((float)dragStartSurface.X, (float)dragStartSurface.Y), ctrlAtPress));
+				SurfacePointerPressed?.Invoke(this, (new Vector2((float)dragStartSurface.X, (float)dragStartSurface.Y), addsAtPress));
 			}
 			Cursor = Cursors.Arrow;
 			e.Handled = true;
@@ -2524,13 +2525,13 @@ public class DesignSurface : DesignerCanvas
 		e.Handled = true;
 	}
 
-	/// <summary>A plain click: picks at the press point, carrying whether Ctrl was held. Outside the design only the drawn title bar
+	/// <summary>A plain click: picks at the press point, carrying whether Ctrl or Shift was held. Outside the design only the drawn title bar
 	/// has something to pick, not the outer half of a handle.</summary>
 	void PickAt(Point press)
 	{
 		if (ToDesignPoint(press) is { X: >= 0, Y: >= 0 } pressed && pressed.X <= pixelWidth && pressed.Y <= pixelHeight
 			|| string.IsNullOrEmpty(dragHandle) && IsOverWindowTitleBar(press))
-			SurfacePointerPressed?.Invoke(this, (new Vector2((float)press.X, (float)press.Y), ctrlAtPress));
+			SurfacePointerPressed?.Invoke(this, (new Vector2((float)press.X, (float)press.Y), addsAtPress));
 	}
 
 	/// <summary>Returns the design-frame edge under a pointer, using a screen-constant hit target

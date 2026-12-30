@@ -373,14 +373,14 @@ public sealed class DesignSurfaceController : IDisposable
 			OnSurfacePointerPressed(this, (point, false));
 	}
 
-	void OnSurfacePointerPressed(object? sender, (Vector2 Point, bool Ctrl) args)
+	void OnSurfacePointerPressed(object? sender, (Vector2 Point, bool Adds) args)
 	{
 		var (name, pickPath) = ResolveNameAtWithPath(args.Point);
 		if (name != null)
-			ApplyPickSelection(name, args.Ctrl);
+			ApplyPickSelection(name, args.Adds);
 		else if (!string.IsNullOrEmpty(pickPath))
 			ElementPathPicked?.Invoke(this, pickPath);
-		else if (!args.Ctrl && ClearsSelectionOnEmptyClick)
+		else if (!args.Adds && ClearsSelectionOnEmptyClick)
 			ClearSelectionInternal();
 	}
 
@@ -511,11 +511,11 @@ public sealed class DesignSurfaceController : IDisposable
 
 	public void ClearSelection() => Surface.ClearSelection();
 
-	void ApplyPickSelection(string name, bool ctrl)
+	void ApplyPickSelection(string name, bool adds)
 	{
 		if (!IsSelectable(name))
 			return;
-		if (ctrl)
+		if (adds)
 		{
 			if (multiSelectionNames.Contains(name))
 			{

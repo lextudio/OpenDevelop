@@ -70,4 +70,12 @@ public sealed class ShortcutMatcherTests
 		Assert.True(ShortcutMatcher.TryMatch(commands, c => "k:" + c, _ => false, Key.F6, ModifierKeys.None, overrides, out _));
 		Assert.False(ShortcutMatcher.TryMatch(commands, c => "k:" + c, _ => false, Key.K, ModifierKeys.Control, overrides, out _)); // a chord's first stroke is not a shortcut here
 	}
+
+	[Theory]
+	[InlineData(ModifierKeys.None, false)]
+	[InlineData(ModifierKeys.Alt, false)]
+	[InlineData(ModifierKeys.Control, true)]
+	[InlineData(ModifierKeys.Shift, true)]
+	public void AClickOnTheDesign_AddsToTheSelection_WithControlOrShift(ModifierKeys modifiers, bool adds)
+		=> Assert.Equal(adds, DesignerShortcuts.AddsToSelection(modifiers));
 }

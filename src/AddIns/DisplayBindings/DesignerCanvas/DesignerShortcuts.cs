@@ -22,6 +22,9 @@ public static class DesignerShortcuts
 	public const string KeyPrefix = "designer:";
 	public const string Scope = "Designer";
 
+	/// <summary>Whether a click adds to the selection: with Ctrl or Shift, as in Visual Studio.</summary>
+	public static bool AddsToSelection(ModifierKeys modifiers) => (modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) != 0;
+
 	public static string KeyOf(DesignerShortcut command) => KeyPrefix + command;
 
 	/// <summary>The commands for the Keyboard page.</summary>
