@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Core;
+using ICSharpCode.ILSpy.Util;
 
 namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 {
@@ -250,8 +251,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 				}, token);
 			}
 
+			public bool IsOf(ILanguageService languageService) => service.TryGetTarget(out var owner) && ReferenceEquals(owner, languageService);
+
 			public bool IsFor(ILanguageService languageService, DocumentId document, long version)
-				=> service.TryGetTarget(out var owner) && ReferenceEquals(owner, languageService) && this.document.Equals(document)
+				=> IsOf(languageService) && this.document.Equals(document)
 					&& this.version == version && workspaceRevision == languageService.GetWorkspaceRevision()
 					// Services without revisions say 0: an edit of another file is not seen, so only the rows of one pass share the counts.
 					&& (workspaceRevision != 0 || !Result.IsCompleted || Environment.TickCount64 - Volatile.Read(ref completed) < UnknownRevisionLifetime.TotalMilliseconds);
@@ -268,6 +271,32 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 				return true;
 			}
 		}
+
+		static LanguageOpenLensProvider() => MessageBus<LanguageDocumentTextTakenMessageEventArgs>.Subscribe(OnTextTaken);
+
+		/// <summary>
+		/// The renderers ask again at every key press, which can be before the service has the new text. When it has, the counts
+		/// of a service without revisions are out of date in every file, and nothing else would tell so.
+		/// </summary>
+		static void OnTextTaken(object? sender, LanguageDocumentTextTakenMessageEventArgs e)
+		{
+			if (SD.GetService<LanguageServiceRegistry>() is not { } services || !services.TryGetService(e.FileName, out var service)
+				|| service.GetWorkspaceRevision() != 0)
+				return;
+			lock (lensBatchLock) {
+				foreach (string file in lensBatchByFile.Where(entry => entry.Value.IsOf(service)).Select(entry => entry.Key).ToArray())
+					lensBatchByFile.Remove(file);
+			}
+			SD.GetService<OpenLensProviderRegistry>()?.RequestRefresh(new OpenLensRefreshEventArgs());
+		}
+
+		/// <summary>
+		/// The references without the declaration at <paramref name="declaration"/> itself. F#'s server lists it although it is asked not to.
+		/// </summary>
+		public static IEnumerable<NavigationTarget> WithoutDeclaration(IEnumerable<NavigationTarget> references, string fileName, TextPosition declaration)
+			=> references.Where(target => !(target.Span is { } span && span.Start.Line == declaration.Line && span.End.Line == declaration.Line
+				&& span.Start.Column <= declaration.Column && declaration.Column <= span.End.Column
+				&& FileUtility.IsEqualFileName(target.FileName, fileName)));
 
 		static readonly object lensBatchLock = new();
 		static readonly Dictionary<string, LensBatch> lensBatchByFile = new(StringComparer.OrdinalIgnoreCase);
@@ -373,7 +402,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 					IsDocumentInItsProject(languageService, context), publish));
 				if (!publish)
 					return item;
-				int count = result?.References.Count ?? 0;
+				int count = result == null ? 0 : WithoutDeclaration(result.References, context.FileName, anchor.Range.Span.Start).Count();
 				return item with {
 					Presentation = new OpenLensPresentation(FormatReferenceCount(count)),
 					Command = new OpenLensCommand("OpenLens.ShowReferences", anchor),

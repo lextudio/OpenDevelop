@@ -372,7 +372,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 					DisplayName: node.Name,
 					SymbolKey: node.Name,
 					Overridability: node.Overridability,
-					ReferenceCount: references?.References.Count ?? -1,
+					ReferenceCount: references == null ? -1
+						: OpenLens.LanguageOpenLensProvider.WithoutDeclaration(references.References, documentId.FileName, node.Span.Start).Count(),
 					ImplementationCount: -1,
 					OverrideCount: -1);
 				} finally { _lensGate.Release(); }

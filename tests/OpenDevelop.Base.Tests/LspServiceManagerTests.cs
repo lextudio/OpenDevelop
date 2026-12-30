@@ -318,6 +318,7 @@ public sealed class LspServiceManagerTests
 			Assert.Equal(17, result.Anchors.Count);
 			var anchor = result.Anchors[0];
 			Assert.Equal("Widget0", anchor.DisplayName);
+			// The fixture lists the declaration too, as F#'s server does.
 			Assert.Equal(1, anchor.ReferenceCount);
 		} finally { await service.DisposeAsync(); }
 	}

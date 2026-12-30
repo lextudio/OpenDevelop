@@ -1,4 +1,5 @@
 using System.ComponentModel.Design;
+using ICSharpCode.ILSpy.Util;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
@@ -184,6 +185,28 @@ public class LanguageOpenLensProvidersTests : IDisposable
 		} finally {
 			LanguageOpenLensProvider.UnknownRevisionLifetime = lifetime;
 		}
+	}
+
+	[Fact]
+	public async Task ATextTakenByAServiceWithoutRevisionsBringsNewCounts()
+	{
+		var lenses = new OpenLensProviderRegistry();
+		((IServiceContainer)SD.Services).AddService(typeof(OpenLensProviderRegistry), lenses);
+		int refreshed = 0;
+		lenses.RefreshRequested += (sender, e) => refreshed++;
+		var provider = new LanguageOpenLensProvider("CSharp", ".cs");
+		async Task<string> Resolve() => (await provider.ResolveAsync(Context("Taken.cs"), BatchItem("Taken.cs", 1), CancellationToken.None)).Presentation.Title;
+		languageService.LensResult = Counts(1);
+		Assert.Equal("1 reference", await Resolve());
+		languageService.LensResult = Counts(2);
+		MessageBus.Send(this, new LanguageDocumentTextTakenMessageEventArgs("Other.cs"));
+		Assert.Equal(1, refreshed);
+		Assert.Equal("2 references", await Resolve());
+
+		// With revisions the service tells by itself.
+		languageService.WorkspaceRevision = 7;
+		MessageBus.Send(this, new LanguageDocumentTextTakenMessageEventArgs("Other.cs"));
+		Assert.Equal(1, refreshed);
 	}
 
 	[Theory]

@@ -922,7 +922,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (result == null)
 					return;
 
-				var matches = result.References.Where(t => t.Span != null).Select(ToSearchResultMatch).Where(m => m != null).ToArray();
+				var matches = LanguageOpenLensProvider.WithoutDeclaration(result.References, fileName, anchor.Range.Span.Start).Where(t => t.Span != null).Select(ToSearchResultMatch).Where(m => m != null).ToArray();
 				string title = StringParser.Parse("${res:SharpDevelop.Refactoring.FindReferences}") + " '" + result.Subject + "'";
 				// doc §15.2: a lightweight popup anchored to the lens is the primary interaction;
 				// "Show in Search Results" promotes the exact same match list into the existing pad
