@@ -1069,6 +1069,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			command.Arguments.Add(TargetToVerb(options.Target));
 			command.Arguments.Add(project.FileName.ToString());
 			command.Arguments.Add("--nologo");
+			if (options.Target == BuildTarget.Rebuild)
+				command.Arguments.Add("--no-incremental");
 			// Keep the child MSBuild graph inside a single node. The IDE already orchestrates builds
 			// at the project level, and .NET SDK 10.0.301 on macOS can crash ResolvePackageFileConflicts
 			// while parallelizing multi-target SDK projects that include net462.
@@ -1127,16 +1129,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			return success;
 		}
 
-		static string TargetToVerb(BuildTarget target)
-		{
-			if (target == BuildTarget.Clean)
-				return "clean";
-			if (target == BuildTarget.Rebuild) {
-				// `dotnet build` has no single "rebuild" verb; callers that need a true rebuild
-				// should issue Clean then Build. Building still produces correct output either way.
-				return "build";
-			}
-			return "build";
-		}
+		/// <remarks>A rebuild is a build with --no-incremental, which runs the target Rebuild.</remarks>
+		static string TargetToVerb(BuildTarget target) => target == BuildTarget.Clean ? "clean" : "build";
 	}
 }
