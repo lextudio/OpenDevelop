@@ -230,10 +230,12 @@ switch ($Action) {
         Remove-Item -LiteralPath (Artifact '-nosession.txt') -Force -ErrorAction SilentlyContinue
         $watchdog = Start-SessionWatchdog -Title $title -Before (Get-Content -LiteralPath (Artifact '-sessions-before.txt') -Raw) -WaitSeconds $SessionWaitSeconds -FlagFile (Artifact '-nosession.txt')
         Push-Location $target
+        # Push-Location moves PowerShell only: OpenCode takes its folder from PWD, which would still name the caller's.
+        $callerPwd = $env:PWD; $env:PWD = $target
         try {
             Invoke-OpenCodeRun @('run', '--format', 'json', '--print-logs', '--log-level', 'info', '--agent', 'reviewer', '-m', $Model, '--title', $title, (Get-Content -LiteralPath $prompt -Raw)) > (Artifact '-review.json') 2> (Artifact '-review.log')
             $exit = $LASTEXITCODE
-        } finally { Pop-Location; $watchdog.Stop(); $watchdog.Dispose() }
+        } finally { $env:PWD = $callerPwd; Pop-Location; $watchdog.Stop(); $watchdog.Dispose() }
         Write-Host "opencode exit code: $exit"
         Set-Content -LiteralPath (Artifact '-review-exit.txt') -Value $exit -NoNewline
         if (Test-Path -LiteralPath (Artifact '-nosession.txt')) {
@@ -390,10 +392,11 @@ switch ($Action) {
         Remove-Item -LiteralPath (Artifact '-commit-nosession.txt') -Force -ErrorAction SilentlyContinue
         $watchdog = Start-SessionWatchdog -Title $commitTitle -Before (Get-SessionList) -WaitSeconds $SessionWaitSeconds -FlagFile (Artifact '-commit-nosession.txt')
         Push-Location $target
+        $callerPwd = $env:PWD; $env:PWD = $target
         try {
             Invoke-OpenCodeRun @('run', '--format', 'json', '--print-logs', '--log-level', 'info', '--agent', 'build', '-m', $Model, '--title', $commitTitle, $instruction) > (Artifact '-commit.json') 2> (Artifact '-commit.log')
             $exit = $LASTEXITCODE
-        } finally { Pop-Location; $watchdog.Stop(); $watchdog.Dispose() }
+        } finally { $env:PWD = $callerPwd; Pop-Location; $watchdog.Stop(); $watchdog.Dispose() }
         Write-Host "opencode exit code: $exit"
         if (Test-Path -LiteralPath (Artifact '-commit-nosession.txt')) {
             Write-Host (Get-Content -LiteralPath (Artifact '-commit-nosession.txt') -Raw).Trim()
