@@ -1814,14 +1814,37 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ProgressBar}">
                     <Grid x:Name="TemplateRoot" SnapsToDevicePixels="True">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Determinate" />
+                                <VisualState x:Name="Indeterminate">
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <PointAnimation Storyboard.TargetName="Animation" Storyboard.TargetProperty="RenderTransformOrigin"
+                                                        From="-0.5,0.5" To="1.5,0.5" Duration="0:0:2" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
                         <Border BorderThickness="{TemplateBinding BorderThickness}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 Background="{TemplateBinding Background}" />
                         <Rectangle x:Name="PART_Track" />
                         <Grid x:Name="PART_Indicator" HorizontalAlignment="Left" ClipToBounds="True">
                             <Rectangle x:Name="Indicator" Fill="{TemplateBinding Foreground}" />
+                            <!-- A quarter of the bar that wanders from left to right. -->
+                            <Rectangle x:Name="Animation" Fill="{TemplateBinding Foreground}" Visibility="Collapsed" RenderTransformOrigin="-0.5,0.5">
+                                <Rectangle.RenderTransform>
+                                    <ScaleTransform ScaleX="0.25" />
+                                </Rectangle.RenderTransform>
+                            </Rectangle>
                         </Grid>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsIndeterminate" Value="True">
+                            <Setter TargetName="Indicator" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="Animation" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

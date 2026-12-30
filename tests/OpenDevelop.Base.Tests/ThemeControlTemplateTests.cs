@@ -58,6 +58,11 @@ public sealed class ThemeControlTemplateTests
 	public void TheIosSigningWindowsFollowTheTheme(string theme)
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.IosSigningWindows_Child", ("LIBREWPF_THEME", theme));
 
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void ProgressBar_WithoutAKnownEndIsNotShownAsFull(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ProgressBar_Child", ("LIBREWPF_THEME", theme));
+
 	[Fact]
 	public void ACheckedToggleButtonIsReadableInTheDarkTheme()
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ToggleButton_Child", ("LIBREWPF_THEME", "Dark"));
@@ -226,6 +231,23 @@ public sealed class ThemeControlTemplateChildTests
 
 		indicator.IsBusy = true;
 		Assert.Equal(Visibility.Visible, overlay.Visibility);
+	}
+
+	[UIFact]
+	public void ProgressBar_Child()
+	{
+		ResourceDictionary dictionary = Load(ChildTheme());
+		var bar = new ProgressBar { Style = StyleFor(dictionary, typeof(ProgressBar)) };
+		bar.ApplyTemplate();
+		var fill = Assert.IsAssignableFrom<UIElement>(bar.Template.FindName("Indicator", bar));
+		var moving = Assert.IsAssignableFrom<UIElement>(bar.Template.FindName("Animation", bar));
+		Assert.Equal((Visibility.Visible, Visibility.Collapsed), (fill.Visibility, moving.Visibility));
+
+		bar.IsIndeterminate = true;
+		Assert.Equal((Visibility.Collapsed, Visibility.Visible), (fill.Visibility, moving.Visibility));
+		var root = Assert.IsAssignableFrom<FrameworkElement>(bar.Template.FindName("TemplateRoot", bar));
+		var states = VisualStateManager.GetVisualStateGroups(root).OfType<VisualStateGroup>().SelectMany(group => group.States.OfType<VisualState>());
+		Assert.NotNull(states.Single(state => state.Name == "Indeterminate").Storyboard);
 	}
 
 	[UIFact]
