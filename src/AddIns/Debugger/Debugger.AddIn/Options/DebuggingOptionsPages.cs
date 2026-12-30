@@ -40,8 +40,6 @@ namespace Debugger.AddIn.Options
 				new ExternalSetting.Category("advanced", "${res:Global.Advanced}", new ExternalSetting[] {
 					InProcessSettings.Boolean("suppressJitOptimization", "${res:Dialog.Options.IDEOptions.Debugging.SuppressJITOptimization}", () => Options.SuppressJITOptimization, value => Options.SuppressJITOptimization = value),
 					InProcessSettings.Boolean("suppressNgenOptimization", "${res:Dialog.Options.IDEOptions.Debugging.SuppressNGENOptimization}", () => Options.SuppressNGENOptimization, value => Options.SuppressNGENOptimization = value),
-				}),
-				new ExternalSetting.Category("withoutSource", "${res:Dialog.Options.IDEOptions.Debugging.WithoutSource}", new ExternalSetting[] {
 					InProcessSettings.Boolean("showPerfTips", "${res:Dialog.Options.IDEOptions.Debugging.ShowPerfTips}", () => Options.ShowPerfTips, value => Options.ShowPerfTips = value),
 					InProcessSettings.Boolean("showInlineValues", "${res:Dialog.Options.IDEOptions.Debugging.ShowInlineValues}", () => Options.ShowInlineValues, value => Options.ShowInlineValues = value),
 					InProcessSettings.Boolean("fadeCodeThatWillNotRun", "${res:Dialog.Options.IDEOptions.Debugging.FadeCodeThatWillNotRun}", () => Options.FadeCodeThatWillNotRun, value => Options.FadeCodeThatWillNotRun = value),
