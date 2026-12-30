@@ -692,6 +692,12 @@ public sealed class DesignSurfaceController : IDisposable
 		Surface.SetSnapGuides(guides);
 		var rect = ApplyHandle(dragStartRect, dragDeltaX, dragDeltaY);
 		Surface.ShowSelection(rect.X, rect.Y, rect.Width, rect.Height, dragName, LabelOf(dragName));
+		if (nodesByName.TryGetValue(dragName, out var dragged))
+		{
+			var now = new Rect(rect.X, rect.Y, rect.Width, rect.Height);
+			var start = new Rect(dragStartRect.X, dragStartRect.Y, dragStartRect.Width, dragStartRect.Height);
+			Surface.SetLayoutInsets(LayoutInsetPreview.At(dragged.LayoutInsets, start, now), now, dragged.Bindings);
+		}
 		if (dragGroup.Count > 1)
 		{
 			// Move the secondary outlines with the group so the whole selection tracks.

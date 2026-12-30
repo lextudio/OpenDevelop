@@ -142,6 +142,7 @@ public class DesignSurface : DesignerCanvas
 	Rect dragRestoreRect = Rect.Empty;
 	string? dragRestoreName;
 	string? dragRestoreLabel;
+	(DesignerLayoutInsets? Insets, Rect Selection, IReadOnlyList<DesignerBindingInfo> Bindings) dragRestoreInsets;
 	// Inline text-edit state.
 	bool textEditing;
 	Rect textEditRect;
@@ -2327,7 +2328,10 @@ public class DesignSurface : DesignerCanvas
 		if (dragRestoreRect.IsEmpty)
 			ClearSelection();
 		else
+		{
 			ShowSelection(dragRestoreRect.X, dragRestoreRect.Y, dragRestoreRect.Width, dragRestoreRect.Height, dragRestoreName, dragRestoreLabel);
+			SetLayoutInsets(dragRestoreInsets.Insets, dragRestoreInsets.Selection, dragRestoreInsets.Bindings);
+		}
 	}
 
 	void OnMouseMove(object sender, MouseEventArgs e)
@@ -2587,6 +2591,7 @@ public class DesignSurface : DesignerCanvas
 		dragRestoreRect = designSelection;
 		dragRestoreName = selectionName;
 		dragRestoreLabel = selectionLabel;
+		dragRestoreInsets = (layoutInsets, layoutInsetSelection, bindingTelemetry);
 		string name = null;
 		if (string.IsNullOrEmpty(dragHandle))
 		{
