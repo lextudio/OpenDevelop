@@ -159,6 +159,10 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 
 	// Inspection and driving surface for the od.designer.* DevFlow actions (ContributedDesignerDevFlowActions).
 	public DesignerElementNode? Tree => state.Tree;
+	/// <summary>The keyboard commands, such as Delete, go to the design without a click on it. A box in it that already has the
+	/// keyboard keeps it.</summary>
+	public override object? InitiallyFocusedControl => canvas is { IsVisible: true, IsKeyboardFocusWithin: false } ? canvas : null;
+
 	public IReadOnlyList<string> SelectedIds => selection.SelectedIds;
 	/// <summary>The row the Document Outline shows selected, or null.</summary>
 	public string? OutlineSelectedId => outline.Snapshot().SelectedId;
