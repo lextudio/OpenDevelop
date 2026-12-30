@@ -44,11 +44,15 @@ namespace OpenDevelop.Terminal
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			await SD.MainThread.InvokeAsync(() => {
-				new RegisterTerminalServicesCommand().Run();
-				new RegisterTerminalKeyCommandsCommand().Run();
-			});
-			await TerminalSettings.InitializeAsync(Extensibility, cancellationToken);
+			try {
+				await SD.MainThread.InvokeAsync(() => {
+					new RegisterTerminalServicesCommand().Run();
+					new RegisterTerminalKeyCommandsCommand().Run();
+				});
+				await TerminalSettings.InitializeAsync(Extensibility, cancellationToken);
+			} finally {
+				TerminalWorkspace.SetStarted();
+			}
 			await TerminalWorkspace.InitializeAsync(Extensibility, cancellationToken);
 		}
 	}

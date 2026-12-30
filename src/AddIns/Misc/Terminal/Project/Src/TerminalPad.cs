@@ -1,6 +1,5 @@
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Threading;
 
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Extensibility;
@@ -29,13 +28,22 @@ namespace OpenDevelop.Terminal
 			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
 			TerminalPaneModel model = TerminalPaneModel.Instance;
 			// The window is never empty; whoever showed it for a terminal of its own has started that one by now.
-			if (TerminalWorkspace.StartDirectory != null)
+			if (TerminalWorkspace.StartDirectory != null || TerminalWorkspace.Started.IsCompleted)
 				model.EnsureSession();
 			else
-				// With the IDE's own start: the window comes back with the layout, before the solution named on the command line
-				// or the last one is opened. That begins once the main window is drawn, and the shell belongs into its folder.
-				_ = model.Control.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, model.EnsureSession);
+				EnsureSessionAfterStartAsync(model).FireAndForget();
 			return new WpfControlWrapper(model.Control) { InitiallyFocusedControl = model.Control };
+		}
+
+		/// <summary>
+		/// With the IDE's own start the window comes back with the layout, before the solution named on the command line or the
+		/// last one is opened, and the shell belongs into its folder. The dispatcher is idle a few times before that, so waiting
+		/// for an idle moment is not enough. The IDE begins to open the solution right after it has run the startup commands.
+		/// </summary>
+		static async Task EnsureSessionAfterStartAsync(TerminalPaneModel model)
+		{
+			await TerminalWorkspace.Started.ConfigureAwait(false);
+			await SD.MainThread.InvokeAsync(model.EnsureSession);
 		}
 	}
 }

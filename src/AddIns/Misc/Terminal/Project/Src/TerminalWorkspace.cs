@@ -24,6 +24,13 @@ namespace OpenDevelop.Terminal
 	{
 		static OpenDevelopExtensibility extensibility;
 		static volatile string[] solutionDirectories = Array.Empty<string>();
+		static readonly TaskCompletionSource started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		/// <summary>Completes when the main window is drawn and the IDE runs its startup commands.</summary>
+		public static Task Started => started.Task;
+
+		/// <summary>Called by the startup command.</summary>
+		public static void SetStarted() => started.TrySetResult();
 
 		/// <summary>The solution's directory first, then each project's; empty without a solution.</summary>
 		public static IReadOnlyList<string> SolutionDirectories => solutionDirectories;
