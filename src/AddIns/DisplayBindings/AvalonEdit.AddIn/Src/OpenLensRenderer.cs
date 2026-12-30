@@ -20,12 +20,12 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Extensibility;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Editor.Commands;
 using ICSharpCode.SharpDevelop.Editor.Search;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.OpenLens;
 using OpenDevelop.Extensibility;
 using SemanticLanguageService = ICSharpCode.SharpDevelop.LanguageServices.ILanguageService;
-using TextLocation = ICSharpCode.AvalonEdit.Document.TextLocation;
 
 namespace ICSharpCode.AvalonEdit.AddIn
 {
@@ -982,36 +982,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 
 		SearchResultMatch ToSearchResultMatch(NavigationTarget target)
-		{
-			var span = target.Span.Value;
-			string text;
-			try {
-				text = string.Equals(target.FileName, fileName, StringComparison.OrdinalIgnoreCase) ? document.Text : File.ReadAllText(target.FileName);
-			} catch (IOException) {
-				return null;
-			} catch (UnauthorizedAccessException) {
-				return null;
-			}
-			int startOffset = GetOffset(text, span.Start.Line, span.Start.Column);
-			int endOffset = GetOffset(text, span.End.Line, span.End.Column);
-			return new SearchResultMatch(
-				FileName.Create(target.FileName),
-				new TextLocation(span.Start.Line, span.Start.Column),
-				new TextLocation(span.End.Line, span.End.Column),
-				startOffset, Math.Max(0, endOffset - startOffset),
-				displayText: null, defaultTextColor: null);
-		}
-
-		static int GetOffset(string text, int requestedLine, int requestedColumn)
-		{
-			int line = 1;
-			int offset = 0;
-			while (offset < text.Length && line < requestedLine) {
-				if (text[offset++] == '\n')
-					line++;
-			}
-			return Math.Min(text.Length, offset + Math.Max(0, requestedColumn - 1));
-		}
+			=> FindReferencesCommand.ToSearchResultMatch(target, FileName.Create(fileName), () => document.Text);
 
 		public void Dispose()
 		{

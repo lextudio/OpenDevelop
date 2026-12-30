@@ -41,6 +41,21 @@ public sealed class DecompiledFileCommandTests
 		}
 	}
 
+	/// <summary>As the counts above a member ask for it: the open file may hold text that is not saved.</summary>
+	[Fact]
+	public void AReferenceInTheOpenFile_HasTheTextOfTheEditor()
+	{
+		string file = Path.GetTempFileName();
+		try {
+			File.WriteAllText(file, "saved");
+			var target = new NavigationTarget(file, new TextPosition(1, 1), new TextSpan(new TextPosition(1, 1), new TextPosition(1, 4)));
+			Assert.Equal("Run();", FindReferencesCommand.ToSearchResultMatch(target, FileName.Create(file), () => "Run();").DisplayText.Text);
+			Assert.Equal("saved", FindReferencesCommand.ToSearchResultMatch(target, FileName.Create(file + ".other"), () => "Run();").DisplayText.Text);
+		} finally {
+			File.Delete(file);
+		}
+	}
+
 	/// <summary>In a C# editor whose document has <paramref name="state"/>; every other key is true.</summary>
 	static bool Holds(ActivationConstraint c, string state) => c.Key != null
 		? ExtensionClientContextConditionEvaluator.Matches(c.Key, c.Pattern!, key => key == ShellContextKey.ActiveDocumentState.Name ? state : "true")

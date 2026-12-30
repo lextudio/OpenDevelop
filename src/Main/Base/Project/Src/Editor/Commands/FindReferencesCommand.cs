@@ -99,6 +99,11 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		}
 
 		internal static SearchResultMatch ToSearchResultMatch(NavigationTarget target, ITextEditor activeEditor)
+			=> ToSearchResultMatch(target, activeEditor.FileName, () => activeEditor.Document.Text);
+
+		/// <summary>The search result for a place a language service gave, with the text of its line, or null when the file cannot be
+		/// read. The text of <paramref name="openFile"/> comes from <paramref name="openText"/>, because it may not be saved.</summary>
+		public static SearchResultMatch ToSearchResultMatch(NavigationTarget target, FileName openFile, Func<string> openText)
 		{
 			if (string.IsNullOrEmpty(target.FileName) || target.Span == null)
 				return null;
@@ -106,8 +111,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			var span = target.Span.Value;
 			string text;
 			try {
-				text = FileName.Create(target.FileName) == activeEditor.FileName
-					? activeEditor.Document.Text
+				text = FileName.Create(target.FileName) == openFile
+					? openText()
 					: File.ReadAllText(target.FileName);
 			} catch (IOException) {
 				return null;
