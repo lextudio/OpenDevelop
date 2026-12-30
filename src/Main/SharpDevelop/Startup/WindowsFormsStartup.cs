@@ -22,6 +22,7 @@ namespace ICSharpCode.SharpDevelop.Startup
 			// A test or design host that loads this assembly owns its own startup.
 			if (Assembly.GetEntryAssembly() is { } entry && entry != typeof(WindowsFormsStartup).Assembly)
 				return;
+			WindowsDpiAwareness.Enable(); // must come before the registration below, which already runs code of WPF
 			if (File.Exists(Path.Combine(AppContext.BaseDirectory, "OpenAvalon.WinForms.dll"))) {
 				Register();
 				EnableInterop();
