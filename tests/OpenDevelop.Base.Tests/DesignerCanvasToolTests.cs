@@ -88,9 +88,12 @@ public sealed class DesignerCanvasToolChildTests
 			if (surface.IsOverWindowTitleBar(new Point(150, y))) bar = new Point(150, y);
 		Assert.NotNull(bar);
 		var onBar = new System.Numerics.Vector2((float)bar.Value.X, (float)bar.Value.Y + 2);
+		// What the release of the button does after a press that was no drag.
+		void Click(Point point) => typeof(DesignSurface)
+			.GetMethod("PickAt", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(surface, [point]);
 
 		controller.SelectElement("one");
-		controller.SelectForContextMenu(onBar);
+		Click(new Point(onBar.X, onBar.Y));
 		Assert.Equal(["window"], controller.SelectedNames);
 		Assert.Equal(("window", null), controller.ResolveNameAtWithPath(onBar));
 

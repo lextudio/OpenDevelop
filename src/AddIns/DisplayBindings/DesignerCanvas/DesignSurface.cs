@@ -2448,15 +2448,21 @@ public class DesignSurface : DesignerCanvas
 		{
 			SurfaceElementDragCommitted?.Invoke(this, (position.X - dragStartSurface.X, position.Y - dragStartSurface.Y));
 		}
-		else if (ToDesignPoint(dragStartSurface) is { X: >= 0, Y: >= 0 } pressed && pressed.X <= pixelWidth && pressed.Y <= pixelHeight)
-		{
-			// A plain click: pick at the press point, carrying whether Ctrl was held. The outer half of a handle has nothing to pick.
-			SurfacePointerPressed?.Invoke(this, (new Vector2((float)dragStartSurface.X, (float)dragStartSurface.Y), ctrlAtPress));
-		}
+		else
+			PickAt(dragStartSurface);
 		dragPossible = false;
 		dragActive = false;
 		Cursor = Cursors.Arrow;
 		e.Handled = true;
+	}
+
+	/// <summary>A plain click: picks at the press point, carrying whether Ctrl was held. Outside the design only the drawn title bar
+	/// has something to pick, not the outer half of a handle.</summary>
+	void PickAt(Point press)
+	{
+		if (ToDesignPoint(press) is { X: >= 0, Y: >= 0 } pressed && pressed.X <= pixelWidth && pressed.Y <= pixelHeight
+			|| string.IsNullOrEmpty(dragHandle) && IsOverWindowTitleBar(press))
+			SurfacePointerPressed?.Invoke(this, (new Vector2((float)press.X, (float)press.Y), ctrlAtPress));
 	}
 
 	/// <summary>Returns the design-frame edge under a pointer, using a screen-constant hit target
