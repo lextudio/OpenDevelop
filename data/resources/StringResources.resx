@@ -1066,6 +1066,54 @@ Do you want to add the new file to the project ${CurrentProjectName}?</value>
   <data name="Dialog.Options.Decompiler.Category.projectExport" xml:space="preserve">
     <value>Project export</value>
   </data>
+  <data name="Dialog.Options.Decompiler.Display" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.Indentation" xml:space="preserve">
+    <value>Indentation</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.UseTabs" xml:space="preserve">
+    <value>Use tabs instead of spaces</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.TabSize" xml:space="preserve">
+    <value>Tab size:</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.IndentSize" xml:space="preserve">
+    <value>Indent size:</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.DecompilationViewOptions" xml:space="preserve">
+    <value>Decompilation view options</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.ShowDebugInfo" xml:space="preserve">
+    <value>Show info from debug symbols, if available</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.ShowRawOffsetsAndBytesBeforeInstruction" xml:space="preserve">
+    <value>Show raw offsets and bytes before each instruction</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.DecodeCustomAttributeBlobs" xml:space="preserve">
+    <value>Decode custom attribute blobs</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.TreeViewOptions" xml:space="preserve">
+    <value>Tree view options</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.ShowMetadataTokens" xml:space="preserve">
+    <value>Show metadata tokens</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.ShowMetadataTokensInBase10" xml:space="preserve">
+    <value>Show metadata tokens in base 10</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.HideEmptyMetadataTables" xml:space="preserve">
+    <value>Hide empty metadata tables from tree view</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.UseNestedNamespaceNodes" xml:space="preserve">
+    <value>Use nested namespace structure</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.OtherOptions" xml:space="preserve">
+    <value>Other options</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Display.SortResults" xml:space="preserve">
+    <value>Sort results by fitness</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Code Completion</value>
     <comment>Title of the code completion option panel</comment>

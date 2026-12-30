@@ -1884,6 +1884,102 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 내보내기</target>
       </segment>
     </unit>
+    <unit id="u-58815552e451" name="Dialog.Options.Decompiler.Display" its:tool="Claude Opus 5.5" lx:written="487749b84d4d">
+      <segment state="translated">
+        <source>Display</source>
+        <target>표시</target>
+      </segment>
+    </unit>
+    <unit id="u-e5d5311a9f9c" name="Dialog.Options.Decompiler.Display.Indentation" its:tool="Claude Opus 5.5" lx:written="a9650b15c16b">
+      <segment state="translated">
+        <source>Indentation</source>
+        <target>들여쓰기</target>
+      </segment>
+    </unit>
+    <unit id="u-606949e7410b" name="Dialog.Options.Decompiler.Display.UseTabs" its:tool="Claude Opus 5.5" lx:written="c996f8503c67">
+      <segment state="translated">
+        <source>Use tabs instead of spaces</source>
+        <target>공백 대신 탭 사용</target>
+      </segment>
+    </unit>
+    <unit id="u-c8aae47f04ca" name="Dialog.Options.Decompiler.Display.TabSize" its:tool="Claude Opus 5.5" lx:written="4bdf53103862">
+      <segment state="translated">
+        <source>Tab size:</source>
+        <target>탭 크기:</target>
+      </segment>
+    </unit>
+    <unit id="u-14587fa92c47" name="Dialog.Options.Decompiler.Display.IndentSize" its:tool="Claude Opus 5.5" lx:written="5c49956403ad">
+      <segment state="translated">
+        <source>Indent size:</source>
+        <target>들여쓰기 크기:</target>
+      </segment>
+    </unit>
+    <unit id="u-bd5f6840d021" name="Dialog.Options.Decompiler.Display.DecompilationViewOptions" its:tool="Claude Opus 5.5" lx:written="35df2825ef85">
+      <segment state="translated">
+        <source>Decompilation view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>디컴파일 보기 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b27b0ff3b617" name="Dialog.Options.Decompiler.Display.ShowDebugInfo" its:tool="Claude Opus 5.5" lx:written="b031809225c1">
+      <segment state="translated">
+        <source>Show info from debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>디버그 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">기호</mrk>의 정보 표시(사용 가능한 경우)</target>
+      </segment>
+    </unit>
+    <unit id="u-894b517cb238" name="Dialog.Options.Decompiler.Display.ShowRawOffsetsAndBytesBeforeInstruction" its:tool="Claude Opus 5.5" lx:written="ef03d321e3b3">
+      <segment state="translated">
+        <source>Show raw offsets and bytes before each instruction</source>
+        <target>각 명령 앞에 원시 오프셋과 바이트 표시</target>
+      </segment>
+    </unit>
+    <unit id="u-60cafa03e881" name="Dialog.Options.Decompiler.Display.DecodeCustomAttributeBlobs" its:tool="Claude Opus 5.5" lx:written="73958f48e8b6">
+      <segment state="translated">
+        <source>Decode custom attribute blobs</source>
+        <target>사용자 지정 특성 BLOB 디코드</target>
+      </segment>
+    </unit>
+    <unit id="u-223afff534ac" name="Dialog.Options.Decompiler.Display.TreeViewOptions" its:tool="Claude Opus 5.5" lx:written="45433deca366">
+      <segment state="translated">
+        <source>Tree view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>트리 뷰 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-eb5149ca6efc" name="Dialog.Options.Decompiler.Display.ShowMetadataTokens" its:tool="Claude Opus 5.5" lx:written="072deb5618fe">
+      <segment state="translated">
+        <source>Show metadata tokens</source>
+        <target>메타데이터 토큰 표시</target>
+      </segment>
+    </unit>
+    <unit id="u-522f2f79a97d" name="Dialog.Options.Decompiler.Display.ShowMetadataTokensInBase10" its:tool="Claude Opus 5.5" lx:written="ebc46fc830fa">
+      <segment state="translated">
+        <source>Show metadata tokens in base 10</source>
+        <target>메타데이터 토큰을 10진수로 표시</target>
+      </segment>
+    </unit>
+    <unit id="u-d4f543c3cce4" name="Dialog.Options.Decompiler.Display.HideEmptyMetadataTables" its:tool="Claude Opus 5.5" lx:written="ec079429aadf">
+      <segment state="translated">
+        <source>Hide empty metadata tables from tree view</source>
+        <target>빈 메타데이터 테이블을 트리 뷰에서 숨기기</target>
+      </segment>
+    </unit>
+    <unit id="u-596c8c11645a" name="Dialog.Options.Decompiler.Display.UseNestedNamespaceNodes" its:tool="Claude Opus 5.5" lx:written="7bcdf4cadefd">
+      <segment state="translated">
+        <source>Use nested <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> structure</source>
+        <target>중첩 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">네임스페이스</mrk> 구조 사용</target>
+      </segment>
+    </unit>
+    <unit id="u-f32b19b42667" name="Dialog.Options.Decompiler.Display.OtherOptions" its:tool="Claude Opus 5.5" lx:written="54333fa78d3c">
+      <segment state="translated">
+        <source>Other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>기타 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5eba7225f096" name="Dialog.Options.Decompiler.Display.SortResults" its:tool="Claude Opus 5.5" lx:written="dab06a3728f0">
+      <segment state="translated">
+        <source>Sort results by fitness</source>
+        <target>결과를 적합도순으로 정렬</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="67e3eee15b5f" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Code Completion</source>
@@ -19179,10 +19275,10 @@ F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 
         <target>디버깅 중 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">기호</mrk>가 없는 코드 디컴파일</target>
       </segment>
     </unit>
-    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="a8a49eec4d42" its:tool="Claude Opus 5.6">
+    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="bb1b4a2bf6a7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Used for assemblies that you open from now on. Close an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> and open it again to see the change.</source>
-        <target>지금부터 여는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">어셈블리</mrk>에 적용됩니다. 변경 내용을 보려면 어셈블리를 닫았다가 다시 여세요.</target>
+        <source>Open assemblies are decompiled again when you click OK, or when debugging ends.</source>
+        <target>열려 있는 어셈블리는 확인을 클릭하거나 디버깅이 끝나면 다시 디컴파일됩니다.</target>
       </segment>
     </unit>
     <unit id="u-40ecb228d91d" name="Dialog.Options.Decompiler.AlwaysUseBraces" lx:written="d5bbadefa9ad" its:tool="Claude Opus 5.6">

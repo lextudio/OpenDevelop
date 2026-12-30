@@ -1875,6 +1875,102 @@ Haluatko lisätä uuden <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file"
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>n vienti</target>
       </segment>
     </unit>
+    <unit id="u-58815552e451" name="Dialog.Options.Decompiler.Display" its:tool="Claude Opus 5.6" lx:written="135da9546698">
+      <segment state="translated">
+        <source>Display</source>
+        <target>Näyttäminen</target>
+      </segment>
+    </unit>
+    <unit id="u-e5d5311a9f9c" name="Dialog.Options.Decompiler.Display.Indentation" its:tool="Claude Opus 5.5" lx:written="c41eb7ef5666">
+      <segment state="translated">
+        <source>Indentation</source>
+        <target>Sisennys</target>
+      </segment>
+    </unit>
+    <unit id="u-606949e7410b" name="Dialog.Options.Decompiler.Display.UseTabs" its:tool="Claude Opus 5.5" lx:written="c19132178e89">
+      <segment state="translated">
+        <source>Use tabs instead of spaces</source>
+        <target>Käytä sarkaimia välilyöntien sijaan</target>
+      </segment>
+    </unit>
+    <unit id="u-c8aae47f04ca" name="Dialog.Options.Decompiler.Display.TabSize" its:tool="Claude Opus 5.5" lx:written="c59d5c32f643">
+      <segment state="translated">
+        <source>Tab size:</source>
+        <target>Sarkaimen koko:</target>
+      </segment>
+    </unit>
+    <unit id="u-14587fa92c47" name="Dialog.Options.Decompiler.Display.IndentSize" its:tool="Claude Opus 5.5" lx:written="25a56af43b82">
+      <segment state="translated">
+        <source>Indent size:</source>
+        <target>Sisennyksen koko:</target>
+      </segment>
+    </unit>
+    <unit id="u-bd5f6840d021" name="Dialog.Options.Decompiler.Display.DecompilationViewOptions" its:tool="Claude Opus 5.5" lx:written="5688ca1949f1">
+      <segment state="translated">
+        <source>Decompilation view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Purkunäkymän <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">asetu</mrk>kset</target>
+      </segment>
+    </unit>
+    <unit id="u-b27b0ff3b617" name="Dialog.Options.Decompiler.Display.ShowDebugInfo" its:tool="Claude Opus 5.5" lx:written="d29f9cd2eff1">
+      <segment state="translated">
+        <source>Show info from debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>Näytä virheenkorjaus<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symboli</mrk>en tiedot, jos saatavilla</target>
+      </segment>
+    </unit>
+    <unit id="u-894b517cb238" name="Dialog.Options.Decompiler.Display.ShowRawOffsetsAndBytesBeforeInstruction" its:tool="Claude Opus 5.5" lx:written="3d6b2a703a00">
+      <segment state="translated">
+        <source>Show raw offsets and bytes before each instruction</source>
+        <target>Näytä raakasiirtymät ja tavut ennen jokaista käskyä</target>
+      </segment>
+    </unit>
+    <unit id="u-60cafa03e881" name="Dialog.Options.Decompiler.Display.DecodeCustomAttributeBlobs" its:tool="Claude Opus 5.5" lx:written="f3c0d8bbb4a5">
+      <segment state="translated">
+        <source>Decode custom attribute blobs</source>
+        <target>Pura mukautettujen attribuuttien blobit</target>
+      </segment>
+    </unit>
+    <unit id="u-223afff534ac" name="Dialog.Options.Decompiler.Display.TreeViewOptions" its:tool="Claude Opus 5.5" lx:written="1ff85a29dcfd">
+      <segment state="translated">
+        <source>Tree view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Puunäkymän <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">asetu</mrk>kset</target>
+      </segment>
+    </unit>
+    <unit id="u-eb5149ca6efc" name="Dialog.Options.Decompiler.Display.ShowMetadataTokens" its:tool="Claude Opus 5.5" lx:written="78b82097a539">
+      <segment state="translated">
+        <source>Show metadata tokens</source>
+        <target>Näytä metatietotunnisteet</target>
+      </segment>
+    </unit>
+    <unit id="u-522f2f79a97d" name="Dialog.Options.Decompiler.Display.ShowMetadataTokensInBase10" its:tool="Claude Opus 5.5" lx:written="00b0be8c6994">
+      <segment state="translated">
+        <source>Show metadata tokens in base 10</source>
+        <target>Näytä metatietotunnisteet kymmenjärjestelmässä</target>
+      </segment>
+    </unit>
+    <unit id="u-d4f543c3cce4" name="Dialog.Options.Decompiler.Display.HideEmptyMetadataTables" its:tool="Claude Opus 5.5" lx:written="d41ab8f5af9c">
+      <segment state="translated">
+        <source>Hide empty metadata tables from tree view</source>
+        <target>Piilota tyhjät metatietotaulukot puunäkymässä</target>
+      </segment>
+    </unit>
+    <unit id="u-596c8c11645a" name="Dialog.Options.Decompiler.Display.UseNestedNamespaceNodes" its:tool="Claude Opus 5.5" lx:written="5cddebd1eef5">
+      <segment state="translated">
+        <source>Use nested <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> structure</source>
+        <target>Käytä sisäkkäistä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">nimitila</mrk>rakennetta</target>
+      </segment>
+    </unit>
+    <unit id="u-f32b19b42667" name="Dialog.Options.Decompiler.Display.OtherOptions" its:tool="Claude Opus 5.5" lx:written="361ffe3e304f">
+      <segment state="translated">
+        <source>Other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Muut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">asetu</mrk>kset</target>
+      </segment>
+    </unit>
+    <unit id="u-5eba7225f096" name="Dialog.Options.Decompiler.Display.SortResults" its:tool="Claude Opus 5.5" lx:written="cff455261734">
+      <segment state="translated">
+        <source>Sort results by fitness</source>
+        <target>Lajittele tulokset osuvuuden mukaan</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="8a1d70851ff2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Code Completion</source>
@@ -18735,10 +18831,10 @@ Paina F5. Muuta sitten n * n muotoon n + n ja valitse Virheenkorjaus &gt; Ota Ho
         <target>Takaisinkäännä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symboli</mrk>ton koodi virheenkorjauksen aikana</target>
       </segment>
     </unit>
-    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="bc56900ed547" its:tool="Claude Opus 5.6">
+    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="db02149797cd" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Used for assemblies that you open from now on. Close an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> and open it again to see the change.</source>
-        <target>Koskee tästä lähtien avattavia <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">kokoonpano</mrk>ja. Sulje kokoonpano ja avaa se uudelleen, niin näet muutoksen.</target>
+        <source>Open assemblies are decompiled again when you click OK, or when debugging ends.</source>
+        <target>Avoinna olevat kokoonpanot puretaan uudelleen, kun napsautat OK tai kun virheenkorjaus päättyy.</target>
       </segment>
     </unit>
     <unit id="u-40ecb228d91d" name="Dialog.Options.Decompiler.AlwaysUseBraces" lx:written="3954901ab8d2" its:tool="Claude Opus 5.6">

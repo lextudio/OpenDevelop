@@ -1884,6 +1884,102 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>匯出</target>
       </segment>
     </unit>
+    <unit id="u-58815552e451" name="Dialog.Options.Decompiler.Display" its:tool="Claude Opus 5.6" lx:written="86927b464e9e">
+      <segment state="translated">
+        <source>Display</source>
+        <target>顯示</target>
+      </segment>
+    </unit>
+    <unit id="u-e5d5311a9f9c" name="Dialog.Options.Decompiler.Display.Indentation" its:tool="Claude Opus 5.6" lx:written="620b6fb82353">
+      <segment state="translated">
+        <source>Indentation</source>
+        <target>縮排</target>
+      </segment>
+    </unit>
+    <unit id="u-606949e7410b" name="Dialog.Options.Decompiler.Display.UseTabs" its:tool="Claude Opus 5.6" lx:written="6464a95252f6">
+      <segment state="translated">
+        <source>Use tabs instead of spaces</source>
+        <target>使用 Tab 取代空格</target>
+      </segment>
+    </unit>
+    <unit id="u-c8aae47f04ca" name="Dialog.Options.Decompiler.Display.TabSize" its:tool="Claude Opus 5.6" lx:written="86a44a2692da">
+      <segment state="translated">
+        <source>Tab size:</source>
+        <target>Tab 大小：</target>
+      </segment>
+    </unit>
+    <unit id="u-14587fa92c47" name="Dialog.Options.Decompiler.Display.IndentSize" its:tool="Claude Opus 5.6" lx:written="973e257ea578">
+      <segment state="translated">
+        <source>Indent size:</source>
+        <target>縮排大小：</target>
+      </segment>
+    </unit>
+    <unit id="u-bd5f6840d021" name="Dialog.Options.Decompiler.Display.DecompilationViewOptions" its:tool="Claude Opus 5.6" lx:written="87513af7740f">
+      <segment state="translated">
+        <source>Decompilation view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>反編譯檢視<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b27b0ff3b617" name="Dialog.Options.Decompiler.Display.ShowDebugInfo" its:tool="Claude Opus 5.6" lx:written="e8cf714f0465">
+      <segment state="translated">
+        <source>Show info from debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>顯示偵錯<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符號</mrk>中的資訊 (如果有)</target>
+      </segment>
+    </unit>
+    <unit id="u-894b517cb238" name="Dialog.Options.Decompiler.Display.ShowRawOffsetsAndBytesBeforeInstruction" its:tool="Claude Opus 5.6" lx:written="f879ad0e2dc5">
+      <segment state="translated">
+        <source>Show raw offsets and bytes before each instruction</source>
+        <target>在每個指令前顯示原始位移和位元組</target>
+      </segment>
+    </unit>
+    <unit id="u-60cafa03e881" name="Dialog.Options.Decompiler.Display.DecodeCustomAttributeBlobs" its:tool="Claude Opus 5.6" lx:written="80b11336c149">
+      <segment state="translated">
+        <source>Decode custom attribute blobs</source>
+        <target>解碼自訂屬性 Blob</target>
+      </segment>
+    </unit>
+    <unit id="u-223afff534ac" name="Dialog.Options.Decompiler.Display.TreeViewOptions" its:tool="Claude Opus 5.6" lx:written="2c16b7536ad2">
+      <segment state="translated">
+        <source>Tree view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>樹狀檢視<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-eb5149ca6efc" name="Dialog.Options.Decompiler.Display.ShowMetadataTokens" its:tool="Claude Opus 5.6" lx:written="0f29fb2f4ba1">
+      <segment state="translated">
+        <source>Show metadata tokens</source>
+        <target>顯示中繼資料權杖</target>
+      </segment>
+    </unit>
+    <unit id="u-522f2f79a97d" name="Dialog.Options.Decompiler.Display.ShowMetadataTokensInBase10" its:tool="Claude Opus 5.6" lx:written="a53a25ab7411">
+      <segment state="translated">
+        <source>Show metadata tokens in base 10</source>
+        <target>以十進位顯示中繼資料權杖</target>
+      </segment>
+    </unit>
+    <unit id="u-d4f543c3cce4" name="Dialog.Options.Decompiler.Display.HideEmptyMetadataTables" its:tool="Claude Opus 5.6" lx:written="77ab8925c034">
+      <segment state="translated">
+        <source>Hide empty metadata tables from tree view</source>
+        <target>在樹狀檢視中隱藏空的中繼資料表</target>
+      </segment>
+    </unit>
+    <unit id="u-596c8c11645a" name="Dialog.Options.Decompiler.Display.UseNestedNamespaceNodes" its:tool="Claude Opus 5.6" lx:written="825a427fd821">
+      <segment state="translated">
+        <source>Use nested <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> structure</source>
+        <target>使用巢狀<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空間</mrk>結構</target>
+      </segment>
+    </unit>
+    <unit id="u-f32b19b42667" name="Dialog.Options.Decompiler.Display.OtherOptions" its:tool="Claude Opus 5.6" lx:written="af914ab52702">
+      <segment state="translated">
+        <source>Other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>其他<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5eba7225f096" name="Dialog.Options.Decompiler.Display.SortResults" its:tool="Claude Opus 5.6" lx:written="a61555f20c6c">
+      <segment state="translated">
+        <source>Sort results by fitness</source>
+        <target>依符合程度排序結果</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="f0c79f8e3fef" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Code Completion</source>
@@ -19170,10 +19266,10 @@ while (true)
         <target>偵錯時反編譯沒有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符號</mrk>的程式碼</target>
       </segment>
     </unit>
-    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="5168b46bcbdd" its:tool="Claude Opus 5.6">
+    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="fabd1178e2f0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Used for assemblies that you open from now on. Close an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> and open it again to see the change.</source>
-        <target>對此後開啟的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">組件</mrk>生效。若要看到變更,請關閉組件後重新開啟。</target>
+        <source>Open assemblies are decompiled again when you click OK, or when debugging ends.</source>
+        <target>按一下「確定」後，或偵錯結束時，會重新反編譯已開啟的組件。</target>
       </segment>
     </unit>
     <unit id="u-40ecb228d91d" name="Dialog.Options.Decompiler.AlwaysUseBraces" lx:written="04734a1baaf5" its:tool="Claude Opus 5.6">

@@ -1887,6 +1887,102 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
         <target>Eksport <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
       </segment>
     </unit>
+    <unit id="u-58815552e451" name="Dialog.Options.Decompiler.Display" its:tool="Claude Opus 5.5" lx:written="4a2b1c72a77f">
+      <segment state="translated">
+        <source>Display</source>
+        <target>Wyświetlanie</target>
+      </segment>
+    </unit>
+    <unit id="u-e5d5311a9f9c" name="Dialog.Options.Decompiler.Display.Indentation" its:tool="Claude Opus 5.5" lx:written="b0bbe91ce148">
+      <segment state="translated">
+        <source>Indentation</source>
+        <target>Wcięcia</target>
+      </segment>
+    </unit>
+    <unit id="u-606949e7410b" name="Dialog.Options.Decompiler.Display.UseTabs" its:tool="Claude Opus 5.5" lx:written="6fcc7903c01f">
+      <segment state="translated">
+        <source>Use tabs instead of spaces</source>
+        <target>Używaj tabulatorów zamiast spacji</target>
+      </segment>
+    </unit>
+    <unit id="u-c8aae47f04ca" name="Dialog.Options.Decompiler.Display.TabSize" its:tool="Claude Opus 5.5" lx:written="a874c89bef88">
+      <segment state="translated">
+        <source>Tab size:</source>
+        <target>Rozmiar tabulatora:</target>
+      </segment>
+    </unit>
+    <unit id="u-14587fa92c47" name="Dialog.Options.Decompiler.Display.IndentSize" its:tool="Claude Opus 5.5" lx:written="8f3362d7926d">
+      <segment state="translated">
+        <source>Indent size:</source>
+        <target>Rozmiar wcięcia:</target>
+      </segment>
+    </unit>
+    <unit id="u-bd5f6840d021" name="Dialog.Options.Decompiler.Display.DecompilationViewOptions" its:tool="Claude Opus 5.5" lx:written="64fffeef0cf0">
+      <segment state="translated">
+        <source>Decompilation view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Opcj</mrk>e widoku dekompilacji</target>
+      </segment>
+    </unit>
+    <unit id="u-b27b0ff3b617" name="Dialog.Options.Decompiler.Display.ShowDebugInfo" its:tool="Claude Opus 5.5" lx:written="04ac1628f607">
+      <segment state="translated">
+        <source>Show info from debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>Pokaż informacje z <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk>i debugowania, jeśli są dostępne</target>
+      </segment>
+    </unit>
+    <unit id="u-894b517cb238" name="Dialog.Options.Decompiler.Display.ShowRawOffsetsAndBytesBeforeInstruction" its:tool="Claude Opus 5.5" lx:written="6a4cb3a082a3">
+      <segment state="translated">
+        <source>Show raw offsets and bytes before each instruction</source>
+        <target>Pokaż surowe przesunięcia i bajty przed każdą instrukcją</target>
+      </segment>
+    </unit>
+    <unit id="u-60cafa03e881" name="Dialog.Options.Decompiler.Display.DecodeCustomAttributeBlobs" its:tool="Claude Opus 5.5" lx:written="68cf997de486">
+      <segment state="translated">
+        <source>Decode custom attribute blobs</source>
+        <target>Dekoduj obiekty BLOB atrybutów niestandardowych</target>
+      </segment>
+    </unit>
+    <unit id="u-223afff534ac" name="Dialog.Options.Decompiler.Display.TreeViewOptions" its:tool="Claude Opus 5.5" lx:written="c00a94b8692e">
+      <segment state="translated">
+        <source>Tree view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Opcj</mrk>e widoku drzewa</target>
+      </segment>
+    </unit>
+    <unit id="u-eb5149ca6efc" name="Dialog.Options.Decompiler.Display.ShowMetadataTokens" its:tool="Claude Opus 5.5" lx:written="25ca1350d5b0">
+      <segment state="translated">
+        <source>Show metadata tokens</source>
+        <target>Pokaż tokeny metadanych</target>
+      </segment>
+    </unit>
+    <unit id="u-522f2f79a97d" name="Dialog.Options.Decompiler.Display.ShowMetadataTokensInBase10" its:tool="Claude Opus 5.5" lx:written="ee14442a43df">
+      <segment state="translated">
+        <source>Show metadata tokens in base 10</source>
+        <target>Pokaż tokeny metadanych w systemie dziesiętnym</target>
+      </segment>
+    </unit>
+    <unit id="u-d4f543c3cce4" name="Dialog.Options.Decompiler.Display.HideEmptyMetadataTables" its:tool="Claude Opus 5.5" lx:written="f4e55d0e2aeb">
+      <segment state="translated">
+        <source>Hide empty metadata tables from tree view</source>
+        <target>Ukrywaj puste tabele metadanych w widoku drzewa</target>
+      </segment>
+    </unit>
+    <unit id="u-596c8c11645a" name="Dialog.Options.Decompiler.Display.UseNestedNamespaceNodes" its:tool="Claude Opus 5.5" lx:written="6abc2663bbd9">
+      <segment state="translated">
+        <source>Use nested <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> structure</source>
+        <target>Używaj zagnieżdżonej struktury <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">przestrzeni nazw</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f32b19b42667" name="Dialog.Options.Decompiler.Display.OtherOptions" its:tool="Claude Opus 5.5" lx:written="a4f161c45207">
+      <segment state="translated">
+        <source>Other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Inne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">opcj</mrk>e</target>
+      </segment>
+    </unit>
+    <unit id="u-5eba7225f096" name="Dialog.Options.Decompiler.Display.SortResults" its:tool="Claude Opus 5.5" lx:written="51860cf6afee">
+      <segment state="translated">
+        <source>Sort results by fitness</source>
+        <target>Sortuj wyniki według dopasowania</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="e5190a1c1ff5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Code Completion</source>
@@ -19134,10 +19230,10 @@ Naciśnij F5. Następnie zmień n * n na n + n i wybierz Debugowanie &gt; Zastos
         <target>Dekompiluj kod bez <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk>i podczas debugowania</target>
       </segment>
     </unit>
-    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="1928f2aeef73" its:tool="Claude Opus 5.6">
+    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="35f2fc77ba70" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Used for assemblies that you open from now on. Close an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> and open it again to see the change.</source>
-        <target>Dotyczy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">zestaw</mrk>ów otwieranych od tej chwili. Aby zobaczyć zmianę, zamknij zestaw i otwórz go ponownie.</target>
+        <source>Open assemblies are decompiled again when you click OK, or when debugging ends.</source>
+        <target>Otwarte zestawy są ponownie dekompilowane po kliknięciu przycisku OK lub po zakończeniu debugowania.</target>
       </segment>
     </unit>
     <unit id="u-40ecb228d91d" name="Dialog.Options.Decompiler.AlwaysUseBraces" lx:written="7aca7e663b81" its:tool="Claude Opus 5.6">

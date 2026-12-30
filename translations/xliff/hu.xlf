@@ -1875,6 +1875,102 @@ Hozzáadja az új <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fájl
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> exportálása</target>
       </segment>
     </unit>
+    <unit id="u-58815552e451" name="Dialog.Options.Decompiler.Display" its:tool="Claude Opus 5.5" lx:written="72dffeae8c28">
+      <segment state="translated">
+        <source>Display</source>
+        <target>Megjelenítés</target>
+      </segment>
+    </unit>
+    <unit id="u-e5d5311a9f9c" name="Dialog.Options.Decompiler.Display.Indentation" its:tool="Claude Opus 5.5" lx:written="510570fdb95c">
+      <segment state="translated">
+        <source>Indentation</source>
+        <target>Behúzás</target>
+      </segment>
+    </unit>
+    <unit id="u-606949e7410b" name="Dialog.Options.Decompiler.Display.UseTabs" its:tool="Claude Opus 5.5" lx:written="ae3dd9aeb798">
+      <segment state="translated">
+        <source>Use tabs instead of spaces</source>
+        <target>Tabulátorok használata szóközök helyett</target>
+      </segment>
+    </unit>
+    <unit id="u-c8aae47f04ca" name="Dialog.Options.Decompiler.Display.TabSize" its:tool="Claude Opus 5.5" lx:written="f9997437c2f6">
+      <segment state="translated">
+        <source>Tab size:</source>
+        <target>Tabulátor mérete:</target>
+      </segment>
+    </unit>
+    <unit id="u-14587fa92c47" name="Dialog.Options.Decompiler.Display.IndentSize" its:tool="Claude Opus 5.5" lx:written="cfbbe85b67d8">
+      <segment state="translated">
+        <source>Indent size:</source>
+        <target>Behúzás mérete:</target>
+      </segment>
+    </unit>
+    <unit id="u-bd5f6840d021" name="Dialog.Options.Decompiler.Display.DecompilationViewOptions" its:tool="Claude Opus 5.5" lx:written="ff2f70d4b520">
+      <segment state="translated">
+        <source>Decompilation view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Visszafordítási nézet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>ai</target>
+      </segment>
+    </unit>
+    <unit id="u-b27b0ff3b617" name="Dialog.Options.Decompiler.Display.ShowDebugInfo" its:tool="Claude Opus 5.5" lx:written="d3c4547c8dc6">
+      <segment state="translated">
+        <source>Show info from debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>Információk megjelenítése a hibakeresési <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">szimbólum</mrk>okból, ha elérhetők</target>
+      </segment>
+    </unit>
+    <unit id="u-894b517cb238" name="Dialog.Options.Decompiler.Display.ShowRawOffsetsAndBytesBeforeInstruction" its:tool="Claude Opus 5.5" lx:written="162693da1110">
+      <segment state="translated">
+        <source>Show raw offsets and bytes before each instruction</source>
+        <target>Nyers eltolások és bájtok megjelenítése minden utasítás előtt</target>
+      </segment>
+    </unit>
+    <unit id="u-60cafa03e881" name="Dialog.Options.Decompiler.Display.DecodeCustomAttributeBlobs" its:tool="Claude Opus 5.5" lx:written="5b659c5091c2">
+      <segment state="translated">
+        <source>Decode custom attribute blobs</source>
+        <target>Egyéni attribútum-blobok dekódolása</target>
+      </segment>
+    </unit>
+    <unit id="u-223afff534ac" name="Dialog.Options.Decompiler.Display.TreeViewOptions" its:tool="Claude Opus 5.5" lx:written="f4be3325601b">
+      <segment state="translated">
+        <source>Tree view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Fanézet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>ai</target>
+      </segment>
+    </unit>
+    <unit id="u-eb5149ca6efc" name="Dialog.Options.Decompiler.Display.ShowMetadataTokens" its:tool="Claude Opus 5.5" lx:written="afebb9e46bc2">
+      <segment state="translated">
+        <source>Show metadata tokens</source>
+        <target>Metaadat-tokenek megjelenítése</target>
+      </segment>
+    </unit>
+    <unit id="u-522f2f79a97d" name="Dialog.Options.Decompiler.Display.ShowMetadataTokensInBase10" its:tool="Claude Opus 5.5" lx:written="4412d733526b">
+      <segment state="translated">
+        <source>Show metadata tokens in base 10</source>
+        <target>Metaadat-tokenek megjelenítése tízes számrendszerben</target>
+      </segment>
+    </unit>
+    <unit id="u-d4f543c3cce4" name="Dialog.Options.Decompiler.Display.HideEmptyMetadataTables" its:tool="Claude Opus 5.5" lx:written="2e74920ce911">
+      <segment state="translated">
+        <source>Hide empty metadata tables from tree view</source>
+        <target>Az üres metaadattáblák elrejtése a fanézetben</target>
+      </segment>
+    </unit>
+    <unit id="u-596c8c11645a" name="Dialog.Options.Decompiler.Display.UseNestedNamespaceNodes" its:tool="Claude Opus 5.5" lx:written="a9860e9b9e4d">
+      <segment state="translated">
+        <source>Use nested <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> structure</source>
+        <target>Beágyazott <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">névtér</mrk>szerkezet használata</target>
+      </segment>
+    </unit>
+    <unit id="u-f32b19b42667" name="Dialog.Options.Decompiler.Display.OtherOptions" its:tool="Claude Opus 5.5" lx:written="72fd47b1ca37">
+      <segment state="translated">
+        <source>Other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Egyéb <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>ok</target>
+      </segment>
+    </unit>
+    <unit id="u-5eba7225f096" name="Dialog.Options.Decompiler.Display.SortResults" its:tool="Claude Opus 5.5" lx:written="ac9099e1a31f">
+      <segment state="translated">
+        <source>Sort results by fitness</source>
+        <target>Találatok rendezése relevancia szerint</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="a4d96ef384fb" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Code Completion</source>
@@ -18735,10 +18831,10 @@ Nyomja le az F5 billentyűt. Ezután írja át az n * n kifejezést n + n-re, é
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">Szimbólum</mrk>ok nélküli kód visszafejtése hibakereséskor</target>
       </segment>
     </unit>
-    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="e579387d380a" its:tool="Claude Opus 5.6">
+    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="88c49de15cd8" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Used for assemblies that you open from now on. Close an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> and open it again to see the change.</source>
-        <target>A mostantól megnyitott <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">szerelvény</mrk>ekre érvényes. A változás megtekintéséhez zárja be, majd nyissa meg újra a szerelvényt.</target>
+        <source>Open assemblies are decompiled again when you click OK, or when debugging ends.</source>
+        <target>A megnyitott szerelvények visszafordítása újra megtörténik, amikor az OK gombra kattint, vagy amikor a hibakeresés véget ér.</target>
       </segment>
     </unit>
     <unit id="u-40ecb228d91d" name="Dialog.Options.Decompiler.AlwaysUseBraces" lx:written="07b84e85d82d" its:tool="Claude Opus 5.6">

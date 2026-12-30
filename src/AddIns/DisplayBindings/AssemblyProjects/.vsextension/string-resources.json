@@ -21,7 +21,7 @@
   "Dialog.Options.Decompiler.LanguageVersion": "C# version",
   "Dialog.Options.Decompiler.LanguageVersionLatest": "Latest",
   "Dialog.Options.Decompiler.DecompileWhileDebugging": "Decompile code without symbols while debugging",
-  "Dialog.Options.Decompiler.Description": "Used for assemblies that you open from now on. Close an assembly and open it again to see the change.",
+  "Dialog.Options.Decompiler.Description": "Open assemblies are decompiled again when you click OK, or when debugging ends.",
   "Dialog.Options.Decompiler.AlwaysUseBraces": "Always use braces",
   "Dialog.Options.Decompiler.AlwaysQualifyMemberReferences": "Always qualify member references",
   "Dialog.Options.Decompiler.AlwaysCastTargetsOfExplicitInterfaceImplementationCalls": "Always cast targets of explicit interface implementation calls",

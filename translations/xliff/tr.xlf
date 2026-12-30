@@ -1878,6 +1878,102 @@ Yeni <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>yı <mr
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk> dışa aktarma</target>
       </segment>
     </unit>
+    <unit id="u-58815552e451" name="Dialog.Options.Decompiler.Display" its:tool="Claude Opus 5.6" lx:written="ec6eb0960edf">
+      <segment state="translated">
+        <source>Display</source>
+        <target>Görüntüleme</target>
+      </segment>
+    </unit>
+    <unit id="u-e5d5311a9f9c" name="Dialog.Options.Decompiler.Display.Indentation" its:tool="Claude Opus 5.5" lx:written="83d2490a79d5">
+      <segment state="translated">
+        <source>Indentation</source>
+        <target>Girinti</target>
+      </segment>
+    </unit>
+    <unit id="u-606949e7410b" name="Dialog.Options.Decompiler.Display.UseTabs" its:tool="Claude Opus 5.5" lx:written="f739d2b1c1d5">
+      <segment state="translated">
+        <source>Use tabs instead of spaces</source>
+        <target>Boşluk yerine sekme kullan</target>
+      </segment>
+    </unit>
+    <unit id="u-c8aae47f04ca" name="Dialog.Options.Decompiler.Display.TabSize" its:tool="Claude Opus 5.5" lx:written="7523c1d88a53">
+      <segment state="translated">
+        <source>Tab size:</source>
+        <target>Sekme boyutu:</target>
+      </segment>
+    </unit>
+    <unit id="u-14587fa92c47" name="Dialog.Options.Decompiler.Display.IndentSize" its:tool="Claude Opus 5.5" lx:written="31cbb8e23f92">
+      <segment state="translated">
+        <source>Indent size:</source>
+        <target>Girinti boyutu:</target>
+      </segment>
+    </unit>
+    <unit id="u-bd5f6840d021" name="Dialog.Options.Decompiler.Display.DecompilationViewOptions" its:tool="Claude Opus 5.5" lx:written="756eb8815488">
+      <segment state="translated">
+        <source>Decompilation view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Kaynağa dönüştürme görünümü <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">seçenek</mrk>leri</target>
+      </segment>
+    </unit>
+    <unit id="u-b27b0ff3b617" name="Dialog.Options.Decompiler.Display.ShowDebugInfo" its:tool="Claude Opus 5.5" lx:written="c6d5a52a8865">
+      <segment state="translated">
+        <source>Show info from debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>Varsa hata ayıklama <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">sembol</mrk>lerinden bilgileri göster</target>
+      </segment>
+    </unit>
+    <unit id="u-894b517cb238" name="Dialog.Options.Decompiler.Display.ShowRawOffsetsAndBytesBeforeInstruction" its:tool="Claude Opus 5.5" lx:written="1c689340cb06">
+      <segment state="translated">
+        <source>Show raw offsets and bytes before each instruction</source>
+        <target>Her yönergeden önce ham ofsetleri ve baytları göster</target>
+      </segment>
+    </unit>
+    <unit id="u-60cafa03e881" name="Dialog.Options.Decompiler.Display.DecodeCustomAttributeBlobs" its:tool="Claude Opus 5.5" lx:written="4ae2a5787e20">
+      <segment state="translated">
+        <source>Decode custom attribute blobs</source>
+        <target>Özel öznitelik BLOB'larının kodunu çöz</target>
+      </segment>
+    </unit>
+    <unit id="u-223afff534ac" name="Dialog.Options.Decompiler.Display.TreeViewOptions" its:tool="Claude Opus 5.5" lx:written="4d874172fa01">
+      <segment state="translated">
+        <source>Tree view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Ağaç görünümü <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">seçenek</mrk>leri</target>
+      </segment>
+    </unit>
+    <unit id="u-eb5149ca6efc" name="Dialog.Options.Decompiler.Display.ShowMetadataTokens" its:tool="Claude Opus 5.5" lx:written="bb0c9067adb6">
+      <segment state="translated">
+        <source>Show metadata tokens</source>
+        <target>Meta veri belirteçlerini göster</target>
+      </segment>
+    </unit>
+    <unit id="u-522f2f79a97d" name="Dialog.Options.Decompiler.Display.ShowMetadataTokensInBase10" its:tool="Claude Opus 5.5" lx:written="fd4d42661d17">
+      <segment state="translated">
+        <source>Show metadata tokens in base 10</source>
+        <target>Meta veri belirteçlerini 10'luk tabanda göster</target>
+      </segment>
+    </unit>
+    <unit id="u-d4f543c3cce4" name="Dialog.Options.Decompiler.Display.HideEmptyMetadataTables" its:tool="Claude Opus 5.5" lx:written="886193f59533">
+      <segment state="translated">
+        <source>Hide empty metadata tables from tree view</source>
+        <target>Boş meta veri tablolarını ağaç görünümünde gizle</target>
+      </segment>
+    </unit>
+    <unit id="u-596c8c11645a" name="Dialog.Options.Decompiler.Display.UseNestedNamespaceNodes" its:tool="Claude Opus 5.5" lx:written="44a92d446ac4">
+      <segment state="translated">
+        <source>Use nested <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> structure</source>
+        <target>İç içe <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">ad alanı</mrk> yapısını kullan</target>
+      </segment>
+    </unit>
+    <unit id="u-f32b19b42667" name="Dialog.Options.Decompiler.Display.OtherOptions" its:tool="Claude Opus 5.5" lx:written="ac37cf532f99">
+      <segment state="translated">
+        <source>Other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>Diğer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">seçenek</mrk>ler</target>
+      </segment>
+    </unit>
+    <unit id="u-5eba7225f096" name="Dialog.Options.Decompiler.Display.SortResults" its:tool="Claude Opus 5.5" lx:written="792cfc3d6753">
+      <segment state="translated">
+        <source>Sort results by fitness</source>
+        <target>Sonuçları uygunluğa göre sırala</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="be84031437a5" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Code Completion</source>
@@ -19095,10 +19191,10 @@ F5 tuşuna basın. Sonra n * n ifadesini n + n yapın ve "Hata Ayıkla &gt; Hot 
         <target>Hata ayıklarken <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">sembol</mrk>ü olmayan kodu kaynak koda dönüştür</target>
       </segment>
     </unit>
-    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="a5376b925967" its:tool="Claude Opus 5.6">
+    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="cb789d3e6e95" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Used for assemblies that you open from now on. Close an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> and open it again to see the change.</source>
-        <target>Bundan sonra açtığınız bütünleştirilmiş kodlar için geçerlidir. Değişikliği görmek için bütünleştirilmiş kodu kapatıp yeniden açın.</target>
+        <source>Open assemblies are decompiled again when you click OK, or when debugging ends.</source>
+        <target>Açık bütünleştirilmiş kodlar, Tamam'a tıkladığınızda veya hata ayıklama sona erdiğinde yeniden kaynağa dönüştürülür.</target>
       </segment>
     </unit>
     <unit id="u-40ecb228d91d" name="Dialog.Options.Decompiler.AlwaysUseBraces" lx:written="9d51fcdd4a3f" its:tool="Claude Opus 5.6">

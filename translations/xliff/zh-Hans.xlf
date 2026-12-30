@@ -1884,6 +1884,102 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>导出</target>
       </segment>
     </unit>
+    <unit id="u-58815552e451" name="Dialog.Options.Decompiler.Display" its:person="ILSpy translators" lx:written="4e1449e7d5e5">
+      <segment state="translated">
+        <source>Display</source>
+        <target>显示</target>
+      </segment>
+    </unit>
+    <unit id="u-e5d5311a9f9c" name="Dialog.Options.Decompiler.Display.Indentation" its:person="ILSpy translators" lx:written="66c740387e6b">
+      <segment state="translated">
+        <source>Indentation</source>
+        <target>缩进</target>
+      </segment>
+    </unit>
+    <unit id="u-606949e7410b" name="Dialog.Options.Decompiler.Display.UseTabs" its:person="ILSpy translators" lx:written="dbc66a984ce3">
+      <segment state="translated">
+        <source>Use tabs instead of spaces</source>
+        <target>使用 Tab 替代空格</target>
+      </segment>
+    </unit>
+    <unit id="u-c8aae47f04ca" name="Dialog.Options.Decompiler.Display.TabSize" its:person="ILSpy translators" lx:written="0daf4a2c78b8">
+      <segment state="translated">
+        <source>Tab size:</source>
+        <target>Tab 长度：</target>
+      </segment>
+    </unit>
+    <unit id="u-14587fa92c47" name="Dialog.Options.Decompiler.Display.IndentSize" its:person="ILSpy translators" lx:written="0475492e7d78">
+      <segment state="translated">
+        <source>Indent size:</source>
+        <target>缩进长度：</target>
+      </segment>
+    </unit>
+    <unit id="u-bd5f6840d021" name="Dialog.Options.Decompiler.Display.DecompilationViewOptions" its:person="ILSpy translators" lx:written="96468afaeba2">
+      <segment state="translated">
+        <source>Decompilation view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>反编译视图<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">选项</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b27b0ff3b617" name="Dialog.Options.Decompiler.Display.ShowDebugInfo" its:person="ILSpy translators" lx:written="a5afbda444cc">
+      <segment state="translated">
+        <source>Show info from debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>显示调试<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符号</mrk>的信息(如果可用)</target>
+      </segment>
+    </unit>
+    <unit id="u-894b517cb238" name="Dialog.Options.Decompiler.Display.ShowRawOffsetsAndBytesBeforeInstruction" its:person="ILSpy translators" lx:written="9238739c27ac">
+      <segment state="translated">
+        <source>Show raw offsets and bytes before each instruction</source>
+        <target>在每条 IL 指令前显示原始偏移量和字节</target>
+      </segment>
+    </unit>
+    <unit id="u-60cafa03e881" name="Dialog.Options.Decompiler.Display.DecodeCustomAttributeBlobs" its:tool="Claude Opus 5.6" lx:written="9a675b757ec9">
+      <segment state="translated">
+        <source>Decode custom attribute blobs</source>
+        <target>解码自定义特性 Blob</target>
+      </segment>
+    </unit>
+    <unit id="u-223afff534ac" name="Dialog.Options.Decompiler.Display.TreeViewOptions" its:person="ILSpy translators" lx:written="41ff132f27b5">
+      <segment state="translated">
+        <source>Tree view <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>树视图<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">选项</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-eb5149ca6efc" name="Dialog.Options.Decompiler.Display.ShowMetadataTokens" its:person="ILSpy translators" lx:written="3f74e62623fa">
+      <segment state="translated">
+        <source>Show metadata tokens</source>
+        <target>显示元数据标记</target>
+      </segment>
+    </unit>
+    <unit id="u-522f2f79a97d" name="Dialog.Options.Decompiler.Display.ShowMetadataTokensInBase10" its:person="ILSpy translators" lx:written="97dc77cdaeac">
+      <segment state="translated">
+        <source>Show metadata tokens in base 10</source>
+        <target>使用十进制显示元数据标记</target>
+      </segment>
+    </unit>
+    <unit id="u-d4f543c3cce4" name="Dialog.Options.Decompiler.Display.HideEmptyMetadataTables" its:person="ILSpy translators" lx:written="ae9c9ae32a51">
+      <segment state="translated">
+        <source>Hide empty metadata tables from tree view</source>
+        <target>在树视图中隐藏空的元数据表</target>
+      </segment>
+    </unit>
+    <unit id="u-596c8c11645a" name="Dialog.Options.Decompiler.Display.UseNestedNamespaceNodes" its:person="ILSpy translators" lx:written="d35d6d247976">
+      <segment state="translated">
+        <source>Use nested <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> structure</source>
+        <target>使用嵌套的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空间</mrk>结构</target>
+      </segment>
+    </unit>
+    <unit id="u-f32b19b42667" name="Dialog.Options.Decompiler.Display.OtherOptions" its:person="ILSpy translators" lx:written="de1c3d3f9284">
+      <segment state="translated">
+        <source>Other <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>其他<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">选项</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5eba7225f096" name="Dialog.Options.Decompiler.Display.SortResults" its:tool="Claude Opus 5.6" lx:written="655764b239e3">
+      <segment state="translated">
+        <source>Sort results by fitness</source>
+        <target>按匹配程度排序结果</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="8e89b483e441" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>Code Completion</source>
@@ -19236,10 +19332,10 @@ while (true)
         <target>调试时反编译没有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符号</mrk>的代码</target>
       </segment>
     </unit>
-    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="cf0b9214f202" its:tool="Claude Opus 5.6">
+    <unit id="u-5148be582829" name="Dialog.Options.Decompiler.Description" lx:written="3a090bf84b55" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Used for assemblies that you open from now on. Close an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> and open it again to see the change.</source>
-        <target>对此后打开的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">程序集</mrk>生效。要看到变化,请关闭程序集后重新打开。</target>
+        <source>Open assemblies are decompiled again when you click OK, or when debugging ends.</source>
+        <target>单击“确定”后，或调试结束时，会重新反编译已打开的程序集。</target>
       </segment>
     </unit>
     <unit id="u-40ecb228d91d" name="Dialog.Options.Decompiler.AlwaysUseBraces" lx:written="33e67777b61c" its:tool="Claude Opus 5.6">
