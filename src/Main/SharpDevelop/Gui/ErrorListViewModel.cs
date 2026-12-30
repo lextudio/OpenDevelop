@@ -112,9 +112,10 @@ internal sealed class ErrorListViewModel : ToolPaneModel
 
     static bool IsInCurrentProject(SDTask task)
     {
-        FileName document = SD.Workbench.ActiveViewContent?.PrimaryFileName;
-        IProject project = (document == null ? null : SD.ProjectService.FindProjectContainingFile(document))
-            ?? SD.ProjectService.CurrentProject;
+        // The current project follows the editor and the selection in the Projects pad, whichever was used last.
+        IProject project = SD.ProjectService.CurrentProject;
+        if (project == null && SD.Workbench.ActiveViewContent?.PrimaryFileName is FileName document)
+            project = SD.ProjectService.FindProjectContainingFile(document);
         return project != null && (task.BuildError?.ParentProject == project
             || task.FileName != null && project.FindFile(task.FileName) != null);
     }
