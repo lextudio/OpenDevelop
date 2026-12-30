@@ -39,12 +39,14 @@ namespace ICSharpCode.TextTemplating
 
 		public override async Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 		{
-			SolutionSnapshot solution = await Extensibility.Workspaces().GetSolutionAsync(cancellationToken);
-			if (solution == null)
-				return;
-			var templates = solution.Projects
-				.SelectMany(project => project.Files.Where(file => TextTemplatingTool.IsTemplate(file.FilePath)).Select(file => (project.Path, file.FilePath)))
-				.ToList();
+			var templates = new List<(string Project, string File)>();
+			// One project after the other: a copy of all files of a large solution at once would block the window.
+			foreach (string path in await Extensibility.Workspaces().QueryProjectsAsync(projects => projects.Select(project => project.Path), cancellationToken)) {
+				if (string.IsNullOrEmpty(path))
+					continue;
+				var files = await Extensibility.Workspaces().QueryProjectByPathAsync(projects => projects.SelectMany(project => project.Files), path, cancellationToken);
+				templates.AddRange(files.Where(file => TextTemplatingTool.IsTemplate(file.FilePath)).Select(file => (path, file.FilePath)));
+			}
 			if (templates.Count == 0)
 				return;
 			// The host skips a template whose item names no Generator, and says so in the Output pad.

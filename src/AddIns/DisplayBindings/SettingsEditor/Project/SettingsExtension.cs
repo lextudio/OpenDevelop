@@ -58,8 +58,7 @@ namespace ICSharpCode.SettingsEditor
 			try {
 				if (!model.TryGetDocument(out SettingsDocument document) || document.Entries.Count == 0 && !model.HasAppConfigEntries)
 					return;
-				var solution = await Extensibility.Workspaces().GetSolutionAsync(CancellationToken.None);
-				ProjectSnapshot project = solution?.Projects.FirstOrDefault(p => p.Files.Any(f => string.Equals(f.FilePath, model.FilePath, StringComparison.OrdinalIgnoreCase)));
+				ProjectSnapshot project = await FindProjectAsync(model.FilePath);
 				if (project == null)
 					return;
 				string appConfig = project.Files.Select(f => f.FilePath)
@@ -79,6 +78,22 @@ namespace ICSharpCode.SettingsEditor
 				Log.Warn("Settings editor: could not update app.config for " + model.FilePath, ex);
 			}
 		}
+
+		// The project that lists the file: the nearest folders first and one project at a time, because the copy of a
+		// project's files is what takes long in a large solution.
+		async Task<ProjectSnapshot> FindProjectAsync(string filePath)
+		{
+			var paths = await Extensibility.Workspaces().QueryProjectsAsync(projects => projects.Select(p => p.Path), CancellationToken.None);
+			foreach (string path in paths.Where(p => !string.IsNullOrEmpty(p)).OrderByDescending(p => Holds(Path.GetDirectoryName(p), filePath) ? Path.GetDirectoryName(p)!.Length : -1)) {
+				ProjectSnapshot project = (await Extensibility.Workspaces().QueryProjectByPathAsync(projects => projects, path, CancellationToken.None)).FirstOrDefault();
+				if (project != null && project.Files.Any(f => string.Equals(f.FilePath, filePath, StringComparison.OrdinalIgnoreCase)))
+					return project;
+			}
+			return null;
+		}
+
+		static bool Holds(string folder, string filePath)
+			=> !string.IsNullOrEmpty(folder) && filePath.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
 		const string Xaml = """
 			<DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"

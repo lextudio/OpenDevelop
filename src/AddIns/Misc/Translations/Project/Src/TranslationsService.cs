@@ -22,11 +22,11 @@ public static class TranslationsService
 	{
 		if (Extensibility == null)
 			return null;
-		var solution = await Extensibility.Workspaces().GetSolutionAsync(cancellationToken);
-		if (solution == null)
-			return null;
-		return string.IsNullOrEmpty(projectFile) ? solution.Projects.FirstOrDefault()
-			: solution.Projects.FirstOrDefault(p => string.Equals(p.Path, projectFile, StringComparison.OrdinalIgnoreCase));
+		var workspaces = Extensibility.Workspaces();
+		if (string.IsNullOrEmpty(projectFile))
+			projectFile = (await workspaces.QueryProjectsAsync(projects => projects.Select(p => p.Path), cancellationToken)).FirstOrDefault() ?? "";
+		// Only the files of this project are copied, not those of the whole solution.
+		return projectFile.Length == 0 ? null : (await workspaces.QueryProjectByPathAsync(projects => projects, projectFile, cancellationToken)).FirstOrDefault();
 	}
 
 	/// <summary>Updates the .pot and every .po of <paramref name="project"/>; null when there is no project or it has no folder.</summary>
