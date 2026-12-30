@@ -1464,9 +1464,41 @@ namespace ICSharpCode.SharpDevelop.Project
 					c.Project.ReevaluateIfNecessary();
 				}
 				static (string, string) Key(string itemType, string include) => (itemType, include.Replace('\\', '/'));
+				if (IsForSeveralFrameworks(c.Project)) {
+					var known = filesOfFrameworks;
+					filesOfFrameworks = ProjectTargetFrameworkService.GetTargetFrameworks(this)
+						.SelectMany(framework => EvaluateFiles(framework, item => (framework, item.ItemType, item.EvaluatedInclude))).ToHashSet();
+					if (known == null || !known.SetEquals(filesOfFrameworks))
+						return true;
+				}
 				return !items.Select(item => Key(item.ItemType.ItemName, item.Include)).ToHashSet()
 					.SetEquals(c.Project.AllEvaluatedItems.Select(item => Key(item.ItemType, item.EvaluatedInclude)));
 			}
+		}
+
+		HashSet<(string Framework, string ItemType, string Include)> filesOfFrameworks; // as the last change in the folder left them
+
+		// The SDK includes the files of the project directory only where TargetFramework is set: a project with several frameworks,
+		// which is evaluated without one, has none of them among its items.
+		static bool IsForSeveralFrameworks(MSBuild.Project project)
+			=> !string.IsNullOrEmpty(project.GetPropertyValue("TargetFrameworks")) && string.IsNullOrEmpty(project.GetPropertyValue("TargetFramework"));
+
+		protected override IReadOnlyList<FileProjectItem> GetFilesOfFrameworks(bool active)
+		{
+			using (var c = OpenCurrentConfiguration()) {
+				if (!IsForSeveralFrameworks(c.Project))
+					return Array.Empty<FileProjectItem>();
+			}
+			string activeFramework = ProjectTargetFrameworkService.GetActiveTargetFramework(this);
+			return (active ? new[] { activeFramework } : ProjectTargetFrameworkService.GetTargetFrameworks(this).Where(framework => framework != activeFramework))
+				.SelectMany(framework => EvaluateFiles(framework, item => CreateProjectItem(new MSBuildItemWrapper(this, item)))).OfType<FileProjectItem>().ToArray();
+		}
+
+		T[] EvaluateFiles<T>(string framework, Func<MSBuild.ProjectItem, T> select)
+		{
+			var fileTypes = availableFileItemTypes.Select(type => type.ItemName).ToHashSet(MSBuildInternals.PropertyNameComparer);
+			using (var c = OpenConfiguration(null, null, framework, reuseTargetFrameworkEvaluation: false))
+				return c.Project.AllEvaluatedItems.Where(item => fileTypes.Contains(item.ItemType)).Select(select).ToArray();
 		}
 
 		static readonly ItemType[] wpfFileItems = new[] { "ApplicationDefinition", "Page", "Resource", "SplashScreen", "DesignData", "DesignDataWithDesignTimeCreatableTypes" }
@@ -1557,7 +1589,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			MSBuildItemWrapper backend = (MSBuildItemWrapper)item.BuildItem;
 			
 			using (var c = OpenCurrentConfiguration()) {
-				if (items.Remove(item)) {
+				if (items.Remove(item) || backend.MSBuildItem.Project != c.Project) { // the latter: a file of a framework (GetFilesOfFrameworks)
 					itemsReadOnly = null; // remove readonly variant of item list - will regenerate on next Items call
 					var msbuildItem = backend.MSBuildItem;
 					if (msbuildItem.IsImported || msbuildItem.Xml.Include.IndexOfAny(new[] { '*', '?' }) >= 0) {
@@ -1572,7 +1604,7 @@ namespace ICSharpCode.SharpDevelop.Project
 						}
 						c.Project.MarkDirty();
 					} else {
-						c.Project.RemoveItem(msbuildItem);
+						msbuildItem.Project.RemoveItem(msbuildItem);
 					}
 					item.BuildItem = null; // make the item free again
 				} else {
@@ -1594,10 +1626,13 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public void SetItemType(ProjectItem item, ItemType itemType)
 		{
+			var buildItem = ((MSBuildItemWrapper)item.BuildItem).MSBuildItem;
+			// Before the update unloads it. Only the item of a project with several frameworks has one.
+			buildItem.Project.GlobalProperties.TryGetValue("TargetFramework", out string framework);
 			PerformUpdateOnProjectFile(() => {
-				SetItemType(projectFile, ((MSBuildItemWrapper)item.BuildItem).MSBuildItem, itemType.ItemName, () => {
+				SetItemType(projectFile, buildItem, itemType.ItemName, () => {
 					UnloadCurrentlyOpenProject();
-					using (var c = OpenCurrentConfiguration())
+					using (var c = OpenConfiguration(null, null, framework))
 						return c.Project;
 				});
 				UnloadCurrentlyOpenProject();

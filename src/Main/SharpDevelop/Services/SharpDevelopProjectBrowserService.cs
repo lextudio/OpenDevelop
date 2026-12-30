@@ -626,7 +626,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			ILookup<string, string>? parents = null;
 			foreach (var newFile in files) {
 				var path = newFile.Path;
-				if (project.Items.OfType<FileProjectItem>().Any(item => string.Equals(item.FileName.ToString(), path, StringComparison.OrdinalIgnoreCase)))
+				if (project.FindFile(FileName.Create(path)) != null)
 					continue;
 				var file = Complete(project, newFile, parents ??= GetParentsByName(files.Select(other => other.Path)));
 				// By FileName, which makes the path relative to the project.

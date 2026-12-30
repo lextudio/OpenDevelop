@@ -29,20 +29,7 @@ public class ProjectFilePropertiesTests
 	}
 
 	internal static void With(bool isCpp, System.Action<ICustomTypeDescriptor, string> test, string properties = "")
-	{
-		var directory = Directory.CreateTempSubdirectory("od-file-properties");
-		SD.InitializeForUnitTests();
-		try {
-			SD.Services.AddService(typeof(IMSBuildEngine), FileChangeWatcherTests.Answering<IMSBuildEngine>.Create((name, _) => name == "get_GlobalBuildProperties" ? new Dictionary<string, string>() : null));
-			SD.Services.AddService(typeof(IMessageLoop), FileChangeWatcherTests.Answering<IMessageLoop>.Create((_, _) => null));
-			SD.Services.AddService(typeof(IFileService), FileChangeWatcherTests.Answering<IFileService>.Create((_, _) => null));
-			string file = Path.Combine(directory.FullName, "App.proj");
-			File.WriteAllText(Path.Combine(directory.FullName, "a.txt"), "");
-			File.WriteAllText(file, "<Project>\n" + properties + "  <ItemGroup>\n    <AvailableItemName Include=\"Special\" />\n    <None Include=\"*.txt\" />\n  </ItemGroup>\n</Project>\n");
-			using var collection = new ProjectCollection();
-			var solution = FileChangeWatcherTests.Answering<IMSBuildSolution>.Create((name, _) => name == "get_MSBuildProjectCollection" ? collection : null);
-			var information = new ProjectLoadInformation(solution, FileName.Create(file), "App") { ActiveProjectConfiguration = new ConfigurationAndPlatform("Debug", "AnyCPU") };
-			using MSBuildBasedProject project = isCpp ? new CppProject(information) : new LoadedProject(information);
+		=> WithProject(isCpp, (project, file) => {
 			// The rows as the pad gets them; the class is the shell's own.
 			System.Type Shell(string name) => Assembly.Load("OpenDevelop").GetType("ICSharpCode.SharpDevelop.Services.ProjectBrowserNode" + name, throwOnError: true)!;
 			object Make(string name, params object?[] values)
@@ -50,8 +37,33 @@ public class ProjectFilePropertiesTests
 				var constructor = Shell(name).GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).OrderByDescending(c => c.GetParameters().Length).First();
 				return constructor.Invoke(constructor.GetParameters().Select((parameter, i) => i < values.Length ? values[i] : parameter.DefaultValue).ToArray());
 			}
-			var node = Make("Context", "a.txt", Path.Combine(directory.FullName, "a.txt"), false, System.Enum.Parse(Shell("Kind"), "File"));
+			var node = Make("Context", "a.txt", Path.Combine(Path.GetDirectoryName(file)!, "a.txt"), false, System.Enum.Parse(Shell("Kind"), "File"));
 			test((ICustomTypeDescriptor)Make("Properties", node, project), file);
+		}, properties);
+
+	sealed class ShellPropertyService(string directory) : PropertyServiceImpl
+	{
+		public override DirectoryName ConfigDirectory => DirectoryName.Create(directory);
+	}
+
+	static void WithProject(bool isCpp, System.Action<MSBuildBasedProject, string> test, string properties, string condition = "")
+	{
+		var directory = Directory.CreateTempSubdirectory("od-file-properties");
+		SD.InitializeForUnitTests();
+		SD.Services.RemoveService(typeof(IPropertyService));
+		SD.Services.AddService(typeof(IPropertyService), new ShellPropertyService(directory.FullName));
+		try {
+			SD.Services.AddService(typeof(IMSBuildEngine), FileChangeWatcherTests.Answering<IMSBuildEngine>.Create((name, _) => name == "get_GlobalBuildProperties" ? new Dictionary<string, string>() : null));
+			SD.Services.AddService(typeof(IMessageLoop), FileChangeWatcherTests.Answering<IMessageLoop>.Create((_, _) => null));
+			SD.Services.AddService(typeof(IFileService), FileChangeWatcherTests.Answering<IFileService>.Create((_, _) => null));
+			string file = Path.Combine(directory.FullName, "App.proj");
+			File.WriteAllText(Path.Combine(directory.FullName, "a.txt"), "");
+			File.WriteAllText(file, "<Project>\n" + properties + "  <ItemGroup>\n    <AvailableItemName Include=\"Special\" />\n    <None Include=\"*.txt\"" + condition + " />\n  </ItemGroup>\n</Project>\n");
+			using var collection = new ProjectCollection();
+			var solution = FileChangeWatcherTests.Answering<IMSBuildSolution>.Create((name, _) => name == "get_MSBuildProjectCollection" ? collection : null);
+			var information = new ProjectLoadInformation(solution, FileName.Create(file), "App") { ActiveProjectConfiguration = new ConfigurationAndPlatform("Debug", "AnyCPU") };
+			using MSBuildBasedProject project = isCpp ? new CppProject(information) : new LoadedProject(information);
+			test(project, file);
 		} finally {
 			SD.TearDownForUnitTests();
 			directory.Delete(true);
@@ -101,6 +113,50 @@ public class ProjectFilePropertiesTests
 		Set("BuildAction", "None");
 		Assert.Equal(before, File.ReadAllText(file));
 	});
+
+	// The .NET SDK includes the files of the directory only where TargetFramework is set, so not where a project names several.
+	[Fact]
+	public void AProjectForSeveralFrameworksHasTheFilesOfTheActiveOne() => WithProject(isCpp: false, (project, file) => {
+		FileName Name(string name) => FileName.Create(Path.Combine(Path.GetDirectoryName(file)!, name));
+		void Activate(string framework) // as SetActiveTargetFramework, without saving to the shell
+		{
+			project.Preferences.Set("ActiveTargetFramework", framework);
+			project.ClearFindFileCache();
+		}
+		Assert.Empty(project.GetItemsOfType(ItemType.None));
+		var item = project.FindFile(Name("a.txt"));
+		Assert.Equal(ItemType.None, item.ItemType);
+		Assert.False(project.IsFileInProject(Name("b.txt")));
+		Assert.True(project.AreWildcardItemsOutOfDate()); // nothing to compare with yet
+		Assert.False(project.AreWildcardItemsOutOfDate());
+
+		// It is included by another framework only.
+		var other = project.FindFile(Name("Special.cs"));
+		Assert.Equal(ItemType.Compile, other.ItemType);
+		Assert.Same(item, project.FindFile(Name("a.txt"))); // the project is not evaluated again and again
+		Assert.Same(other, project.FindFile(Name("Special.cs")));
+		Activate("net11.0");
+		Assert.Equal(ItemType.Compile, project.FindFile(Name("Special.cs")).ItemType);
+		Assert.NotNull(project.FindFile(Name("a.txt"))); // of net10.0 only
+		Activate("net10.0");
+
+		File.WriteAllText(Name("b.txt"), "");
+		Assert.True(project.AreWildcardItemsOutOfDate());
+		project.CreateItemsListFromMSBuild();
+		Assert.True(project.IsFileInProject(Name("b.txt")));
+		Assert.False(project.AreWildcardItemsOutOfDate());
+
+		string before = File.ReadAllText(file);
+		project.SetItemType(project.FindFile(Name("b.txt")), ItemType.Content);
+		project.Save();
+		Assert.Equal(before.Replace("</Project>", "  <ItemGroup>\n    <Content Include=\"b.txt\" />\n    <None Remove=\"b.txt\" />\n  </ItemGroup>\n</Project>"), File.ReadAllText(file).ReplaceLineEndings("\n"));
+		Assert.Equal(ItemType.Content, project.FindFile(Name("b.txt")).ItemType);
+
+		project.Items.Remove(project.FindFile(Name("a.txt")));
+		project.Save();
+		Assert.Contains("<None Remove=\"a.txt\" />", File.ReadAllText(file));
+		Assert.False(project.IsFileInProject(Name("a.txt")));
+	}, "  <PropertyGroup>\n    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>\n  </PropertyGroup>\n  <ItemGroup>\n    <Compile Include=\"Special.cs\" Condition=\"'$(TargetFramework)' == 'net11.0'\" />\n  </ItemGroup>\n", " Condition=\"'$(TargetFramework)' == 'net10.0'\"");
 
 	[Fact]
 	public void AFileOfACppProjectStaysAsItWas()

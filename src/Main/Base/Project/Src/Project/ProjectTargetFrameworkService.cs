@@ -50,6 +50,7 @@ namespace ICSharpCode.SharpDevelop.Project
 
 			project.Preferences.Set(PreferenceKey, selected);
 			project.SavePreferences();
+			(project as AbstractProject)?.ClearFindFileCache();
 			ActiveTargetFrameworkChanged(null, new ProjectTargetFrameworkChangedEventArgs(project, previous, selected));
 		}
 

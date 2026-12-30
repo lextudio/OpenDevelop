@@ -476,11 +476,13 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 		
 		Dictionary<string, FileProjectItem> findFileCache;
+		Dictionary<string, FileProjectItem> findFileOfOtherFrameworksCache;
 		
 		internal protected void ClearFindFileCache()
 		{
 			lock (SyncRoot) {
 				findFileCache = null;
+				findFileOfOtherFrameworksCache = null;
 			}
 		}
 		
@@ -492,20 +494,43 @@ namespace ICSharpCode.SharpDevelop.Project
 		public FileProjectItem FindFile(FileName fileName)
 		{
 			lock (SyncRoot) {
-				if (findFileCache == null) {
-					findFileCache = new Dictionary<string, FileProjectItem>(StringComparer.OrdinalIgnoreCase);
-					foreach (ProjectItem item in this.Items) {
-						FileProjectItem fileItem = item as FileProjectItem;
-						if (fileItem != null) {
-							findFileCache[item.FileName] = fileItem;
-						}
-					}
-				}
+				FindFilesOfFrameworks(others: false);
 				FileProjectItem outputItem;
-				findFileCache.TryGetValue(fileName, out outputItem);
+				if (findFileCache.TryGetValue(fileName, out outputItem) || !FileUtility.IsBaseDirectory(this.Directory, fileName))
+					return outputItem;
+				// Rare: a file in the project's folder that only a framework other than the active one has.
+				FindFilesOfFrameworks(others: true);
+				findFileOfOtherFrameworksCache.TryGetValue(fileName, out outputItem);
 				return outputItem;
 			}
 		}
+
+		void FindFilesOfFrameworks(bool others)
+		{
+			if (findFileCache == null) {
+				// In place only when it is complete: every new item clears both.
+				var files = new Dictionary<string, FileProjectItem>(StringComparer.OrdinalIgnoreCase);
+				foreach (ProjectItem item in this.Items) {
+					FileProjectItem fileItem = item as FileProjectItem;
+					if (fileItem != null) {
+						files[item.FileName] = fileItem;
+					}
+				}
+				foreach (FileProjectItem file in GetFilesOfFrameworks(active: true))
+					files.TryAdd(file.FileName, file);
+				findFileCache = files;
+			}
+			if (others && findFileOfOtherFrameworksCache == null) {
+				var ofActive = findFileCache;
+				var files = new Dictionary<string, FileProjectItem>(StringComparer.OrdinalIgnoreCase);
+				foreach (FileProjectItem file in GetFilesOfFrameworks(active: false))
+					files.TryAdd(file.FileName, file);
+				(findFileCache, findFileOfOtherFrameworksCache) = (ofActive, files);
+			}
+		}
+
+		/// <summary>The files of the active target framework, or of the others, that are not among the <see cref="Items"/>.</summary>
+		protected virtual IReadOnlyList<FileProjectItem> GetFilesOfFrameworks(bool active) => Array.Empty<FileProjectItem>();
 		
 		public virtual IProjectContent ProjectContent {
 			get {
