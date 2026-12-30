@@ -13680,6 +13680,316 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>没有适用于此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>的格式化程序。</target>
       </segment>
     </unit>
+    <unit id="u-6269c3b2aeb8" name="Designer.Edit.Columns" its:tool="Claude Opus 5.6" lx:written="eb9da9d292ab">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>
+        <target>编辑<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-a22ed16924f6" name="Designer.Edit.Nodes" its:tool="Claude Opus 5.6" lx:written="eca9fae87092">
+      <segment state="translated">
+        <source>Edit Nodes</source>
+        <target>编辑节点</target>
+      </segment>
+    </unit>
+    <unit id="u-9ee945432f37" name="Designer.Edit.Lines" its:tool="Claude Opus 5.6" lx:written="1465a82dde59">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk></source>
+        <target>编辑<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f47a4c0592f1" name="Designer.Edit.TabPages" its:tool="Claude Opus 5.6" lx:written="c95c11dc49c3">
+      <segment state="translated">
+        <source>Edit Tab <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Pages</mrk></source>
+        <target>编辑选项卡<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">页</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-0d97e4536583" name="Designer.Edit.Items" its:tool="Claude Opus 5.6" lx:written="b6e4adf941da">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>编辑<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">项</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-904a17cc6d5b" name="Designer.Edit.TreeItems" its:tool="Claude Opus 5.6" lx:written="e30b6521cfa5">
+      <segment state="translated">
+        <source>Edit Tree <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>编辑树<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">项</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-fff098540947" name="Designer.Edit.Property" its:tool="Claude Opus 5.6" lx:written="823537118321">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>编辑 <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1c8ca20c93df" name="Designer.Items.AddKind" its:tool="Claude Opus 5.6" lx:written="86300d3a2ee6">
+      <segment state="translated">
+        <source>Add <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>添加 <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3de09b9d8332" name="Designer.Items.AddSibling" its:tool="Claude Opus 5.6" lx:written="b6b751e2fe45">
+      <segment state="translated">
+        <source>Add Sibling</source>
+        <target>添加同级项</target>
+      </segment>
+    </unit>
+    <unit id="u-5054cd908f2a" name="Designer.Items.AddChild" its:tool="Claude Opus 5.6" lx:written="6bd0504fe929">
+      <segment state="translated">
+        <source>Add Child</source>
+        <target>添加子项</target>
+      </segment>
+    </unit>
+    <unit id="u-7bfa9fbf5cb2" name="Designer.Images.Size" its:tool="Claude Opus 5.6" lx:written="87d71b31f32c">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">图像</mrk>大小</target>
+      </segment>
+    </unit>
+    <unit id="u-5752c47ecdcc" name="Designer.Images.Width" its:tool="Claude Opus 5.6" lx:written="fd30c004d77e">
+      <segment state="translated">
+        <source>Width (1–256 pixels)</source>
+        <target>宽度(1–256 像素)</target>
+      </segment>
+    </unit>
+    <unit id="u-f22a5cb2e01c" name="Designer.Images.Height" its:tool="Claude Opus 5.6" lx:written="0769b54b9338">
+      <segment state="translated">
+        <source>Height (1–256 pixels)</source>
+        <target>高度(1–256 像素)</target>
+      </segment>
+    </unit>
+    <unit id="u-8042b519ac84" name="Designer.Images.ColorDepth" its:tool="Claude Opus 5.6" lx:written="225b89ced969">
+      <segment state="translated">
+        <source>Color depth</source>
+        <target>颜色深度</target>
+      </segment>
+    </unit>
+    <unit id="u-79ffc891ea96" name="Designer.Images.Wrong" its:tool="Claude Opus 5.6" lx:written="3f2b43177620">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size must be between 1 and 256 pixels, and color depth must be supported.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">图像</mrk>大小必须介于 1 到 256 像素之间，并且颜色深度必须受支持。</target>
+      </segment>
+    </unit>
+    <unit id="u-2475fda4f9ce" name="Designer.Images.Add" its:tool="Claude Opus 5.6" lx:written="14be497f176e">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk></source>
+        <target>添加<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">图像</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ae878f4951f8" name="Designer.Transform.Earlier" its:tool="Claude Opus 5.6" lx:written="46ebd6563e0e">
+      <segment state="translated">
+        <source>Apply earlier</source>
+        <target>提前应用</target>
+      </segment>
+    </unit>
+    <unit id="u-4cea697580d7" name="Designer.Transform.Later" its:tool="Claude Opus 5.6" lx:written="ce79450196e5">
+      <segment state="translated">
+        <source>Apply later</source>
+        <target>延后应用</target>
+      </segment>
+    </unit>
+    <unit id="u-b0280aee7de8" name="Designer.TextEdit.Keys" its:tool="Claude Opus 5.6" lx:written="b6dc6ba36390">
+      <segment state="translated">
+        <source>Press Enter to apply changes,
+Shift+Enter to insert a newline,
+Esc to cancel editing.</source>
+        <target>按 Enter 应用更改，
+按 Shift+Enter 插入换行，
+按 Esc 取消编辑。</target>
+      </segment>
+    </unit>
+    <unit id="u-caeb87efd1bb" name="Designer.Grid.EditRows" its:tool="Claude Opus 5.6" lx:written="519c9c0240a4">
+      <segment state="translated">
+        <source>Edit each row</source>
+        <target>编辑每一行</target>
+      </segment>
+    </unit>
+    <unit id="u-45d6f7b2699d" name="Designer.Grid.EditColumns" its:tool="Claude Opus 5.6" lx:written="1cca0638945b">
+      <segment state="translated">
+        <source>Edit each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>编辑每一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5727da5cafe2" name="Designer.Grid.RowSizes" its:tool="Claude Opus 5.6" lx:written="35b917a62801">
+      <segment state="translated">
+        <source>The size of each row: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>每一行的大小: 40 (像素)、* 或 2* (剩余空间的份额)或 Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-e75682c7c7cf" name="Designer.Grid.ColumnSizes" its:tool="Claude Opus 5.6" lx:written="3f7e73233661">
+      <segment state="translated">
+        <source>The size of each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk>: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>每一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk>的大小: 40 (像素)、* 或 2* (剩余空间的份额)或 Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-66a94114abcd" name="Designer.Grid.AddRow" its:tool="Claude Opus 5.6" lx:written="371b80cec18c">
+      <segment state="translated">
+        <source>Add a row</source>
+        <target>添加行</target>
+      </segment>
+    </unit>
+    <unit id="u-709c8b0acc79" name="Designer.Grid.AddColumn" its:tool="Claude Opus 5.6" lx:written="143eb0bfdf5f">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>添加<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-0d1f13188687" name="Designer.Grid.InsertRow" its:tool="Claude Opus 5.6" lx:written="534441d6c66b">
+      <segment state="translated">
+        <source>Insert a row after this one</source>
+        <target>在此行之后插入行</target>
+      </segment>
+    </unit>
+    <unit id="u-5ba2e77d03bf" name="Designer.Grid.InsertColumn" its:tool="Claude Opus 5.6" lx:written="fc8b0aff27eb">
+      <segment state="translated">
+        <source>Insert a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk> after this one</source>
+        <target>在此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk>之后插入列</target>
+      </segment>
+    </unit>
+    <unit id="u-b256b33312c6" name="Designer.Grid.DeleteRow" its:tool="Claude Opus 5.6" lx:written="9de7d82f6519">
+      <segment state="translated">
+        <source>Delete this row</source>
+        <target>删除此行</target>
+      </segment>
+    </unit>
+    <unit id="u-0c0dd76826cc" name="Designer.Grid.DeleteColumn" its:tool="Claude Opus 5.6" lx:written="31fe6ef55b5b">
+      <segment state="translated">
+        <source>Delete this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>删除此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3c9558c71ba4" name="Designer.Grid.Unit" its:tool="Claude Opus 5.6" lx:written="e84cb647c617">
+      <segment state="translated">
+        <source>Pixels, a share of the rest (*) or as large as the content (Auto)</source>
+        <target>像素、剩余空间的份额(*)或与内容一样大(Auto)</target>
+      </segment>
+    </unit>
+    <unit id="u-c8152e07283c" name="Designer.Grid.SizeNow" its:tool="Claude Opus 5.6" lx:written="064a287c51a5">
+      <segment state="translated">
+        <source>Size now</source>
+        <target>当前大小</target>
+      </segment>
+    </unit>
+    <unit id="u-425db6a7b646" name="Designer.Devices.AddFavorite" its:tool="Claude Opus 5.6" lx:written="5c662104bb5a">
+      <segment state="translated">
+        <source>Add to favorites</source>
+        <target>添加到收藏夹</target>
+      </segment>
+    </unit>
+    <unit id="u-c2765c141ec6" name="Designer.Devices.RemoveFavorite" its:tool="Claude Opus 5.6" lx:written="dd7f9fcd5cd3">
+      <segment state="translated">
+        <source>Remove from favorites</source>
+        <target>从收藏夹中移除</target>
+      </segment>
+    </unit>
+    <unit id="u-6d4f7328e5d2" name="Designer.Devices.MoreFavorites" its:tool="Claude Opus 5.6" lx:written="eef22ab3c4a8">
+      <segment state="translated">
+        <source>More favorites</source>
+        <target>更多收藏</target>
+      </segment>
+    </unit>
+    <unit id="u-664367f7a72d" name="Designer.Devices.Favorites" its:tool="Claude Opus 5.6" lx:written="796d20e91588">
+      <segment state="translated">
+        <source>Favorites</source>
+        <target>收藏夹</target>
+      </segment>
+    </unit>
+    <unit id="u-51adb56817c0" name="Designer.Devices.Recent" its:tool="Claude Opus 5.6" lx:written="39a9046f9c8c">
+      <segment state="translated">
+        <source>Recent</source>
+        <target>最近使用</target>
+      </segment>
+    </unit>
+    <unit id="u-0726db77d17f" name="Designer.Devices.NoMatch" its:tool="Claude Opus 5.6" lx:written="e2892c46e95e">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> matches.</source>
+        <target>没有匹配的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">设备</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-4714e5599422" name="Designer.Devices.Unavailable" its:tool="Claude Opus 5.6" lx:written="460b3574e4bd">
+      <segment state="translated">
+        <source>Unavailable</source>
+        <target>不可用</target>
+      </segment>
+    </unit>
+    <unit id="u-d67597d59238" name="Designer.Devices.MoreRuntimes" its:tool="Claude Opus 5.6" lx:written="3cc14f09e8c9">
+      <segment state="translated">
+        <source>More runtimes: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>更多运行时: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b29264d798f5" name="Designer.Session.Failed" its:tool="Claude Opus 5.6" lx:written="501ed860e09e">
+      <segment state="translated">
+        <source>Could not start the preview on <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>无法在 <mrk id="m1" translate="no">{0}</mrk> 上启动预览</target>
+      </segment>
+    </unit>
+    <unit id="u-6c7fdbd6a2e9" name="Designer.Session.DeviceReady" its:tool="Claude Opus 5.6" lx:written="8e98c619b90b">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk> ready</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">设备</mrk>已就绪</target>
+      </segment>
+    </unit>
+    <unit id="u-e0742028d142" name="Designer.Session.HostStarted" its:tool="Claude Opus 5.6" lx:written="1a7a5bab5dba">
+      <segment state="translated">
+        <source>Design host started</source>
+        <target>设计宿主已启动</target>
+      </segment>
+    </unit>
+    <unit id="u-c8ff99dbb1c7" name="Designer.Session.Connected" its:tool="Claude Opus 5.6" lx:written="5be0323e8adc">
+      <segment state="translated">
+        <source>Connected</source>
+        <target>已连接</target>
+      </segment>
+    </unit>
+    <unit id="u-ec16b872869b" name="Designer.Session.FirstFrame" its:tool="Claude Opus 5.6" lx:written="f08ca188d674">
+      <segment state="translated">
+        <source>First frame rendered</source>
+        <target>已呈现第一帧</target>
+      </segment>
+    </unit>
+    <unit id="u-79a7869df5d5" name="Designer.Session.Preflight" its:tool="Claude Opus 5.6" lx:written="8aec04755a4e">
+      <segment state="translated">
+        <source>Checking the environment…</source>
+        <target>正在检查环境…</target>
+      </segment>
+    </unit>
+    <unit id="u-7824c621e2e2" name="Designer.Session.ProvisioningDevice" its:tool="Claude Opus 5.6" lx:written="f161c757903b">
+      <segment state="translated">
+        <source>Preparing <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>正在准备 <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-dbf903e723ec" name="Designer.Session.BootingDevice" its:tool="Claude Opus 5.6" lx:written="49643ec0d6df">
+      <segment state="translated">
+        <source>Starting <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>正在启动 <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-4e2d1bf717b6" name="Designer.Session.InstallingHost" its:tool="Claude Opus 5.6" lx:written="30fcd2ea48eb">
+      <segment state="translated">
+        <source>Installing the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>正在 <mrk id="m1" translate="no">{0}</mrk> 上安装设计宿主…</target>
+      </segment>
+    </unit>
+    <unit id="u-665d73369d94" name="Designer.Session.LaunchingHost" its:tool="Claude Opus 5.6" lx:written="f0e411a1ad04">
+      <segment state="translated">
+        <source>Launching the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>正在 <mrk id="m1" translate="no">{0}</mrk> 上启动设计宿主…</target>
+      </segment>
+    </unit>
+    <unit id="u-1e32e9b33abe" name="Designer.Session.Connecting" its:tool="Claude Opus 5.6" lx:written="31aac271906b">
+      <segment state="translated">
+        <source>Connecting to <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>正在连接到 <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-8b349a57ba43" name="Designer.Session.Rendering" its:tool="Claude Opus 5.6" lx:written="eff581d35559">
+      <segment state="translated">
+        <source>Rendering the first frame…</source>
+        <target>正在呈现第一帧…</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a064a6e578e2" its:person="SharpDevelop translators">

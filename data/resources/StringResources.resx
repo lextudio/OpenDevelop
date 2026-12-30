@@ -6804,4 +6804,159 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Editor.Reformat.NoFormatter" xml:space="preserve">
     <value>No formatter is available for this file.</value>
   </data>
+  <data name="Designer.Edit.Columns" xml:space="preserve">
+    <value>Edit Columns</value>
+  </data>
+  <data name="Designer.Edit.Nodes" xml:space="preserve">
+    <value>Edit Nodes</value>
+  </data>
+  <data name="Designer.Edit.Lines" xml:space="preserve">
+    <value>Edit Lines</value>
+  </data>
+  <data name="Designer.Edit.TabPages" xml:space="preserve">
+    <value>Edit Tab Pages</value>
+  </data>
+  <data name="Designer.Edit.Items" xml:space="preserve">
+    <value>Edit Items</value>
+  </data>
+  <data name="Designer.Edit.TreeItems" xml:space="preserve">
+    <value>Edit Tree Items</value>
+  </data>
+  <data name="Designer.Edit.Property" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="Designer.Items.AddKind" xml:space="preserve">
+    <value>Add {0}</value>
+  </data>
+  <data name="Designer.Items.AddSibling" xml:space="preserve">
+    <value>Add Sibling</value>
+  </data>
+  <data name="Designer.Items.AddChild" xml:space="preserve">
+    <value>Add Child</value>
+  </data>
+  <data name="Designer.Images.Size" xml:space="preserve">
+    <value>Image size</value>
+  </data>
+  <data name="Designer.Images.Width" xml:space="preserve">
+    <value>Width (1–256 pixels)</value>
+  </data>
+  <data name="Designer.Images.Height" xml:space="preserve">
+    <value>Height (1–256 pixels)</value>
+  </data>
+  <data name="Designer.Images.ColorDepth" xml:space="preserve">
+    <value>Color depth</value>
+  </data>
+  <data name="Designer.Images.Wrong" xml:space="preserve">
+    <value>Image size must be between 1 and 256 pixels, and color depth must be supported.</value>
+  </data>
+  <data name="Designer.Images.Add" xml:space="preserve">
+    <value>Add images</value>
+  </data>
+  <data name="Designer.Transform.Earlier" xml:space="preserve">
+    <value>Apply earlier</value>
+  </data>
+  <data name="Designer.Transform.Later" xml:space="preserve">
+    <value>Apply later</value>
+  </data>
+  <data name="Designer.TextEdit.Keys" xml:space="preserve">
+    <value>Press Enter to apply changes,
+Shift+Enter to insert a newline,
+Esc to cancel editing.</value>
+  </data>
+  <data name="Designer.Grid.EditRows" xml:space="preserve">
+    <value>Edit each row</value>
+  </data>
+  <data name="Designer.Grid.EditColumns" xml:space="preserve">
+    <value>Edit each column</value>
+  </data>
+  <data name="Designer.Grid.RowSizes" xml:space="preserve">
+    <value>The size of each row: 40 (pixels), * or 2* (a share of the rest) or Auto</value>
+  </data>
+  <data name="Designer.Grid.ColumnSizes" xml:space="preserve">
+    <value>The size of each column: 40 (pixels), * or 2* (a share of the rest) or Auto</value>
+  </data>
+  <data name="Designer.Grid.AddRow" xml:space="preserve">
+    <value>Add a row</value>
+  </data>
+  <data name="Designer.Grid.AddColumn" xml:space="preserve">
+    <value>Add a column</value>
+  </data>
+  <data name="Designer.Grid.InsertRow" xml:space="preserve">
+    <value>Insert a row after this one</value>
+  </data>
+  <data name="Designer.Grid.InsertColumn" xml:space="preserve">
+    <value>Insert a column after this one</value>
+  </data>
+  <data name="Designer.Grid.DeleteRow" xml:space="preserve">
+    <value>Delete this row</value>
+  </data>
+  <data name="Designer.Grid.DeleteColumn" xml:space="preserve">
+    <value>Delete this column</value>
+  </data>
+  <data name="Designer.Grid.Unit" xml:space="preserve">
+    <value>Pixels, a share of the rest (*) or as large as the content (Auto)</value>
+  </data>
+  <data name="Designer.Grid.SizeNow" xml:space="preserve">
+    <value>Size now</value>
+  </data>
+  <data name="Designer.Devices.AddFavorite" xml:space="preserve">
+    <value>Add to favorites</value>
+  </data>
+  <data name="Designer.Devices.RemoveFavorite" xml:space="preserve">
+    <value>Remove from favorites</value>
+  </data>
+  <data name="Designer.Devices.MoreFavorites" xml:space="preserve">
+    <value>More favorites</value>
+  </data>
+  <data name="Designer.Devices.Favorites" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
+  <data name="Designer.Devices.Recent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="Designer.Devices.NoMatch" xml:space="preserve">
+    <value>No device matches.</value>
+  </data>
+  <data name="Designer.Devices.Unavailable" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="Designer.Devices.MoreRuntimes" xml:space="preserve">
+    <value>More runtimes: {0}</value>
+  </data>
+  <data name="Designer.Session.Failed" xml:space="preserve">
+    <value>Could not start the preview on {0}</value>
+  </data>
+  <data name="Designer.Session.DeviceReady" xml:space="preserve">
+    <value>Device ready</value>
+  </data>
+  <data name="Designer.Session.HostStarted" xml:space="preserve">
+    <value>Design host started</value>
+  </data>
+  <data name="Designer.Session.Connected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="Designer.Session.FirstFrame" xml:space="preserve">
+    <value>First frame rendered</value>
+  </data>
+  <data name="Designer.Session.Preflight" xml:space="preserve">
+    <value>Checking the environment…</value>
+  </data>
+  <data name="Designer.Session.ProvisioningDevice" xml:space="preserve">
+    <value>Preparing {0}…</value>
+  </data>
+  <data name="Designer.Session.BootingDevice" xml:space="preserve">
+    <value>Starting {0}…</value>
+  </data>
+  <data name="Designer.Session.InstallingHost" xml:space="preserve">
+    <value>Installing the design host on {0}…</value>
+  </data>
+  <data name="Designer.Session.LaunchingHost" xml:space="preserve">
+    <value>Launching the design host on {0}…</value>
+  </data>
+  <data name="Designer.Session.Connecting" xml:space="preserve">
+    <value>Connecting to {0}…</value>
+  </data>
+  <data name="Designer.Session.Rendering" xml:space="preserve">
+    <value>Rendering the first frame…</value>
+  </data>
 </root>

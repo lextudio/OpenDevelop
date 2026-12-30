@@ -13629,6 +13629,316 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에 사용할 수 있는 포맷터가 없습니다.</target>
       </segment>
     </unit>
+    <unit id="u-6269c3b2aeb8" name="Designer.Edit.Columns" its:tool="Claude Opus 5.6" lx:written="6ec17d38ed2e">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">열</mrk> 편집</target>
+      </segment>
+    </unit>
+    <unit id="u-a22ed16924f6" name="Designer.Edit.Nodes" its:tool="Claude Opus 5.6" lx:written="be55af3d23b6">
+      <segment state="translated">
+        <source>Edit Nodes</source>
+        <target>노드 편집</target>
+      </segment>
+    </unit>
+    <unit id="u-9ee945432f37" name="Designer.Edit.Lines" its:tool="Claude Opus 5.6" lx:written="581ea44ece1d">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 편집</target>
+      </segment>
+    </unit>
+    <unit id="u-f47a4c0592f1" name="Designer.Edit.TabPages" its:tool="Claude Opus 5.6" lx:written="fad565c088a8">
+      <segment state="translated">
+        <source>Edit Tab <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Pages</mrk></source>
+        <target>탭 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">페이지</mrk> 편집</target>
+      </segment>
+    </unit>
+    <unit id="u-0d97e4536583" name="Designer.Edit.Items" its:tool="Claude Opus 5.6" lx:written="5eb031944ccc">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk> 편집</target>
+      </segment>
+    </unit>
+    <unit id="u-904a17cc6d5b" name="Designer.Edit.TreeItems" its:tool="Claude Opus 5.6" lx:written="91c987d1d9b9">
+      <segment state="translated">
+        <source>Edit Tree <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>트리 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk> 편집</target>
+      </segment>
+    </unit>
+    <unit id="u-fff098540947" name="Designer.Edit.Property" its:tool="Claude Opus 5.6" lx:written="56d96772f825">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 편집</target>
+      </segment>
+    </unit>
+    <unit id="u-1c8ca20c93df" name="Designer.Items.AddKind" its:tool="Claude Opus 5.6" lx:written="47e781c43156">
+      <segment state="translated">
+        <source>Add <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 추가</target>
+      </segment>
+    </unit>
+    <unit id="u-3de09b9d8332" name="Designer.Items.AddSibling" its:tool="Claude Opus 5.6" lx:written="a01b5ed72346">
+      <segment state="translated">
+        <source>Add Sibling</source>
+        <target>형제 항목 추가</target>
+      </segment>
+    </unit>
+    <unit id="u-5054cd908f2a" name="Designer.Items.AddChild" its:tool="Claude Opus 5.6" lx:written="55a0c93b98ac">
+      <segment state="translated">
+        <source>Add Child</source>
+        <target>자식 항목 추가</target>
+      </segment>
+    </unit>
+    <unit id="u-7bfa9fbf5cb2" name="Designer.Images.Size" its:tool="Claude Opus 5.6" lx:written="2810cd41e255">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">이미지</mrk> 크기</target>
+      </segment>
+    </unit>
+    <unit id="u-5752c47ecdcc" name="Designer.Images.Width" its:tool="Claude Opus 5.6" lx:written="f3ee6d59858a">
+      <segment state="translated">
+        <source>Width (1–256 pixels)</source>
+        <target>너비(1–256픽셀)</target>
+      </segment>
+    </unit>
+    <unit id="u-f22a5cb2e01c" name="Designer.Images.Height" its:tool="Claude Opus 5.6" lx:written="1bbf5056fb89">
+      <segment state="translated">
+        <source>Height (1–256 pixels)</source>
+        <target>높이(1–256픽셀)</target>
+      </segment>
+    </unit>
+    <unit id="u-8042b519ac84" name="Designer.Images.ColorDepth" its:tool="Claude Opus 5.6" lx:written="1d29dd5b7521">
+      <segment state="translated">
+        <source>Color depth</source>
+        <target>색 농도</target>
+      </segment>
+    </unit>
+    <unit id="u-79ffc891ea96" name="Designer.Images.Wrong" its:tool="Claude Opus 5.6" lx:written="10d79902325f">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size must be between 1 and 256 pixels, and color depth must be supported.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">이미지</mrk> 크기는 1~256픽셀이어야 하며 색 농도는 지원되는 값이어야 합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-2475fda4f9ce" name="Designer.Images.Add" its:tool="Claude Opus 5.6" lx:written="0c346c72f381">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">이미지</mrk> 추가</target>
+      </segment>
+    </unit>
+    <unit id="u-ae878f4951f8" name="Designer.Transform.Earlier" its:tool="Claude Opus 5.6" lx:written="5de7b55b86a1">
+      <segment state="translated">
+        <source>Apply earlier</source>
+        <target>먼저 적용</target>
+      </segment>
+    </unit>
+    <unit id="u-4cea697580d7" name="Designer.Transform.Later" its:tool="Claude Opus 5.6" lx:written="d166a460adf2">
+      <segment state="translated">
+        <source>Apply later</source>
+        <target>나중에 적용</target>
+      </segment>
+    </unit>
+    <unit id="u-b0280aee7de8" name="Designer.TextEdit.Keys" its:tool="Claude Opus 5.6" lx:written="27ee0b7fa27c">
+      <segment state="translated">
+        <source>Press Enter to apply changes,
+Shift+Enter to insert a newline,
+Esc to cancel editing.</source>
+        <target>Enter: 변경 내용 적용,
+Shift+Enter: 줄 바꿈 삽입,
+Esc: 편집 취소</target>
+      </segment>
+    </unit>
+    <unit id="u-caeb87efd1bb" name="Designer.Grid.EditRows" its:tool="Claude Opus 5.6" lx:written="5afbc328b930">
+      <segment state="translated">
+        <source>Edit each row</source>
+        <target>각 행 편집</target>
+      </segment>
+    </unit>
+    <unit id="u-45d6f7b2699d" name="Designer.Grid.EditColumns" its:tool="Claude Opus 5.6" lx:written="51bd4bc662fe">
+      <segment state="translated">
+        <source>Edit each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>각 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">열</mrk> 편집</target>
+      </segment>
+    </unit>
+    <unit id="u-5727da5cafe2" name="Designer.Grid.RowSizes" its:tool="Claude Opus 5.6" lx:written="d473fcd50273">
+      <segment state="translated">
+        <source>The size of each row: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>각 행의 크기: 40(픽셀), * 또는 2*(나머지의 비율) 또는 Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-e75682c7c7cf" name="Designer.Grid.ColumnSizes" its:tool="Claude Opus 5.6" lx:written="70e73f09c6ec">
+      <segment state="translated">
+        <source>The size of each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk>: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>각 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">열</mrk>의 크기: 40(픽셀), * 또는 2*(나머지의 비율) 또는 Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-66a94114abcd" name="Designer.Grid.AddRow" its:tool="Claude Opus 5.6" lx:written="f5636bec334d">
+      <segment state="translated">
+        <source>Add a row</source>
+        <target>행 추가</target>
+      </segment>
+    </unit>
+    <unit id="u-709c8b0acc79" name="Designer.Grid.AddColumn" its:tool="Claude Opus 5.6" lx:written="9393802a746b">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">열</mrk> 추가</target>
+      </segment>
+    </unit>
+    <unit id="u-0d1f13188687" name="Designer.Grid.InsertRow" its:tool="Claude Opus 5.6" lx:written="31a3a4a2fa76">
+      <segment state="translated">
+        <source>Insert a row after this one</source>
+        <target>이 행 뒤에 행 삽입</target>
+      </segment>
+    </unit>
+    <unit id="u-5ba2e77d03bf" name="Designer.Grid.InsertColumn" its:tool="Claude Opus 5.6" lx:written="10525980b05b">
+      <segment state="translated">
+        <source>Insert a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk> after this one</source>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">열</mrk> 뒤에 열 삽입</target>
+      </segment>
+    </unit>
+    <unit id="u-b256b33312c6" name="Designer.Grid.DeleteRow" its:tool="Claude Opus 5.6" lx:written="793822fb4a6b">
+      <segment state="translated">
+        <source>Delete this row</source>
+        <target>이 행 삭제</target>
+      </segment>
+    </unit>
+    <unit id="u-0c0dd76826cc" name="Designer.Grid.DeleteColumn" its:tool="Claude Opus 5.6" lx:written="403518b15119">
+      <segment state="translated">
+        <source>Delete this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">열</mrk> 삭제</target>
+      </segment>
+    </unit>
+    <unit id="u-3c9558c71ba4" name="Designer.Grid.Unit" its:tool="Claude Opus 5.6" lx:written="a967693c26ba">
+      <segment state="translated">
+        <source>Pixels, a share of the rest (*) or as large as the content (Auto)</source>
+        <target>픽셀, 나머지의 비율(*) 또는 콘텐츠 크기(Auto)</target>
+      </segment>
+    </unit>
+    <unit id="u-c8152e07283c" name="Designer.Grid.SizeNow" its:tool="Claude Opus 5.6" lx:written="ba47ec857f86">
+      <segment state="translated">
+        <source>Size now</source>
+        <target>현재 크기</target>
+      </segment>
+    </unit>
+    <unit id="u-425db6a7b646" name="Designer.Devices.AddFavorite" its:tool="Claude Opus 5.6" lx:written="69a8f5a96f80">
+      <segment state="translated">
+        <source>Add to favorites</source>
+        <target>즐겨찾기에 추가</target>
+      </segment>
+    </unit>
+    <unit id="u-c2765c141ec6" name="Designer.Devices.RemoveFavorite" its:tool="Claude Opus 5.6" lx:written="e695dc916d23">
+      <segment state="translated">
+        <source>Remove from favorites</source>
+        <target>즐겨찾기에서 제거</target>
+      </segment>
+    </unit>
+    <unit id="u-6d4f7328e5d2" name="Designer.Devices.MoreFavorites" its:tool="Claude Opus 5.6" lx:written="538913e2fcc5">
+      <segment state="translated">
+        <source>More favorites</source>
+        <target>즐겨찾기 더 보기</target>
+      </segment>
+    </unit>
+    <unit id="u-664367f7a72d" name="Designer.Devices.Favorites" its:tool="Claude Opus 5.6" lx:written="063c9db5e3a8">
+      <segment state="translated">
+        <source>Favorites</source>
+        <target>즐겨찾기</target>
+      </segment>
+    </unit>
+    <unit id="u-51adb56817c0" name="Designer.Devices.Recent" its:tool="Claude Opus 5.6" lx:written="dc6b7e830d97">
+      <segment state="translated">
+        <source>Recent</source>
+        <target>최근 항목</target>
+      </segment>
+    </unit>
+    <unit id="u-0726db77d17f" name="Designer.Devices.NoMatch" its:tool="Claude Opus 5.6" lx:written="d2b041c6aa98">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> matches.</source>
+        <target>일치하는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">장치</mrk>가 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-4714e5599422" name="Designer.Devices.Unavailable" its:tool="Claude Opus 5.6" lx:written="18bf487f312e">
+      <segment state="translated">
+        <source>Unavailable</source>
+        <target>사용할 수 없음</target>
+      </segment>
+    </unit>
+    <unit id="u-d67597d59238" name="Designer.Devices.MoreRuntimes" its:tool="Claude Opus 5.6" lx:written="9ed5f82e7d37">
+      <segment state="translated">
+        <source>More runtimes: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>다른 런타임: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b29264d798f5" name="Designer.Session.Failed" its:tool="Claude Opus 5.6" lx:written="74b7e3de93d9">
+      <segment state="translated">
+        <source>Could not start the preview on <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk>에서 미리 보기를 시작할 수 없습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-6c7fdbd6a2e9" name="Designer.Session.DeviceReady" its:tool="Claude Opus 5.6" lx:written="58727fb328c1">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk> ready</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">장치</mrk> 준비됨</target>
+      </segment>
+    </unit>
+    <unit id="u-e0742028d142" name="Designer.Session.HostStarted" its:tool="Claude Opus 5.6" lx:written="bef836d07404">
+      <segment state="translated">
+        <source>Design host started</source>
+        <target>디자인 호스트 시작됨</target>
+      </segment>
+    </unit>
+    <unit id="u-c8ff99dbb1c7" name="Designer.Session.Connected" its:tool="Claude Opus 5.6" lx:written="90704df74930">
+      <segment state="translated">
+        <source>Connected</source>
+        <target>연결됨</target>
+      </segment>
+    </unit>
+    <unit id="u-ec16b872869b" name="Designer.Session.FirstFrame" its:tool="Claude Opus 5.6" lx:written="244e95497e0d">
+      <segment state="translated">
+        <source>First frame rendered</source>
+        <target>첫 프레임 렌더링됨</target>
+      </segment>
+    </unit>
+    <unit id="u-79a7869df5d5" name="Designer.Session.Preflight" its:tool="Claude Opus 5.6" lx:written="66f5db64cf61">
+      <segment state="translated">
+        <source>Checking the environment…</source>
+        <target>환경을 확인하는 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-7824c621e2e2" name="Designer.Session.ProvisioningDevice" its:tool="Claude Opus 5.6" lx:written="3380e031b9fb">
+      <segment state="translated">
+        <source>Preparing <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 준비 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-dbf903e723ec" name="Designer.Session.BootingDevice" its:tool="Claude Opus 5.6" lx:written="853cc54f3474">
+      <segment state="translated">
+        <source>Starting <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 시작 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-4e2d1bf717b6" name="Designer.Session.InstallingHost" its:tool="Claude Opus 5.6" lx:written="95923cf00a8e">
+      <segment state="translated">
+        <source>Installing the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>에 디자인 호스트를 설치하는 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-665d73369d94" name="Designer.Session.LaunchingHost" its:tool="Claude Opus 5.6" lx:written="2a331dffd268">
+      <segment state="translated">
+        <source>Launching the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>에서 디자인 호스트를 시작하는 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-1e32e9b33abe" name="Designer.Session.Connecting" its:tool="Claude Opus 5.6" lx:written="1958d54e30b4">
+      <segment state="translated">
+        <source>Connecting to <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>에 연결하는 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-8b349a57ba43" name="Designer.Session.Rendering" its:tool="Claude Opus 5.6" lx:written="554f75e86e96">
+      <segment state="translated">
+        <source>Rendering the first frame…</source>
+        <target>첫 프레임을 렌더링하는 중…</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a5d19893b7db" its:tool="Claude Opus 5.6">

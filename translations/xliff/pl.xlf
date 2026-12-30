@@ -13584,6 +13584,316 @@ Dodaj ten <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> 
         <target>Brak programu formatującego dla tego <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>u.</target>
       </segment>
     </unit>
+    <unit id="u-6269c3b2aeb8" name="Designer.Edit.Columns" its:tool="Claude Opus 5.6" lx:written="afba4d916aa5">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>
+        <target>Edytuj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>y</target>
+      </segment>
+    </unit>
+    <unit id="u-a22ed16924f6" name="Designer.Edit.Nodes" its:tool="Claude Opus 5.6" lx:written="3aa1ef23b5c3">
+      <segment state="translated">
+        <source>Edit Nodes</source>
+        <target>Edytuj węzły</target>
+      </segment>
+    </unit>
+    <unit id="u-9ee945432f37" name="Designer.Edit.Lines" its:tool="Claude Opus 5.6" lx:written="c9b68854fd39">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk></source>
+        <target>Edytuj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk>e</target>
+      </segment>
+    </unit>
+    <unit id="u-f47a4c0592f1" name="Designer.Edit.TabPages" its:tool="Claude Opus 5.6" lx:written="76f9684cfa89">
+      <segment state="translated">
+        <source>Edit Tab <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Pages</mrk></source>
+        <target>Edytuj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">stron</mrk>y kart</target>
+      </segment>
+    </unit>
+    <unit id="u-0d97e4536583" name="Designer.Edit.Items" its:tool="Claude Opus 5.6" lx:written="89358e046aff">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>Edytuj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">element</mrk>y</target>
+      </segment>
+    </unit>
+    <unit id="u-904a17cc6d5b" name="Designer.Edit.TreeItems" its:tool="Claude Opus 5.6" lx:written="92d5fddfd129">
+      <segment state="translated">
+        <source>Edit Tree <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>Edytuj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">element</mrk>y drzewa</target>
+      </segment>
+    </unit>
+    <unit id="u-fff098540947" name="Designer.Edit.Property" its:tool="Claude Opus 5.6" lx:written="bf99b9451f69">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Edytuj <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1c8ca20c93df" name="Designer.Items.AddKind" its:tool="Claude Opus 5.6" lx:written="197a80c5a0a1">
+      <segment state="translated">
+        <source>Add <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Dodaj <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3de09b9d8332" name="Designer.Items.AddSibling" its:tool="Claude Opus 5.6" lx:written="34487e46ba05">
+      <segment state="translated">
+        <source>Add Sibling</source>
+        <target>Dodaj element równorzędny</target>
+      </segment>
+    </unit>
+    <unit id="u-5054cd908f2a" name="Designer.Items.AddChild" its:tool="Claude Opus 5.6" lx:written="364724c4f45c">
+      <segment state="translated">
+        <source>Add Child</source>
+        <target>Dodaj element podrzędny</target>
+      </segment>
+    </unit>
+    <unit id="u-7bfa9fbf5cb2" name="Designer.Images.Size" its:tool="Claude Opus 5.6" lx:written="89a1b9091d98">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size</source>
+        <target>Rozmiar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">obraz</mrk>u</target>
+      </segment>
+    </unit>
+    <unit id="u-5752c47ecdcc" name="Designer.Images.Width" its:tool="Claude Opus 5.6" lx:written="3b61c4f58b22">
+      <segment state="translated">
+        <source>Width (1–256 pixels)</source>
+        <target>Szerokość (1–256 pikseli)</target>
+      </segment>
+    </unit>
+    <unit id="u-f22a5cb2e01c" name="Designer.Images.Height" its:tool="Claude Opus 5.6" lx:written="b186bd471fad">
+      <segment state="translated">
+        <source>Height (1–256 pixels)</source>
+        <target>Wysokość (1–256 pikseli)</target>
+      </segment>
+    </unit>
+    <unit id="u-8042b519ac84" name="Designer.Images.ColorDepth" its:tool="Claude Opus 5.6" lx:written="cdcb8ee20126">
+      <segment state="translated">
+        <source>Color depth</source>
+        <target>Głębia kolorów</target>
+      </segment>
+    </unit>
+    <unit id="u-79ffc891ea96" name="Designer.Images.Wrong" its:tool="Claude Opus 5.6" lx:written="7753adc98391">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size must be between 1 and 256 pixels, and color depth must be supported.</source>
+        <target>Rozmiar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">obraz</mrk>u musi mieścić się w zakresie od 1 do 256 pikseli, a głębia kolorów musi być obsługiwana.</target>
+      </segment>
+    </unit>
+    <unit id="u-2475fda4f9ce" name="Designer.Images.Add" its:tool="Claude Opus 5.6" lx:written="13509b89ee95">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk></source>
+        <target>Dodaj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">obraz</mrk>y</target>
+      </segment>
+    </unit>
+    <unit id="u-ae878f4951f8" name="Designer.Transform.Earlier" its:tool="Claude Opus 5.6" lx:written="a18c89925822">
+      <segment state="translated">
+        <source>Apply earlier</source>
+        <target>Zastosuj wcześniej</target>
+      </segment>
+    </unit>
+    <unit id="u-4cea697580d7" name="Designer.Transform.Later" its:tool="Claude Opus 5.6" lx:written="7c9705464268">
+      <segment state="translated">
+        <source>Apply later</source>
+        <target>Zastosuj później</target>
+      </segment>
+    </unit>
+    <unit id="u-b0280aee7de8" name="Designer.TextEdit.Keys" its:tool="Claude Opus 5.6" lx:written="606f0ee24978">
+      <segment state="translated">
+        <source>Press Enter to apply changes,
+Shift+Enter to insert a newline,
+Esc to cancel editing.</source>
+        <target>Enter stosuje zmiany,
+Shift+Enter wstawia nowy wiersz,
+Esc anuluje edycję.</target>
+      </segment>
+    </unit>
+    <unit id="u-caeb87efd1bb" name="Designer.Grid.EditRows" its:tool="Claude Opus 5.6" lx:written="f346a5a5968f">
+      <segment state="translated">
+        <source>Edit each row</source>
+        <target>Edytuj poszczególne wiersze</target>
+      </segment>
+    </unit>
+    <unit id="u-45d6f7b2699d" name="Designer.Grid.EditColumns" its:tool="Claude Opus 5.6" lx:written="80b0557bf40a">
+      <segment state="translated">
+        <source>Edit each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>Edytuj poszczególne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>y</target>
+      </segment>
+    </unit>
+    <unit id="u-5727da5cafe2" name="Designer.Grid.RowSizes" its:tool="Claude Opus 5.6" lx:written="d6f24113bf9b">
+      <segment state="translated">
+        <source>The size of each row: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>Rozmiar każdego wiersza: 40 (piksele), * lub 2* (część reszty) lub Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-e75682c7c7cf" name="Designer.Grid.ColumnSizes" its:tool="Claude Opus 5.6" lx:written="2f7e14120c45">
+      <segment state="translated">
+        <source>The size of each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk>: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>Rozmiar każdej <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>y: 40 (piksele), * lub 2* (część reszty) lub Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-66a94114abcd" name="Designer.Grid.AddRow" its:tool="Claude Opus 5.6" lx:written="bdda8201bf62">
+      <segment state="translated">
+        <source>Add a row</source>
+        <target>Dodaj wiersz</target>
+      </segment>
+    </unit>
+    <unit id="u-709c8b0acc79" name="Designer.Grid.AddColumn" its:tool="Claude Opus 5.6" lx:written="47aa87eb180e">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>Dodaj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>ę</target>
+      </segment>
+    </unit>
+    <unit id="u-0d1f13188687" name="Designer.Grid.InsertRow" its:tool="Claude Opus 5.6" lx:written="54d79360dfa7">
+      <segment state="translated">
+        <source>Insert a row after this one</source>
+        <target>Wstaw wiersz po tym wierszu</target>
+      </segment>
+    </unit>
+    <unit id="u-5ba2e77d03bf" name="Designer.Grid.InsertColumn" its:tool="Claude Opus 5.6" lx:written="b46caede4348">
+      <segment state="translated">
+        <source>Insert a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk> after this one</source>
+        <target>Wstaw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>ę po tej kolumnie</target>
+      </segment>
+    </unit>
+    <unit id="u-b256b33312c6" name="Designer.Grid.DeleteRow" its:tool="Claude Opus 5.6" lx:written="a227df3f106e">
+      <segment state="translated">
+        <source>Delete this row</source>
+        <target>Usuń ten wiersz</target>
+      </segment>
+    </unit>
+    <unit id="u-0c0dd76826cc" name="Designer.Grid.DeleteColumn" its:tool="Claude Opus 5.6" lx:written="0e12221d19ff">
+      <segment state="translated">
+        <source>Delete this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>Usuń tę <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>ę</target>
+      </segment>
+    </unit>
+    <unit id="u-3c9558c71ba4" name="Designer.Grid.Unit" its:tool="Claude Opus 5.6" lx:written="7976d35e520d">
+      <segment state="translated">
+        <source>Pixels, a share of the rest (*) or as large as the content (Auto)</source>
+        <target>Piksele, część reszty (*) lub rozmiar zawartości (Auto)</target>
+      </segment>
+    </unit>
+    <unit id="u-c8152e07283c" name="Designer.Grid.SizeNow" its:tool="Claude Opus 5.6" lx:written="9ba79ae66cba">
+      <segment state="translated">
+        <source>Size now</source>
+        <target>Bieżący rozmiar</target>
+      </segment>
+    </unit>
+    <unit id="u-425db6a7b646" name="Designer.Devices.AddFavorite" its:tool="Claude Opus 5.6" lx:written="c4611f962d5b">
+      <segment state="translated">
+        <source>Add to favorites</source>
+        <target>Dodaj do ulubionych</target>
+      </segment>
+    </unit>
+    <unit id="u-c2765c141ec6" name="Designer.Devices.RemoveFavorite" its:tool="Claude Opus 5.6" lx:written="d527311bf993">
+      <segment state="translated">
+        <source>Remove from favorites</source>
+        <target>Usuń z ulubionych</target>
+      </segment>
+    </unit>
+    <unit id="u-6d4f7328e5d2" name="Designer.Devices.MoreFavorites" its:tool="Claude Opus 5.6" lx:written="7609f7b64f7a">
+      <segment state="translated">
+        <source>More favorites</source>
+        <target>Więcej ulubionych</target>
+      </segment>
+    </unit>
+    <unit id="u-664367f7a72d" name="Designer.Devices.Favorites" its:tool="Claude Opus 5.6" lx:written="ee4d3fb383d2">
+      <segment state="translated">
+        <source>Favorites</source>
+        <target>Ulubione</target>
+      </segment>
+    </unit>
+    <unit id="u-51adb56817c0" name="Designer.Devices.Recent" its:tool="Claude Opus 5.6" lx:written="b17a5b7af771">
+      <segment state="translated">
+        <source>Recent</source>
+        <target>Ostatnie</target>
+      </segment>
+    </unit>
+    <unit id="u-0726db77d17f" name="Designer.Devices.NoMatch" its:tool="Claude Opus 5.6" lx:written="2e10a0122f60">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> matches.</source>
+        <target>Brak pasujących <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">urządze</mrk>ń.</target>
+      </segment>
+    </unit>
+    <unit id="u-4714e5599422" name="Designer.Devices.Unavailable" its:tool="Claude Opus 5.6" lx:written="0cde0dee0a64">
+      <segment state="translated">
+        <source>Unavailable</source>
+        <target>Niedostępne</target>
+      </segment>
+    </unit>
+    <unit id="u-d67597d59238" name="Designer.Devices.MoreRuntimes" its:tool="Claude Opus 5.6" lx:written="e623670386e0">
+      <segment state="translated">
+        <source>More runtimes: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Więcej środowisk uruchomieniowych: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b29264d798f5" name="Designer.Session.Failed" its:tool="Claude Opus 5.6" lx:written="18c28cc051c1">
+      <segment state="translated">
+        <source>Could not start the preview on <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Nie można uruchomić podglądu na <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6c7fdbd6a2e9" name="Designer.Session.DeviceReady" its:tool="Claude Opus 5.6" lx:written="e75dc73c864c">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk> ready</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Urządzenie</mrk> gotowe</target>
+      </segment>
+    </unit>
+    <unit id="u-e0742028d142" name="Designer.Session.HostStarted" its:tool="Claude Opus 5.6" lx:written="bfc7cb93de56">
+      <segment state="translated">
+        <source>Design host started</source>
+        <target>Host projektanta uruchomiony</target>
+      </segment>
+    </unit>
+    <unit id="u-c8ff99dbb1c7" name="Designer.Session.Connected" its:tool="Claude Opus 5.6" lx:written="b975a318ec74">
+      <segment state="translated">
+        <source>Connected</source>
+        <target>Połączono</target>
+      </segment>
+    </unit>
+    <unit id="u-ec16b872869b" name="Designer.Session.FirstFrame" its:tool="Claude Opus 5.6" lx:written="53c81c72bd65">
+      <segment state="translated">
+        <source>First frame rendered</source>
+        <target>Pierwsza klatka wyrenderowana</target>
+      </segment>
+    </unit>
+    <unit id="u-79a7869df5d5" name="Designer.Session.Preflight" its:tool="Claude Opus 5.6" lx:written="af026f2c7697">
+      <segment state="translated">
+        <source>Checking the environment…</source>
+        <target>Sprawdzanie środowiska…</target>
+      </segment>
+    </unit>
+    <unit id="u-7824c621e2e2" name="Designer.Session.ProvisioningDevice" its:tool="Claude Opus 5.6" lx:written="efb78eb889e9">
+      <segment state="translated">
+        <source>Preparing <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>Przygotowywanie: <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-dbf903e723ec" name="Designer.Session.BootingDevice" its:tool="Claude Opus 5.6" lx:written="5b4a1eae7190">
+      <segment state="translated">
+        <source>Starting <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>Uruchamianie: <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-4e2d1bf717b6" name="Designer.Session.InstallingHost" its:tool="Claude Opus 5.6" lx:written="d09304da4fca">
+      <segment state="translated">
+        <source>Installing the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>Instalowanie hosta projektanta na <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-665d73369d94" name="Designer.Session.LaunchingHost" its:tool="Claude Opus 5.6" lx:written="c19ced610c81">
+      <segment state="translated">
+        <source>Launching the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>Uruchamianie hosta projektanta na <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-1e32e9b33abe" name="Designer.Session.Connecting" its:tool="Claude Opus 5.6" lx:written="da0f0409f0ae">
+      <segment state="translated">
+        <source>Connecting to <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>Łączenie z <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-8b349a57ba43" name="Designer.Session.Rendering" its:tool="Claude Opus 5.6" lx:written="d0e0403a7297">
+      <segment state="translated">
+        <source>Rendering the first frame…</source>
+        <target>Renderowanie pierwszej klatki…</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="81713834c05f" its:tool="Claude Opus 5.6">

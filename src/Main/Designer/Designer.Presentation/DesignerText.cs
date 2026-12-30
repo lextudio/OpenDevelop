@@ -41,6 +41,9 @@ public static class DesignerText
 	/// <summary>The text of a button, with its access key as WPF marks it.</summary>
 	public static string Button(string resource, string english) => Core.Presentation.MenuService.ConvertLabel(Get(resource, english));
 
+	/// <summary>The title of an editor for one property, whose name stays as it is written in code.</summary>
+	public static string EditTitle(string propertyName) => string.Format(Get("Designer.Edit.Property", "Edit {0}"), propertyName);
+
 	/// <summary>A string resource, or the English text where there are no resources (a unit test, a tool).</summary>
 	public static string Get(string resource, string english)
 	{

@@ -53,7 +53,7 @@ public sealed class DevicePickerBar
         body.Children.Add(scroll);
         var manage = new Button
         {
-            Content = "Manage devices…",
+            Content = DesignerText.Get("Devices.Title", "Manage devices") + "…",
             Margin = new Thickness(0, 6, 0, 0),
             Padding = new Thickness(8, 2, 8, 2),
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -100,7 +100,7 @@ public sealed class DevicePickerBar
         bool favorite = prefs.IsFavorite(target.ModelKey);
         favoriteToggle.IsChecked = favorite;
         favoriteToggle.Content = favorite ? "★" : "☆";
-        favoriteToggle.ToolTip = favorite ? "Remove from favorites" : "Add to favorites";
+        favoriteToggle.ToolTip = FavoriteText(favorite);
 
         strip.Children.Clear();
         var favorites = DevicePreferences.ResolveAll(prefs.Favorites, available);
@@ -108,7 +108,7 @@ public sealed class DevicePickerBar
             strip.Children.Add(QuickButton(target1));
         if (favorites.Count > VisibleFavorites)
         {
-            var more = new Button { Content = "…", Margin = new Thickness(2, 3, 0, 3), Padding = new Thickness(6, 0, 6, 0), ToolTip = "More favorites" };
+            var more = new Button { Content = "…", Margin = new Thickness(2, 3, 0, 3), Padding = new Thickness(6, 0, 6, 0), ToolTip = DesignerText.Get("Designer.Devices.MoreFavorites", "More favorites") };
             more.Click += (_, _) =>
             {
                 var menu = new ContextMenu();
@@ -163,13 +163,17 @@ public sealed class DevicePickerBar
             Content = Row(target, showRuntime: false),
             Margin = new Thickness(2, 3, 0, 3),
             Padding = new Thickness(5, 1, 5, 1),
-            ToolTip = target.Name + " · " + target.RuntimeLabel + (target.IsRunning ? " (running)" : ""),
+            ToolTip = target.Name + " · " + target.RuntimeLabel + (target.IsRunning ? " · " + DesignerText.Get("Devices.State.Running", "Running") : ""),
             FontWeight = isCurrent ? FontWeights.Bold : FontWeights.Normal,
             BorderThickness = new Thickness(isCurrent ? 2 : 1),
         };
         button.Click += (_, _) => Choose(target);
         return button;
     }
+
+    static string FavoriteText(bool favorite) => favorite
+        ? DesignerText.Get("Designer.Devices.RemoveFavorite", "Remove from favorites")
+        : DesignerText.Get("Designer.Devices.AddFavorite", "Add to favorites");
 
     void BuildList()
     {
@@ -179,8 +183,8 @@ public sealed class DevicePickerBar
 
         if (!searching)
         {
-            AddStrip("Favorites", DevicePreferences.ResolveAll(prefs.Favorites, available));
-            AddStrip("Recent", DevicePreferences.ResolveAll(prefs.Recents, available));
+            AddStrip(DesignerText.Get("Designer.Devices.Favorites", "Favorites"), DevicePreferences.ResolveAll(prefs.Favorites, available));
+            AddStrip(DesignerText.Get("Designer.Devices.Recent", "Recent"), DevicePreferences.ResolveAll(prefs.Recents, available));
         }
 
         var matches = available.Where(t => DeviceCatalog.Matches(t, query)).ToArray();
@@ -197,7 +201,7 @@ public sealed class DevicePickerBar
                     others.Children.Add(ListRow(other));
                 list.Children.Add(new Expander
                 {
-                    Header = entry.OtherRuntimes.Count + " more runtime" + (entry.OtherRuntimes.Count == 1 ? "" : "s"),
+                    Header = string.Format(DesignerText.Get("Designer.Devices.MoreRuntimes", "More runtimes: {0}"), entry.OtherRuntimes.Count),
                     Margin = new Thickness(18, 0, 0, 2),
                     IsExpanded = searching,
                     Content = others,
@@ -206,11 +210,11 @@ public sealed class DevicePickerBar
         }
 
         if (matches.Length == 0)
-            list.Children.Add(new TextBlock { Text = "No device matches.", Margin = new Thickness(4, 6, 0, 6), Opacity = 0.6 });
+            list.Children.Add(new TextBlock { Text = DesignerText.Get("Designer.Devices.NoMatch", "No device matches."), Margin = new Thickness(4, 6, 0, 6), Opacity = 0.6 });
 
         if (!searching && unavailable.Count > 0)
         {
-            list.Children.Add(Header("Unavailable"));
+            list.Children.Add(Header(DesignerText.Get("Designer.Devices.Unavailable", "Unavailable")));
             foreach (var reason in unavailable)
                 list.Children.Add(new TextBlock { Text = reason, TextWrapping = TextWrapping.Wrap, Opacity = 0.6, Margin = new Thickness(4, 1, 0, 3) });
         }
@@ -253,7 +257,7 @@ public sealed class DevicePickerBar
             Width = 24,
             BorderThickness = new Thickness(0),
             Background = Brushes.Transparent,
-            ToolTip = favorite ? "Remove from favorites" : "Add to favorites",
+            ToolTip = FavoriteText(favorite),
         };
         star.Click += (_, _) => FavoriteToggled?.Invoke(this, target.ModelKey);
         Grid.SetColumn(star, 1);

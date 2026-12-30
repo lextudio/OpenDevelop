@@ -13651,6 +13651,316 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>に使用できるフォーマッタがありません。</target>
       </segment>
     </unit>
+    <unit id="u-6269c3b2aeb8" name="Designer.Edit.Columns" its:tool="Claude Opus 5.6" lx:written="f673177cc153">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk>の編集</target>
+      </segment>
+    </unit>
+    <unit id="u-a22ed16924f6" name="Designer.Edit.Nodes" its:tool="Claude Opus 5.6" lx:written="dbe9d15b0ed2">
+      <segment state="translated">
+        <source>Edit Nodes</source>
+        <target>ノードの編集</target>
+      </segment>
+    </unit>
+    <unit id="u-9ee945432f37" name="Designer.Edit.Lines" its:tool="Claude Opus 5.6" lx:written="85aadc3616de">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の編集</target>
+      </segment>
+    </unit>
+    <unit id="u-f47a4c0592f1" name="Designer.Edit.TabPages" its:tool="Claude Opus 5.6" lx:written="a44eec8490ae">
+      <segment state="translated">
+        <source>Edit Tab <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Pages</mrk></source>
+        <target>タブ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>の編集</target>
+      </segment>
+    </unit>
+    <unit id="u-0d97e4536583" name="Designer.Edit.Items" its:tool="Claude Opus 5.6" lx:written="4d4f74875d5e">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>の編集</target>
+      </segment>
+    </unit>
+    <unit id="u-904a17cc6d5b" name="Designer.Edit.TreeItems" its:tool="Claude Opus 5.6" lx:written="d23ec2dbf0ef">
+      <segment state="translated">
+        <source>Edit Tree <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>ツリー<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>の編集</target>
+      </segment>
+    </unit>
+    <unit id="u-fff098540947" name="Designer.Edit.Property" its:tool="Claude Opus 5.6" lx:written="4f0ca82168bf">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> の編集</target>
+      </segment>
+    </unit>
+    <unit id="u-1c8ca20c93df" name="Designer.Items.AddKind" its:tool="Claude Opus 5.6" lx:written="d0ec53810deb">
+      <segment state="translated">
+        <source>Add <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> の追加</target>
+      </segment>
+    </unit>
+    <unit id="u-3de09b9d8332" name="Designer.Items.AddSibling" its:tool="Claude Opus 5.6" lx:written="f427206c97f7">
+      <segment state="translated">
+        <source>Add Sibling</source>
+        <target>兄弟項目の追加</target>
+      </segment>
+    </unit>
+    <unit id="u-5054cd908f2a" name="Designer.Items.AddChild" its:tool="Claude Opus 5.6" lx:written="1d83389136a0">
+      <segment state="translated">
+        <source>Add Child</source>
+        <target>子項目の追加</target>
+      </segment>
+    </unit>
+    <unit id="u-7bfa9fbf5cb2" name="Designer.Images.Size" its:tool="Claude Opus 5.6" lx:written="a2f4f74e1335">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">イメージ</mrk>のサイズ</target>
+      </segment>
+    </unit>
+    <unit id="u-5752c47ecdcc" name="Designer.Images.Width" its:tool="Claude Opus 5.6" lx:written="ef675f832534">
+      <segment state="translated">
+        <source>Width (1–256 pixels)</source>
+        <target>幅 (1 ～ 256 ピクセル)</target>
+      </segment>
+    </unit>
+    <unit id="u-f22a5cb2e01c" name="Designer.Images.Height" its:tool="Claude Opus 5.6" lx:written="f2f31431efe5">
+      <segment state="translated">
+        <source>Height (1–256 pixels)</source>
+        <target>高さ (1 ～ 256 ピクセル)</target>
+      </segment>
+    </unit>
+    <unit id="u-8042b519ac84" name="Designer.Images.ColorDepth" its:tool="Claude Opus 5.6" lx:written="8af9c38f38fb">
+      <segment state="translated">
+        <source>Color depth</source>
+        <target>色深度</target>
+      </segment>
+    </unit>
+    <unit id="u-79ffc891ea96" name="Designer.Images.Wrong" its:tool="Claude Opus 5.6" lx:written="0c6bc33166c1">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size must be between 1 and 256 pixels, and color depth must be supported.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">イメージ</mrk>のサイズは 1 ～ 256 ピクセルで、サポートされている色深度を指定してください。</target>
+      </segment>
+    </unit>
+    <unit id="u-2475fda4f9ce" name="Designer.Images.Add" its:tool="Claude Opus 5.6" lx:written="dc34139c00e5">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">イメージ</mrk>の追加</target>
+      </segment>
+    </unit>
+    <unit id="u-ae878f4951f8" name="Designer.Transform.Earlier" its:tool="Claude Opus 5.6" lx:written="446c7442588b">
+      <segment state="translated">
+        <source>Apply earlier</source>
+        <target>先に適用</target>
+      </segment>
+    </unit>
+    <unit id="u-4cea697580d7" name="Designer.Transform.Later" its:tool="Claude Opus 5.6" lx:written="4711223c5ec5">
+      <segment state="translated">
+        <source>Apply later</source>
+        <target>後で適用</target>
+      </segment>
+    </unit>
+    <unit id="u-b0280aee7de8" name="Designer.TextEdit.Keys" its:tool="Claude Opus 5.6" lx:written="836ffcd4a88a">
+      <segment state="translated">
+        <source>Press Enter to apply changes,
+Shift+Enter to insert a newline,
+Esc to cancel editing.</source>
+        <target>Enter で変更を適用、
+Shift+Enter で改行を挿入、
+Esc で編集を取り消します。</target>
+      </segment>
+    </unit>
+    <unit id="u-caeb87efd1bb" name="Designer.Grid.EditRows" its:tool="Claude Opus 5.6" lx:written="e95bd3345193">
+      <segment state="translated">
+        <source>Edit each row</source>
+        <target>各行を編集</target>
+      </segment>
+    </unit>
+    <unit id="u-45d6f7b2699d" name="Designer.Grid.EditColumns" its:tool="Claude Opus 5.6" lx:written="d1011a2fa0ea">
+      <segment state="translated">
+        <source>Edit each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>各<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk>を編集</target>
+      </segment>
+    </unit>
+    <unit id="u-5727da5cafe2" name="Designer.Grid.RowSizes" its:tool="Claude Opus 5.6" lx:written="fdff148f1500">
+      <segment state="translated">
+        <source>The size of each row: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>各行のサイズ: 40 (ピクセル)、* または 2* (残りの割合)、Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-e75682c7c7cf" name="Designer.Grid.ColumnSizes" its:tool="Claude Opus 5.6" lx:written="6656c160bdca">
+      <segment state="translated">
+        <source>The size of each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk>: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>各<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk>のサイズ: 40 (ピクセル)、* または 2* (残りの割合)、Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-66a94114abcd" name="Designer.Grid.AddRow" its:tool="Claude Opus 5.6" lx:written="9abb77b7274b">
+      <segment state="translated">
+        <source>Add a row</source>
+        <target>行を追加</target>
+      </segment>
+    </unit>
+    <unit id="u-709c8b0acc79" name="Designer.Grid.AddColumn" its:tool="Claude Opus 5.6" lx:written="89e612bfe500">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk>を追加</target>
+      </segment>
+    </unit>
+    <unit id="u-0d1f13188687" name="Designer.Grid.InsertRow" its:tool="Claude Opus 5.6" lx:written="b53d0e3a8f0b">
+      <segment state="translated">
+        <source>Insert a row after this one</source>
+        <target>この後に行を挿入</target>
+      </segment>
+    </unit>
+    <unit id="u-5ba2e77d03bf" name="Designer.Grid.InsertColumn" its:tool="Claude Opus 5.6" lx:written="a3278eae6001">
+      <segment state="translated">
+        <source>Insert a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk> after this one</source>
+        <target>この後に<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk>を挿入</target>
+      </segment>
+    </unit>
+    <unit id="u-b256b33312c6" name="Designer.Grid.DeleteRow" its:tool="Claude Opus 5.6" lx:written="88adbad44dd3">
+      <segment state="translated">
+        <source>Delete this row</source>
+        <target>この行を削除</target>
+      </segment>
+    </unit>
+    <unit id="u-0c0dd76826cc" name="Designer.Grid.DeleteColumn" its:tool="Claude Opus 5.6" lx:written="4d2b5a87e056">
+      <segment state="translated">
+        <source>Delete this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">列</mrk>を削除</target>
+      </segment>
+    </unit>
+    <unit id="u-3c9558c71ba4" name="Designer.Grid.Unit" its:tool="Claude Opus 5.6" lx:written="b764cfcef105">
+      <segment state="translated">
+        <source>Pixels, a share of the rest (*) or as large as the content (Auto)</source>
+        <target>ピクセル、残りの割合 (*)、またはコンテンツの大きさ (Auto)</target>
+      </segment>
+    </unit>
+    <unit id="u-c8152e07283c" name="Designer.Grid.SizeNow" its:tool="Claude Opus 5.6" lx:written="b03b2728378e">
+      <segment state="translated">
+        <source>Size now</source>
+        <target>現在のサイズ</target>
+      </segment>
+    </unit>
+    <unit id="u-425db6a7b646" name="Designer.Devices.AddFavorite" its:tool="Claude Opus 5.6" lx:written="0b6ddd33ba76">
+      <segment state="translated">
+        <source>Add to favorites</source>
+        <target>お気に入りに追加</target>
+      </segment>
+    </unit>
+    <unit id="u-c2765c141ec6" name="Designer.Devices.RemoveFavorite" its:tool="Claude Opus 5.6" lx:written="69755d7ad4a4">
+      <segment state="translated">
+        <source>Remove from favorites</source>
+        <target>お気に入りから削除</target>
+      </segment>
+    </unit>
+    <unit id="u-6d4f7328e5d2" name="Designer.Devices.MoreFavorites" its:tool="Claude Opus 5.6" lx:written="dedf2e6a418b">
+      <segment state="translated">
+        <source>More favorites</source>
+        <target>その他のお気に入り</target>
+      </segment>
+    </unit>
+    <unit id="u-664367f7a72d" name="Designer.Devices.Favorites" its:tool="Claude Opus 5.6" lx:written="15708cdc6107">
+      <segment state="translated">
+        <source>Favorites</source>
+        <target>お気に入り</target>
+      </segment>
+    </unit>
+    <unit id="u-51adb56817c0" name="Designer.Devices.Recent" its:tool="Claude Opus 5.6" lx:written="513a129a7c82">
+      <segment state="translated">
+        <source>Recent</source>
+        <target>最近使用したもの</target>
+      </segment>
+    </unit>
+    <unit id="u-0726db77d17f" name="Designer.Devices.NoMatch" its:tool="Claude Opus 5.6" lx:written="99505f388035">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> matches.</source>
+        <target>一致する<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">デバイス</mrk>がありません。</target>
+      </segment>
+    </unit>
+    <unit id="u-4714e5599422" name="Designer.Devices.Unavailable" its:tool="Claude Opus 5.6" lx:written="5eea1bb027d5">
+      <segment state="translated">
+        <source>Unavailable</source>
+        <target>利用不可</target>
+      </segment>
+    </unit>
+    <unit id="u-d67597d59238" name="Designer.Devices.MoreRuntimes" its:tool="Claude Opus 5.6" lx:written="5794e05d4c3f">
+      <segment state="translated">
+        <source>More runtimes: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>その他のランタイム: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b29264d798f5" name="Designer.Session.Failed" its:tool="Claude Opus 5.6" lx:written="76a08310f066">
+      <segment state="translated">
+        <source>Could not start the preview on <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> でプレビューを開始できませんでした</target>
+      </segment>
+    </unit>
+    <unit id="u-6c7fdbd6a2e9" name="Designer.Session.DeviceReady" its:tool="Claude Opus 5.6" lx:written="fb255fa7574e">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk> ready</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">デバイス</mrk>の準備完了</target>
+      </segment>
+    </unit>
+    <unit id="u-e0742028d142" name="Designer.Session.HostStarted" its:tool="Claude Opus 5.6" lx:written="d425a206a301">
+      <segment state="translated">
+        <source>Design host started</source>
+        <target>デザイン ホストが開始されました</target>
+      </segment>
+    </unit>
+    <unit id="u-c8ff99dbb1c7" name="Designer.Session.Connected" its:tool="Claude Opus 5.6" lx:written="5f22f0bb5868">
+      <segment state="translated">
+        <source>Connected</source>
+        <target>接続済み</target>
+      </segment>
+    </unit>
+    <unit id="u-ec16b872869b" name="Designer.Session.FirstFrame" its:tool="Claude Opus 5.6" lx:written="abdf5cde41f9">
+      <segment state="translated">
+        <source>First frame rendered</source>
+        <target>最初のフレームを描画しました</target>
+      </segment>
+    </unit>
+    <unit id="u-79a7869df5d5" name="Designer.Session.Preflight" its:tool="Claude Opus 5.6" lx:written="e0628cfe0e28">
+      <segment state="translated">
+        <source>Checking the environment…</source>
+        <target>環境を確認しています…</target>
+      </segment>
+    </unit>
+    <unit id="u-7824c621e2e2" name="Designer.Session.ProvisioningDevice" its:tool="Claude Opus 5.6" lx:written="493d6d431719">
+      <segment state="translated">
+        <source>Preparing <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> を準備しています…</target>
+      </segment>
+    </unit>
+    <unit id="u-dbf903e723ec" name="Designer.Session.BootingDevice" its:tool="Claude Opus 5.6" lx:written="5d6c8d58492d">
+      <segment state="translated">
+        <source>Starting <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> を開始しています…</target>
+      </segment>
+    </unit>
+    <unit id="u-4e2d1bf717b6" name="Designer.Session.InstallingHost" its:tool="Claude Opus 5.6" lx:written="2cec12e7f44f">
+      <segment state="translated">
+        <source>Installing the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> にデザイン ホストをインストールしています…</target>
+      </segment>
+    </unit>
+    <unit id="u-665d73369d94" name="Designer.Session.LaunchingHost" its:tool="Claude Opus 5.6" lx:written="962c377cb649">
+      <segment state="translated">
+        <source>Launching the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> でデザイン ホストを起動しています…</target>
+      </segment>
+    </unit>
+    <unit id="u-1e32e9b33abe" name="Designer.Session.Connecting" its:tool="Claude Opus 5.6" lx:written="f5a0033032bc">
+      <segment state="translated">
+        <source>Connecting to <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> に接続しています…</target>
+      </segment>
+    </unit>
+    <unit id="u-8b349a57ba43" name="Designer.Session.Rendering" its:tool="Claude Opus 5.6" lx:written="3294aa6df04b">
+      <segment state="translated">
+        <source>Rendering the first frame…</source>
+        <target>最初のフレームを描画しています…</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="e6be8e47900f" its:tool="Claude Opus 5.5">

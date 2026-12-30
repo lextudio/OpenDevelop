@@ -160,12 +160,12 @@ public sealed class TreeItemsDialog : Window
 
 	public TreeItemsDialog(TreeItemsEditModel model)
 	{
-		this.model = model; Title = "Edit Tree Items"; Width = 380; Height = 360;
+		this.model = model; Title = DesignerText.Get("Designer.Edit.TreeItems", "Edit Tree Items"); Width = 380; Height = 360;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false; ResizeMode = ResizeMode.CanResizeWithGrip;
 		Button Command(string label, Action action) { var button = new Button { Content = label, Margin = new Thickness(0, 0, 0, 4), MinWidth = 88 }; button.Click += (_, _) => action(); return button; }
 		var commands = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
-		commands.Children.Add(Command("Add Sibling", () => Select(model.AddSibling(Selected))));
-		commands.Children.Add(Command("Add Child", () => { if (Selected != null) Select(model.AddChild(Selected)); }));
+		commands.Children.Add(Command(DesignerText.Get("Designer.Items.AddSibling", "Add Sibling"), () => Select(model.AddSibling(Selected))));
+		commands.Children.Add(Command(DesignerText.Get("Designer.Items.AddChild", "Add Child"), () => { if (Selected != null) Select(model.AddChild(Selected)); }));
 		commands.Children.Add(Command(DesignerText.Button("Global.RemoveButtonText", "Remove"), () => { var selected = Selected; if (model.Remove(selected)) Refresh(); }));
 		commands.Children.Add(Command(DesignerText.Button("Global.MoveUp", "Move Up"), () => { if (model.Move(Selected, -1)) Refresh(); }));
 		commands.Children.Add(Command(DesignerText.Button("Global.MoveDown", "Move Down"), () => { if (model.Move(Selected, 1)) Refresh(); }));

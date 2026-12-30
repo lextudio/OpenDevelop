@@ -213,7 +213,7 @@ public sealed class BrushEditorDialog : Window
 	public BrushEditorDialog(BrushEditModel model, string propertyName, BrushKinds kinds = BrushKinds.All)
 	{
 		editor = new BrushEditorPanel(model, kinds);
-		Title = "Edit " + propertyName;
+		Title = DesignerText.EditTitle(propertyName);
 		SizeToContent = SizeToContent.WidthAndHeight;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
 		ShowInTaskbar = false;

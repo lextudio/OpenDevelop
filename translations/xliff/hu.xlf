@@ -13203,6 +13203,316 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Ehhez a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>hoz nincs formázó.</target>
       </segment>
     </unit>
+    <unit id="u-6269c3b2aeb8" name="Designer.Edit.Columns" its:tool="Claude Opus 5.6" lx:written="21e28a9e8c42">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Oszlop</mrk>ok szerkesztése</target>
+      </segment>
+    </unit>
+    <unit id="u-a22ed16924f6" name="Designer.Edit.Nodes" its:tool="Claude Opus 5.6" lx:written="e6c92cf5a150">
+      <segment state="translated">
+        <source>Edit Nodes</source>
+        <target>Csomópontok szerkesztése</target>
+      </segment>
+    </unit>
+    <unit id="u-9ee945432f37" name="Designer.Edit.Lines" its:tool="Claude Opus 5.6" lx:written="f568413db5d5">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Sor</mrk>ok szerkesztése</target>
+      </segment>
+    </unit>
+    <unit id="u-f47a4c0592f1" name="Designer.Edit.TabPages" its:tool="Claude Opus 5.6" lx:written="1deeb74461dd">
+      <segment state="translated">
+        <source>Edit Tab <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Pages</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Lap</mrk>ok szerkesztése</target>
+      </segment>
+    </unit>
+    <unit id="u-0d97e4536583" name="Designer.Edit.Items" its:tool="Claude Opus 5.6" lx:written="72aa8645a998">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>Elemek szerkesztése</target>
+      </segment>
+    </unit>
+    <unit id="u-904a17cc6d5b" name="Designer.Edit.TreeItems" its:tool="Claude Opus 5.6" lx:written="b74ee9dd11a9">
+      <segment state="translated">
+        <source>Edit Tree <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>Faelemek szerkesztése</target>
+      </segment>
+    </unit>
+    <unit id="u-fff098540947" name="Designer.Edit.Property" its:tool="Claude Opus 5.6" lx:written="35fb10b2898c">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> szerkesztése</target>
+      </segment>
+    </unit>
+    <unit id="u-1c8ca20c93df" name="Designer.Items.AddKind" its:tool="Claude Opus 5.6" lx:written="aa127c960ced">
+      <segment state="translated">
+        <source>Add <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> hozzáadása</target>
+      </segment>
+    </unit>
+    <unit id="u-3de09b9d8332" name="Designer.Items.AddSibling" its:tool="Claude Opus 5.6" lx:written="25633fb5d42b">
+      <segment state="translated">
+        <source>Add Sibling</source>
+        <target>Azonos szintű elem hozzáadása</target>
+      </segment>
+    </unit>
+    <unit id="u-5054cd908f2a" name="Designer.Items.AddChild" its:tool="Claude Opus 5.6" lx:written="361aee852d99">
+      <segment state="translated">
+        <source>Add Child</source>
+        <target>Gyermekelem hozzáadása</target>
+      </segment>
+    </unit>
+    <unit id="u-7bfa9fbf5cb2" name="Designer.Images.Size" its:tool="Claude Opus 5.6" lx:written="85c9cb9ccbba">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Kép</mrk>méret</target>
+      </segment>
+    </unit>
+    <unit id="u-5752c47ecdcc" name="Designer.Images.Width" its:tool="Claude Opus 5.6" lx:written="5d4b832de305">
+      <segment state="translated">
+        <source>Width (1–256 pixels)</source>
+        <target>Szélesség (1–256 képpont)</target>
+      </segment>
+    </unit>
+    <unit id="u-f22a5cb2e01c" name="Designer.Images.Height" its:tool="Claude Opus 5.6" lx:written="405c8cffd3ff">
+      <segment state="translated">
+        <source>Height (1–256 pixels)</source>
+        <target>Magasság (1–256 képpont)</target>
+      </segment>
+    </unit>
+    <unit id="u-8042b519ac84" name="Designer.Images.ColorDepth" its:tool="Claude Opus 5.6" lx:written="def07dd1c1ea">
+      <segment state="translated">
+        <source>Color depth</source>
+        <target>Színmélység</target>
+      </segment>
+    </unit>
+    <unit id="u-79ffc891ea96" name="Designer.Images.Wrong" its:tool="Claude Opus 5.6" lx:written="c8f633ab81f2">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> size must be between 1 and 256 pixels, and color depth must be supported.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">kép</mrk>méretnek 1 és 256 képpont között kell lennie, a színmélységnek pedig támogatottnak.</target>
+      </segment>
+    </unit>
+    <unit id="u-2475fda4f9ce" name="Designer.Images.Add" its:tool="Claude Opus 5.6" lx:written="78edab078407">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Kép</mrk>ek hozzáadása</target>
+      </segment>
+    </unit>
+    <unit id="u-ae878f4951f8" name="Designer.Transform.Earlier" its:tool="Claude Opus 5.6" lx:written="74f44d491e84">
+      <segment state="translated">
+        <source>Apply earlier</source>
+        <target>Alkalmazás korábban</target>
+      </segment>
+    </unit>
+    <unit id="u-4cea697580d7" name="Designer.Transform.Later" its:tool="Claude Opus 5.6" lx:written="e28a1cf64c1e">
+      <segment state="translated">
+        <source>Apply later</source>
+        <target>Alkalmazás később</target>
+      </segment>
+    </unit>
+    <unit id="u-b0280aee7de8" name="Designer.TextEdit.Keys" its:tool="Claude Opus 5.6" lx:written="4d7a9cb5c346">
+      <segment state="translated">
+        <source>Press Enter to apply changes,
+Shift+Enter to insert a newline,
+Esc to cancel editing.</source>
+        <target>Az Enter alkalmazza a módosításokat,
+a Shift+Enter új sort szúr be,
+az Esc megszakítja a szerkesztést.</target>
+      </segment>
+    </unit>
+    <unit id="u-caeb87efd1bb" name="Designer.Grid.EditRows" its:tool="Claude Opus 5.6" lx:written="c26c2b76671f">
+      <segment state="translated">
+        <source>Edit each row</source>
+        <target>Egyes sorok szerkesztése</target>
+      </segment>
+    </unit>
+    <unit id="u-45d6f7b2699d" name="Designer.Grid.EditColumns" its:tool="Claude Opus 5.6" lx:written="48ca7ffc1951">
+      <segment state="translated">
+        <source>Edit each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target>Egyes <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">oszlop</mrk>ok szerkesztése</target>
+      </segment>
+    </unit>
+    <unit id="u-5727da5cafe2" name="Designer.Grid.RowSizes" its:tool="Claude Opus 5.6" lx:written="387149184898">
+      <segment state="translated">
+        <source>The size of each row: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>Az egyes sorok mérete: 40 (képpont), * vagy 2* (a maradék része) vagy Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-e75682c7c7cf" name="Designer.Grid.ColumnSizes" its:tool="Claude Opus 5.6" lx:written="81d051be6146">
+      <segment state="translated">
+        <source>The size of each <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk>: 40 (pixels), * or 2* (a share of the rest) or Auto</source>
+        <target>Az egyes <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">oszlop</mrk>ok mérete: 40 (képpont), * vagy 2* (a maradék része) vagy Auto</target>
+      </segment>
+    </unit>
+    <unit id="u-66a94114abcd" name="Designer.Grid.AddRow" its:tool="Claude Opus 5.6" lx:written="93235f622bca">
+      <segment state="translated">
+        <source>Add a row</source>
+        <target>Sor hozzáadása</target>
+      </segment>
+    </unit>
+    <unit id="u-709c8b0acc79" name="Designer.Grid.AddColumn" its:tool="Claude Opus 5.6" lx:written="fe5a9ac6130a">
+      <segment state="translated">
+        <source>Add a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Oszlop</mrk> hozzáadása</target>
+      </segment>
+    </unit>
+    <unit id="u-0d1f13188687" name="Designer.Grid.InsertRow" its:tool="Claude Opus 5.6" lx:written="d6ff6687878f">
+      <segment state="translated">
+        <source>Insert a row after this one</source>
+        <target>Sor beszúrása ez után</target>
+      </segment>
+    </unit>
+    <unit id="u-5ba2e77d03bf" name="Designer.Grid.InsertColumn" its:tool="Claude Opus 5.6" lx:written="3c46524d0e2e">
+      <segment state="translated">
+        <source>Insert a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk> after this one</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Oszlop</mrk> beszúrása ez után</target>
+      </segment>
+    </unit>
+    <unit id="u-b256b33312c6" name="Designer.Grid.DeleteRow" its:tool="Claude Opus 5.6" lx:written="925cd32a8f03">
+      <segment state="translated">
+        <source>Delete this row</source>
+        <target>Sor törlése</target>
+      </segment>
+    </unit>
+    <unit id="u-0c0dd76826cc" name="Designer.Grid.DeleteColumn" its:tool="Claude Opus 5.6" lx:written="ce19c4fae72b">
+      <segment state="translated">
+        <source>Delete this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Oszlop</mrk> törlése</target>
+      </segment>
+    </unit>
+    <unit id="u-3c9558c71ba4" name="Designer.Grid.Unit" its:tool="Claude Opus 5.6" lx:written="fc5946311a86">
+      <segment state="translated">
+        <source>Pixels, a share of the rest (*) or as large as the content (Auto)</source>
+        <target>Képpont, a maradék része (*) vagy a tartalom mérete (Auto)</target>
+      </segment>
+    </unit>
+    <unit id="u-c8152e07283c" name="Designer.Grid.SizeNow" its:tool="Claude Opus 5.6" lx:written="c33952602609">
+      <segment state="translated">
+        <source>Size now</source>
+        <target>Jelenlegi méret</target>
+      </segment>
+    </unit>
+    <unit id="u-425db6a7b646" name="Designer.Devices.AddFavorite" its:tool="Claude Opus 5.6" lx:written="6a1f6bac94cd">
+      <segment state="translated">
+        <source>Add to favorites</source>
+        <target>Hozzáadás a kedvencekhez</target>
+      </segment>
+    </unit>
+    <unit id="u-c2765c141ec6" name="Designer.Devices.RemoveFavorite" its:tool="Claude Opus 5.6" lx:written="52c98b955de0">
+      <segment state="translated">
+        <source>Remove from favorites</source>
+        <target>Eltávolítás a kedvencek közül</target>
+      </segment>
+    </unit>
+    <unit id="u-6d4f7328e5d2" name="Designer.Devices.MoreFavorites" its:tool="Claude Opus 5.6" lx:written="f58f4f9436ae">
+      <segment state="translated">
+        <source>More favorites</source>
+        <target>További kedvencek</target>
+      </segment>
+    </unit>
+    <unit id="u-664367f7a72d" name="Designer.Devices.Favorites" its:tool="Claude Opus 5.6" lx:written="233914a38562">
+      <segment state="translated">
+        <source>Favorites</source>
+        <target>Kedvencek</target>
+      </segment>
+    </unit>
+    <unit id="u-51adb56817c0" name="Designer.Devices.Recent" its:tool="Claude Opus 5.6" lx:written="02fd31492c93">
+      <segment state="translated">
+        <source>Recent</source>
+        <target>Legutóbbiak</target>
+      </segment>
+    </unit>
+    <unit id="u-0726db77d17f" name="Designer.Devices.NoMatch" its:tool="Claude Opus 5.6" lx:written="cd1bf6f5748e">
+      <segment state="translated">
+        <source>No <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> matches.</source>
+        <target>Nincs egyező <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">eszköz</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-4714e5599422" name="Designer.Devices.Unavailable" its:tool="Claude Opus 5.6" lx:written="65fbeeb7a25c">
+      <segment state="translated">
+        <source>Unavailable</source>
+        <target>Nem érhető el</target>
+      </segment>
+    </unit>
+    <unit id="u-d67597d59238" name="Designer.Devices.MoreRuntimes" its:tool="Claude Opus 5.6" lx:written="a112873ea125">
+      <segment state="translated">
+        <source>More runtimes: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>További futtatókörnyezetek: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b29264d798f5" name="Designer.Session.Failed" its:tool="Claude Opus 5.6" lx:written="e802b6888398">
+      <segment state="translated">
+        <source>Could not start the preview on <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Az előnézet nem indítható el itt: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6c7fdbd6a2e9" name="Designer.Session.DeviceReady" its:tool="Claude Opus 5.6" lx:written="e70cf2a1c316">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk> ready</source>
+        <target>Az <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">eszköz</mrk> készen áll</target>
+      </segment>
+    </unit>
+    <unit id="u-e0742028d142" name="Designer.Session.HostStarted" its:tool="Claude Opus 5.6" lx:written="c251878c8815">
+      <segment state="translated">
+        <source>Design host started</source>
+        <target>A tervezőhost elindult</target>
+      </segment>
+    </unit>
+    <unit id="u-c8ff99dbb1c7" name="Designer.Session.Connected" its:tool="Claude Opus 5.6" lx:written="a27d949eb82c">
+      <segment state="translated">
+        <source>Connected</source>
+        <target>Csatlakoztatva</target>
+      </segment>
+    </unit>
+    <unit id="u-ec16b872869b" name="Designer.Session.FirstFrame" its:tool="Claude Opus 5.6" lx:written="c72eed123c25">
+      <segment state="translated">
+        <source>First frame rendered</source>
+        <target>Az első kép megjelent</target>
+      </segment>
+    </unit>
+    <unit id="u-79a7869df5d5" name="Designer.Session.Preflight" its:tool="Claude Opus 5.6" lx:written="9875c0457273">
+      <segment state="translated">
+        <source>Checking the environment…</source>
+        <target>Környezet ellenőrzése…</target>
+      </segment>
+    </unit>
+    <unit id="u-7824c621e2e2" name="Designer.Session.ProvisioningDevice" its:tool="Claude Opus 5.6" lx:written="b7e935bc53ec">
+      <segment state="translated">
+        <source>Preparing <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> előkészítése…</target>
+      </segment>
+    </unit>
+    <unit id="u-dbf903e723ec" name="Designer.Session.BootingDevice" its:tool="Claude Opus 5.6" lx:written="d4b99f7ba3fa">
+      <segment state="translated">
+        <source>Starting <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> indítása…</target>
+      </segment>
+    </unit>
+    <unit id="u-4e2d1bf717b6" name="Designer.Session.InstallingHost" its:tool="Claude Opus 5.6" lx:written="d2862a544720">
+      <segment state="translated">
+        <source>Installing the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>A tervezőhost telepítése itt: <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-665d73369d94" name="Designer.Session.LaunchingHost" its:tool="Claude Opus 5.6" lx:written="037dc63375d2">
+      <segment state="translated">
+        <source>Launching the design host on <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>A tervezőhost indítása itt: <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-1e32e9b33abe" name="Designer.Session.Connecting" its:tool="Claude Opus 5.6" lx:written="d41f797fa979">
+      <segment state="translated">
+        <source>Connecting to <mrk id="m1" translate="no">{0}</mrk>…</source>
+        <target>Csatlakozás ehhez: <mrk id="m1" translate="no">{0}</mrk>…</target>
+      </segment>
+    </unit>
+    <unit id="u-8b349a57ba43" name="Designer.Session.Rendering" its:tool="Claude Opus 5.6" lx:written="efe58f48b459">
+      <segment state="translated">
+        <source>Rendering the first frame…</source>
+        <target>Az első kép megjelenítése…</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="3809afd3c535" its:tool="Claude Opus 5.6">

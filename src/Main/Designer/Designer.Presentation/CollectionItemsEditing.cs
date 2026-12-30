@@ -163,11 +163,11 @@ public static class CollectionItemsEditing
 
 	/// <summary>The title of the dialog, which names what the property holds.</summary>
 	public static string TitleFor(string propertyName) => propertyName switch {
-		"Columns" => "Edit Columns",
-		"Nodes" => "Edit Nodes",
-		"Lines" => "Edit Lines",
-		"TabPages" => "Edit Tab Pages",
-		_ => "Edit Items"
+		"Columns" => DesignerText.Get("Designer.Edit.Columns", "Edit Columns"),
+		"Nodes" => DesignerText.Get("Designer.Edit.Nodes", "Edit Nodes"),
+		"Lines" => DesignerText.Get("Designer.Edit.Lines", "Edit Lines"),
+		"TabPages" => DesignerText.Get("Designer.Edit.TabPages", "Edit Tab Pages"),
+		_ => DesignerText.Get("Designer.Edit.Items", "Edit Items")
 	};
 
 	static async Task EditCoreAsync(object? instance, PropertyDescriptor? descriptor, Window? owner, Action<Exception> reportError)
@@ -208,7 +208,7 @@ public sealed class CollectionItemsDialog : Window
 	public CollectionItemsDialog(CollectionItemsEditModel model)
 	{
 		this.model = model;
-		Title = "Edit Items";
+		Title = CollectionItemsEditing.TitleFor("");
 		Width = 360;
 		Height = 320;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -224,9 +224,10 @@ public sealed class CollectionItemsDialog : Window
 		}
 		var commands = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
 		if (model.SupportsDataGridColumnKinds) {
-			commands.Children.Add(Command("Add Text", () => Select(model.Add("Column " + (model.Entries.Count + 1), list.SelectedIndex, "Text"))));
-			commands.Children.Add(Command("Add CheckBox", () => Select(model.Add("Column " + (model.Entries.Count + 1), list.SelectedIndex, "CheckBox"))));
-			commands.Children.Add(Command("Add ComboBox", () => Select(model.Add("Column " + (model.Entries.Count + 1), list.SelectedIndex, "ComboBox"))));
+			string AddKind(string kind) => string.Format(DesignerText.Get("Designer.Items.AddKind", "Add {0}"), kind);
+			commands.Children.Add(Command(AddKind("Text"), () => Select(model.Add("Column " + (model.Entries.Count + 1), list.SelectedIndex, "Text"))));
+			commands.Children.Add(Command(AddKind("CheckBox"), () => Select(model.Add("Column " + (model.Entries.Count + 1), list.SelectedIndex, "CheckBox"))));
+			commands.Children.Add(Command(AddKind("ComboBox"), () => Select(model.Add("Column " + (model.Entries.Count + 1), list.SelectedIndex, "ComboBox"))));
 		} else commands.Children.Add(Command(DesignerText.Button("Global.AddButtonText", "Add"), () => Select(model.Add("Item " + (model.Entries.Count + 1), list.SelectedIndex))));
 		commands.Children.Add(Command(DesignerText.Button("Global.RemoveButtonText", "Remove"), () => { var index = list.SelectedIndex; if (model.Remove(index)) Select(Math.Min(index, model.Entries.Count - 1)); }));
 		commands.Children.Add(Command(DesignerText.Button("Global.MoveUp", "Move Up"), () => { var index = list.SelectedIndex; if (model.MoveUp(index)) Select(index - 1); }));

@@ -19,7 +19,7 @@ public enum InlineTextEditKeyAction
 /// </summary>
 public static class InlineTextEditKeys
 {
-	public const string MultilineToolTip = "Press Enter to apply changes,\nShift+Enter to insert a newline,\nEsc to cancel editing.";
+	public static string MultilineToolTip => DesignerText.Get("Designer.TextEdit.Keys", "Press Enter to apply changes,\nShift+Enter to insert a newline,\nEsc to cancel editing.");
 
 	public static InlineTextEditKeyAction Resolve(Key key, ModifierKeys modifiers, bool acceptsNewlines)
 	{

@@ -231,7 +231,7 @@ public sealed class TransformEditorDialog : Window
 	public TransformEditorDialog(TransformEditModel model, string propertyName)
 	{
 		this.model = model;
-		Title = "Edit " + propertyName;
+		Title = DesignerText.EditTitle(propertyName);
 		SizeToContent = SizeToContent.WidthAndHeight;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
 		var root = new StackPanel { Margin = new Thickness(12) };
@@ -241,8 +241,8 @@ public sealed class TransformEditorDialog : Window
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
 		var add = new Button { Content = DesignerText.Button("Global.AddButtonText", "Add"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 0) };
 		var remove = new Button { Content = DesignerText.Button("Global.RemoveButtonText", "Remove"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 0) };
-		var up = new Button { Content = "▲", Padding = new Thickness(6, 2, 6, 2), Margin = new Thickness(0, 0, 4, 0), ToolTip = "Apply earlier" };
-		var down = new Button { Content = "▼", Padding = new Thickness(6, 2, 6, 2), ToolTip = "Apply later" };
+		var up = new Button { Content = "▲", Padding = new Thickness(6, 2, 6, 2), Margin = new Thickness(0, 0, 4, 0), ToolTip = DesignerText.Get("Designer.Transform.Earlier", "Apply earlier") };
+		var down = new Button { Content = "▼", Padding = new Thickness(6, 2, 6, 2), ToolTip = DesignerText.Get("Designer.Transform.Later", "Apply later") };
 		foreach (UIElement element in new UIElement[] { addType, add, remove, up, down })
 			buttons.Children.Add(element);
 		left.Children.Add(buttons);

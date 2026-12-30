@@ -81,16 +81,17 @@ public sealed class GridTracksEditor : DockPanel
 		LastChildFill = true;
 		Toggle = new ToggleButton {
 			Content = track == "row" ? "☰" : "|||", MinWidth = 22, Padding = new Thickness(3, 0, 3, 0), VerticalAlignment = VerticalAlignment.Top,
-			ToolTip = "Edit each " + track, IsChecked = unfolded.Contains(propertyName)
+			ToolTip = OfTrack(DesignerText.Get("Designer.Grid.EditRows", "Edit each row"), DesignerText.Get("Designer.Grid.EditColumns", "Edit each column")), IsChecked = unfolded.Contains(propertyName)
 		};
-		Text = new TextBox { ToolTip = string.Join(", ", committed) + "\nThe size of each " + track + ": 40 (pixels), * or 2* (a share of the rest) or Auto", VerticalAlignment = VerticalAlignment.Top };
+		Text = new TextBox { ToolTip = string.Join(", ", committed) + "\n" + OfTrack(DesignerText.Get("Designer.Grid.RowSizes", "The size of each row: 40 (pixels), * or 2* (a share of the rest) or Auto"),
+			DesignerText.Get("Designer.Grid.ColumnSizes", "The size of each column: 40 (pixels), * or 2* (a share of the rest) or Auto")), VerticalAlignment = VerticalAlignment.Top };
 		AutomationProperties.SetName(Text, propertyName);
 		TextMark = new WrongValueMark(Text, () => Text.Text == string.Join(", ", committed) || GridTrackLength.ParseList(Text.Text) != null ? null
 			: DesignerText.Get("Designer.Length.List", "Type lengths such as 40, 2*, 10cm or Auto, with commas between them.")) { VerticalAlignment = VerticalAlignment.Stretch };
 		Text.TextChanged += (_, _) => TextMark.Typed();
 		Text.KeyDown += (_, e) => OnKey(e, () => CommitText(leaving: false));
 		Text.LostKeyboardFocus += (_, _) => CommitText(leaving: true);
-		Add = Button("+", "Add a " + track, () => Insert(lines.Count));
+		Add = Button("+", OfTrack(DesignerText.Get("Designer.Grid.AddRow", "Add a row"), DesignerText.Get("Designer.Grid.AddColumn", "Add a column")), () => Insert(lines.Count));
 		Add.HorizontalAlignment = HorizontalAlignment.Left;
 		panel.KeyDown += (_, e) => OnKey(e, () => Commit(leaving: false));
 		panel.AddHandler(LengthBox.SteppedEvent, new RoutedEventHandler((_, _) => Commit(leaving: false)));
@@ -107,6 +108,8 @@ public sealed class GridTracksEditor : DockPanel
 		WholeRow.Use(this, panel);
 		Revert();
 	}
+
+	string OfTrack(string row, string column) => track == "row" ? row : column;
 
 	public ToggleButton Toggle { get; }
 	/// <summary>All lengths, "40, *, Auto".</summary>
@@ -145,14 +148,14 @@ public sealed class GridTracksEditor : DockPanel
 	{
 		var measured = source >= 0 && source < sizes.Count ? sizes[source] : double.NaN;
 		var number = new LengthBox($"{propertyName} {index + 1}", RulesOf(length?.Unit)) { Value = length?.ValueText ?? "", MinWidth = 40, IsEnabled = length?.Unit != GridTrackLength.Auto, VerticalAlignment = VerticalAlignment.Center };
-		number.Box.ToolTip = "Size";
-		var unit = new ComboBox { ItemsSource = GridTrackLength.Units, SelectedItem = length?.Unit, ToolTip = "Pixels, a share of the rest (*) or as large as the content (Auto)", MinWidth = 48, Margin = new Thickness(2, 0, 2, 0) };
-		var size = new TextBlock { Text = double.IsNaN(measured) ? "" : measured.ToString("0.#", CultureInfo.InvariantCulture), ToolTip = "Size now", MinWidth = 24, Opacity = 0.6,
+		number.Box.ToolTip = DesignerText.Get("Designer.Properties.Size", "Size");
+		var unit = new ComboBox { ItemsSource = GridTrackLength.Units, SelectedItem = length?.Unit, ToolTip = DesignerText.Get("Designer.Grid.Unit", "Pixels, a share of the rest (*) or as large as the content (Auto)"), MinWidth = 48, Margin = new Thickness(2, 0, 2, 0) };
+		var size = new TextBlock { Text = double.IsNaN(measured) ? "" : measured.ToString("0.#", CultureInfo.InvariantCulture), ToolTip = DesignerText.Get("Designer.Grid.SizeNow", "Size now"), MinWidth = 24, Opacity = 0.6,
 			TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0) };
 		var row = new DockPanel { Margin = new Thickness(0, 0, 0, 2) };
 		Line line = null!;
-		var insert = Button("+", $"Insert a {track} after this one", () => Insert(lines.IndexOf(line) + 1));
-		var delete = Button("×", "Delete this " + track, () => { lines.Remove(line); ShowLines(); Commit(); });
+		var insert = Button("+", OfTrack(DesignerText.Get("Designer.Grid.InsertRow", "Insert a row after this one"), DesignerText.Get("Designer.Grid.InsertColumn", "Insert a column after this one")), () => Insert(lines.IndexOf(line) + 1));
+		var delete = Button("×", OfTrack(DesignerText.Get("Designer.Grid.DeleteRow", "Delete this row"), DesignerText.Get("Designer.Grid.DeleteColumn", "Delete this column")), () => { lines.Remove(line); ShowLines(); Commit(); });
 		foreach (var control in new FrameworkElement[] { delete, insert, size, unit }) {
 			SetDock(control, Dock.Right);
 			row.Children.Add(control);

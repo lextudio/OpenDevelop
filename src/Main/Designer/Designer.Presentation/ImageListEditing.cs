@@ -309,7 +309,7 @@ public sealed class ImageListEditorDialog : Window
 	public ImageListEditorDialog(ImageListEditModel model, string propertyName)
 	{
 		this.model = model;
-		Title = "Edit " + propertyName;
+		Title = DesignerText.EditTitle(propertyName);
 		Width = 420;
 		Height = 420;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -324,16 +324,16 @@ public sealed class ImageListEditorDialog : Window
 			return button;
 		}
 		var commands = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
-		commands.Children.Add(Command("Add...", AddFiles));
+		commands.Children.Add(Command(DesignerText.Button("Global.AddButtonText", "Add") + "...", AddFiles));
 		commands.Children.Add(Command(DesignerText.Button("Global.RemoveButtonText", "Remove"), () => { var index = list.SelectedIndex; if (model.Remove(index)) Refresh(Math.Min(index, model.Entries.Count - 1)); }));
 		commands.Children.Add(Command(DesignerText.Button("Global.MoveUp", "Move Up"), () => { var index = list.SelectedIndex; if (model.MoveUp(index)) Refresh(index - 1); }));
 		commands.Children.Add(Command(DesignerText.Button("Global.MoveDown", "Move Down"), () => { var index = list.SelectedIndex; if (model.MoveDown(index)) Refresh(index + 1); }));
-		commands.Children.Add(new TextBlock { Text = "Image size", Margin = new Thickness(0, 12, 0, 2), Opacity = 0.7 });
-		var width = new TextBox { Text = model.Width.ToString(CultureInfo.InvariantCulture), Width = 84, ToolTip = "Width (1–256 pixels)" };
-		var height = new TextBox { Text = model.Height.ToString(CultureInfo.InvariantCulture), Width = 84, Margin = new Thickness(0, 2, 0, 0), ToolTip = "Height (1–256 pixels)" };
+		commands.Children.Add(new TextBlock { Text = DesignerText.Get("Designer.Images.Size", "Image size"), Margin = new Thickness(0, 12, 0, 2), Opacity = 0.7 });
+		var width = new TextBox { Text = model.Width.ToString(CultureInfo.InvariantCulture), Width = 84, ToolTip = DesignerText.Get("Designer.Images.Width", "Width (1–256 pixels)") };
+		var height = new TextBox { Text = model.Height.ToString(CultureInfo.InvariantCulture), Width = 84, Margin = new Thickness(0, 2, 0, 0), ToolTip = DesignerText.Get("Designer.Images.Height", "Height (1–256 pixels)") };
 		commands.Children.Add(width);
 		commands.Children.Add(height);
-		commands.Children.Add(new TextBlock { Text = "Color depth", Margin = new Thickness(0, 8, 0, 2), Opacity = 0.7 });
+		commands.Children.Add(new TextBlock { Text = DesignerText.Get("Designer.Images.ColorDepth", "Color depth"), Margin = new Thickness(0, 8, 0, 2), Opacity = 0.7 });
 		var depth = new ComboBox { Width = 112, ItemsSource = new[] { "Depth4Bit", "Depth8Bit", "Depth16Bit", "Depth24Bit", "Depth32Bit" }, SelectedItem = model.ColorDepth };
 		commands.Children.Add(depth);
 
@@ -343,7 +343,7 @@ public sealed class ImageListEditorDialog : Window
 				|| !Int32.TryParse(height.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedHeight)
 				|| !model.SetImageSize(parsedWidth, parsedHeight)
 				|| !model.SetColorDepth(depth.SelectedItem as string ?? "")) {
-				MessageBox.Show(this, "Image size must be between 1 and 256 pixels, and color depth must be supported.", Title,
+				MessageBox.Show(this, DesignerText.Get("Designer.Images.Wrong", "Image size must be between 1 and 256 pixels, and color depth must be supported."), Title,
 					MessageBoxButton.OK, MessageBoxImage.Warning);
 				return;
 			}
@@ -391,7 +391,7 @@ public sealed class ImageListEditorDialog : Window
 	void AddFiles()
 	{
 		var dialog = new Microsoft.Win32.OpenFileDialog {
-			Title = "Add images",
+			Title = DesignerText.Get("Designer.Images.Add", "Add images"),
 			Multiselect = true,
 			Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.ico;*.tif;*.tiff|All files|*.*"
 		};
