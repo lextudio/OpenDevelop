@@ -52,6 +52,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(OnSolutionClosed);
 			if (workspaceTrust != null)
 				workspaceTrust.TrustChanged += WorkspaceTrustChanged;
+			Sdk.VisualStudioBuildTools.Changed += BuildToolsChanged;
 			if (SD.ProjectService.CurrentSolution is ISolution solution)
 				QueueRestore(solution, null, automatic: true);
 		}
@@ -64,6 +65,20 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			if (SD.ProjectService.CurrentSolution is ISolution solution)
 				QueueRestore(solution, null, automatic: true);
+		}
+
+		/// <summary>The open solution follows other build tools or another .NET SDK at once.</summary>
+		void BuildToolsChanged(object sender, EventArgs e)
+		{
+			if (SD.ProjectService.CurrentSolution is not ISolution solution)
+				return;
+			// A C++ project is read with the files of its tools; one that could not be read may be readable now.
+			foreach (var project in solution.Projects.Where(project => project is MSBuildBasedProject { IsBuiltByDotNet: false } or ErrorProject).ToArray())
+				SD.ProjectService.ReloadProject(project);
+			QueueRestore(solution, null, automatic: true);
+			// All others are read again after the restore, also when it writes nothing: their references come from the new tools.
+			foreach (var project in solution.Projects.OfType<MSBuildBasedProject>().Where(project => project.IsBuiltByDotNet))
+				evaluatedFrom.AddOrUpdate(project, string.Empty);
 		}
 
 		public void RestoreProject(IProject project)
@@ -231,6 +246,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			solutionClosedSubscription.Dispose();
 			if (workspaceTrust != null)
 				workspaceTrust.TrustChanged -= WorkspaceTrustChanged;
+			Sdk.VisualStudioBuildTools.Changed -= BuildToolsChanged;
 		}
 	}
 }

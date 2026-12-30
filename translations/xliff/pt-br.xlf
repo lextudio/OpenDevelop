@@ -13371,6 +13371,72 @@ Adicione esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linha</mr
         <target>Selecione uma <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">pasta</mrk> que contenha um executável "<mrk id="m2" translate="no">dotnet</mrk>" e uma subpasta "<mrk id="m3" translate="no">sdk</mrk>"</target>
       </segment>
     </unit>
+    <unit id="u-af307c995a98" name="DotNetSdk.BuildTools.Title" its:tool="Claude Opus 5.6" lx:written="2f726db789cf">
+      <segment state="translated">
+        <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s de Build</target>
+      </segment>
+    </unit>
+    <unit id="u-fd7c209c02c8" name="DotNetSdk.BuildTools.UseDotNet" its:tool="Claude Opus 5.6" lx:written="c28b832059f5">
+      <segment state="translated">
+        <source>Build <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> with the <mrk id="m3" translate="no">.NET</mrk> CLI</source>
+        <target>Compilar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>s <mrk id="m1" translate="no">.NET</mrk> com a CLI do <mrk id="m3" translate="no">.NET</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-cd4407e7a5b5" name="DotNetSdk.BuildTools.UseVisualStudio" its:tool="Claude Opus 5.6" lx:written="2e3beddc0d40">
+      <segment state="translated">
+        <source>Build <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> with the MSBuild of Visual Studio</source>
+        <target>Compilar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>s <mrk id="m1" translate="no">.NET</mrk> com o MSBuild do Visual Studio</target>
+      </segment>
+    </unit>
+    <unit id="u-e27bda957eb9" name="DotNetSdk.BuildTools.Description" its:tool="Claude Opus 5.6" lx:written="357ea0d92930">
+      <segment state="translated">
+        <source>C++ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>, and <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> that refer to one, always need the MSBuild of Visual Studio or its Build <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk>. Choose which one to use:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk>s C++, e <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>s que fazem referência a um deles, sempre precisam do MSBuild do Visual Studio ou de suas Build Tools. Escolha qual usar:</target>
+      </segment>
+    </unit>
+    <unit id="u-38a8263d2674" name="DotNetSdk.BuildTools.Automatic" its:tool="Claude Opus 5.6" lx:written="d41d12c66803">
+      <segment state="translated">
+        <source>Automatic: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Automático: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1e212daf3759" name="DotNetSdk.BuildTools.AutomaticNone" its:tool="Claude Opus 5.6" lx:written="156cb40f0705">
+      <segment state="translated">
+        <source>Automatic: no Visual Studio or Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> found</source>
+        <target>Automático: Visual Studio ou Build Tools não encontrados</target>
+      </segment>
+    </unit>
+    <unit id="u-89242f2b620c" name="DotNetSdk.BuildTools.SelectFolder" its:tool="Claude Opus 5.6" lx:written="bba799938b79">
+      <segment state="translated">
+        <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of Visual Studio or its Build <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
+        <target>Selecione a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">pasta</mrk> do Visual Studio ou de suas Build Tools</target>
+      </segment>
+    </unit>
+    <unit id="u-4896252148af" name="Build.VisualStudio.Using" its:tool="Claude Opus 5.6" lx:written="9a3feabf73a9">
+      <segment state="translated">
+        <source>Building with MSBuild <mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk> at <mrk id="m3" translate="no">{2}</mrk>.</source>
+        <target>Compilando com o MSBuild <mrk id="m1" translate="no">{0}</mrk> de <mrk id="m2" translate="no">{1}</mrk> em <mrk id="m3" translate="no">{2}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-0d05e1d8703d" name="Build.VisualStudio.NotFound" its:tool="Claude Opus 5.6" lx:written="6c7be9f828f6">
+      <segment state="translated">
+        <source>No Visual Studio or Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> with MSBuild were found. Install them, select their <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>, or select the <mrk id="m3" translate="no">.NET</mrk> CLI in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</source>
+        <target>Visual Studio ou Build Tools com MSBuild não encontrados. Instale-os, selecione a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">pasta</mrk> deles ou escolha a CLI do <mrk id="m3" translate="no">.NET</mrk> em <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Opções</mrk> &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</target>
+      </segment>
+    </unit>
+    <unit id="u-fb19920558c3" name="Build.VisualStudio.NoMSBuild" its:tool="Claude Opus 5.6" lx:written="06519fb3ec22">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' has no <mrk id="m2" translate="no">MSBuild.exe</mrk>. Select another Visual Studio in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m5" translate="no">.NET</mrk> SDK.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' não contém <mrk id="m2" translate="no">MSBuild.exe</mrk>. Selecione outro Visual Studio em <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Opções</mrk> &gt; <mrk id="m5" translate="no">.NET</mrk> SDK.</target>
+      </segment>
+    </unit>
+    <unit id="u-3b6f428732e3" name="Build.VisualStudio.TooOld" its:tool="Claude Opus 5.6" lx:written="349c9db5d7d7">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> has MSBuild <mrk id="m2" translate="no">{1}</mrk>, but <mrk id="m3" translate="no">.NET</mrk> SDK <mrk id="m4" translate="no">{2}</mrk> needs at least <mrk id="m5" translate="no">{3}</mrk>. Update Visual Studio, or select the <mrk id="m6" translate="no">.NET</mrk> CLI in <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m9" translate="no">.NET</mrk> SDK.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> tem o MSBuild <mrk id="m2" translate="no">{1}</mrk>, mas o SDK do <mrk id="m3" translate="no">.NET</mrk> <mrk id="m4" translate="no">{2}</mrk> precisa de pelo menos <mrk id="m5" translate="no">{3}</mrk>. Atualize o Visual Studio ou escolha a CLI do <mrk id="m6" translate="no">.NET</mrk> em <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-tool">Ferramenta</mrk>s &gt; <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-option">Opções</mrk> &gt; <mrk id="m9" translate="no">.NET</mrk> SDK.</target>
+      </segment>
+    </unit>
     <unit id="u-9c0bb62981b3" name="Dialog.StartupProjects.Command" lx:written="b178a46b6826" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>...</source>

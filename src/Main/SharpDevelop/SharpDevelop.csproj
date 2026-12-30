@@ -330,7 +330,7 @@
        build/macos/build-application-bundle.sh, build/linux/build-application-payload.sh). -->
   <Target Name="DeployAddinSdkResolver" AfterTargets="Build">
     <ItemGroup>
-      <_AddinSdkResolverFile Include="..\..\SDK\OpenDevelop.Addin.SdkResolver\bin\$(Configuration)\net11.0\*.dll" />
+      <_AddinSdkResolverFile Include="..\..\SDK\OpenDevelop.Addin.SdkResolver\bin\$(Configuration)\netstandard2.0\OpenDevelop.Addin.SdkResolver.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(_AddinSdkResolverFile)" DestinationFolder="$(TargetDir)SdkResolvers\OpenDevelop.Addin.SdkResolver" SkipUnchangedFiles="true" />
     <WriteLinesToFile File="$(TargetDir)SdkResolvers\OpenDevelop.Addin.SdkResolver\OpenDevelop.Addin.SdkResolver.xml"

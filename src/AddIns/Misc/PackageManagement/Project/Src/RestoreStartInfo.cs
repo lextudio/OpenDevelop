@@ -11,7 +11,7 @@ using NuGet;
 
 namespace ICSharpCode.PackageManagement
 {
-	/// <summary>How the package manager launches <c>dotnet restore</c>: only with the SDK selected for the project.</summary>
+	/// <summary>How the package manager launches <c>dotnet restore</c>: only with the SDK selected for the project, and with the MSBuild of Visual Studio when that builds the projects.</summary>
 	static class RestoreStartInfo
 	{
 		public const string NoSdk = "No usable .NET SDK is selected for restore. Select one in Tools > Options > .NET SDK.";
@@ -47,8 +47,10 @@ namespace ICSharpCode.PackageManagement
 					startInfo.Environment[variable.Key] = variable.Value;
 				}
 			}
-			startInfo.ArgumentList.Add("restore");
-			startInfo.ArgumentList.Add(projectFile);
+			var (executable, arguments) = VisualStudioBuildTools.GetProgram(choice, new[] { "restore", projectFile }, startInfo.Environment);
+			startInfo.FileName = executable;
+			foreach (string argument in arguments)
+				startInfo.ArgumentList.Add(argument);
 			return startInfo;
 		}
 

@@ -111,17 +111,17 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>
-		/// A run of `dotnet` that is being put together. Its output is read through <see cref="ProgramOutputReading"/>, as UTF-8, which
+		/// A run of `dotnet` that is being put together, or of the MSBuild of Visual Studio when the user chose that (<see cref="VisualStudioBuildTools"/>). Its output is read through <see cref="ProgramOutputReading"/>, as UTF-8, which
 		/// is what dotnet and MSBuild write: decoded with the console's OEM code page (CP936/GBK on a Chinese Windows), localized
 		/// output turned into mojibake (issue #17).
 		/// </summary>
 		sealed class DotnetCommand
 		{
-			readonly string executable;
+			readonly DotNetSdkService.SdkChoice choice;
 
-			public DotnetCommand(string executable)
+			public DotnetCommand(DotNetSdkService.SdkChoice choice)
 			{
-				this.executable = executable;
+				this.choice = choice;
 				foreach (System.Collections.DictionaryEntry variable in System.Environment.GetEnvironmentVariables())
 					Environment[(string)variable.Key] = (string)variable.Value;
 			}
@@ -133,13 +133,17 @@ namespace ICSharpCode.SharpDevelop.Project
 			public Dictionary<string, string> Environment { get; } =
 				new Dictionary<string, string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
 
-			public IProgramProcess Start() => ChildProcessStarter.Current.Start(new ProgramProcessStart {
-				Executable = executable,
-				Arguments = Arguments,
-				WorkingDirectory = WorkingDirectory,
-				Environment = Environment,
-				Output = ProgramOutput.Separate
-			});
+			public IProgramProcess Start()
+			{
+				var (executable, arguments) = VisualStudioBuildTools.GetProgram(choice, Arguments, Environment);
+				return ChildProcessStarter.Current.Start(new ProgramProcessStart {
+					Executable = executable,
+					Arguments = arguments,
+					WorkingDirectory = WorkingDirectory,
+					Environment = Environment,
+					Output = ProgramOutput.Separate
+				});
+			}
 		}
 
 		/// <summary>
@@ -166,7 +170,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					+ " Tools > Options > .NET SDK, then build again.");
 			var sdk = choice.Sdk;
 			LoggingService.Info("Build child process: " + sdk.DotnetExecutablePath + " (SDK " + choice.Version + ")");
-			var command = new DotnetCommand(sdk.DotnetExecutablePath) {
+			var command = new DotnetCommand(choice) {
 				// Deliberately NOT project.Directory: dotnet's SDK resolution walks up from the
 				// current working directory looking for global.json, and OpenDevelop's own repo
 				// root pins an SDK version (librewpf's local preview install) that this build

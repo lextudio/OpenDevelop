@@ -240,23 +240,31 @@ namespace ICSharpCode.Publishing
 		async Task<int> RunDotNetAsync(IReadOnlyList<string> arguments, IReadOnlyDictionary<string, string>? environment)
 		{
 			closing.Token.ThrowIfCancellationRequested();
-			var sdk = DotNetSdkService.ResolveSdkForProject(project!)?.Sdk ?? throw new PublishException(Text("Error.NoSdk"));
-			// For the user's own script; the folder is only of this run
-			commandBox.Text = "dotnet " + string.Join(" ", arguments.Where(argument => !argument.StartsWith("-p:PublishDir=", StringComparison.Ordinal)).Select(Quote));
-			commandPanel.Visibility = Visibility.Visible;
+			var choice = DotNetSdkService.ResolveSdkForProject(project!) ?? throw new PublishException(Text("Error.NoSdk"));
 			using var runner = new ProcessRunner { WorkingDirectory = project!.Directory };
 			// Like a build: without the IDE's settings for its own MSBuild. They turn off the workloads, which browser, Android and iOS need
 			foreach (string name in new[] { "DOTNET_ROOT(x86)", "DOTNET_MULTILEVEL_LOOKUP", "MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBuildExtensionsPath32", "MSBuildExtensionsPath64",
 				"MSBuildToolsPath", "MSBuildToolsVersion", "MSBuildEnableWorkloadResolver", "MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", "MSBUILD_NUGET_PATH", "MSBUILD_EXE_PATH" })
 				runner.EnvironmentVariables.Remove(name);
-			runner.EnvironmentVariables["DOTNET_ROOT"] = sdk.RootPath;
-			runner.EnvironmentVariables["DOTNET_HOST_PATH"] = sdk.DotnetExecutablePath;
+			runner.EnvironmentVariables["DOTNET_ROOT"] = choice.Sdk.RootPath;
+			runner.EnvironmentVariables["DOTNET_HOST_PATH"] = choice.Sdk.DotnetExecutablePath;
 			// The same Android SDK as for builds
 			AndroidSdkLocator.AddTo(runner.EnvironmentVariables);
 			foreach (var variable in environment ?? new Dictionary<string, string>())
 				runner.EnvironmentVariables[variable.Key] = variable.Value;
+			string executable;
+			IReadOnlyList<string> programArguments;
+			try {
+				(executable, programArguments) = VisualStudioBuildTools.GetProgram(choice, arguments, runner.EnvironmentVariables);
+			} catch (InvalidOperationException ex) {
+				throw new PublishException(ex.Message);
+			}
+			// For the user's own script; the folder is only of this run
+			commandBox.Text = (executable == choice.Sdk.DotnetExecutablePath ? "dotnet" : Quote(executable)) + " "
+				+ string.Join(" ", programArguments.Where(argument => !argument.StartsWith("-p:PublishDir=", StringComparison.Ordinal)).Select(Quote));
+			commandPanel.Visibility = Visibility.Visible;
 			// Starts before it returns its task, so that there is something to stop
-			var running = runner.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, sdk.DotnetExecutablePath, arguments.ToArray());
+			var running = runner.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, executable, programArguments.ToArray());
 			using var stop = closing.Token.Register(() => {
 				try {
 					runner.Kill();

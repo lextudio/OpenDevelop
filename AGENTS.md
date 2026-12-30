@@ -26,9 +26,13 @@ Keep this file concise and operational. Read the referenced technote only when t
   On macOS, use the selected SDK's own `dotnet` consistently for a build; do not splice a Homebrew
   SDK path into another SDK environment. Mixing roots can create false `MSB4018`/`MSB4216` task-host
   and asset-cache failures.
-  The one exception is a C++ project (`.vcxproj`, Windows only): it is evaluated with the targets of the C++ build
-  tools and built with their own `MSBuild.exe`, both found with `vswhere`, not with the SDK of Options. The projects
-  that reference one, directly or through others, are built with that `MSBuild.exe` too.
+  On Windows the same page says which **program** builds: the .NET CLI (default) or the `MSBuild.exe` of Visual Studio
+  (`VisualStudioBuildTools`), which then gets the SDK of Options through its resolver's variables. Start every `dotnet` command
+  that MSBuild runs (build, restore, publish, clean, msbuild) through `VisualStudioBuildTools.GetProgram`.
+  The one exception is a C++ project (`.vcxproj`, Windows only): it is always evaluated with the targets of the C++ build
+  tools and built with their own `MSBuild.exe`, not with the SDK of Options. So are the projects that reference one,
+  directly or through others. Which Visual Studio that is, comes from the same page: the newest that `vswhere` finds, or the
+  one the user selected; a selected one that is gone is an error and is never replaced by another.
 - **Never use Homebrew's .NET SDK** (`/opt/homebrew/bin/dotnet` or its Cellar root) for this
   repository, including nested submodules. Invoke the selected SDK's own absolute `dotnet` path;
   when the fixed host SDK is the selected fallback on this macOS machine, that is

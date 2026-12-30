@@ -1042,7 +1042,8 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		public static string DescribeChoiceForOutput(SdkChoice choice)
 		{
 			try {
-				return DescribeChoice(choice, SelectedSdkRootPath);
+				string text = DescribeChoice(choice, SelectedSdkRootPath);
+				return VisualStudioBuildTools.DescribeForOutput() is { } tools ? text + " " + tools : text;
 			} catch (Exception ex) {
 				return Localized("Build.Sdk.DescribeFailed", "Could not describe the .NET SDK for this build: {0}", ex.Message);
 			}
@@ -1053,7 +1054,7 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 		/// English text is the fallback when the resource service is not running (unit tests, early
 		/// startup) or the key is missing; a diagnostic must still say something then.
 		/// </summary>
-		static string Localized(string key, string english, params object[] args)
+		internal static string Localized(string key, string english, params object[] args)
 		{
 			string template = null;
 			try {

@@ -13011,6 +13011,72 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Valitse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>, jossa on suoritettava tiedosto "<mrk id="m2" translate="no">dotnet</mrk>" ja alikansio "<mrk id="m3" translate="no">sdk</mrk>"</target>
       </segment>
     </unit>
+    <unit id="u-af307c995a98" name="DotNetSdk.BuildTools.Title" its:tool="Claude Opus 5.6" lx:written="332dad907e35">
+      <segment state="translated">
+        <source>Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
+        <target>Koonti<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>t</target>
+      </segment>
+    </unit>
+    <unit id="u-fd7c209c02c8" name="DotNetSdk.BuildTools.UseDotNet" its:tool="Claude Opus 5.6" lx:written="abea5083e9b6">
+      <segment state="translated">
+        <source>Build <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> with the <mrk id="m3" translate="no">.NET</mrk> CLI</source>
+        <target>Koosta <mrk id="m1" translate="no">.NET</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t <mrk id="m3" translate="no">.NET</mrk> CLI:llä</target>
+      </segment>
+    </unit>
+    <unit id="u-cd4407e7a5b5" name="DotNetSdk.BuildTools.UseVisualStudio" its:tool="Claude Opus 5.6" lx:written="2a33fc1e280e">
+      <segment state="translated">
+        <source>Build <mrk id="m1" translate="no">.NET</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> with the MSBuild of Visual Studio</source>
+        <target>Koosta <mrk id="m1" translate="no">.NET</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t Visual Studion MSBuildilla</target>
+      </segment>
+    </unit>
+    <unit id="u-e27bda957eb9" name="DotNetSdk.BuildTools.Description" its:tool="Claude Opus 5.6" lx:written="929d19328302">
+      <segment state="translated">
+        <source>C++ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>, and <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> that refer to one, always need the MSBuild of Visual Studio or its Build <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk>. Choose which one to use:</source>
+        <target>C++-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t ja niihin viittaavat <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>t tarvitsevat aina Visual Studion tai sen Build Tools -<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>jen MSBuildin. Valitse käytettävä:</target>
+      </segment>
+    </unit>
+    <unit id="u-38a8263d2674" name="DotNetSdk.BuildTools.Automatic" its:tool="Claude Opus 5.6" lx:written="8d4713f2b69b">
+      <segment state="translated">
+        <source>Automatic: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Automaattinen: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1e212daf3759" name="DotNetSdk.BuildTools.AutomaticNone" its:tool="Claude Opus 5.6" lx:written="e417484b0007">
+      <segment state="translated">
+        <source>Automatic: no Visual Studio or Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> found</source>
+        <target>Automaattinen: Visual Studiota tai Build Tools -<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>ja ei löytynyt</target>
+      </segment>
+    </unit>
+    <unit id="u-89242f2b620c" name="DotNetSdk.BuildTools.SelectFolder" its:tool="Claude Opus 5.6" lx:written="65005a06ce54">
+      <segment state="translated">
+        <source>Select the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of Visual Studio or its Build <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk></source>
+        <target>Valitse Visual Studion tai sen Build Tools -<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>jen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-4896252148af" name="Build.VisualStudio.Using" its:tool="Claude Opus 5.6" lx:written="4ea92c51e48f">
+      <segment state="translated">
+        <source>Building with MSBuild <mrk id="m1" translate="no">{0}</mrk> of <mrk id="m2" translate="no">{1}</mrk> at <mrk id="m3" translate="no">{2}</mrk>.</source>
+        <target>Koostetaan MSBuildin versiolla <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>, <mrk id="m3" translate="no">{2}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-0d05e1d8703d" name="Build.VisualStudio.NotFound" its:tool="Claude Opus 5.6" lx:written="97ca43ae9e28">
+      <segment state="translated">
+        <source>No Visual Studio or Build <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> with MSBuild were found. Install them, select their <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>, or select the <mrk id="m3" translate="no">.NET</mrk> CLI in <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</source>
+        <target>Visual Studiota tai Build Tools -<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">työkalu</mrk>ja, joissa on MSBuild, ei löytynyt. Asenna ne, valitse niiden <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk> tai valitse <mrk id="m3" translate="no">.NET</mrk> CLI kohdassa <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>kset &gt; <mrk id="m6" translate="no">.NET</mrk> SDK.</target>
+      </segment>
+    </unit>
+    <unit id="u-fb19920558c3" name="Build.VisualStudio.NoMSBuild" its:tool="Claude Opus 5.6" lx:written="c7c1f4c779db">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' has no <mrk id="m2" translate="no">MSBuild.exe</mrk>. Select another Visual Studio in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m5" translate="no">.NET</mrk> SDK.</source>
+        <target>Kansiossa <mrk id="m1" translate="no">{0}</mrk> ei ole <mrk id="m2" translate="no">MSBuild.exe</mrk>-tiedostoa. Valitse toinen Visual Studio kohdassa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>kset &gt; <mrk id="m5" translate="no">.NET</mrk> SDK.</target>
+      </segment>
+    </unit>
+    <unit id="u-3b6f428732e3" name="Build.VisualStudio.TooOld" its:tool="Claude Opus 5.6" lx:written="9fe83d2e6e48">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> has MSBuild <mrk id="m2" translate="no">{1}</mrk>, but <mrk id="m3" translate="no">.NET</mrk> SDK <mrk id="m4" translate="no">{2}</mrk> needs at least <mrk id="m5" translate="no">{3}</mrk>. Update Visual Studio, or select the <mrk id="m6" translate="no">.NET</mrk> CLI in <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m9" translate="no">.NET</mrk> SDK.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> sisältää MSBuildin version <mrk id="m2" translate="no">{1}</mrk>, mutta <mrk id="m3" translate="no">.NET</mrk> SDK <mrk id="m4" translate="no">{2}</mrk> tarvitsee vähintään version <mrk id="m5" translate="no">{3}</mrk>. Päivitä Visual Studio tai valitse <mrk id="m6" translate="no">.NET</mrk> CLI kohdassa <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>kset &gt; <mrk id="m9" translate="no">.NET</mrk> SDK.</target>
+      </segment>
+    </unit>
     <unit id="u-9c0bb62981b3" name="Dialog.StartupProjects.Command" lx:written="55dd86e043f1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Configure Startup <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk>...</source>

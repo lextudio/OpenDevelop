@@ -4,6 +4,24 @@
                  xmlns:core="http://icsharpcode.net/sharpdevelop/core"
                  xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui"
                  xmlns:xctk="clr-namespace:Xceed.Wpf.Toolkit;assembly=Xceed.Wpf.Toolkit">
+	<gui:OptionPanel.Resources>
+		<DataTemplate x:Key="ToolTemplate">
+			<Grid Margin="4,3">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="*" />
+				</Grid.ColumnDefinitions>
+				<RadioButton Margin="0,0,8,0" VerticalAlignment="Center"
+				             IsHitTestVisible="False" Focusable="False"
+				             AutomationProperties.Name="{Binding Label}"
+				             IsChecked="{Binding IsSelected, Mode=OneWay, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" />
+				<StackPanel Grid.Column="1" Orientation="Vertical">
+					<TextBlock Text="{Binding Label}" FontWeight="Bold" />
+					<TextBlock Text="{Binding RootPath}" Foreground="{DynamicResource MutedForeground}" FontSize="11" />
+				</StackPanel>
+			</Grid>
+		</DataTemplate>
+	</gui:OptionPanel.Resources>
 	<xctk:BusyIndicator x:Name="busyIndicator" IsBusy="False"
 	                    BusyContent="{core:Localize DotNetSdk.Loading}">
 	<StackPanel Margin="6">
@@ -14,30 +32,25 @@
 				<TextBlock Name="effectiveSdkText" Margin="0,0,0,8" FontWeight="Bold"
 				           TextWrapping="Wrap" />
 				<ListBox Name="sdkListBox" MinHeight="90" MaxHeight="200"
-				         SelectionMode="Single" SelectionChanged="sdkListBoxSelectionChanged">
-					<ListBox.ItemTemplate>
-						<DataTemplate>
-							<Grid Margin="4,3">
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="Auto" />
-									<ColumnDefinition Width="*" />
-								</Grid.ColumnDefinitions>
-								<RadioButton Margin="0,0,8,0" VerticalAlignment="Center"
-								             IsHitTestVisible="False" Focusable="False"
-								             AutomationProperties.Name="{Binding Label}"
-								             IsChecked="{Binding IsSelected, Mode=OneWay, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" />
-								<StackPanel Grid.Column="1" Orientation="Vertical">
-									<TextBlock Text="{Binding Label}" FontWeight="Bold" />
-									<TextBlock Text="{Binding RootPath}" Foreground="{DynamicResource MutedForeground}" FontSize="11" />
-								</StackPanel>
-							</Grid>
-						</DataTemplate>
-					</ListBox.ItemTemplate>
-				</ListBox>
+				         SelectionMode="Single" SelectionChanged="sdkListBoxSelectionChanged" ItemTemplate="{StaticResource ToolTemplate}" />
 				<StackPanel Orientation="Horizontal" Margin="0,6,0,0">
 					<Button Content="{core:Localize Global.Refresh}" Click="refreshButtonClick" Padding="8,2" Margin="0,0,6,0" />
 					<Button Content="{core:Localize DotNetSdk.AddCustomPath}" Click="addCustomPathButtonClick" Padding="8,2" />
 				</StackPanel>
+			</StackPanel>
+		</GroupBox>
+		<GroupBox Name="buildToolsGroup" Header="{core:Localize DotNetSdk.BuildTools.Title}" Margin="0,12,0,0">
+			<StackPanel>
+				<RadioButton Name="dotNetCliButton" GroupName="BuildTools" Margin="0,2,0,4"
+				             Content="{core:Localize DotNetSdk.BuildTools.UseDotNet}" />
+				<RadioButton Name="visualStudioButton" GroupName="BuildTools" Margin="0,0,0,8"
+				             Content="{core:Localize DotNetSdk.BuildTools.UseVisualStudio}" />
+				<TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+				           Text="{core:Localize DotNetSdk.BuildTools.Description}" />
+				<ListBox Name="visualStudioListBox" MaxHeight="200" SelectionMode="Single"
+				         AutomationProperties.Name="Visual Studio" ItemTemplate="{StaticResource ToolTemplate}" />
+				<Button Content="{core:Localize DotNetSdk.AddCustomPath}" Click="addVisualStudioButtonClick"
+				        HorizontalAlignment="Left" Padding="8,2" Margin="0,6,0,0" />
 			</StackPanel>
 		</GroupBox>
 	</StackPanel>

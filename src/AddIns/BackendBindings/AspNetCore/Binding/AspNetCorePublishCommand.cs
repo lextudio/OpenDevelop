@@ -50,15 +50,16 @@ namespace ICSharpCode.AspNetCore.AddIn
 				var command = AspNetCorePublishCommand.Create(project.Path, profile.Profile);
 				// With the SDK that builds the project
 				var ideProject = SD.ProjectService.CurrentSolution?.Projects.FirstOrDefault(p => FileUtility.IsEqualFileName(p.FileName, project.Path));
-				var sdk = DotNetSdkService.ResolveSdkForProject(ideProject)?.Sdk ?? throw new InvalidOperationException(ResourceService.GetString("Build.Sdk.NoneSelected"));
+				var choice = DotNetSdkService.ResolveSdkForProject(ideProject) ?? throw new InvalidOperationException(ResourceService.GetString("Build.Sdk.NoneSelected"));
 				using var runner = new ProcessRunner { WorkingDirectory = DirectoryName.Create(command.WorkingDirectory) };
 				// Like a build: without the IDE's settings for its own MSBuild. They turn off the workloads, which a browser project needs
 				foreach (string name in new[] { "DOTNET_ROOT(x86)", "DOTNET_MULTILEVEL_LOOKUP", "MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBuildExtensionsPath32", "MSBuildExtensionsPath64",
 					"MSBuildToolsPath", "MSBuildToolsVersion", "MSBuildEnableWorkloadResolver", "MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", "MSBUILD_NUGET_PATH", "MSBUILD_EXE_PATH" })
 					runner.EnvironmentVariables.Remove(name);
-				runner.EnvironmentVariables["DOTNET_ROOT"] = sdk.RootPath;
-				runner.EnvironmentVariables["DOTNET_HOST_PATH"] = sdk.DotnetExecutablePath;
-				var exitCode = await runner.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, sdk.DotnetExecutablePath, command.ArgumentList.ToArray());
+				runner.EnvironmentVariables["DOTNET_ROOT"] = choice.Sdk.RootPath;
+				runner.EnvironmentVariables["DOTNET_HOST_PATH"] = choice.Sdk.DotnetExecutablePath;
+				var (executable, arguments) = VisualStudioBuildTools.GetProgram(choice, command.ArgumentList.ToArray(), runner.EnvironmentVariables);
+				var exitCode = await runner.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, executable, arguments.ToArray());
 				if (exitCode == 0) {
 					var output = AspNetCorePublishCommand.GetOutputDirectory(project.Path, profile.Profile);
 					Directory.CreateDirectory(output);

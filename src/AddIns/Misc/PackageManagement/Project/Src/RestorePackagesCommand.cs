@@ -102,7 +102,13 @@ namespace ICSharpCode.PackageManagement
 				outputMessagesView.AppendLine(RestoreStartInfo.NoSdk);
 				return;
 			}
-			var startInfo = RestoreStartInfo.Create(choice, solution.FileName);
+			System.Diagnostics.ProcessStartInfo startInfo;
+			try {
+				startInfo = RestoreStartInfo.Create(choice, solution.FileName);
+			} catch (System.InvalidOperationException ex) {
+				outputMessagesView.AppendLine(ex.Message);
+				return;
+			}
 
 			var runner = new ProcessRunner(starter);
 			runner.WorkingDirectory = startInfo.WorkingDirectory;

@@ -61,12 +61,13 @@ namespace Debugger.AddIn.Android
 				// The restore after opening the solution would replace the project.assets.json that this build restores for its runtime identifier.
 				if (SD.GetService<IWorkspaceRestoreService>() is { } restore)
 					await restore.WaitForRestoreAsync(default).ConfigureAwait(false);
-				var sdk = DotNetSdkService.ResolveSdkForProject(Project)?.Sdk;
+				var choice = DotNetSdkService.ResolveSdkForProject(Project);
+				var sdk = choice?.Sdk;
 				string dotnet = sdk?.DotnetExecutablePath;
 				if (string.IsNullOrEmpty(dotnet) || !File.Exists(dotnet)) dotnet = "dotnet";
 				var query = new List<string> { "msbuild", Project.FileName.ToString(), "-getProperty:ApplicationId,AndroidPackageName,OutputPath,IntermediateOutputPath,CustomAfterMicrosoftCommonTargets",
 					"-p:TargetFramework=" + target, "-p:RuntimeIdentifier=" + rid, "-p:Configuration=" + configuration };
-				string evaluated = await RunAsync(dotnet, query, projectDirectory, sdk?.RootPath).ConfigureAwait(false);
+				string evaluated = await BuildAsync(dotnet, choice, query, projectDirectory).ConfigureAwait(false);
 				using var properties = System.Text.Json.JsonDocument.Parse(evaluated);
 				var values = properties.RootElement.GetProperty("Properties");
 				string package = values.GetProperty("ApplicationId").GetString();
@@ -78,7 +79,7 @@ namespace Debugger.AddIn.Android
 				var arguments = new List<string> { "build", Project.FileName.ToString(), "-f", target, "-r", rid, "-c", configuration,
 					"-p:CustomAfterMicrosoftCommonTargets=" + injection, "-v:minimal" };
 				BaseDebuggerService.PrintDebugMessage("> Building Android app for " + abi + "...\n");
-				await RunAsync(dotnet, arguments, projectDirectory, sdk?.RootPath, true).ConfigureAwait(false);
+				await BuildAsync(dotnet, choice, arguments, projectDirectory, true).ConfigureAwait(false);
 				string output = ResolveBuildPath(values.GetProperty("OutputPath").GetString(), projectDirectory);
 				string apk = FindBuiltApk(output, rid, package);
 				string obj = ResolveBuildPath(values.GetProperty("IntermediateOutputPath").GetString(), projectDirectory);
@@ -126,13 +127,21 @@ namespace Debugger.AddIn.Android
 				?? throw new FileNotFoundException("The Android build produced no APK for " + package + ".");
 		}
 
-		static async Task<string> RunAsync(string executable, IEnumerable<string> arguments, string workingDirectory, string sdkRoot = null, bool showOutput = false)
+		static Task<string> BuildAsync(string dotnet, DotNetSdkService.SdkChoice choice, IReadOnlyList<string> arguments, string workingDirectory, bool showOutput = false)
+		{
+			var environment = new Dictionary<string, string>();
+			var (executable, programArguments) = choice == null ? (dotnet, arguments) : VisualStudioBuildTools.GetProgram(choice, arguments, environment);
+			return RunAsync(executable == choice?.Sdk.DotnetExecutablePath ? dotnet : executable, programArguments, workingDirectory, choice?.Sdk.RootPath, showOutput, environment);
+		}
+
+		static async Task<string> RunAsync(string executable, IEnumerable<string> arguments, string workingDirectory, string sdkRoot = null, bool showOutput = false, IReadOnlyDictionary<string, string> environment = null)
 		{
 			var info = new ProcessStartInfo(executable) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true, WorkingDirectory = workingDirectory };
 			foreach (var argument in arguments) info.ArgumentList.Add(argument);
 			foreach (var name in new[] { "DOTNET_ROOT", "DOTNET_HOST_PATH", "MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBUILDADDITIONALSDKRESOLVERSFOLDER_NET", "MSBUILD_NUGET_PATH", "MSBuildEnableWorkloadResolver", "MSBUILD_EXE_PATH" }) info.Environment.Remove(name);
 			if (sdkRoot != null) info.Environment["DOTNET_ROOT"] = sdkRoot;
 			AndroidSdkLocator.AddTo(info.Environment);
+			foreach (var variable in environment ?? new Dictionary<string, string>()) info.Environment[variable.Key] = variable.Value;
 			using (var process = Process.Start(info) ?? throw new InvalidOperationException("Could not start " + executable + ".")) {
 				var stdout = process.StandardOutput.ReadToEndAsync();
 				var stderr = process.StandardError.ReadToEndAsync();

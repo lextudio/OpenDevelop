@@ -246,7 +246,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					return null;
 				}
 				return new Inputs {
-					Key = "v3|" + sdk.Sdk.DotnetExecutablePath + "|" + sdk.Version + "|" + MinimalMSBuildEngine.GlobalPropertiesKey(options),
+					Key = "v3|" + sdk.Sdk.DotnetExecutablePath + "|" + sdk.Version + Sdk.VisualStudioBuildTools.CacheKey + "|" + MinimalMSBuildEngine.GlobalPropertiesKey(options),
 					Hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", sorted) + "\n|\n" + string.Join("\n", sortedReferences)))),
 					Files = sorted,
 					ReferenceOutputs = sortedReferences,

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Microsoft.Build.Framework;
 
 namespace OpenDevelop.Addin.SdkResolver;
@@ -52,7 +53,7 @@ public sealed class OpenDevelopAddinSdkResolver : Microsoft.Build.Framework.SdkR
                 if (Directory.Exists(Path.Combine(addIn, "Sdks")))
                     roots.Add(Path.Combine(addIn, "Sdks"));
         roots.Sort(StringComparer.Ordinal);
-        return string.Join(Path.PathSeparator, roots);
+        return string.Join(Path.PathSeparator.ToString(), roots);
     }
 
     /// <summary>
@@ -79,8 +80,8 @@ public sealed class OpenDevelopAddinSdkResolver : Microsoft.Build.Framework.SdkR
         if (string.IsNullOrWhiteSpace(roots) || string.IsNullOrWhiteSpace(name)
             || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name is "." or "..")
             return null;
-        foreach (string root in roots.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) {
-            if (!Path.IsPathFullyQualified(root))
+        foreach (string root in roots.Split(new[] { Path.PathSeparator }, StringSplitOptions.RemoveEmptyEntries).Select(entry => entry.Trim())) {
+            if (!IsFullyQualified(root))
                 continue;
             string sdk = Path.Combine(root, name, "Sdk");
             if (File.Exists(Path.Combine(sdk, "Sdk.props")))
@@ -88,4 +89,8 @@ public sealed class OpenDevelopAddinSdkResolver : Microsoft.Build.Framework.SdkR
         }
         return null;
     }
+
+    // Path.IsPathFullyQualified, which .NET Framework does not have: \folder and C:folder depend on the current drive or folder.
+    static bool IsFullyQualified(string path) => Path.DirectorySeparatorChar == '/' ? path.StartsWith("/")
+        : path.StartsWith(@"\\") || path.Length > 2 && path[1] == ':' && path[2] is '\\' or '/';
 }

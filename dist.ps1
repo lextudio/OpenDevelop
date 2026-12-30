@@ -1054,7 +1054,7 @@ function Copy-AddinSdkIntoPayload {
         [Parameter(Mandatory)][string]$Configuration
     )
     $sdkSource = Join-Path $RepoRoot 'src/SDK/OpenDevelop.Addin.Sdk/Sdk'
-    $resolverSource = Join-Path $RepoRoot "src/SDK/OpenDevelop.Addin.SdkResolver/bin/$Configuration/net11.0"
+    $resolverSource = Join-Path $RepoRoot "src/SDK/OpenDevelop.Addin.SdkResolver/bin/$Configuration/netstandard2.0"
     if (-not (Test-Path -LiteralPath $sdkSource -PathType Container) -or
         -not (Test-Path -LiteralPath (Join-Path $resolverSource 'OpenDevelop.Addin.SdkResolver.dll'))) {
         throw "dist.ps1: the OpenDevelop Addin SDK or its resolver was not built ($resolverSource). Build SharpDevelop.csproj first."

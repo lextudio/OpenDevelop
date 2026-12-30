@@ -835,7 +835,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     // The analyzer switch changes what an entry holds (OD_RESOLVE_ANALYZERS).
                     // v2 stores the complete resolved list, including SDK analyzers; older entries
                     // were filtered before being cached and cannot satisfy the new option.
-                    text.Append(ResolvedAnalyzerPaths.Enabled ? "v2|" : "v2-noanalyzers|").Append(WorkspaceTrust.FingerprintToken()).Append('|').Append(sdk?.Sdk?.DotnetExecutablePath ?? string.Empty).Append('|').Append(sdk?.Version ?? string.Empty).Append('\n');
+                    text.Append(ResolvedAnalyzerPaths.Enabled ? "v2|" : "v2-noanalyzers|").Append(WorkspaceTrust.FingerprintToken()).Append('|').Append(sdk?.Sdk?.DotnetExecutablePath ?? string.Empty).Append('|').Append(sdk?.Version ?? string.Empty).Append(Project.Sdk.VisualStudioBuildTools.CacheKey).Append('\n');
                     // The IDE's evaluation does not read the workloads' files, so an installed or updated one shows only here.
                     // "workload1": entries from before the workload's evaluation was recorded have no platform usings.
                     if (WorkloadEvaluation.AppliesTo(project, null))

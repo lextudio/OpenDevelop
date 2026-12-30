@@ -212,7 +212,7 @@ rm -rf "$payload"/runtimes/win* "$payload"/runtimes/linux* "$payload"/runtimes/u
 # Make the Addin SDK part of the installed IDE rather than a separately published
 # NuGet package. The resolver is built as part of SharpDevelop's project graph.
 sdk_source="$repo_root/src/SDK/OpenDevelop.Addin.Sdk/Sdk"
-resolver_source="$repo_root/src/SDK/OpenDevelop.Addin.SdkResolver/bin/${config}/net11.0"
+resolver_source="$repo_root/src/SDK/OpenDevelop.Addin.SdkResolver/bin/${config}/netstandard2.0"
 if [[ ! -d "$sdk_source" || ! -f "$resolver_source/OpenDevelop.Addin.SdkResolver.dll" ]]; then
   echo "OpenDevelop Addin SDK/resolver output was not built" >&2
   exit 1

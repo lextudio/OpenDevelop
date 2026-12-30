@@ -6708,6 +6708,39 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="DotNetSdk.SelectFolder" xml:space="preserve">
     <value>Select a folder containing a "dotnet" executable and an "sdk" subfolder</value>
   </data>
+  <data name="DotNetSdk.BuildTools.Title" xml:space="preserve">
+    <value>Build Tools</value>
+  </data>
+  <data name="DotNetSdk.BuildTools.UseDotNet" xml:space="preserve">
+    <value>Build .NET projects with the .NET CLI</value>
+  </data>
+  <data name="DotNetSdk.BuildTools.UseVisualStudio" xml:space="preserve">
+    <value>Build .NET projects with the MSBuild of Visual Studio</value>
+  </data>
+  <data name="DotNetSdk.BuildTools.Description" xml:space="preserve">
+    <value>C++ projects, and projects that refer to one, always need the MSBuild of Visual Studio or its Build Tools. Choose which one to use:</value>
+  </data>
+  <data name="DotNetSdk.BuildTools.Automatic" xml:space="preserve">
+    <value>Automatic: {0}</value>
+  </data>
+  <data name="DotNetSdk.BuildTools.AutomaticNone" xml:space="preserve">
+    <value>Automatic: no Visual Studio or Build Tools found</value>
+  </data>
+  <data name="DotNetSdk.BuildTools.SelectFolder" xml:space="preserve">
+    <value>Select the folder of Visual Studio or its Build Tools</value>
+  </data>
+  <data name="Build.VisualStudio.Using" xml:space="preserve">
+    <value>Building with MSBuild {0} of {1} at {2}.</value>
+  </data>
+  <data name="Build.VisualStudio.NotFound" xml:space="preserve">
+    <value>No Visual Studio or Build Tools with MSBuild were found. Install them, select their folder, or select the .NET CLI in Tools &gt; Options &gt; .NET SDK.</value>
+  </data>
+  <data name="Build.VisualStudio.NoMSBuild" xml:space="preserve">
+    <value>'{0}' has no MSBuild.exe. Select another Visual Studio in Tools &gt; Options &gt; .NET SDK.</value>
+  </data>
+  <data name="Build.VisualStudio.TooOld" xml:space="preserve">
+    <value>{0} has MSBuild {1}, but .NET SDK {2} needs at least {3}. Update Visual Studio, or select the .NET CLI in Tools &gt; Options &gt; .NET SDK.</value>
+  </data>
   <data name="Dialog.StartupProjects.Command" xml:space="preserve">
     <value>Configure Startup Projects...</value>
   </data>

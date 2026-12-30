@@ -1,11 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <!-- Loaded by the MSBuild of the .NET SDK and by that of Visual Studio, which runs on .NET Framework. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <!-- Leaves out GlobalAssemblyInfo.cs's SupportedOSPlatform, which netstandard2.0 does not have. -->
+    <DefineConstants>$(DefineConstants);OPENDEVELOP_ANY_PLATFORM</DefineConstants>
     <AssemblyName>OpenDevelop.Addin.SdkResolver</AssemblyName>
     <RootNamespace>OpenDevelop.Addin.SdkResolver</RootNamespace>
-    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Build" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Framework" PrivateAssets="all" ExcludeAssets="runtime" />
   </ItemGroup>
 </Project>
