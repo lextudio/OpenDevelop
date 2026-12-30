@@ -539,6 +539,67 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 		}
 	}
 
+	/// <summary>A source with an error leaves the last complete design, also when the designer becomes the active view. It refuses
+	/// edits, and the file keeps what was typed.</summary>
+	[Fact]
+	public async Task ASourceWithAnError_KeepsTheLastDesignAndRefusesEdits()
+	{
+		var xamlPath = Path.Combine(Path.GetDirectoryName(SampleSolutionPath)!, "MainWindow.xaml");
+		var originalXaml = await File.ReadAllTextAsync(xamlPath);
+		try {
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, """
+			<Window x:Class="sample.MainWindow"
+			        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			        Width="420" Height="260" Title="Source error">
+			  <Canvas x:Name="board">
+			    <Button x:Name="first" Canvas.Left="20" Canvas.Top="20" Width="100" Height="32" Content="First" />
+			  </Canvas>
+			</Window>
+			""");
+			Assert.True((await app.ReopenSolutionAsync(SampleSolutionPath)).GetProperty("success").GetBoolean());
+			Assert.True((await app.InvokeAsync("od.open-file", xamlPath)).GetProperty("opened").GetBoolean());
+			async Task ShowDesignAsync()
+			{
+				await app.InvokeAsync("od.wpf-designer.activate-design");
+				JsonElement status = default;
+				Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+					status = await app.InvokeAsync("od.wpf-designer.status");
+					return status.GetProperty("active").GetBoolean() && status.GetProperty("designerLoaded").GetBoolean();
+				}, TimeSpan.FromSeconds(90)), status.ToString());
+				// The button is on the canvas.
+				JsonElement band = default;
+				Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
+					band = await app.InvokeAsync("od.design-canvas.rubber-band", 5, 5, 280, 60);
+					return band.GetProperty("accepted").GetBoolean();
+				}, TimeSpan.FromSeconds(20)), band.ToString());
+			}
+			async Task<string> SavedAfterRightAsync()
+			{
+				await app.InvokeAsync("od.design-canvas.press-key", "Right");
+				Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
+				return await File.ReadAllTextAsync(xamlPath);
+			}
+
+			await ShowDesignAsync();
+			// A text that XAML can read but a Canvas cannot hold, and one that is no XML.
+			foreach (var error in new[] { "AAA<Button", "<<Button" }) {
+				await app.InvokeAsync("od.design-canvas.show-source", "<Button", error);
+				await ShowDesignAsync();
+				for (var press = 0; press < 2; press++) {
+					var saved = await SavedAfterRightAsync();
+					Assert.Contains(error + " x:Name=\"first\" Canvas.Left=\"20\"", saved, StringComparison.Ordinal);
+				}
+				await app.InvokeAsync("od.design-canvas.show-source", error, "<Button");
+				await ShowDesignAsync();
+			}
+			Assert.Contains("<Button x:Name=\"first\" Canvas.Left=\"21\"", await SavedAfterRightAsync(), StringComparison.Ordinal);
+			await app.InvokeAsync("od.close-active-view");
+		} finally {
+			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml);
+		}
+	}
+
 	/// <summary>An edit on the canvas is saved when the source pane was the active one, and never overwrites what was typed there.</summary>
 	[Fact]
 	public async Task CanvasEditWhileTheSourcePaneIsActive_IsSavedAndKeepsTypedSource()

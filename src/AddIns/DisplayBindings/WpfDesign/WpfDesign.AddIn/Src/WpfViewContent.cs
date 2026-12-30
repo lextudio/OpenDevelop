@@ -140,6 +140,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 		string? lastKnownGoodXaml;
 		// Why lastKnownGoodXaml lacks the last edit, or null when it is the current text.
 		string? missingTextError;
+		// The last design that was complete: the source it was loaded from, or what the designer made of it, its XAML and its errors.
+		(string Source, string Xaml, int Errors)? completeDesign;
+		// Why completeDesign is shown and not lastLoadedSourceText, or null. The design is not that of the file then, so nobody edits it.
+		string? sourceError;
 		// The load that the running edit belongs to.
 		long editGeneration;
 		string? sourceLocationCacheText;
@@ -233,6 +237,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 			if (inFlightSourceText != null && String.Equals(sourceText, inFlightSourceText, StringComparison.Ordinal))
 				return;
 
+			if (hasLoadedOnce && sourceError == null && missingTextError == null && lastKnownGoodXaml != null
+				&& (wasChangedInDesigner ? lastKnownGoodXaml : lastLoadedSourceText) is { } shownSource)
+				completeDesign = (shownSource, lastKnownGoodXaml, shownErrors);
+			ForgetSourceError();
 			wasChangedInDesigner = false;
 			undoStack.Clear();
 			redoStack.Clear();
@@ -334,6 +342,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 			surfaceControl = null;
 			hasLoadedOnce = false;
 			lastLoadedSourceText = null;
+			completeDesign = null;
+			sourceError = null;
 			propertyContainer.SelectedObject = null;
 			outline.SetRoot(null!);
 			UpdateTasks(new List<DesignerDiagnostic>());
@@ -469,6 +479,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 					if (generation != loadGeneration || IsDisposed)
 						return false; // a newer load (or Dispose) superseded this one while in flight
 
+					// As while the source is typed: a text with an error leaves the last picture. The design that the host makes of
+					// it lacks elements, and an edit of that writes XAML that no longer loads.
+					if (completeDesign is { } complete && sourceText != complete.Source && TypedSource.WhyNotShown(state, complete.Errors) is { } reason)
+						return await ShowCompleteDesignAsync(control, complete, state.Diagnostics, reason);
+
 					// Baseline for Undo/Redo: the first mutation's OnDocumentChanged pushes THIS text
 					// (not the not-yet-fetched post-mutation text) onto undoStack. Taken before Show:
 					// the surface is editable as soon as it shows, and an edit made before the baseline
@@ -529,6 +544,43 @@ namespace ICSharpCode.WpfDesign.AddIn
 			}
 		}
 
+		/// <summary>Gives the host the last complete design again and shows it, with the errors of the source that was to be loaded.
+		/// The file keeps that source, and edits are refused (<see cref="TakeOverFile"/>) until one without the error is loaded.</summary>
+		async System.Threading.Tasks.Task<bool> ShowCompleteDesignAsync(WpfSurfaceDesignerControl control, (string Source, string Xaml, int Errors) complete,
+			List<DesignerDiagnostic> errors, string reason)
+		{
+			var generation = loadGeneration;
+			var snapshot = CreateSnapshot(++documentVersion);
+			SetPrimaryText(snapshot, complete.Xaml);
+			var state = await control.UpdateAsync(snapshot);
+			if (generation != loadGeneration || IsDisposed)
+				return false;
+			if (!state.Accepted)
+				throw new WpfDesignerLoadException(reason);
+			sourceError = reason;
+			lastKnownGoodXaml = complete.Xaml;
+			lastLoadedSourceText = loaded!.Text;
+			shownErrors = complete.Errors;
+			control.Show(state, idsMoved: true);
+			control.ShowSourceIsUnfinished(reason);
+			UpdateTasks(errors);
+			UpdateOutline(state);
+			OnSelectionChanged(control, EventArgs.Empty);
+			UserContent = control;
+			inFlightSourceText = null;
+			return true;
+		}
+
+		string SourceErrorText => string.Format(ResourceService.GetString("WpfDesign.Status.SourceUnfinished"), sourceError);
+
+		void ForgetSourceError()
+		{
+			// A refused edit has left it in the status bar.
+			if (sourceError != null && SD.StatusBar.CurrentMessage == SourceErrorText)
+				SD.StatusBar.SetMessage("");
+			sourceError = null;
+		}
+
 		/// <summary>In a split document, shows the design of the text that is being typed in the source. The source stays the active
 		/// view. Text that is not finished leaves the design as it is. Returns false when it has to be tried again later.</summary>
 		async System.Threading.Tasks.Task<bool> ShowTypedSourceAsync()
@@ -546,8 +598,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 				if (inFlightSourceText != null)
 					return false;
 				if (string.Equals(text, wasChangedInDesigner ? lastKnownGoodXaml : lastLoadedSourceText, StringComparison.Ordinal)) {
-					// Back to what the design shows.
-					if (UserContent == control)
+					// Back to what the design shows, or to the text it could not show.
+					if (sourceError != null)
+						control.ShowSourceIsUnfinished(sourceError);
+					else if (UserContent == control)
 						control.ShowFrameStatus();
 					return true;
 				}
@@ -585,6 +639,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 				lastLoadedSourceText = text;
 				lastKnownGoodXaml = baseline;
 				missingTextError = null;
+				ForgetSourceError();
 				wasChangedInDesigner = false;
 				undoStack.Clear();
 				redoStack.Clear();
@@ -1107,6 +1162,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 						missingTextError = null;
 						SourcePane.ShowText(PrimaryFile, this, text);
 					}
+					if (sourceError != null)
+						surfaceControl.ShowSourceIsUnfinished(sourceError);
 				}
 			});
 		}
@@ -1124,6 +1181,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 				refusal = "The source view is the active one. Activate the designer before editing in it.";
 			else if (generation != loadGeneration || (inFlightSourceText != null && !inFlightTextSent))
 				refusal = "The designer has taken over changes from the source. Please repeat the edit.";
+			else if (sourceError != null)
+				refusal = SourceErrorText;
 			if (refusal != null)
 				SD.StatusBar.SetMessage(refusal);
 			editGeneration = loadGeneration;
@@ -1276,8 +1335,10 @@ namespace ICSharpCode.WpfDesign.AddIn
 					if (shownBuild == before)
 						return false;
 					// Perhaps the build has just brought what the page did not load without.
-					if (lastLoadedSourceText == null)
+					if (lastLoadedSourceText == null || sourceError != null) {
+						lastLoadedSourceText = null;
 						return true;
+					}
 					if (missingTextError != null || lastKnownGoodXaml == null)
 						return false;
 					var generation = loadGeneration;
