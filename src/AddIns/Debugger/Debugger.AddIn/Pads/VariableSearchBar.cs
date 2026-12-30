@@ -203,7 +203,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			var matches = await VariableSearch.FindAllAsync(
 				tree.Root.Children.OfType<SharpTreeNodeAdapter>().ToList(),
 				RowsUnderAsync,
-				row => VariableSearch.Matches(text, row.Node.Name, row.Node.Value, row.Node.Type),
+				row => VariableSearch.Matches(text, row.Node.Name, row.Node.Value, row.Node.TypeText),
 				Depth).ConfigureAwait(true);
 			if (started != search)
 				return null;

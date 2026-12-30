@@ -87,7 +87,7 @@
 			<GridViewColumn Header="{od:Localize MainWindow.Windows.Debug.LocalVariables.TypeColumn}" Width="200">
 				<GridViewColumn.CellTemplate>
 					<DataTemplate>
-						<local:AutoCompleteTextBox MinWidth="100" Text="{Binding Node.Type}" IsEditable="False">
+						<local:AutoCompleteTextBox MinWidth="100" Text="{Binding Node.TypeText, Mode=OneWay}" IsEditable="False">
 							<local:AutoCompleteTextBox.ContextMenu>
 								<MultiBinding Converter="{StaticResource menuBuilder}">
 									<Binding Path="Node.ContextMenuAddInTreeEntry" />

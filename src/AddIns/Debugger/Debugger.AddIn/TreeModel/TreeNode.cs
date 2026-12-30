@@ -126,8 +126,14 @@ namespace Debugger.AddIn.TreeModel
 				if (this.type != value) {
 					this.type = value;
 					OnPropertyChanged("Type");
+					OnPropertyChanged("TypeText");
 				}
 			}
+		}
+
+		/// <summary>The <see cref="Type"/> as the windows show it.</summary>
+		public virtual string TypeText {
+			get { return this.Type; }
 		}
 		
 		string contextMenuAddInTreeEntry = DebuggerExtension.ValueNodeMenu.AddInTreePath;

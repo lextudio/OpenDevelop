@@ -60,6 +60,11 @@ namespace Debugger.AddIn.TreeModel
 
 		public string ErrorMessage { get; private set; }
 
+		/// <summary>In the language of the stack frame that is shown. Visualizers go by <see cref="TreeNode.Type"/>.</summary>
+		public override string TypeText
+			=> WindowsDebugger.CurrentStackFrame?.FilePath is { } file && file.EndsWith(".vb", System.StringComparison.OrdinalIgnoreCase)
+				? VisualBasicTypeName.From(this.Type) : this.Type;
+
 		/// <summary>The adapter answered that the expression could not be evaluated; <see cref="Value"/> holds its message.</summary>
 		public bool EvaluationFailed { get; private set; }
 
