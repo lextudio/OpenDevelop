@@ -41,6 +41,31 @@ public sealed class UnsavedFilesTests : IDisposable
 		Directory.Delete(root, true);
 	}
 
+	public class SameThread : DispatchProxy
+	{
+		protected override object? Invoke(MethodInfo? method, object?[]? args) => method!.Name == "InvokeIfRequired" ? ((Delegate)args![0]!).DynamicInvoke() : null;
+	}
+
+	[Fact]
+	public void LaunchSettings_WithUnsavedTextInAnEditor_AreNotEdited()
+	{
+		SD.Services.AddService(typeof(IMessageLoop), DispatchProxy.Create<IMessageLoop, SameThread>());
+		var path = Path.Combine(root, "launchSettings.json");
+		const string saved = "{ \"profiles\": {} }";
+		File.WriteAllText(path, saved);
+		var editor = files.Open(path);
+		editor.Document.Text = "{ \"profiles\": { \"typed\": {} } }";
+
+		var refused = Assert.Throws<ICSharpCode.SharpDevelop.Project.LaunchSettingsEditException>(() => ICSharpCode.SharpDevelop.Project.LaunchSettingsEditor.AddProfileToFile(path, "A", null));
+		Assert.Contains("unsaved changes", refused.Message);
+		Assert.Throws<ICSharpCode.SharpDevelop.Project.LaunchSettingsEditException>(() => ICSharpCode.SharpDevelop.Project.LaunchSettingsEditor.WriteFile(path, saved + " "));
+		Assert.Equal(saved, File.ReadAllText(path));
+
+		files.Opened.Single().IsDirty = false;
+		ICSharpCode.SharpDevelop.Project.LaunchSettingsEditor.AddProfileToFile(path, "A", null);
+		Assert.Contains("\"A\"", File.ReadAllText(path));
+	}
+
 	public class NoSolution : DispatchProxy
 	{
 		protected override object? Invoke(MethodInfo? method, object?[]? args) => null;
@@ -94,6 +119,8 @@ public sealed class UnsavedFilesTests : IDisposable
 			switch (method!.Name) {
 				case "get_OpenedFiles":
 					return Opened;
+				case "GetOpenedFile":
+					return Opened.FirstOrDefault(file => file.FileName == (FileName)args![0]!);
 				case "OpenFile":
 					return Views.FirstOrDefault(view => view.PrimaryFileName == (FileName)args![0]!) ?? Open((FileName)args![0]!);
 				case "NewFile":

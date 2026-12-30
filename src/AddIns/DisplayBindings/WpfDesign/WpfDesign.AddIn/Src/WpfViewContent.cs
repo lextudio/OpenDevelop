@@ -776,13 +776,17 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
 		{
-			if (IsDisposed || !IsActiveViewContent || surfaceControl == null || UserContent != surfaceControl)
+			if (IsDisposed || !IsActiveViewContent || surfaceControl == null || UserContent != surfaceControl || !IsFromDesigner(e.Exception))
 				return;
 
 			AddInLog.Log.Error("Unhandled WPF designer UI exception", e.Exception);
 			e.Handled = true;
 			ShowDesignerError(e.Exception);
 		}
+
+		/// <summary>Whether code of the designer took part. A fault elsewhere in the IDE is reported by the IDE and leaves the design.</summary>
+		internal static bool IsFromDesigner(Exception exception)
+			=> exception.ToString() is var text && (text.Contains(" ICSharpCode.WpfDesign.", StringComparison.Ordinal) || text.Contains(" ICSharpCode.SharpDevelop.Designer.", StringComparison.Ordinal));
 
 		void ShowDesignerError(Exception exception)
 		{

@@ -770,7 +770,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 
 		static bool IsWithin(object source, DependencyObject ancestor)
 		{
-			for (var node = source as DependencyObject; node != null; node = VisualTreeHelper.GetParent(node)) {
+			// A press on text can come from a Run, which is no visual: the visual tree refuses it.
+			for (var node = source as DependencyObject; node != null; node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node)) {
 				if (ReferenceEquals(node, ancestor))
 					return true;
 			}
@@ -1663,8 +1664,13 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				// menu is built and when an entry runs.
 				ContextMenuDesignPoint = designPoint;
 				var name = controller.FindNodeAtDesignPoint(designPoint.X, designPoint.Y)?.Name ?? "";
-				if (!String.IsNullOrEmpty(name) && name != SelectedComponentName)
-					SelectSingleComponent(name, takeFocus: false);
+				// A control of the selection keeps the others selected and becomes the first, as in Visual Studio.
+				if (!String.IsNullOrEmpty(name) && name != SelectedComponentName) {
+					if (selectedComponentNames.Contains(name))
+						SelectComponents(SelectedComponentNames.Where(other => other != name).Prepend(name).ToArray());
+					else
+						SelectSingleComponent(name, takeFocus: false);
+				}
 				Focus();
 				e.Handled = true;
 				ContextMenuRequested?.Invoke(this, new RemoteComponentEventArgs(name));
@@ -1718,13 +1724,15 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 					return;
 				}
 			}
-			if (e.Key == Key.Delete && selectedComponent != null && !String.IsNullOrEmpty(selectedComponent.Parent)
+			// The keys of the Keyboard page: Delete and F2 until the user changes them.
+			var shortcut = DesignerShortcuts.Match(e.Key, Keyboard.Modifiers, ICSharpCode.Core.Presentation.KeyBindingService.Default.Overrides);
+			if (shortcut == DesignerShortcut.Delete && selectedComponent != null && !String.IsNullOrEmpty(selectedComponent.Parent)
 				&& !IsLocked(selectedComponent.Name)) {
 				DeleteRequested?.Invoke(this, new RemoteComponentEventArgs(selectedComponent.Name));
 				e.Handled = true;
 				return;
 			}
-			if (e.Key == Key.F2 && selectedComponent != null && !String.IsNullOrEmpty(selectedComponent.Parent)
+			if (shortcut == DesignerShortcut.Rename && selectedComponent != null && !String.IsNullOrEmpty(selectedComponent.Parent)
 				&& !IsLocked(selectedComponent.Name)) {
 				BeginRename();
 				e.Handled = true;

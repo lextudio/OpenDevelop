@@ -21,6 +21,8 @@ using System.IO;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Workbench;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
@@ -110,9 +112,10 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>The file's text with its byte order mark as the first character, or empty when it does not exist.</summary>
-		/// <exception cref="LaunchSettingsEditException">The file cannot be read.</exception>
+		/// <exception cref="LaunchSettingsEditException">The file cannot be read, or has unsaved changes in an editor.</exception>
 		public static string ReadFile(string path)
 		{
+			ThrowIfUnsaved(path);
 			try {
 				return File.Exists(path) ? Encoding.UTF8.GetString(File.ReadAllBytes(path)) : string.Empty;
 			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
@@ -120,11 +123,23 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>The text typed into an open editor is not in the file: an edit of the file would lose one of the two.</summary>
+		static void ThrowIfUnsaved(string path)
+		{
+			var mainThread = SD.GetService<IMessageLoop>();
+			var files = SD.GetService<IFileService>();
+			if (mainThread == null || files == null)
+				return;
+			if (mainThread.InvokeIfRequired(() => files.GetOpenedFile(FileName.Create(path))?.IsDirty == true))
+				throw new LaunchSettingsEditException(path + " has unsaved changes in the editor. Save or close it first; it was not changed.");
+		}
+
 		/// <summary>Replaces the file with this text (a byte order mark is its first character), creating its directory.</summary>
 		/// <exception cref="LaunchSettingsEditException">The file cannot be written (read-only, locked by another editor, no
-		/// space): it is left as it was.</exception>
+		/// space) or has unsaved changes in an editor: it is left as it was.</exception>
 		public static void WriteFile(string path, string text)
 		{
+			ThrowIfUnsaved(path);
 			try {
 				string directory = Path.GetDirectoryName(Path.GetFullPath(path));
 				Directory.CreateDirectory(directory);

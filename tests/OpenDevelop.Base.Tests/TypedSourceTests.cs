@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
@@ -13,6 +14,14 @@ namespace OpenDevelop.Base.Tests;
 /// <summary>When the WPF design follows the source that is typed beside it.</summary>
 public sealed class TypedSourceTests
 {
+	[Fact]
+	public void OnlyAFaultOfTheDesignerReplacesTheDesign()
+	{
+		Assert.False(WpfViewContent.IsFromDesigner(Record.Exception(() => int.Parse("elsewhere in the IDE"))!));
+		Assert.True(WpfViewContent.IsFromDesigner(Record.Exception(() => TypedSource.WhyNotShown(null!, 0))!));
+		Assert.True(WpfViewContent.IsFromDesigner(Record.Exception(() => ICSharpCode.SharpDevelop.Designer.Presentation.DesignerStandardCommands.Flatten(null!).ToList())!));
+	}
+
 	[Fact]
 	public async Task TheDesignIsAskedOnceTheKeysRest_AndAgainForWhatWasTypedMeanwhile()
 	{

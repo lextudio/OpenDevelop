@@ -2273,10 +2273,19 @@ public class DesignSurface : DesignerCanvas
 		e.Handled = true;
 	}
 
-	/// <summary>Gives up the drag of an element or a handle, as Escape does: nothing moves, and the release of the button that
-	/// follows does nothing. False when there is none.</summary>
+	/// <summary>Gives up the drag of an element, a handle or a rubber band, as Escape does: nothing moves, the selection stays, and
+	/// the release of the button that follows does nothing. False when there is none.</summary>
 	public bool CancelElementDrag()
 	{
+		if (marqueeActive)
+		{
+			marqueeActive = false;
+			marqueeBox.Visibility = Visibility.Collapsed;
+			dragPossible = false;
+			if (IsMouseCaptured)
+				ReleaseMouseCapture();
+			return true;
+		}
 		if (!dragActive)
 			return false;
 		dragActive = false;
