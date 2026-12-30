@@ -316,7 +316,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 				_ => controller.SelectedNames.Count > 0
 			};
 			RenameRequested += (_, _) => RequestRename();
-			// Edit > Cut/Copy/Paste and Ctrl+X/C/V route by focus, so binding them on the surface
+			// Edit > Cut/Copy/Paste/Delete and Ctrl+X/C/V route by focus, so binding them on the surface
 			// (as the Forms designer does) leaves the XAML source pane's own text clipboard alone.
 			void Bind(System.Windows.Input.RoutedUICommand command, Action execute, Func<bool> canExecute)
 				=> CommandBindings.Add(new System.Windows.Input.CommandBinding(command,
@@ -325,6 +325,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			Bind(System.Windows.Input.ApplicationCommands.Cut, () => Report(CutSelectionAsync()), () => CanCopySelection);
 			Bind(System.Windows.Input.ApplicationCommands.Copy, () => Report(CopySelectionAsync()), () => CanCopySelection);
 			Bind(System.Windows.Input.ApplicationCommands.Paste, () => Report(PasteIntoSelectionAsync()), () => CanPaste);
+			Bind(System.Windows.Input.ApplicationCommands.Delete, () => Report(DeleteSelectedAsync()), () => CanCopySelection);
 			Bind(duplicateCommand, () => Report(DuplicateSelectionAsync()), () => CanDuplicateSelection);
 			// As in the WinForms designer.
 			Bind(suggestedActionsCommand, () => suggestedActions.Open(), () => suggestedActions.Glyph.Visibility == Visibility.Visible);

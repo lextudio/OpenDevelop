@@ -142,6 +142,10 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, _) => Undo(), (_, e) => e.CanExecute = commands.CanExecute(DesignerCommandNames.Undo)));
 		grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, (_, _) => Redo(), (_, e) => e.CanExecute = commands.CanExecute(DesignerCommandNames.Redo)));
 		grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Delete, (_, _) => DeleteSelected(), (_, e) => e.CanExecute = commands.CanExecute(DesignerCommandNames.Delete)));
+		// Edit > Cut/Copy/Paste and their keys go by the focus: on the canvas they leave the clipboard of the source editor alone.
+		foreach (var (command, name) in new[] { (ApplicationCommands.Cut, "cut"), (ApplicationCommands.Copy, "copy"), (ApplicationCommands.Paste, "paste") })
+			canvas.CommandBindings.Add(new CommandBinding(command, (_, _) => Start(RunEditCommandAsync(name)),
+				(_, e) => e.CanExecute = canvas.ContextCommandCanExecute?.Invoke(name) == true));
 	}
 
 	public ContributedDesignerDescriptor Descriptor => descriptor;
