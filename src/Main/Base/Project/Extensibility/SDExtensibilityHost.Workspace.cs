@@ -79,6 +79,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					SharedProjectPath = shared.Count == 0 ? null : shared.FirstOrDefault(s => FileUtility.IsEqualFileName(s, MSBuildBasedProject.GetDefiningFile(item))),
 				})
 				.ToArray();
+			var folders = !items ? Array.Empty<string>() : FoldersOf(project.Directory, project.Items.Where(i => i.ItemType == ItemType.Folder && i.FileName != null).Select(i => i.FileName.ToString()), files.Select(f => f.FilePath));
+			var sharedFolders = shared.Count == 0 ? new Dictionary<string, string>() : SharedProjectsOfFolders(files);
 			return new ProjectSnapshot(project.Name, project.FileName?.ToString() ?? string.Empty, project.Language, project.AssemblyName, files) {
 				TargetFrameworks = TargetFrameworksOf(project),
 				ProjectReferences = !items ? Array.Empty<string>() : project.Items.OfType<ProjectReferenceProjectItem>()
@@ -109,9 +111,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					.Where(r => r.ItemType == ItemType.Reference || r.ItemType == ItemType.COMReference || r.ItemType.ItemName == NativeReference)
 					.Select(AssemblyReferenceOf)
 					.ToArray(),
-				FolderDetails = !items ? Array.Empty<ProjectFolderSnapshot>() : FoldersOf(project.Directory, project.Items.Where(i => i.ItemType == ItemType.Folder && i.FileName != null).Select(i => i.FileName.ToString()), files.Select(f => f.FilePath))
-					.Select(folder => new ProjectFolderSnapshot(folder) { SharedProjectPath = SharedProjectOf(folder, files) }).ToArray(),
-				Folders = !items ? Array.Empty<string>() : FoldersOf(project.Directory, project.Items.Where(i => i.ItemType == ItemType.Folder && i.FileName != null).Select(i => i.FileName.ToString()), files.Select(f => f.FilePath)),
+				FolderDetails = folders.Select(folder => new ProjectFolderSnapshot(folder) { SharedProjectPath = sharedFolders.GetValueOrDefault(folder) }).ToArray(),
+				Folders = folders,
 				LaunchProfiles = !items ? Array.Empty<LaunchProfileSnapshot>() : ReadLaunchProfiles(LaunchSettingsProfile.GetPath(project.Directory)),
 				// The IDE starts the profiles whose commandName is Project (LaunchSettingsProfile.LoadAll), extensions those of other kinds.
 				LaunchProfileTypes = loaded && project.IsStartable ? ExtensionProjectLauncher.LaunchProfileKinds.Prepend(LaunchSettingsProfile.ProjectCommandName)
@@ -168,11 +169,21 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 		}
 
-		/// <summary>The shared project that every file below <paramref name="folder"/> comes from; null when one does not, or none.</summary>
-		static string SharedProjectOf(string folder, ProjectFileSnapshot[] files)
+		/// <summary>
+		/// For each folder that holds a file, directly or further below, the shared project that all these files come from; null when
+		/// one does not. One way up from every file: a project of icons has thousands of folders and files, too many to compare
+		/// each with each on the UI thread.
+		/// </summary>
+		internal static Dictionary<string, string> SharedProjectsOfFolders(IReadOnlyList<ProjectFileSnapshot> files)
 		{
-			var inside = files.Where(f => FileUtility.IsBaseDirectory(folder, f.FilePath)).Select(f => f.SharedProjectPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-			return inside.Length == 1 ? inside[0] : null;
+			var shared = new Dictionary<string, string>(FileNameComparer);
+			foreach (var file in files) {
+				for (string folder = Path.GetDirectoryName(file.FilePath); !string.IsNullOrEmpty(folder); folder = Path.GetDirectoryName(folder)) {
+					if (!shared.TryAdd(folder, file.SharedProjectPath) && !string.Equals(shared[folder], file.SharedProjectPath, StringComparison.OrdinalIgnoreCase))
+						shared[folder] = null;
+				}
+			}
+			return shared;
 		}
 
 		static bool IsLoaded(IProject project) => project is not (UnloadedProject or ErrorProject or MissingProject);
