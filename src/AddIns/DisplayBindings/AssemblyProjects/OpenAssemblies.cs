@@ -81,12 +81,15 @@ namespace OpenDevelop.AssemblyProjects
 		/// decompiled with other settings, the new one takes its place.
 		/// </summary>
 		/// <param name="remember">The user asked for this assembly, not only for a place in it: it is open again after a restart.</param>
-		internal static async Task<Entry> OpenAsync(string assemblyFile, bool remember = false)
+		/// <param name="show">False for what is open again after a restart: only what the user opens brings the Projects pad to the front.</param>
+		internal static async Task<Entry> OpenAsync(string assemblyFile, bool remember = false, bool show = true)
 		{
 			var entry = await OpenAsync(await Task.Run(() => new DecompiledAssembly(assemblyFile, cache, choices: DecompilerOptions.Current, pdbFile: SelectedPdb(assemblyFile))).ConfigureAwait(false), remember).ConfigureAwait(false);
 			if (remember) {
 				entry.Remember = true;
 				remembered.Value.Save(FilesToRemember());
+				if (show)
+					await ShowProjectsPadAsync().ConfigureAwait(false);
 			}
 			return entry;
 		}
@@ -109,9 +112,15 @@ namespace OpenDevelop.AssemblyProjects
 			ReadOnlyProjects.Open(new ReadOnlyProject(Path.GetFileName(fileName), fileName, Array.Empty<string>()) {
 				DecompiledFrom = new DecompiledFrom(Path.GetFileName(fileName), "", new Version(0, 0), fileName),
 			}, replaced == null ? null : [replaced]);
-			if (remember)
+			if (remember) {
 				await Task.Run(() => remembered.Value.Save(FilesToRemember())).ConfigureAwait(false);
+				await ShowProjectsPadAsync().ConfigureAwait(false);
+			}
 		}
+
+		/// <summary>What the user opened is to be seen, also when the pad is closed or behind another one.</summary>
+		static Task ShowProjectsPadAsync()
+			=> SD.MainThread.InvokeAsync(() => SD.Workbench.GetPad("ICSharpCode.SharpDevelop.Services.ProjectBrowserPad")?.BringPadToFront());
 
 		/// <summary>Closes a project of the Projects pad, whichever kind it is.</summary>
 		internal static async Task CloseAsync(ReadOnlyProject project)
@@ -133,7 +142,7 @@ namespace OpenDevelop.AssemblyProjects
 		{
 			if (entries.TryGetValue(project.Folder, out var entry)) {
 				if (await Task.Run(() => IsAssembly(entry.Assembly.AssemblyFile)).ConfigureAwait(false))
-					await OpenAsync(entry.Assembly.AssemblyFile, entry.Remember).ConfigureAwait(false);
+					await OpenAsync(entry.Assembly.AssemblyFile, entry.Remember, show: false).ConfigureAwait(false);
 			} else if (IsModule(project) && File.Exists(project.Folder)) {
 				await OpenModuleAsync(project.Folder, replaced: project).ConfigureAwait(false);
 			}
@@ -209,7 +218,7 @@ namespace OpenDevelop.AssemblyProjects
 					if (File.Exists(file) && (IsModule(file) || await Task.Run(() => !IsAssembly(file) && SingleFileApp.IsBundle(file)).ConfigureAwait(false)))
 						await OpenModuleAsync(file).ConfigureAwait(false);
 					else if (await Task.Run(() => IsAssembly(file)).ConfigureAwait(false))
-						entry = await OpenAsync(file, remember: true).ConfigureAwait(false);
+						entry = await OpenAsync(file, remember: true, show: false).ConfigureAwait(false);
 				} catch (Exception ex) {
 					LoggingService.Warn("Could not open " + file + " again", ex);
 				}
