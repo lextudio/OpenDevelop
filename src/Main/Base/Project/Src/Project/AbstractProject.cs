@@ -529,6 +529,21 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>
+		/// The <see cref="Items"/>, and once each the files that only the evaluation for a target framework has. For what is done to
+		/// files by their path (rename, exclude, delete). This member is thread-safe.
+		/// </summary>
+		public IReadOnlyList<ProjectItem> GetItemsOfAllFrameworks()
+		{
+			lock (SyncRoot) {
+				var all = this.Items.ToList();
+				FindFilesOfFrameworks(others: true);
+				var names = all.OfType<FileProjectItem>().Select(item => item.FileName.ToString()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+				all.AddRange(findFileCache.Values.Concat(findFileOfOtherFrameworksCache.Values).Where(file => names.Add(file.FileName)));
+				return all;
+			}
+		}
+
 		/// <summary>The files of the active target framework, or of the others, that are not among the <see cref="Items"/>.</summary>
 		protected virtual IReadOnlyList<FileProjectItem> GetFilesOfFrameworks(bool active) => Array.Empty<FileProjectItem>();
 		

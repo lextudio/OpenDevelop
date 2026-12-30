@@ -168,6 +168,7 @@ public class ProjectFilePropertiesTests
 		Assert.Equal(ItemType.Compile, other.ItemType);
 		Assert.Same(item, project.FindFile(Name("a.txt"))); // the project is not evaluated again and again
 		Assert.Same(other, project.FindFile(Name("Special.cs")));
+		Assert.Equal([item, other], project.GetItemsOfAllFrameworks().OfType<FileProjectItem>().Where(file => file.ItemType.ItemName != "AvailableItemName"));
 		Activate("net11.0");
 		Assert.Equal(ItemType.Compile, project.FindFile(Name("Special.cs")).ItemType);
 		Assert.NotNull(project.FindFile(Name("a.txt"))); // of net10.0 only

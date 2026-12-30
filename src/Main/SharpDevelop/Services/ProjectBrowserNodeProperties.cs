@@ -305,6 +305,7 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
             {
                 return byPath;
             }
+            return project.FindFile(FileName.Create(normalizedPath)); // of a project with several target frameworks
         }
 
         return null;

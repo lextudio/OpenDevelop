@@ -627,7 +627,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			foreach (IProject project in this.Projects) {
 				if (FileUtility.IsBaseDirectory(project.Directory, oldName)) {
 					bool includedByImport = false;
-					foreach (ProjectItem item in project.Items) {
+					foreach (ProjectItem item in ItemsOf(project)) {
 						if (FileUtility.IsBaseDirectory(oldName, item.FileName)) {
 							SD.GetRequiredService<IProjectServiceRaiseEvents>().RaiseProjectItemRemoved(new ProjectItemEventArgs(project, item));
 							try {
@@ -647,6 +647,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
+		static IReadOnlyList<ProjectItem> ItemsOf(IProject project)
+			=> (project as AbstractProject)?.GetItemsOfAllFrameworks() ?? project.Items.ToArray();
+
 		void FileServiceFileRemoved(object sender, FileEventArgs e)
 		{
 			string fileName = e.FileName;
@@ -659,7 +662,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			
 			foreach (IProject project in this.Projects) {
 				if (FileUtility.IsBaseDirectory(project.Directory, fileName)) {
-					foreach (ProjectItem item in project.Items.ToArray()) {
+					foreach (ProjectItem item in ItemsOf(project)) {
 						if (FileUtility.IsBaseDirectory(fileName, item.FileName)) {
 							project.Items.Remove(item);
 						}

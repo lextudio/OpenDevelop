@@ -58,7 +58,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			File.Delete(path);
 			if (project == null)
 				return;
-			foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>().Where(item => IsAt(item, path, isDirectory: false)).ToList())
+			foreach (var item in FilesOf(project).Where(item => IsAt(item, path, isDirectory: false)).ToList())
 				project.Items.Remove(item);
 			KeepEmptiedFolder(project, path);
 			SaveChanges([project]);
@@ -177,7 +177,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			if (source != null) {
 				if (source != target) {
 					// The items of the old project followed the files.
-					foreach (var item in source.Items.CreateSnapshot().OfType<FileProjectItem>().ToList()) {
+					foreach (var item in FilesOf(source).ToList()) {
 						if (moves.Any(move => IsAt(item, move.NewPath, isDirectory) || IsAt(item, move.OldPath, isDirectory)))
 							source.Items.Remove(item);
 					}
@@ -211,7 +211,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				deleted(path);
 			}
 			if (target != null) {
-				foreach (var item in target.Items.CreateSnapshot().OfType<FileProjectItem>().Where(item => inTheWay.Any(path => IsAt(item, path, isDirectory: false))).ToList())
+				foreach (var item in FilesOf(target).Where(item => inTheWay.Any(path => IsAt(item, path, isDirectory: false))).ToList())
 					target.Items.Remove(item);
 			}
 			return true;
@@ -295,6 +295,9 @@ namespace ICSharpCode.SharpDevelop.Services
 			SaveChanges([project]);
 		}
 
+		private static IEnumerable<FileProjectItem> FilesOf(IProject project)
+			=> ((project as AbstractProject)?.GetItemsOfAllFrameworks() ?? project.Items.CreateSnapshot()).OfType<FileProjectItem>();
+
 		private static bool IsAt(FileProjectItem item, string path, bool isDirectory)
 			=> isDirectory ? FileUtility.IsBaseDirectory(path, item.FileName) : FileUtility.IsEqualFileName(item.FileName, path);
 
@@ -314,7 +317,7 @@ namespace ICSharpCode.SharpDevelop.Services
 						var (oldPath, newPath) = files[moved];
 						SD.FileService.RenameFile(newPath, oldPath, isDirectory);
 						// The solution renames only items of the project whose folder the file comes from.
-						foreach (var item in projects.SelectMany(project => project.Items.CreateSnapshot()).OfType<FileProjectItem>().Where(item => IsAt(item, newPath, isDirectory)).ToList())
+						foreach (var item in projects.SelectMany(FilesOf).Where(item => IsAt(item, newPath, isDirectory)).ToList())
 							item.FileName = FileName.Create(oldPath);
 					}
 					SaveChanges(projects);
@@ -468,7 +471,7 @@ namespace ICSharpCode.SharpDevelop.Services
 
 			// What is gone, which can also be a part of a folder that could not be deleted.
 			if (project != null && (failure == null || isDirectory || !Exists(sourcePath))) {
-				foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>().ToList()) {
+				foreach (var item in FilesOf(project).ToList()) {
 					if (paths.Any(path => IsAt(item, path, isDirectory)) && !Exists(item.FileName))
 						project.Items.Remove(item);
 				}
@@ -527,7 +530,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			var paths = isDirectory ? [itemPath] : DependentFiles.Of(itemPath, ProjectDisplayItems.GetProjectDisplayItems(project)
 				.Select(item => (item.PhysicalPath, item.DependentUpon))).Prepend(itemPath).ToArray();
 			var removedAny = false;
-			foreach (var item in project.Items.CreateSnapshot().OfType<FileProjectItem>().ToList()) {
+			foreach (var item in FilesOf(project).ToList()) {
 				if (paths.Any(path => IsAt(item, path, isDirectory))) {
 					project.Items.Remove(item);
 					removedAny = true;
