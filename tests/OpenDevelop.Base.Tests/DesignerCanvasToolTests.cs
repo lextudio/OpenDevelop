@@ -25,6 +25,10 @@ public sealed class DesignerCanvasToolTests
 		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_page_without_a_background_is_not_drawn_in_the_colour_of_the_window_edge");
 
 	[Fact]
+	public void A_click_with_Ctrl_or_Shift_takes_a_selected_element_out_and_keeps_the_others()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_click_with_Ctrl_or_Shift_takes_a_selected_element_out_and_keeps_the_others");
+
+	[Fact]
 	public void A_click_beside_the_design_clears_the_selection()
 		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_click_beside_the_design_clears_the_selection");
 
@@ -136,6 +140,60 @@ public sealed class DesignerCanvasToolChildTests
 		// Beside the window there is still nothing.
 		controller.SelectForContextMenu(new System.Numerics.Vector2(700, onBar.Y));
 		Assert.Empty(controller.SelectedNames);
+	}
+
+	[UIFact]
+	public void A_click_with_Ctrl_or_Shift_takes_a_selected_element_out_and_keeps_the_others()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by DesignerCanvasToolTests in a fresh process.");
+		var surface = new DesignSurface();
+		using var controller = new DesignSurfaceController(surface, DesignSurfaceKeying.Id);
+		var root = new DesignerElementNode { Id = "form", Name = "form", Width = 300, Height = 200, IsDesignable = true, IsVisible = true };
+		foreach (var (name, x) in new[] { ("one", 20), ("two", 110), ("three", 200) })
+			root.Children.Add(new() { Id = name, Path = name, Name = name, X = x, Y = 30, Width = 60, Height = 25, IsDesignable = true, IsVisible = true });
+		controller.ApplySnapshot(new DesignerSessionState { Accepted = true, Version = 1, Tree = root });
+		surface.Measure(new Size(800, 600));
+		surface.Arrange(new Rect(0, 0, 800, 600));
+		surface.UpdateLayout();
+		surface.SetRender(new DesignerRenderFrame { Width = 300, Height = 200, Dpi = 1, Data = DesignerFrameCodec.EncodeDeflateBase64(new byte[300 * 200 * 4]) });
+		controller.SetViewport(1, 0, 0);
+		surface.UpdateLayout();
+		IReadOnlyList<string> announced = [];
+		controller.SelectionChanged += (_, names) => announced = names;
+		// The press with or without a key, then what its release does when it was no drag.
+		void Click(string name, bool adds)
+		{
+			typeof(DesignSurface).GetField("addsAtPress", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(surface, adds);
+			var node = root.Children.Single(child => child.Name == name);
+			for (var y = 0; y < 600; y += 5)
+				for (var x = 0; x < 800; x += 5)
+					if (surface.ToDesignPoint(new Point(x, y)) is var at && at.X > node.X + 5 && at.X < node.X + node.Width - 5 && at.Y > node.Y + 5 && at.Y < node.Y + node.Height - 5) {
+						typeof(DesignSurface).GetMethod("PickAt", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(surface, [new Point(x, y)]);
+						Assert.Equal(controller.SelectedNames, announced);
+						return;
+					}
+			Assert.Fail(name + " is not on the canvas");
+		}
+
+		Click("one", false);
+		Click("two", true);
+		Click("three", true);
+		Assert.Equal(["one", "two", "three"], controller.SelectedNames);
+		// One that is not the primary, then the primary itself, then the last.
+		Click("one", true);
+		Assert.Equal(new[] { "two", "three" }, controller.SelectedNames);
+		Assert.Equal("three", controller.SelectedElementName);
+		Click("three", true);
+		Assert.Equal(new[] { "two" }, controller.SelectedNames);
+		Assert.Equal("two", controller.SelectedElementName);
+		Click("two", true);
+		Assert.Empty(controller.SelectedNames);
+		// Without a key the one that was clicked is chosen, also out of several.
+		Click("one", true);
+		Click("two", true);
+		Click("one", false);
+		Assert.Equal(["one"], controller.SelectedNames);
 	}
 
 	[UIFact]

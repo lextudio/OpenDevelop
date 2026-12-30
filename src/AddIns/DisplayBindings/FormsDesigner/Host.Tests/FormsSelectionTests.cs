@@ -32,9 +32,9 @@ public sealed class FormsSelectionTests
 	[InlineData("timer1", "button1", true, "button1 timer1")]
 	[InlineData("timer1", "button1", false, "button1")]
 	[InlineData("button1 timer1", "button1 menuStrip1", true, "button1 menuStrip1 timer1")]
-	// Ctrl on the only one of the form takes it out; on one of several it chooses that one.
+	// Ctrl on a selected one takes that one out, whether or not others of the form are selected.
 	[InlineData("button1 timer1", "", true, "timer1")]
-	[InlineData("button1 menuStrip1 timer1", "button1", true, "button1")]
+	[InlineData("button1 menuStrip1 timer1", "button1", true, "button1 timer1")]
 	[InlineData("timer1", "", false, "")]
 	public void AClickOnTheForm_KeepsTheTrayWithCtrl(string before, string onForm, bool ctrl, string expected)
 	{

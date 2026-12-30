@@ -253,7 +253,7 @@ in three places it is **better** than the baseline:
 
 One behaviour the baseline has and the canvas lacks: `setSelectionIfNotMoving` — deferring the
 selection change so that Ctrl-clicking an already-selected item collapses a multi-selection *only if
-the user does not drag*. Small, and worth porting.
+the user does not drag*. Small, and worth porting. (Ported; since 2026-12-30 the click takes only that item out, as in Visual Studio.)
 
 ## 3. Secondary reference: MonoDevelop and Stetic
 
@@ -1459,7 +1459,8 @@ Nothing in code or in the protocol notes: v53–v65 are written up in section 7.
 - `CtrlPointerGestures_DistinguishClickCollapseFromGroupDrag` (`WpfStripEditingTestsBase`): 1 of 8 consecutive single-test runs
   failed on macOS on 2026-10-17 (LibreWpf cell), consistent with the "about 1 in 8" in the C3 notes. The failing assertion was the
   collapse step, earlier than the deselect step the older note names: after a Ctrl-click on the second of two selected buttons the
-  selection was `["0,0"]` (the first) instead of `["0,1"]`. One sample; the cause is not identified.
+  selection was `["0,0"]` (the first) instead of `["0,1"]`. One sample; the cause is not identified. (Since 2026-12-30 `["0,0"]` is
+  what the test expects: such a click takes the control out of the selection, as in Visual Studio.)
 
 ### 9.1 WinForms in-process baseline — initial inventory complete
 

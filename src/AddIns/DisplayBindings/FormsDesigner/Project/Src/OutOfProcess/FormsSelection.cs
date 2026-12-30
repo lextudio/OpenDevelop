@@ -21,14 +21,14 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				.OrderBy(IsOnlyInTray).Select(item => item.Name).ToArray();
 		}
 
-		/// <summary>The selection after a click or a rectangle on the form, which knows nothing of the tray. With Ctrl the components there
-		/// stay selected, unless the click has chosen one of several.</summary>
+		/// <summary>The selection after a click or a rectangle on the form, which knows nothing of the tray. With Ctrl or Shift the
+		/// components there stay selected.</summary>
 		/// <param name="before">The names that were selected, the first one first.</param>
 		/// <param name="onForm">The names that are selected on the form now.</param>
 		public static IReadOnlyList<string> AfterCanvas(IReadOnlyList<DesignerComponentInfo> components, IReadOnlyList<string> before,
-			IReadOnlyList<string> onForm, bool ctrl)
+			IReadOnlyList<string> onForm, bool adds)
 		{
-			if (!ctrl || components == null || onForm.Count == 1 && before.Contains(onForm[0])) return onForm;
+			if (!adds || components == null) return onForm;
 			return onForm.Concat(before.Where(name => components.Any(item => item.Name == name && IsOnlyInTray(item)))).Distinct().ToArray();
 		}
 

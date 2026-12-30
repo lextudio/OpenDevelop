@@ -893,7 +893,7 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 					+ $"got [{string.Join(",", expandedIds)}]. first={firstNow} second={secondNow} status={expanded}");
 			}
 
-			// Clicking a member of a two-element selection collapses to that member. Poll because
+			// Ctrl-clicking a member of a two-element selection takes it out and keeps the other. Poll because
 			// the selection owner refreshes the exposed status on the next UI dispatch turn.
 			// The surface also takes two presses within the system's double-click interval (a user setting, up to
 			// 5 s on macOS) for inline edit, so make this an independent Ctrl-click.
@@ -918,16 +918,20 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 			JsonElement collapsed = default;
 			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
 				collapsed = await app.InvokeAsync("od.wpf-designer.status");
-				return collapsed.GetProperty("selectedIds").EnumerateArray().Select(id => id.GetString()).SequenceEqual(new[] { idSecond });
+				return collapsed.GetProperty("selectedIds").EnumerateArray().Select(id => id.GetString()).SequenceEqual(new[] { idFirst });
 			}, TimeSpan.FromSeconds(5)), collapsed.ToString());
 
-			// A lone selection keeps the established Ctrl-toggle semantics.
+			// So does a click on the last one, which leaves nothing selected.
+			var first = await app.InvokeAsync("od.wpf-designer.query-element-screen-bounds", "first");
+			Assert.True(first.GetProperty("success").GetBoolean(), first.ToString());
+			var firstX = first.GetProperty("centerX").GetDouble();
+			var firstY = first.GetProperty("centerY").GetDouble();
 			await Task.Delay(notADoubleClick);
 			await HoldCtrlAsync();
 			Exception? deselectFailure = null;
 			try {
-				Assert.True((await app.PressPointerAsync(secondX, secondY, ensureForeground: true)).GetProperty("ok").GetBoolean());
-				Assert.True((await app.ReleasePointerAsync(secondX, secondY)).GetProperty("ok").GetBoolean());
+				Assert.True((await app.PressPointerAsync(firstX, firstY, ensureForeground: true)).GetProperty("ok").GetBoolean());
+				Assert.True((await app.ReleasePointerAsync(firstX, firstY)).GetProperty("ok").GetBoolean());
 			}
 			catch (Exception ex) {
 				deselectFailure = ex;
@@ -946,10 +950,9 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 
 			var regrouped = await app.InvokeAsync("od.wpf-designer.multi-select", "first,second");
 			Assert.Equal(2, regrouped.GetProperty("selectionCount").GetInt32());
-			var first = await app.InvokeAsync("od.wpf-designer.query-element-screen-bounds", "first");
+			first = await app.InvokeAsync("od.wpf-designer.query-element-screen-bounds", "first");
 			Assert.True(first.GetProperty("success").GetBoolean(), first.ToString());
-			var firstX = first.GetProperty("centerX").GetDouble();
-			var firstY = first.GetProperty("centerY").GetDouble();
+			(firstX, firstY) = (first.GetProperty("centerX").GetDouble(), first.GetProperty("centerY").GetDouble());
 
 			await HoldCtrlAsync();
 			Exception? dragFailure = null;

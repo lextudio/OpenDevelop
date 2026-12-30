@@ -519,19 +519,16 @@ public sealed class DesignSurfaceController : IDisposable
 		{
 			if (multiSelectionNames.Contains(name))
 			{
-				if (multiSelectionNames.Count == 1)
-				{
+				// As in Visual Studio: the click takes the element out, the others stay selected. Selection is
+				// deferred until mouse-up, so a Ctrl-drag of the group does not come here.
+				multiSelectionNames.Remove(name);
+				if (multiSelectionNames.Count == 0)
 					ClearSelectionInternal();
-					return;
-				}
-				// Selection is deferred until mouse-up. A Ctrl-drag takes the drag path instead,
-				// so this is the click-only parity behaviour: clicking an already selected member
-				// makes it the sole selection instead of leaving the primary outside SelectedNames.
-				multiSelectionNames.Clear();
-				multiSelectionNames.Add(name);
+				else
+					SelectElementInternal(SelectedElementName is { } primary && multiSelectionNames.Contains(primary) ? primary : multiSelectionNames[0]);
+				return;
 			}
-			else
-				multiSelectionNames.Add(name);
+			multiSelectionNames.Add(name);
 		}
 		else
 		{
