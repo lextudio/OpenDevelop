@@ -69,10 +69,15 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			}
 
 			try {
-				if (!await DocumentFormatter.FormatAsync(editor, selection, CancellationToken.None))
+				if (await DocumentFormatter.FormatAsync(editor, selection, CancellationToken.None))
+					return;
+				if (DocumentFormatter.FormatsLines(editor.Language.FormattingStrategy))
 					editor.Language.FormattingStrategy.FormatLines(editor);
+				else
+					SD.StatusBar.SetMessage(StringParser.Parse("${res:Editor.Reformat.NoFormatter}"));
 			} catch (Exception ex) {
 				LoggingService.Warn("Format failed for '" + editor.FileName + "'. " + ex.Message);
+				SD.StatusBar.SetMessage(ex.Message.ReplaceLineEndings(" "), highlighted: true);
 			}
 		}
 	}

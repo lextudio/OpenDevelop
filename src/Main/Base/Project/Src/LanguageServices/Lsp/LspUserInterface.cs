@@ -17,8 +17,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		public void ShowMessage(string languageId, string message, bool isProblem)
 			=> SD.MainThread.InvokeAsyncAndForget(() => SD.StatusBar.SetMessage(languageId + ": " + message.ReplaceLineEndings(" "), highlighted: isProblem));
 
+		/// <summary>The number of the chosen action. Cancel, which the server does not offer, answers with none of them.</summary>
 		public Task<int> ChooseAsync(string languageId, string message, IReadOnlyList<string> actions)
-			=> SD.MainThread.InvokeAsync(() => SD.MessageService.ShowCustomDialogAsync(languageId, message, 0, -1, actions.ToArray())).Unwrap();
+			=> SD.MainThread.InvokeAsync(() => SD.MessageService.ShowCustomDialogAsync(languageId, message, 0, actions.Count, [.. actions, "${res:Global.CancelButtonText}"])).Unwrap();
 
 		public Task<bool> ShowDocumentAsync(string fileNameOrUri, bool external, TextPosition? position)
 			=> SD.MainThread.InvokeAsync(() => Open(fileNameOrUri, external, position));

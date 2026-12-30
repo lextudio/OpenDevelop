@@ -13197,6 +13197,12 @@ Voeg deze <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> a
         <target>Ontwerpweergave laden…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="0356e184bbf6">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Er is geen formatter voor dit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="536b9cf19722" its:tool="Claude Opus 5.6">
@@ -19713,6 +19719,12 @@ Markeer deze stap daarna als voltooid.</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Uitschakelen</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="5ee6b113d417">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Inschakelen</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="3fa6cb9f93d0" its:tool="Claude Opus 5.5">

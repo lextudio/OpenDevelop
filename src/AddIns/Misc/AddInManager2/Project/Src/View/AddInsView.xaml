@@ -216,7 +216,7 @@
 					<Setter
 						TargetName="disablePackageButton"
 						Property="Content"
-						Value="Enable" />
+						Value="{od:Localize AddInManager.ActionEnable}" />
 					<Setter
 						TargetName="nameTextBlock"
 						Property="Foreground"

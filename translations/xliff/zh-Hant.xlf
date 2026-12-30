@@ -13605,6 +13605,12 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>正在載入設計檢視…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="9701f7a1c259">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>沒有適用於此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>的格式化程式。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="770f1f6260cb" its:tool="AI (model unknown)">
@@ -20226,6 +20232,12 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>Disable</source>
         <target>停用</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="e65e03bd0280">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>啟用</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="2c35e9a3a4ed" its:tool="AI (model unknown)">

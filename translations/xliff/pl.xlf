@@ -13578,6 +13578,12 @@ Dodaj ten <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> 
         <target>Ładowanie widoku Projekt…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="3c09c7fbed20">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Brak programu formatującego dla tego <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>u.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="81713834c05f" its:tool="Claude Opus 5.6">
@@ -20178,6 +20184,12 @@ Następnie oznacz ten krok jako wykonany.</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Wyłącz</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="9635286a093b">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Włącz</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="c989a47f0c5c" its:tool="Claude Opus 5.5">

@@ -13623,6 +13623,12 @@ Aggiungi questa riga alla fine ed esegui di nuovo il programma:
         <target>Caricamento della visualizzazione Progettazione…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="5654a7c7e0df">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Non è disponibile alcun formattatore per questo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="58c96a93029f" its:tool="Claude Opus 5.6">
@@ -20232,6 +20238,12 @@ Poi segna questo passaggio come completato.</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Disabilita</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="107ee1ab9b86">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Abilita</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="7bf1480eaf6e" its:tool="Claude Opus 5.5">

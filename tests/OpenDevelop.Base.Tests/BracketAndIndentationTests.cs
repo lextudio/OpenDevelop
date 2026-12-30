@@ -71,4 +71,17 @@ public sealed class BracketAndIndentationTests
 	[Fact]
 	public void AFormatterThatWritesOtherCodeIndentsNothing()
 		=> Assert.Empty(DocumentFormatter.GetIndentation("a\nb", [Edit(1, 1, 2, 2, "a\n\t(b)")], 1, 2));
+
+	/// <summary>Reformat says that there is no formatter only where nothing would happen.</summary>
+	[Fact]
+	public void OnlyALanguageWithItsOwnFormatting_FormatsLines()
+	{
+		Assert.False(DocumentFormatter.FormatsLines(new DefaultFormattingStrategy()));
+		Assert.True(DocumentFormatter.FormatsLines(new FormattingLanguage()));
+	}
+
+	sealed class FormattingLanguage : DefaultFormattingStrategy
+	{
+		public override void FormatLines(ITextEditor textArea) { }
+	}
 }

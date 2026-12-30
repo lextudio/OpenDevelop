@@ -13623,6 +13623,12 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>디자인 보기를 로드하는 중…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="082f8cb0b4fe">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에 사용할 수 있는 포맷터가 없습니다.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a5d19893b7db" its:tool="Claude Opus 5.6">
@@ -20217,6 +20223,12 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>Disable</source>
         <target>비활성화</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="0b9ce0d77804">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>활성화</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="de6688fc0502" its:tool="Claude Opus 5.5">

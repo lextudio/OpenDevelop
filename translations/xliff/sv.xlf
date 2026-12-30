@@ -13197,6 +13197,12 @@ Lägg till den här <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rad
         <target>Läser in designvyn…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="3820c3b83b62">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Det finns ingen formaterare för den här <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="2fae758e6765" its:tool="Claude Opus 5.6">
@@ -19713,6 +19719,12 @@ Markera sedan steget som klart.</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Inaktivera</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="69813b3115bf">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Aktivera</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="9bd4d1e04ad5" its:tool="Claude Opus 5.5">

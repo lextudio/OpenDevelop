@@ -6801,4 +6801,7 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="Workbench.Split.LoadingDesign" xml:space="preserve">
     <value>Loading design view…</value>
   </data>
+  <data name="Editor.Reformat.NoFormatter" xml:space="preserve">
+    <value>No formatter is available for this file.</value>
+  </data>
 </root>

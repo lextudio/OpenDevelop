@@ -102,6 +102,11 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			return string.IsNullOrWhiteSpace(after.Substring(position)) ? result : [];
 		}
 
+		/// <summary>Whether the language formats text by itself; the default strategy does nothing.</summary>
+		internal static bool FormatsLines(IFormattingStrategy strategy)
+			=> strategy is not DefaultFormattingStrategy
+				|| strategy.GetType().GetMethod(nameof(IFormattingStrategy.FormatLines), [typeof(ITextEditor)])?.DeclaringType != typeof(DefaultFormattingStrategy);
+
 		static void Apply(IDocument document, IReadOnlyList<TextEdit> edits)
 		{
 			foreach (var edit in edits.OrderByDescending(e => e.Span.Start.Line).ThenByDescending(e => e.Span.Start.Column)) {

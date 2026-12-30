@@ -13542,6 +13542,12 @@ Sonuna bu <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>�
         <target>Tasarım görünümü yükleniyor…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="7484809a679f">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Bu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk> için biçimlendirici yok.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="96db6eec8a5b" its:person="SharpDevelop translators">
@@ -20115,6 +20121,12 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Devre dışı bırak</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="408ea7f6cf64">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Etkinleştir</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="71665ea6ab7d" its:tool="Claude Opus 5.5">

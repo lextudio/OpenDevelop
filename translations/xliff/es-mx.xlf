@@ -13323,6 +13323,12 @@ Agregue esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mr
         <target>Cargando la vista de diseño…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="e3763970e69d">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>No hay ningún formateador para este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="7a93b9551837" its:tool="Claude Opus 5.6">
@@ -19875,6 +19881,12 @@ Después marque este paso como hecho.</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Deshabilitar</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="2d7376f81089">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Habilitar</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="72f47df8c3fa" its:tool="Claude Opus 5.5">

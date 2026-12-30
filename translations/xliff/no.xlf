@@ -13196,6 +13196,12 @@ Legg til denne <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</m
         <target>Laster inn utformingsvisning…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="bea5d2a0b888">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Det finnes ingen formaterer for denne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="2fae758e6765" its:person="SharpDevelop translators">
@@ -19712,6 +19718,12 @@ Merk deretter trinnet som fullført.</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Deaktiver</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="d958f5327f47">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Aktiver</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="7d33548ccf7e" its:tool="Claude Opus 5.5">

@@ -13197,6 +13197,12 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Ladataan suunnittelunäkymää…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="4d8946b952e3">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Tälle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>lle ei ole muotoilijaa.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="11cc690f7d17" its:tool="Claude Opus 5.6">
@@ -19713,6 +19719,12 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Poista käytöstä</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="8440f219c12e">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Ota käyttöön</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="719173cb765a" its:tool="Claude Opus 5.5">

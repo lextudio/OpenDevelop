@@ -3,6 +3,7 @@
   "AddInManager.ActionCancelInstallation": "Cancel installation",
   "AddInManager.ActionCancelUpdate": "Cancel update",
   "AddInManager.ActionDisable": "Disable",
+  "AddInManager.ActionEnable": "Enable",
   "AddInManager.ActionSuspend": "Suspend",
   "AddInManager.ActionResume": "Resume",
   "AddInManager.StateSuspended": "Suspended",

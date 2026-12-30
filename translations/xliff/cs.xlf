@@ -13668,6 +13668,12 @@ Na konec přidejte tento <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line
         <target>Načítá se návrhové zobrazení…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="f6acedea279a">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Pro tento <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> není k dispozici žádný formátovač.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="8ff78bc9ec99" its:tool="Claude Opus 5.6">
@@ -20271,6 +20277,12 @@ Potom tento krok označte jako hotový.</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Zakázat</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="c5a89d78a099">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Povolit</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="f385e1a1a036" its:tool="Claude Opus 5.5">

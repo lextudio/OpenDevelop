@@ -13566,6 +13566,12 @@ Ajoutez cette <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">ligne</mr
         <target>Chargement du mode Design…</target>
       </segment>
     </unit>
+    <unit id="u-8092df30601d" name="Editor.Reformat.NoFormatter" its:tool="Claude Opus 5.6" lx:written="64cf54e12418">
+      <segment state="translated">
+        <source>No formatter is available for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Aucun formateur n'est disponible pour ce <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="eaf8a65e24e1" its:person="SharpDevelop translators">
@@ -20152,6 +20158,12 @@ Voulez-vous continuer ?</target>
       <segment state="translated">
         <source>Disable</source>
         <target>Désactiver</target>
+      </segment>
+    </unit>
+    <unit id="u-15caac4ead1d" name="AddInManager.ActionEnable" its:tool="Claude Opus 5.6" lx:written="77bf4e88dbc8">
+      <segment state="translated">
+        <source>Enable</source>
+        <target>Activer</target>
       </segment>
     </unit>
     <unit id="u-1cbf44e3702c" name="AddInManager.ActionSuspend" lx:written="bc3327aef9c5" its:tool="Claude Opus 5.5">
