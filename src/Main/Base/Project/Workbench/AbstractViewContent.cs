@@ -21,6 +21,7 @@ using System.ComponentModel.Design;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
@@ -650,8 +651,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public virtual bool CloseWithSolution {
 			get {
 				var fileName = this.PrimaryFileName;
+				// Also a file in the folder of a project that is no item of it, such as a script that its own tools build.
 				return fileName == null
-					|| SD.ProjectService.FindProjectContainingFile(fileName) != null;
+					|| SD.ProjectService.FindProjectContainingFile(fileName) != null
+					|| SD.ProjectService.CurrentSolution?.Projects.Any(project => FileUtility.IsBaseDirectory(project.Directory, fileName)) == true;
 			}
 		}
 	}

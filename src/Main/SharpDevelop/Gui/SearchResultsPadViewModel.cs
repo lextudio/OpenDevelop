@@ -77,6 +77,9 @@ internal sealed class SearchResultsPadViewModel : ToolPaneModel, ISearchResultsH
         foreach (object toolBarItem in defaultToolbarItems)
             toolBar.Items.Add(toolBarItem);
 
+        // The results name files of the solution that is gone.
+        SD.ProjectService.SolutionClosed += delegate { ClearLastSearchesList(); };
+
         contentPanel.Children.Add(toolBar);
         contentPanel.Children.Add(contentPlaceholder);
         contentPanel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
