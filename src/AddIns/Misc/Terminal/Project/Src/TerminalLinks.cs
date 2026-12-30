@@ -19,10 +19,10 @@ namespace OpenDevelop.Terminal
 	{
 		static readonly Regex Url = new Regex(@"https?://[^\s<>""'`]+", RegexOptions.Compiled);
 
-		// path: a Windows drive path, or a path containing '/' (optionally absolute or ~), or a bare file name with an extension;
+		// path: a Windows drive path, or a path containing '/' or, as Windows programs print it, '\' (optionally absolute or ~), or a bare file name with an extension;
 		// then an optional ":line[:col]" or "(line[,col])".
 		static readonly Regex File = new Regex(
-			@"(?<path>[A-Za-z]:[\\/][^\s:*?""<>|()]+|~?/?(?:[\w.@+~-]+/)+[\w.@+~-]*\w|[\w@+~-][\w.@+~-]*\.\w+)"
+			@"(?<path>[A-Za-z]:[\\/][^\s:*?""<>|()]+|~?[\\/]?(?:[\w.@+~-]+[\\/])+[\w.@+~-]*\w|[\w@+~-][\w.@+~-]*\.\w+)"
 			+ @"(?:(?::(?<l1>[0-9]{1,6})(?![0-9])(?::(?<c1>[0-9]{1,6})(?![0-9]))?)|(?:\((?<l2>[0-9]{1,6})(?![0-9])(?:,\s*(?<c2>[0-9]{1,6})(?![0-9]))?\)))?",
 			RegexOptions.Compiled);
 
