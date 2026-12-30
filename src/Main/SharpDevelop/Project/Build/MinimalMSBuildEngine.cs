@@ -882,7 +882,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					lock (seenDiagnostics) {
 						if (!seenDiagnostics.Add(BuildOutputDiagnostics.Key(trimmed, match)))
 							return;
-						var error = BuildOutputDiagnostics.CreateError(ReportedPath(project, match.Groups["file"].Value), match);
+						var error = BuildOutputDiagnostics.CreateError(ReportedPath(project, BuildOutputDiagnostics.FileOf(trimmed, match)), match);
 						// A restore problem is not final: the traversal restores nothing, and the
 						// project's own build (which restores) may well succeed.
 						if (!error.IsWarning && !IsRestoreError(match.Groups["code"].Value))

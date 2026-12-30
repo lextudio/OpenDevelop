@@ -21,8 +21,16 @@ namespace ICSharpCode.SharpDevelop.Project
 		//   /path/File.cs(3,50,3,56): error CS1002: ; expected [/path/Project.csproj]
 		// The trailing ",endLine,endColumn)" group is optional so both shapes match; only the
 		// start position is reported (matching the plain 2-number shape's granularity).
+		// An Error task gives no code ("error : text"), and a position can be the line alone.
 		static readonly Regex DiagnosticLine = new Regex(
-			@"^(?<file>.*?)\((?<line>\d+),(?<column>\d+)(?:,\d+,\d+)?\):\s*(?<severity>error|warning)\s+(?<code>[A-Za-z0-9]+)\s*:\s*(?<text>.*?)(\s*\[.*\])?$",
+			@"^(?<file>.*?)\((?<line>\d+)(?:,(?<column>\d+)(?:,\d+,\d+)?)?\):\s*(?<severity>error|warning)\s+(?<code>[A-Za-z0-9]+)?\s*:\s*(?<text>.*?)(\s*\[.*\])?$",
+			RegexOptions.Compiled);
+
+		// No position: about a whole file, as NuGet's are, or only with the name of the tool, which stands for the project:
+		//   /path/Project.csproj : error NU1101: Unable to find package X. No packages exist with this id in source(s): nuget.org
+		//   CSC : error CS5001: Program does not contain a static 'Main' method suitable for an entry point [/path/Project.csproj]
+		static readonly Regex DiagnosticLineWithoutPosition = new Regex(
+			@"^(?:(?<file>\S.*?[./\\].*?)|[A-Za-z]+)\s+:\s+(?<severity>error|warning)\s+(?<code>[A-Za-z0-9]+)?\s*:\s*(?<text>.*?)(\s*\[.*\])?$",
 			RegexOptions.Compiled);
 
 		// A source generator reports a diagnostic on a file that is not part of the compilation (the LibreWPF XAML generator reads
@@ -38,13 +46,20 @@ namespace ICSharpCode.SharpDevelop.Project
 		public static Match Match(string line)
 		{
 			var match = DiagnosticLine.Match(line);
-			return match.Success ? match : GeneratorDiagnosticLine.Match(line);
+			if (!match.Success)
+				match = GeneratorDiagnosticLine.Match(line);
+			return match.Success ? match : DiagnosticLineWithoutPosition.Match(line);
 		}
+
+		/// <summary>The file a diagnostic is about: the project when the line names only a tool.</summary>
+		public static string FileOf(string line, Match match)
+			=> match.Groups["file"].Value is { Length: > 0 } file ? file : ProjectOf(line);
 
 		public static BuildError CreateError(string fileName, Match match)
 		{
-			int line = int.Parse(match.Groups["line"].Value);
-			int column = VisualBasicErrorColumn.FromBuildOutput(fileName, line, int.Parse(match.Groups["column"].Value));
+			int line = match.Groups["line"].Success ? int.Parse(match.Groups["line"].Value) : -1;
+			int column = match.Groups["column"].Success
+				? VisualBasicErrorColumn.FromBuildOutput(fileName, line, int.Parse(match.Groups["column"].Value)) : -1;
 			return new BuildError(fileName, line, column, match.Groups["code"].Value, match.Groups["text"].Value.Trim()) {
 				IsWarning = match.Groups["severity"].Value == "warning"
 			};
@@ -68,7 +83,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				string line = outputLine.Trim();
 				var match = Match(line);
 				if (match.Success && seen.Add(Key(line, match)))
-					diagnostics.Add(CreateError(match.Groups["file"].Value, match));
+					diagnostics.Add(CreateError(FileOf(line, match), match));
 			}
 			return diagnostics;
 		}
