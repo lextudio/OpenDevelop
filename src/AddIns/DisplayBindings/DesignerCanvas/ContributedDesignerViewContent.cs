@@ -92,7 +92,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	// The extension's code-behind provider (Designer.CodeBehind), its last message, and the handlers it added to the
 	// tree on the last rebuild (cleared before the next merge, so an unbound handler disappears).
 	readonly DesignerCodeBehindProvider? codeBehind;
-	string? codeBehindNotice;
+	readonly CodeBehindNotice codeBehindNotice = new();
 	readonly List<DesignerEventInfo> mergedEvents = new();
 	// The renames that also changed the code. The host has the history, so the texts tell which step takes one back.
 	readonly List<CodeRename> codeRenames = new();
@@ -555,12 +555,16 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		if (codeBehind == null || host?.IsAlive != true || missingTextError != null) return;
 		var context = NewCodeBehindContext(boundHandler);
-		try { await codeBehind.DocumentChangedAsync(context, change); }
-		catch (Exception exception) {
+		var changed = false;
+		try {
+			await codeBehind.DocumentChangedAsync(context, change);
+			changed = context.Reported || codeBehindNotice.Succeeded();
+		} catch (Exception exception) {
 			AddInLog.Log.Warn($"Designer {descriptor.Id}: code-behind update failed: {exception}");
-			context.Report("The code behind could not be updated: " + exception.GetBaseException().Message);
+			codeBehindNotice.Fail("The code behind could not be updated: " + exception.GetBaseException().Message);
+			changed = true;
 		}
-		if (context.Reported && !disposed) diagnostic.Text = Status + Environment.NewLine + codeBehindNotice;
+		if (changed && !disposed) ShowDiagnostics();
 	}
 
 	/// <summary>Copies the handlers the provider binds outside the document into the tree the pads show.</summary>
@@ -602,7 +606,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 
 		public override void Report(string message)
 		{
-			view.codeBehindNotice = message;
+			view.codeBehindNotice.Report(message);
 			Reported = true;
 		}
 
@@ -846,7 +850,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 				if (state.Accepted && edit) {
 					designedFile.MakeDirty();
 					// A new edit starts a new message: the provider reports again if it still applies.
-					codeBehindNotice = null;
+					codeBehindNotice.Clear();
 					try {
 						await TakeTextAsync(target);
 						if (Stale()) return false;
@@ -1204,17 +1208,23 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	void Select(DesignerElementNode? node)
 		=> selection.Select(node == null ? Array.Empty<DesignerElementNode>() : new[] { node }, DesignerSelectionOperation.Replace);
 
+	/// <summary>Shows the status, the faults of the document and the message of the code-behind provider.</summary>
+	void ShowDiagnostics()
+	{
+		diagnostic.Text = state.Accepted && !HasFrame && !state.RenderPending ? Status + " - the design host sent no frame for this document." : Status;
+		if (state.Diagnostics.Count > 0)
+			diagnostic.Text += Environment.NewLine + string.Join(Environment.NewLine, state.Diagnostics.Select(d => d.Message).Distinct());
+		if (codeBehindNotice.Text != null) diagnostic.Text += Environment.NewLine + codeBehindNotice.Text;
+	}
+
 	/// <summary>Shows <see cref="state"/>. <paramref name="idsMoved"/>: see <see cref="DesignerElementTracker.Update"/>.</summary>
 	void Rebuild(bool idsMoved = false)
 	{
 		elements.Update(state.Tree, idsMoved);
-		diagnostic.Text = state.Accepted && !HasFrame && !state.RenderPending ? Status + " - the design host sent no frame for this document." : Status;
-		if (state.Diagnostics.Count > 0)
-			diagnostic.Text += Environment.NewLine + string.Join(Environment.NewLine, state.Diagnostics.Select(d => d.Message).Distinct());
+		ShowDiagnostics();
+		MergeCodeBehindEvents();
 		// A root the host marks not designable (GTK's <interface> holding several top-level objects) is only a wrapper:
 		// the pads and the canvas show its children.
-		if (codeBehindNotice != null) diagnostic.Text += Environment.NewLine + codeBehindNotice;
-		MergeCodeBehindEvents();
 		pads.UpdateRoots(Roots());
 		UpdateToolbox();
 		UpdatePreviewInputs();
@@ -1447,6 +1457,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 				// Also when a newer text is waiting: its update must follow this version.
 				state = loaded;
 				if (Stale()) return false;
+				// The message was about the text before.
+				codeBehindNotice.Clear();
 				if (state.Accepted) await TakeTextAsync(host);
 				if (Stale()) return false;
 				// In this turn: an edit that waits for the next one must find the load finished.

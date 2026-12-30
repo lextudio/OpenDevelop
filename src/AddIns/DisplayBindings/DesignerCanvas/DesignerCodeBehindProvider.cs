@@ -38,7 +38,7 @@ public abstract class DesignerCodeBehindContext
 	/// <summary>Calls one of the host's own methods for this document; the session and document ids are added.</summary>
 	public abstract Task<T> InvokeHostAsync<T>(string method, IReadOnlyDictionary<string, object?> arguments);
 
-	/// <summary>Shows a message under the design surface until the provider's next call replaces it.</summary>
+	/// <summary>Shows a message under the design surface until another one replaces it or the text of the document changes.</summary>
 	public abstract void Report(string message);
 
 	/// <summary>Opens a file of the solution with the caret on a line (1-based), as going to a handler does.</summary>
