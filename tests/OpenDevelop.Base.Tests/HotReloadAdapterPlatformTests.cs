@@ -3,6 +3,7 @@ using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.HotReload;
 using ICSharpCode.WpfDesign.AddIn.HotReload;
+using Debugger.AddIn.HotReload;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -52,12 +53,21 @@ public class HotReloadAdapterPlatformTests : IDisposable
         Assert.DoesNotContain("not a WPF project", diagnostic ?? "");
     }
 
-    HotReloadLaunchContext Context(string name, string projectXml)
+    [Fact]
+    public void Uno_IsNotTakenForAnOrdinaryCSharpProgram()
+    {
+        var context = Context("UnoApp", "<Project Sdk=\"Uno.Sdk\"><PropertyGroup><TargetFrameworks>net10.0-desktop</TargetFrameworks></PropertyGroup></Project>", withDebugger: true);
+
+        Assert.False(new CSharpApplicationHotReloadAdapter().CanHandle(context, out var diagnostic));
+        Assert.Contains("Uno", diagnostic);
+    }
+
+    HotReloadLaunchContext Context(string name, string projectXml, bool withDebugger = false)
     {
         var file = Path.Combine(_dir, name, name + ".csproj");
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.WriteAllText(file, projectXml);
-        return new HotReloadLaunchContext(ProjectStub.Create(FileName.Create(file)), withDebugger: false);
+        return new HotReloadLaunchContext(ProjectStub.Create(FileName.Create(file)), withDebugger);
     }
 
     /// <summary>An IProject that knows its file name and nothing else - all an adapter's CanHandle reads.</summary>
@@ -76,6 +86,8 @@ public class HotReloadAdapterPlatformTests : IDisposable
         {
             if (method?.Name == "get_FileName")
                 return fileName;
+            if (method?.Name == "get_Language")
+                return "C#";
             var returnType = method?.ReturnType;
             return returnType == null || returnType == typeof(void) || !returnType.IsValueType ? null : Activator.CreateInstance(returnType);
         }

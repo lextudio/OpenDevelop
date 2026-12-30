@@ -27,10 +27,10 @@ public static class DesignerShortcuts
 	/// <summary>The commands for the Keyboard page.</summary>
 	public static IEnumerable<ExternalCommand> Describe()
 	{
-		yield return new ExternalCommand(KeyOf(DesignerShortcut.Undo), "Undo", Scope, Scope, "Ctrl+Z");
-		yield return new ExternalCommand(KeyOf(DesignerShortcut.Redo), "Redo", Scope, Scope, "Ctrl+Y");
-		yield return new ExternalCommand(KeyOf(DesignerShortcut.Delete), "Delete Selection", Scope, Scope, "Delete");
-		yield return new ExternalCommand(KeyOf(DesignerShortcut.Rename), "Rename Selection", Scope, Scope, "F2");
+		yield return new ExternalCommand(KeyOf(DesignerShortcut.Undo), ExternalCommand.Localize("XML.MainMenu.EditMenu.Undo", "Undo"), Scope, Scope, "Ctrl+Z");
+		yield return new ExternalCommand(KeyOf(DesignerShortcut.Redo), ExternalCommand.Localize("XML.MainMenu.EditMenu.Redo", "Redo"), Scope, Scope, "Ctrl+Y");
+		yield return new ExternalCommand(KeyOf(DesignerShortcut.Delete), ExternalCommand.Localize("Global.Delete", "Delete"), Scope, Scope, "Delete");
+		yield return new ExternalCommand(KeyOf(DesignerShortcut.Rename), ExternalCommand.Localize("Global.RenameButtonText", "Rename"), Scope, Scope, "F2");
 	}
 
 	/// <summary>The design surface command a key press is, or null. See <see cref="ShortcutMatcher"/>.</summary>

@@ -116,7 +116,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		this.descriptor = descriptor ?? throw new ArgumentNullException(nameof(descriptor));
 		designedFile = file;
-		TabPageText = descriptor.Title;
+		// "Design" is what a designer is called that has no name of its own
+		TabPageText = descriptor.Title == "Design" ? "${res:Designer.Tab.Design}" : descriptor.Title;
 		try { codeBehind = descriptor.CreateCodeBehind(); }
 		catch (Exception exception) { AddInLog.Log.Warn($"Designer {descriptor.Id}: no code-behind provider: {exception.Message}"); }
 		mapper = new HostControlMapper(descriptor.Title);
@@ -1512,7 +1513,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		loadedText = documentText = text;
 		missingTextError = null;
 		loading = true;
-		if (host == null) canvas.SetLoading(true, "Starting the design host of the " + descriptor.Title + "…");
+		if (host == null) canvas.SetLoading(true, ResourceService.GetString("Designer.Status.StartingHost"));
 		_ = LoadAsync(++loadGeneration, text, data.ToArray(), keepsPlaces);
 	}
 

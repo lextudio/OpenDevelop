@@ -10503,6 +10503,240 @@ Doriți să opriți depanarea?</target>
         <target>Instrumente</target>
       </segment>
     </unit>
+    <unit id="u-878fb5550153" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="26eefd4e8d6f">
+      <segment state="translated">
+        <source>Move Left By Character</source>
+        <target>Mută cursorul cu un caracter la stânga</target>
+      </segment>
+    </unit>
+    <unit id="u-7d44e73989fe" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByCharacter" its:tool="Claude Opus 5.6" lx:written="5e2880c9fb2f">
+      <segment state="translated">
+        <source>Move Right By Character</source>
+        <target>Mută cursorul cu un caracter la dreapta</target>
+      </segment>
+    </unit>
+    <unit id="u-495b79fa52b7" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByWord" its:tool="Claude Opus 5.6" lx:written="b335ae89aa30">
+      <segment state="translated">
+        <source>Move Left By Word</source>
+        <target>Mută cursorul cu un cuvânt la stânga</target>
+      </segment>
+    </unit>
+    <unit id="u-da625cae1c9e" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByWord" its:tool="Claude Opus 5.6" lx:written="2960833c0ac0">
+      <segment state="translated">
+        <source>Move Right By Word</source>
+        <target>Mută cursorul cu un cuvânt la dreapta</target>
+      </segment>
+    </unit>
+    <unit id="u-525bb1a8ce62" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByLine" its:tool="Claude Opus 5.6" lx:written="8fb3516ee390">
+      <segment state="translated">
+        <source>Move Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Mută cursorul cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> în sus</target>
+      </segment>
+    </unit>
+    <unit id="u-84414737eab1" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByLine" its:tool="Claude Opus 5.6" lx:written="d83bd1372bb3">
+      <segment state="translated">
+        <source>Move Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Mută cursorul cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> în jos</target>
+      </segment>
+    </unit>
+    <unit id="u-3531512aeb51" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByPage" its:tool="Claude Opus 5.6" lx:written="93a0d069313e">
+      <segment state="translated">
+        <source>Move Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Mută cursorul cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagină</mrk> în sus</target>
+      </segment>
+    </unit>
+    <unit id="u-67395cd29b00" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByPage" its:tool="Claude Opus 5.6" lx:written="d27c9e52ca0b">
+      <segment state="translated">
+        <source>Move Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Mută cursorul cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagină</mrk> în jos</target>
+      </segment>
+    </unit>
+    <unit id="u-1131b774a739" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineStart" its:tool="Claude Opus 5.6" lx:written="b74cbde52daf">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>Mută cursorul la începutul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i</target>
+      </segment>
+    </unit>
+    <unit id="u-4a25a552066d" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineEnd" its:tool="Claude Opus 5.6" lx:written="efcf2c2a7ac7">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>Mută cursorul la sfârșitul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i</target>
+      </segment>
+    </unit>
+    <unit id="u-b0927a0cc839" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentStart" its:tool="Claude Opus 5.6" lx:written="499af68872fd">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> Start</source>
+        <target>Mută cursorul la începutul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk>ului</target>
+      </segment>
+    </unit>
+    <unit id="u-666e7bd9bcdb" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentEnd" its:tool="Claude Opus 5.6" lx:written="e46bfa1bfb93">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> End</source>
+        <target>Mută cursorul la sfârșitul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk>ului</target>
+      </segment>
+    </unit>
+    <unit id="u-31a2e558293c" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="d8da799d35d9">
+      <segment state="translated">
+        <source>Select Left By Character</source>
+        <target>Extinde selecția cu un caracter la stânga</target>
+      </segment>
+    </unit>
+    <unit id="u-ac989c321ba7" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByCharacter" its:tool="Claude Opus 5.6" lx:written="c599591d6d05">
+      <segment state="translated">
+        <source>Select Right By Character</source>
+        <target>Extinde selecția cu un caracter la dreapta</target>
+      </segment>
+    </unit>
+    <unit id="u-9542dadda2ec" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByWord" its:tool="Claude Opus 5.6" lx:written="5a65238b57d6">
+      <segment state="translated">
+        <source>Select Left By Word</source>
+        <target>Extinde selecția cu un cuvânt la stânga</target>
+      </segment>
+    </unit>
+    <unit id="u-69f084162f59" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByWord" its:tool="Claude Opus 5.6" lx:written="ed191958bacc">
+      <segment state="translated">
+        <source>Select Right By Word</source>
+        <target>Extinde selecția cu un cuvânt la dreapta</target>
+      </segment>
+    </unit>
+    <unit id="u-924ac8272d3f" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByLine" its:tool="Claude Opus 5.6" lx:written="e8a642825aa5">
+      <segment state="translated">
+        <source>Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Extinde selecția cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> în sus</target>
+      </segment>
+    </unit>
+    <unit id="u-91a7fd20398c" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByLine" its:tool="Claude Opus 5.6" lx:written="63b9d32149e2">
+      <segment state="translated">
+        <source>Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Extinde selecția cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> în jos</target>
+      </segment>
+    </unit>
+    <unit id="u-447d8ae62632" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByPage" its:tool="Claude Opus 5.6" lx:written="5d2849fc39f9">
+      <segment state="translated">
+        <source>Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Extinde selecția cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagină</mrk> în sus</target>
+      </segment>
+    </unit>
+    <unit id="u-a74b86897aa6" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByPage" its:tool="Claude Opus 5.6" lx:written="8f8212a13833">
+      <segment state="translated">
+        <source>Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Extinde selecția cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagină</mrk> în jos</target>
+      </segment>
+    </unit>
+    <unit id="u-b1804abfce28" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineStart" its:tool="Claude Opus 5.6" lx:written="ba638280f7be">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>Extinde selecția până la începutul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i</target>
+      </segment>
+    </unit>
+    <unit id="u-3f9eb090f6e7" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineEnd" its:tool="Claude Opus 5.6" lx:written="87571434c737">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>Extinde selecția până la sfârșitul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i</target>
+      </segment>
+    </unit>
+    <unit id="u-a15c6fb75361" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentStart" its:tool="Claude Opus 5.6" lx:written="db2bec6a8fcb">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> Start</source>
+        <target>Extinde selecția până la începutul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk>ului</target>
+      </segment>
+    </unit>
+    <unit id="u-d5033c7e6511" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentEnd" its:tool="Claude Opus 5.6" lx:written="e593eef4bfc5">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> End</source>
+        <target>Extinde selecția până la sfârșitul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk>ului</target>
+      </segment>
+    </unit>
+    <unit id="u-580bd54dd31e" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="932df8e60666">
+      <segment state="translated">
+        <source>Box Select Left By Character</source>
+        <target>Extinde selecția dreptunghiulară cu un caracter la stânga</target>
+      </segment>
+    </unit>
+    <unit id="u-b0bdf622e699" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByCharacter" its:tool="Claude Opus 5.6" lx:written="c3627a44f01a">
+      <segment state="translated">
+        <source>Box Select Right By Character</source>
+        <target>Extinde selecția dreptunghiulară cu un caracter la dreapta</target>
+      </segment>
+    </unit>
+    <unit id="u-9bab4a7111d5" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByWord" its:tool="Claude Opus 5.6" lx:written="b83a4e849a1b">
+      <segment state="translated">
+        <source>Box Select Left By Word</source>
+        <target>Extinde selecția dreptunghiulară cu un cuvânt la stânga</target>
+      </segment>
+    </unit>
+    <unit id="u-b6673fb338cc" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByWord" its:tool="Claude Opus 5.6" lx:written="f0c3cff3f87d">
+      <segment state="translated">
+        <source>Box Select Right By Word</source>
+        <target>Extinde selecția dreptunghiulară cu un cuvânt la dreapta</target>
+      </segment>
+    </unit>
+    <unit id="u-48fb9149e688" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectUpByLine" its:tool="Claude Opus 5.6" lx:written="163de8e99754">
+      <segment state="translated">
+        <source>Box Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Extinde selecția dreptunghiulară cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> în sus</target>
+      </segment>
+    </unit>
+    <unit id="u-4520780db473" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectDownByLine" its:tool="Claude Opus 5.6" lx:written="c7c1b9a8f493">
+      <segment state="translated">
+        <source>Box Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Extinde selecția dreptunghiulară cu o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> în jos</target>
+      </segment>
+    </unit>
+    <unit id="u-9760a76da03e" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineStart" its:tool="Claude Opus 5.6" lx:written="2aa05b2bb4cd">
+      <segment state="translated">
+        <source>Box Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>Extinde selecția dreptunghiulară până la începutul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i</target>
+      </segment>
+    </unit>
+    <unit id="u-74a4c3991398" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineEnd" its:tool="Claude Opus 5.6" lx:written="79afbe0faf8c">
+      <segment state="translated">
+        <source>Box Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>Extinde selecția dreptunghiulară până la sfârșitul <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i</target>
+      </segment>
+    </unit>
+    <unit id="u-bc818ed00de5" name="Dialog.Options.IDEOptions.Keyboard.Editor.Backspace" its:tool="Claude Opus 5.6" lx:written="be26f69b687d">
+      <segment state="translated">
+        <source>Backspace</source>
+        <target>Șterge caracterul anterior</target>
+      </segment>
+    </unit>
+    <unit id="u-38c7c2197113" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteNextWord" its:tool="Claude Opus 5.6" lx:written="e4f728a27988">
+      <segment state="translated">
+        <source>Delete Next Word</source>
+        <target>Șterge cuvântul următor</target>
+      </segment>
+    </unit>
+    <unit id="u-651cac5b652d" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeletePreviousWord" its:tool="Claude Opus 5.6" lx:written="2259eeccccbc">
+      <segment state="translated">
+        <source>Delete Previous Word</source>
+        <target>Șterge cuvântul anterior</target>
+      </segment>
+    </unit>
+    <unit id="u-bae3cb294ba7" name="Dialog.Options.IDEOptions.Keyboard.Group.Designer" its:tool="Claude Opus 5.6" lx:written="8b6d8e40753a">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2a5110776cf4" name="Dialog.Options.IDEOptions.Keyboard.Group.DocumentTabs" its:tool="Claude Opus 5.6" lx:written="e7ab0ae4e2a7">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> tabs</source>
+        <target>File de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">document</mrk>e</target>
+      </segment>
+    </unit>
+    <unit id="u-f3590dab1f55" name="Dialog.Options.IDEOptions.Keyboard.Group.ContextMenus" its:tool="Claude Opus 5.6" lx:written="9af0f8e287bd">
+      <segment state="translated">
+        <source>Context menus</source>
+        <target>Meniuri contextuale</target>
+      </segment>
+    </unit>
+    <unit id="u-7b3db58e0462" name="Dialog.Options.IDEOptions.DotNetSdk.Bundled" its:tool="Claude Opus 5.6" lx:written="2270a18bd29f">
+      <segment state="translated">
+        <source>OpenDevelop Bundled SDK</source>
+        <target>SDK inclus în OpenDevelop</target>
+      </segment>
+    </unit>
     <unit id="u-a6f6c5a2682b" name="Dialog.Options.IDEOptions.Keyboard.SearchByShortcut" lx:written="e242fd342833" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>By shortcut</source>
@@ -18025,6 +18259,60 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Afișează în rezultatele căutării</target>
       </segment>
     </unit>
+    <unit id="u-bca1c4d14445" name="CodeTemplate.Loop" its:tool="Claude Opus 5.6" lx:written="6b2e67ade0b4">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> loop</source>
+        <target>Buclă <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-bec7f0908304" name="CodeTemplate.Statement" its:tool="Claude Opus 5.6" lx:written="1875111672d5">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> statement</source>
+        <target>Instrucțiune <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6695ed4c1f28" name="CodeTemplate.LoopWithStep" its:tool="Claude Opus 5.6" lx:written="4b98024901aa">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> loop with Step</source>
+        <target>Buclă <mrk id="m1" translate="no">{0}</mrk> cu pas</target>
+      </segment>
+    </unit>
+    <unit id="u-d2a5956da47f" name="CodeTemplate.Property" its:tool="Claude Opus 5.6" lx:written="082ff82935a1">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Proprietate</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1b8b9618e719" name="CodeTemplate.PropertyWithPrivateSetter" its:tool="Claude Opus 5.6" lx:written="97d392d72c9f">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> with private setter</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Proprietate</mrk> cu set privat</target>
+      </segment>
+    </unit>
+    <unit id="u-40562d94cc30" name="CodeTemplate.PropertyWithBackingField" its:tool="Claude Opus 5.6" lx:written="acb2d97f6661">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> with backing field</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Proprietate</mrk> cu câmp de suport</target>
+      </segment>
+    </unit>
+    <unit id="u-b7fe5d2d64a8" name="CodeTemplate.PropertiesForAllFields" its:tool="Claude Opus 5.6" lx:written="efa773c70320">
+      <segment state="translated">
+        <source>Allows to implement properties for all fields in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk></source>
+        <target>Permite implementarea proprietăților pentru toate câmpurile <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">clas</mrk>ei</target>
+      </segment>
+    </unit>
+    <unit id="u-0d67c7b26da8" name="CodeTemplate.DependencyProperty" its:tool="Claude Opus 5.6" lx:written="d591e16ac612">
+      <segment state="translated">
+        <source>Dependency <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Proprietate</mrk> de dependență</target>
+      </segment>
+    </unit>
+    <unit id="u-e1eff995bb90" name="CodeTemplate.Constructor" its:tool="Claude Opus 5.6" lx:written="7a3933df8d02">
+      <segment state="translated">
+        <source>Constructor</source>
+        <target>Constructor</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="d8657e0b245f" its:tool="Claude Opus 5.6">
@@ -18055,6 +18343,18 @@ Apoi marcați acest pas ca terminat.</target>
       <segment state="translated">
         <source>Draw designed windows' title bars in this operating system's style (instead of the UI framework's own)</source>
         <target>Desenează barele de titlu ale ferestrelor proiectate în stilul acestui sistem de operare (în locul stilului propriu al frameworkului de interfață)</target>
+      </segment>
+    </unit>
+    <unit id="u-fd44cbf4f0c1" name="Designer.Status.StartingHost" its:tool="Claude Opus 5.6" lx:written="0639db3a71d5">
+      <segment state="translated">
+        <source>Starting the design host…</source>
+        <target>Se pornește gazda de design…</target>
+      </segment>
+    </unit>
+    <unit id="u-c2a48324036e" name="Designer.Tab.Design" its:tool="Claude Opus 5.6" lx:written="13c29281d23a">
+      <segment state="translated">
+        <source>Design</source>
+        <target>Proiectare</target>
       </segment>
     </unit>
   </file>
@@ -23285,6 +23585,48 @@ Then mark this step as done.</source>
         <target>Selectați o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">comandă</mrk> într-un fișier, de exemplu una dintr-un README, faceți clic dreapta pe ea și alegeți „Trimite la <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>”.
 
 Apoi marcați acest pas ca terminat.</target>
+      </segment>
+    </unit>
+    <unit id="u-86f96bc42afc" name="Terminal.Command.ZoomIn" its:tool="Claude Opus 5.6" lx:written="da2f39694263">
+      <segment state="translated">
+        <source>Zoom In</source>
+        <target>Mărește</target>
+      </segment>
+    </unit>
+    <unit id="u-90310e145d02" name="Terminal.Command.ZoomOut" its:tool="Claude Opus 5.6" lx:written="6111902b4301">
+      <segment state="translated">
+        <source>Zoom Out</source>
+        <target>Micșorează</target>
+      </segment>
+    </unit>
+    <unit id="u-f2893a775bfe" name="Terminal.Command.ZoomReset" its:tool="Claude Opus 5.6" lx:written="265eff8a0c80">
+      <segment state="translated">
+        <source>Reset Zoom</source>
+        <target>Resetează zoomul</target>
+      </segment>
+    </unit>
+    <unit id="u-26251515860f" name="Terminal.Command.ScrollPageUp" its:tool="Claude Opus 5.6" lx:written="496e1d7a8e83">
+      <segment state="translated">
+        <source>Scroll <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Up</source>
+        <target>Derulează o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagină</mrk> în sus</target>
+      </segment>
+    </unit>
+    <unit id="u-00abc0da5641" name="Terminal.Command.ScrollPageDown" its:tool="Claude Opus 5.6" lx:written="f3efad76d9b5">
+      <segment state="translated">
+        <source>Scroll <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Down</source>
+        <target>Derulează o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagină</mrk> în jos</target>
+      </segment>
+    </unit>
+    <unit id="u-f059855d7dcc" name="Terminal.Command.ScrollToTop" its:tool="Claude Opus 5.6" lx:written="8184dbb16e4b">
+      <segment state="translated">
+        <source>Scroll To Top</source>
+        <target>Derulează la început</target>
+      </segment>
+    </unit>
+    <unit id="u-7ae43ab95d18" name="Terminal.Command.ScrollToBottom" its:tool="Claude Opus 5.6" lx:written="b8ef7108fd0f">
+      <segment state="translated">
+        <source>Scroll To Bottom</source>
+        <target>Derulează la sfârșit</target>
       </segment>
     </unit>
   </file>

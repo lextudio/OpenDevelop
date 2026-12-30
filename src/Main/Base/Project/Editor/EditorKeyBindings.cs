@@ -93,6 +93,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 						continue;
 					var routed = (RoutedUICommand)binding.Command;
 					string name = string.IsNullOrWhiteSpace(routed.Text) || routed.Text == routed.Name ? ExternalCommand.Humanize(routed.Name) : routed.Text;
+					name = ExternalCommand.Localize(routed.Name == "Delete" ? "Global.Delete" : "Dialog.Options.IDEOptions.Keyboard.Editor." + routed.Name, name);
 					string gesture = new KeyGestureConverter().ConvertToInvariantString(new KeyGesture(binding.Key, binding.Modifiers));
 					result[key] = new ExternalCommand(key, name, Scope, Scope, gesture);
 				}

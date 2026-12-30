@@ -26,6 +26,13 @@ namespace ICSharpCode.Core.Presentation
 			DefaultGesture = defaultGesture;
 		}
 
+		/// <summary>A name in the language of the IDE, without its access key; <paramref name="fallback"/> where there is no such text.</summary>
+		public static string Localize(string resourceKey, string fallback)
+		{
+			string text = StringParser.GetValue("res:" + resourceKey);
+			return string.IsNullOrEmpty(text) || text == resourceKey ? fallback : CommandCatalog.StripMnemonic(text);
+		}
+
 		/// <summary>"BoxSelectDownByLine" as "Box Select Down By Line" (a framework command's name made readable); an acronym such as "IME" stays together.</summary>
 		public static string Humanize(string pascalCase)
 		{

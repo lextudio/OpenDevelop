@@ -41,5 +41,12 @@
   "Walkthrough.Terminal.Folder.Title": "Start in another folder",
   "Walkthrough.Terminal.Folder.Text": "Right-click a project or a file in the Projects pad and choose Open in Terminal. The new terminal starts in its folder.\n\nThen mark this step as done.",
   "Walkthrough.Terminal.Send.Title": "Send text from the editor",
-  "Walkthrough.Terminal.Send.Text": "Select a command in a file, such as one in a README, right-click it and choose Send to Terminal.\n\nThen mark this step as done."
+  "Walkthrough.Terminal.Send.Text": "Select a command in a file, such as one in a README, right-click it and choose Send to Terminal.\n\nThen mark this step as done.",
+  "Terminal.Command.ZoomIn": "Zoom In",
+  "Terminal.Command.ZoomOut": "Zoom Out",
+  "Terminal.Command.ZoomReset": "Reset Zoom",
+  "Terminal.Command.ScrollPageUp": "Scroll Page Up",
+  "Terminal.Command.ScrollPageDown": "Scroll Page Down",
+  "Terminal.Command.ScrollToTop": "Scroll To Top",
+  "Terminal.Command.ScrollToBottom": "Scroll To Bottom"
 }

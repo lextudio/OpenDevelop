@@ -34,25 +34,25 @@ namespace OpenDevelop.Terminal
 		{
 			// Cmd is reported as the Windows modifier; on every platform Ctrl+Shift also works as the default for the clipboard, zoom and find commands
 			string chord = isMac ? "Windows+" : "Ctrl+Shift+";
-			yield return Command(TerminalShortcut.Copy, "Copy", chord + "C");
-			yield return Command(TerminalShortcut.Paste, "Paste", chord + "V");
-			yield return Command(TerminalShortcut.Find, "Find", chord + "F");
-			yield return Command(TerminalShortcut.ZoomIn, "Zoom In", chord + "OemPlus");
-			yield return Command(TerminalShortcut.ZoomOut, "Zoom Out", chord + "OemMinus");
-			yield return Command(TerminalShortcut.ZoomReset, "Reset Zoom", chord + "D0");
+			yield return Command(TerminalShortcut.Copy, "XML.MainMenu.EditMenu.Copy", "Copy", chord + "C");
+			yield return Command(TerminalShortcut.Paste, "XML.MainMenu.EditMenu.Paste", "Paste", chord + "V");
+			yield return Command(TerminalShortcut.Find, "RegExpTk.Find", "Find", chord + "F");
+			yield return Command(TerminalShortcut.ZoomIn, "Terminal.Command.ZoomIn", "Zoom In", chord + "OemPlus");
+			yield return Command(TerminalShortcut.ZoomOut, "Terminal.Command.ZoomOut", "Zoom Out", chord + "OemMinus");
+			yield return Command(TerminalShortcut.ZoomReset, "Terminal.Command.ZoomReset", "Reset Zoom", chord + "D0");
 			if (isMac) {
-				yield return Command(TerminalShortcut.SelectAll, "Select All", "Windows+A");
-				yield return Command(TerminalShortcut.Clear, "Clear", "Windows+K");
+				yield return Command(TerminalShortcut.SelectAll, "XML.MainMenu.EditMenu.SelectAll", "Select All", "Windows+A");
+				yield return Command(TerminalShortcut.Clear, "Terminal.Toolbar.Clear", "Clear", "Windows+K");
 			}
-			yield return Command(TerminalShortcut.ScrollPageUp, "Scroll Page Up", "Shift+PageUp");
-			yield return Command(TerminalShortcut.ScrollPageDown, "Scroll Page Down", "Shift+PageDown");
-			yield return Command(TerminalShortcut.ScrollToTop, "Scroll To Top", "Shift+Home");
-			yield return Command(TerminalShortcut.ScrollToBottom, "Scroll To Bottom", "Shift+End");
+			yield return Command(TerminalShortcut.ScrollPageUp, "Terminal.Command.ScrollPageUp", "Scroll Page Up", "Shift+PageUp");
+			yield return Command(TerminalShortcut.ScrollPageDown, "Terminal.Command.ScrollPageDown", "Scroll Page Down", "Shift+PageDown");
+			yield return Command(TerminalShortcut.ScrollToTop, "Terminal.Command.ScrollToTop", "Scroll To Top", "Shift+Home");
+			yield return Command(TerminalShortcut.ScrollToBottom, "Terminal.Command.ScrollToBottom", "Scroll To Bottom", "Shift+End");
 		}
 
-		static ExternalCommand Command(TerminalShortcut command, string name, string defaultGesture)
+		static ExternalCommand Command(TerminalShortcut command, string resourceKey, string name, string defaultGesture)
 		{
-			return new ExternalCommand(KeyOf(command), name, Scope, Scope, defaultGesture);
+			return new ExternalCommand(KeyOf(command), ExternalCommand.Localize(resourceKey, name), Scope, Scope, defaultGesture);
 		}
 
 		/// <summary>

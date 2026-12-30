@@ -32,6 +32,17 @@ public sealed class EditorKeyBindingsTests : IDisposable
 		Assert.All(commands, c => Assert.Equal("Text editor", c.Scope));
 	}
 
+	/// <summary>A newer AvalonEdit may bring commands of its own; they need a text too, or the Keyboard page shows them in English.</summary>
+	[Xunit.UIFactAttribute]
+	public void EveryDescribedCommand_HasATextThatCanBeTranslated()
+	{
+		var texts = System.Xml.Linq.XDocument.Load(Path.Combine(ProductCopyrightTests.RepositoryRoot(), "data", "resources", "StringResources.resx")).Root!
+			.Elements("data").Select(data => (string)data.Attribute("name")!).ToHashSet();
+		var names = EditorKeyBindings.Describe().Select(command => command.Key[(command.Key.LastIndexOf('.') + 1)..]).ToList();
+		Assert.NotEmpty(names);
+		Assert.DoesNotContain(names, name => name != "Delete" && !texts.Contains("Dialog.Options.IDEOptions.Keyboard.Editor." + name));
+	}
+
 	[Xunit.UIFactAttribute]
 	public void AnOverride_IsAppliedAtOnce_AndAResetBringsTheOriginalBack()
 	{

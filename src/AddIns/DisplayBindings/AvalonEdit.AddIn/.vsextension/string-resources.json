@@ -174,5 +174,14 @@
   "Dialog.HighlightingEditor.Item.ColumnRuler": "Column ruler",
   "XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings": "EditorConfig: Show Effective Settings",
   "XML.MainMenu.EditMenu.FormatMenu.ReloadEditorConfig": "EditorConfig: Reload",
-  "AddIns.AvalonEdit.OpenLens.ShowInSearchResults": "Show in Search Results"
+  "AddIns.AvalonEdit.OpenLens.ShowInSearchResults": "Show in Search Results",
+  "CodeTemplate.Loop": "{0} loop",
+  "CodeTemplate.Statement": "{0} statement",
+  "CodeTemplate.LoopWithStep": "{0} loop with Step",
+  "CodeTemplate.Property": "Property",
+  "CodeTemplate.PropertyWithPrivateSetter": "Property with private setter",
+  "CodeTemplate.PropertyWithBackingField": "Property with backing field",
+  "CodeTemplate.PropertiesForAllFields": "Allows to implement properties for all fields in the class",
+  "CodeTemplate.DependencyProperty": "Dependency Property",
+  "CodeTemplate.Constructor": "Constructor"
 }

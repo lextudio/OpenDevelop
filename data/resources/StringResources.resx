@@ -5459,6 +5459,123 @@ Error while starting:
   <data name="Dialog.Options.IDEOptions.Keyboard.Group.Tools" xml:space="preserve">
     <value>Tools</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByCharacter" xml:space="preserve">
+    <value>Move Left By Character</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByCharacter" xml:space="preserve">
+    <value>Move Right By Character</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByWord" xml:space="preserve">
+    <value>Move Left By Word</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByWord" xml:space="preserve">
+    <value>Move Right By Word</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByLine" xml:space="preserve">
+    <value>Move Up By Line</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByLine" xml:space="preserve">
+    <value>Move Down By Line</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByPage" xml:space="preserve">
+    <value>Move Up By Page</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByPage" xml:space="preserve">
+    <value>Move Down By Page</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineStart" xml:space="preserve">
+    <value>Move To Line Start</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineEnd" xml:space="preserve">
+    <value>Move To Line End</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentStart" xml:space="preserve">
+    <value>Move To Document Start</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentEnd" xml:space="preserve">
+    <value>Move To Document End</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByCharacter" xml:space="preserve">
+    <value>Select Left By Character</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByCharacter" xml:space="preserve">
+    <value>Select Right By Character</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByWord" xml:space="preserve">
+    <value>Select Left By Word</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByWord" xml:space="preserve">
+    <value>Select Right By Word</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByLine" xml:space="preserve">
+    <value>Select Up By Line</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByLine" xml:space="preserve">
+    <value>Select Down By Line</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByPage" xml:space="preserve">
+    <value>Select Up By Page</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByPage" xml:space="preserve">
+    <value>Select Down By Page</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineStart" xml:space="preserve">
+    <value>Select To Line Start</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineEnd" xml:space="preserve">
+    <value>Select To Line End</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentStart" xml:space="preserve">
+    <value>Select To Document Start</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentEnd" xml:space="preserve">
+    <value>Select To Document End</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByCharacter" xml:space="preserve">
+    <value>Box Select Left By Character</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByCharacter" xml:space="preserve">
+    <value>Box Select Right By Character</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByWord" xml:space="preserve">
+    <value>Box Select Left By Word</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByWord" xml:space="preserve">
+    <value>Box Select Right By Word</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectUpByLine" xml:space="preserve">
+    <value>Box Select Up By Line</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectDownByLine" xml:space="preserve">
+    <value>Box Select Down By Line</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineStart" xml:space="preserve">
+    <value>Box Select To Line Start</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineEnd" xml:space="preserve">
+    <value>Box Select To Line End</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.Backspace" xml:space="preserve">
+    <value>Backspace</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteNextWord" xml:space="preserve">
+    <value>Delete Next Word</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.DeletePreviousWord" xml:space="preserve">
+    <value>Delete Previous Word</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Group.Designer" xml:space="preserve">
+    <value>Designer</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Group.DocumentTabs" xml:space="preserve">
+    <value>Document tabs</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Group.ContextMenus" xml:space="preserve">
+    <value>Context menus</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.DotNetSdk.Bundled" xml:space="preserve">
+    <value>OpenDevelop Bundled SDK</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Keyboard.SearchByShortcut" xml:space="preserve">
     <value>By shortcut</value>
   </data>

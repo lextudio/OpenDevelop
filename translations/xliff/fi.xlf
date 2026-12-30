@@ -10503,6 +10503,240 @@ Haluatko lopettaa virheenkorjauksen?</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t</target>
       </segment>
     </unit>
+    <unit id="u-878fb5550153" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="f92b055185fd">
+      <segment state="translated">
+        <source>Move Left By Character</source>
+        <target>Siirrä kohdistinta merkin verran vasemmalle</target>
+      </segment>
+    </unit>
+    <unit id="u-7d44e73989fe" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByCharacter" its:tool="Claude Opus 5.6" lx:written="3e791296c676">
+      <segment state="translated">
+        <source>Move Right By Character</source>
+        <target>Siirrä kohdistinta merkin verran oikealle</target>
+      </segment>
+    </unit>
+    <unit id="u-495b79fa52b7" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByWord" its:tool="Claude Opus 5.6" lx:written="eff970433f2f">
+      <segment state="translated">
+        <source>Move Left By Word</source>
+        <target>Siirrä kohdistinta sanan verran vasemmalle</target>
+      </segment>
+    </unit>
+    <unit id="u-da625cae1c9e" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByWord" its:tool="Claude Opus 5.6" lx:written="cae4b98fe57e">
+      <segment state="translated">
+        <source>Move Right By Word</source>
+        <target>Siirrä kohdistinta sanan verran oikealle</target>
+      </segment>
+    </unit>
+    <unit id="u-525bb1a8ce62" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByLine" its:tool="Claude Opus 5.6" lx:written="05b02df59dca">
+      <segment state="translated">
+        <source>Move Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Siirrä kohdistinta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n verran ylöspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-84414737eab1" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByLine" its:tool="Claude Opus 5.6" lx:written="798afeb2d3c6">
+      <segment state="translated">
+        <source>Move Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Siirrä kohdistinta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n verran alaspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-3531512aeb51" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByPage" its:tool="Claude Opus 5.6" lx:written="ea7b4aede27d">
+      <segment state="translated">
+        <source>Move Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Siirrä kohdistinta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n verran ylöspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-67395cd29b00" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByPage" its:tool="Claude Opus 5.6" lx:written="13a9f5c067f6">
+      <segment state="translated">
+        <source>Move Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Siirrä kohdistinta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n verran alaspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-1131b774a739" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineStart" its:tool="Claude Opus 5.6" lx:written="1ca4aaed0ffc">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>Siirrä kohdistinta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n alkuun</target>
+      </segment>
+    </unit>
+    <unit id="u-4a25a552066d" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineEnd" its:tool="Claude Opus 5.6" lx:written="db0d959e1504">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>Siirrä kohdistinta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n loppuun</target>
+      </segment>
+    </unit>
+    <unit id="u-b0927a0cc839" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentStart" its:tool="Claude Opus 5.6" lx:written="0e74fc58746c">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> Start</source>
+        <target>Siirrä kohdistinta asiakirjan alkuun</target>
+      </segment>
+    </unit>
+    <unit id="u-666e7bd9bcdb" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentEnd" its:tool="Claude Opus 5.6" lx:written="0d02f03e8c2f">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> End</source>
+        <target>Siirrä kohdistinta asiakirjan loppuun</target>
+      </segment>
+    </unit>
+    <unit id="u-31a2e558293c" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="fe41196b944d">
+      <segment state="translated">
+        <source>Select Left By Character</source>
+        <target>Laajenna valintaa merkin verran vasemmalle</target>
+      </segment>
+    </unit>
+    <unit id="u-ac989c321ba7" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByCharacter" its:tool="Claude Opus 5.6" lx:written="9cee31345e00">
+      <segment state="translated">
+        <source>Select Right By Character</source>
+        <target>Laajenna valintaa merkin verran oikealle</target>
+      </segment>
+    </unit>
+    <unit id="u-9542dadda2ec" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByWord" its:tool="Claude Opus 5.6" lx:written="0df9a970db04">
+      <segment state="translated">
+        <source>Select Left By Word</source>
+        <target>Laajenna valintaa sanan verran vasemmalle</target>
+      </segment>
+    </unit>
+    <unit id="u-69f084162f59" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByWord" its:tool="Claude Opus 5.6" lx:written="9058b9115405">
+      <segment state="translated">
+        <source>Select Right By Word</source>
+        <target>Laajenna valintaa sanan verran oikealle</target>
+      </segment>
+    </unit>
+    <unit id="u-924ac8272d3f" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByLine" its:tool="Claude Opus 5.6" lx:written="47d099a5ec86">
+      <segment state="translated">
+        <source>Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Laajenna valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n verran ylöspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-91a7fd20398c" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByLine" its:tool="Claude Opus 5.6" lx:written="88afa64c9b03">
+      <segment state="translated">
+        <source>Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Laajenna valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n verran alaspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-447d8ae62632" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByPage" its:tool="Claude Opus 5.6" lx:written="68ab97b188eb">
+      <segment state="translated">
+        <source>Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Laajenna valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n verran ylöspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-a74b86897aa6" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByPage" its:tool="Claude Opus 5.6" lx:written="9f2ba685c1f6">
+      <segment state="translated">
+        <source>Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Laajenna valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n verran alaspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-b1804abfce28" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineStart" its:tool="Claude Opus 5.6" lx:written="3932b8366f76">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>Laajenna valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n alkuun</target>
+      </segment>
+    </unit>
+    <unit id="u-3f9eb090f6e7" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineEnd" its:tool="Claude Opus 5.6" lx:written="6cfc094d7056">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>Laajenna valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n loppuun</target>
+      </segment>
+    </unit>
+    <unit id="u-a15c6fb75361" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentStart" its:tool="Claude Opus 5.6" lx:written="0463ec0ad25a">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> Start</source>
+        <target>Laajenna valintaa asiakirjan alkuun</target>
+      </segment>
+    </unit>
+    <unit id="u-d5033c7e6511" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentEnd" its:tool="Claude Opus 5.6" lx:written="825165ba002b">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> End</source>
+        <target>Laajenna valintaa asiakirjan loppuun</target>
+      </segment>
+    </unit>
+    <unit id="u-580bd54dd31e" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="207399d990a9">
+      <segment state="translated">
+        <source>Box Select Left By Character</source>
+        <target>Laajenna suorakulmaista valintaa merkin verran vasemmalle</target>
+      </segment>
+    </unit>
+    <unit id="u-b0bdf622e699" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByCharacter" its:tool="Claude Opus 5.6" lx:written="dfbc9d79caa2">
+      <segment state="translated">
+        <source>Box Select Right By Character</source>
+        <target>Laajenna suorakulmaista valintaa merkin verran oikealle</target>
+      </segment>
+    </unit>
+    <unit id="u-9bab4a7111d5" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByWord" its:tool="Claude Opus 5.6" lx:written="934f85fe6d7c">
+      <segment state="translated">
+        <source>Box Select Left By Word</source>
+        <target>Laajenna suorakulmaista valintaa sanan verran vasemmalle</target>
+      </segment>
+    </unit>
+    <unit id="u-b6673fb338cc" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByWord" its:tool="Claude Opus 5.6" lx:written="f26f3cb684c9">
+      <segment state="translated">
+        <source>Box Select Right By Word</source>
+        <target>Laajenna suorakulmaista valintaa sanan verran oikealle</target>
+      </segment>
+    </unit>
+    <unit id="u-48fb9149e688" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectUpByLine" its:tool="Claude Opus 5.6" lx:written="b10961ae43ed">
+      <segment state="translated">
+        <source>Box Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Laajenna suorakulmaista valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n verran ylöspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-4520780db473" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectDownByLine" its:tool="Claude Opus 5.6" lx:written="952589e16ae3">
+      <segment state="translated">
+        <source>Box Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Laajenna suorakulmaista valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n verran alaspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-9760a76da03e" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineStart" its:tool="Claude Opus 5.6" lx:written="e61ed83cb40d">
+      <segment state="translated">
+        <source>Box Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>Laajenna suorakulmaista valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n alkuun</target>
+      </segment>
+    </unit>
+    <unit id="u-74a4c3991398" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineEnd" its:tool="Claude Opus 5.6" lx:written="d8b7317ff88f">
+      <segment state="translated">
+        <source>Box Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>Laajenna suorakulmaista valintaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n loppuun</target>
+      </segment>
+    </unit>
+    <unit id="u-bc818ed00de5" name="Dialog.Options.IDEOptions.Keyboard.Editor.Backspace" its:tool="Claude Opus 5.6" lx:written="18cf142b138e">
+      <segment state="translated">
+        <source>Backspace</source>
+        <target>Poista edellinen merkki</target>
+      </segment>
+    </unit>
+    <unit id="u-38c7c2197113" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteNextWord" its:tool="Claude Opus 5.6" lx:written="5c1ab0230381">
+      <segment state="translated">
+        <source>Delete Next Word</source>
+        <target>Poista seuraava sana</target>
+      </segment>
+    </unit>
+    <unit id="u-651cac5b652d" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeletePreviousWord" its:tool="Claude Opus 5.6" lx:written="019251fe20e6">
+      <segment state="translated">
+        <source>Delete Previous Word</source>
+        <target>Poista edellinen sana</target>
+      </segment>
+    </unit>
+    <unit id="u-bae3cb294ba7" name="Dialog.Options.IDEOptions.Keyboard.Group.Designer" its:tool="Claude Opus 5.6" lx:written="11b885abbf9f">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Suunnittelu</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2a5110776cf4" name="Dialog.Options.IDEOptions.Keyboard.Group.DocumentTabs" its:tool="Claude Opus 5.6" lx:written="31f3eb2f82a1">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> tabs</source>
+        <target>Asiakirjojen välilehdet</target>
+      </segment>
+    </unit>
+    <unit id="u-f3590dab1f55" name="Dialog.Options.IDEOptions.Keyboard.Group.ContextMenus" its:tool="Claude Opus 5.6" lx:written="69b397a41e28">
+      <segment state="translated">
+        <source>Context menus</source>
+        <target>Pikavalikot</target>
+      </segment>
+    </unit>
+    <unit id="u-7b3db58e0462" name="Dialog.Options.IDEOptions.DotNetSdk.Bundled" its:tool="Claude Opus 5.6" lx:written="d4a6d0a262b2">
+      <segment state="translated">
+        <source>OpenDevelop Bundled SDK</source>
+        <target>OpenDevelopin mukana toimitettu SDK</target>
+      </segment>
+    </unit>
     <unit id="u-a6f6c5a2682b" name="Dialog.Options.IDEOptions.Keyboard.SearchByShortcut" lx:written="5a26d2c7210e" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>By shortcut</source>
@@ -18025,6 +18259,60 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Näytä hakutuloksissa</target>
       </segment>
     </unit>
+    <unit id="u-bca1c4d14445" name="CodeTemplate.Loop" its:tool="Claude Opus 5.6" lx:written="80d361c1e647">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> loop</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>-silmukka</target>
+      </segment>
+    </unit>
+    <unit id="u-bec7f0908304" name="CodeTemplate.Statement" its:tool="Claude Opus 5.6" lx:written="c4c7c144bbf9">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> statement</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>-lause</target>
+      </segment>
+    </unit>
+    <unit id="u-6695ed4c1f28" name="CodeTemplate.LoopWithStep" its:tool="Claude Opus 5.6" lx:written="bdc8f0c2d172">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> loop with Step</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>-silmukka askelvälillä</target>
+      </segment>
+    </unit>
+    <unit id="u-d2a5956da47f" name="CodeTemplate.Property" its:tool="Claude Opus 5.6" lx:written="dcc2fa006dc0">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Ominaisuus</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1b8b9618e719" name="CodeTemplate.PropertyWithPrivateSetter" its:tool="Claude Opus 5.6" lx:written="4c72028fc115">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> with private setter</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Ominaisuus</mrk>, jolla on yksityinen set-metodi</target>
+      </segment>
+    </unit>
+    <unit id="u-40562d94cc30" name="CodeTemplate.PropertyWithBackingField" its:tool="Claude Opus 5.6" lx:written="d070ce9dbaec">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> with backing field</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Ominaisuus</mrk>, jolla on taustakenttä</target>
+      </segment>
+    </unit>
+    <unit id="u-b7fe5d2d64a8" name="CodeTemplate.PropertiesForAllFields" its:tool="Claude Opus 5.6" lx:written="06a3a0b4a7ff">
+      <segment state="translated">
+        <source>Allows to implement properties for all fields in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk></source>
+        <target>Toteuttaa halutessasi ominaisuudet luokan kaikille kentille</target>
+      </segment>
+    </unit>
+    <unit id="u-0d67c7b26da8" name="CodeTemplate.DependencyProperty" its:tool="Claude Opus 5.6" lx:written="60e6652ffadc">
+      <segment state="translated">
+        <source>Dependency <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk></source>
+        <target>Riippuvuus<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">ominaisuus</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e1eff995bb90" name="CodeTemplate.Constructor" its:tool="Claude Opus 5.6" lx:written="721e1fdf2f9f">
+      <segment state="translated">
+        <source>Constructor</source>
+        <target>Konstruktori</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="127206a99f8b" its:tool="Claude Opus 5.6">
@@ -18055,6 +18343,18 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
       <segment state="translated">
         <source>Draw designed windows' title bars in this operating system's style (instead of the UI framework's own)</source>
         <target>Piirrä suunniteltavien ikkunoiden otsikkorivit tämän käyttöjärjestelmän tyylillä (käyttöliittymäkehyksen oman tyylin sijaan)</target>
+      </segment>
+    </unit>
+    <unit id="u-fd44cbf4f0c1" name="Designer.Status.StartingHost" its:tool="Claude Opus 5.6" lx:written="24984e2c0cd9">
+      <segment state="translated">
+        <source>Starting the design host…</source>
+        <target>Käynnistetään suunnitteluisäntää…</target>
+      </segment>
+    </unit>
+    <unit id="u-c2a48324036e" name="Designer.Tab.Design" its:tool="Claude Opus 5.6" lx:written="11b885abbf9f">
+      <segment state="translated">
+        <source>Design</source>
+        <target>Suunnittelu</target>
       </segment>
     </unit>
   </file>
@@ -23285,6 +23585,48 @@ Then mark this step as done.</source>
         <target>Valitse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">komento</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>sta, esimerkiksi README-tiedostosta, napsauta sitä hiiren kakkospainikkeella ja valitse "Lähetä <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminaali</mrk>in".
 
 Merkitse sitten tämä vaihe tehdyksi.</target>
+      </segment>
+    </unit>
+    <unit id="u-86f96bc42afc" name="Terminal.Command.ZoomIn" its:tool="Claude Opus 5.6" lx:written="45897f85bdfb">
+      <segment state="translated">
+        <source>Zoom In</source>
+        <target>Lähennä</target>
+      </segment>
+    </unit>
+    <unit id="u-90310e145d02" name="Terminal.Command.ZoomOut" its:tool="Claude Opus 5.6" lx:written="394c88adb679">
+      <segment state="translated">
+        <source>Zoom Out</source>
+        <target>Loitonna</target>
+      </segment>
+    </unit>
+    <unit id="u-f2893a775bfe" name="Terminal.Command.ZoomReset" its:tool="Claude Opus 5.6" lx:written="31eb26ee55a0">
+      <segment state="translated">
+        <source>Reset Zoom</source>
+        <target>Palauta zoomaus</target>
+      </segment>
+    </unit>
+    <unit id="u-26251515860f" name="Terminal.Command.ScrollPageUp" its:tool="Claude Opus 5.6" lx:written="b3c29aa90330">
+      <segment state="translated">
+        <source>Scroll <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Up</source>
+        <target>Vieritä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk> ylöspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-00abc0da5641" name="Terminal.Command.ScrollPageDown" its:tool="Claude Opus 5.6" lx:written="49852e8a72fe">
+      <segment state="translated">
+        <source>Scroll <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Down</source>
+        <target>Vieritä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk> alaspäin</target>
+      </segment>
+    </unit>
+    <unit id="u-f059855d7dcc" name="Terminal.Command.ScrollToTop" its:tool="Claude Opus 5.6" lx:written="9b57791ad214">
+      <segment state="translated">
+        <source>Scroll To Top</source>
+        <target>Vieritä alkuun</target>
+      </segment>
+    </unit>
+    <unit id="u-7ae43ab95d18" name="Terminal.Command.ScrollToBottom" its:tool="Claude Opus 5.6" lx:written="a5c98cdf9a89">
+      <segment state="translated">
+        <source>Scroll To Bottom</source>
+        <target>Vieritä loppuun</target>
       </segment>
     </unit>
   </file>

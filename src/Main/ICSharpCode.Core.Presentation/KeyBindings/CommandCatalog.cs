@@ -211,7 +211,7 @@ namespace ICSharpCode.Core.Presentation
 		}
 
 		/// <summary>"_Build" or "&amp;Build" as shown without the access key marker.</summary>
-		static string StripMnemonic(string label)
+		internal static string StripMnemonic(string label)
 		{
 			return label.Replace("&&", "\u0001").Replace("&", "").Replace("_", "").Replace("\u0001", "&");
 		}

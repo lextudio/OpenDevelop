@@ -58,6 +58,13 @@ namespace Debugger.AddIn.HotReload
 				return false;
 			}
 
+			// The code that Uno generates from the XAML is not in the Roslyn session, so no baseline can be compiled and the
+			// user would read about errors in code that is right.
+			if (framework.Kind == XamlFrameworkKind.Uno) {
+				diagnostic = "Hot Reload is not available for Uno projects.";
+				return false;
+			}
+
 			// Mobile launches have their own debugger plumbing and target frameworks. The Roslyn
 			// EnC path here is for desktop/console managed launches.
 			var targetFramework = ProjectTargetFrameworkService.GetActiveTargetFramework(project);

@@ -33,85 +33,90 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 	public sealed class SnippetManager
 	{
 		readonly object lockObj = new object();
+
+		/// <summary>The description of a template in the language of the IDE; {0} is the keyword.</summary>
+		static string Text(string name, string keyword = null) =>
+			StringParser.Format("${res:CodeTemplate." + name + "}", keyword);
+
 		internal readonly List<CodeSnippetGroup> defaultSnippets = new List<CodeSnippetGroup> {
 			new CodeSnippetGroup {
 				Extensions = ".cs",
 				Snippets = {
 					new CodeSnippet {
 						Name = "for",
-						Description = "for loop",
+						Description = Text("Loop", "for"),
 						Text = "for (int ${counter=i} = 0; ${counter} < ${end}; ${counter}++) {\n\t${Selection}\n}",
 						Keyword = "for"
 					},
 					new CodeSnippet {
 						Name = "foreach",
-						Description = "foreach loop",
+						Description = Text("Loop", "foreach"),
 						Text = "foreach (${var} ${element} in ${collection}) {\n\t${Selection}\n}",
 						Keyword = "foreach"
 					},
 					/*new CodeSnippet {
 						Name = "ff",
-						Description = "foreach loop",
+						Description = Text("Loop", "foreach"),
 						Text = "foreach (var ${toElementName(items)} in ${items}) {\n\t${Selection}\n}",
 						Keyword = "foreach"
 					},*/
 					new CodeSnippet {
 						Name = "if",
-						Description = "if statement",
+						Description = Text("Statement", "if"),
 						Text = "if (${condition}) {\n\t${Selection}\n}",
 						Keyword = "if"
 					},
 					new CodeSnippet {
 						Name = "ifnull",
-						Description = "if-null statement",
+						Description = Text("Statement", "if-null"),
 						Text = "if (${condition} == null) {\n\t${Selection}\n}",
 						Keyword = "if"
 					},
 					new CodeSnippet {
 						Name = "ifnotnull",
-						Description = "if-not-null statement",
+						Description = Text("Statement", "if-not-null"),
 						Text = "if (${condition} != null) {\n\t${Selection}\n}",
 						Keyword = "if"
 					},
 					new CodeSnippet {
 						Name = "ifelse",
-						Description = "if-else statement",
+						Description = Text("Statement", "if-else"),
 						Text = "if (${condition}) {\n\t${Selection}\n} else {\n\t${Caret}\n}",
 						Keyword = "if"
 					},
 					new CodeSnippet {
 						Name = "while",
-						Description = "while loop",
+						Description = Text("Loop", "while"),
 						Text = "while (${condition}) {\n\t${Selection}\n}",
 						Keyword = "while"
 					},
 					new CodeSnippet {
 						Name = "prop",
-						Description = "Property",
+						Description = Text("Property"),
 						Text = "public ${Type=object} ${Property=Property} { get; set; }${Caret}",
 						Keyword = "event" // properties can be declared where events can be.
 					},
 					new CodeSnippet {
 						Name = "propg",
-						Description = "Property with private setter",
+						Description = Text("PropertyWithPrivateSetter"),
 						Text = "public ${Type=object} ${Property=Property} { get; private set; }${Caret}",
 						Keyword = "event"
 					},
 					new CodeSnippet {
 						Name = "propfull",
-						Description = "Property with backing field",
+						Description = Text("PropertyWithBackingField"),
 						Text = "${type} ${toFieldName(name)};\n\npublic ${type=int} ${name=Property} {\n\tget { return ${toFieldName(name)}; }\n\tset { ${toFieldName(name)} = value; }\n}${Caret}",
 						Keyword = "event"
 					},
 					new CodeSnippet {
 						Name = "propall",
-						Description = "Allows to implement properties for all fields in the class",
+						Description = Text("PropertiesForAllFields"),
 						Text = "${refactoring:propall}${Caret}",
 						Keyword = "event"
 					},
 					new CodeSnippet {
 						Name = "propdp",
-						Description = "Dependency Property",
+						Description = Text("DependencyProperty"),
 						Text = "public static readonly DependencyProperty ${name}Property =" + Environment.NewLine
 							+ "\tDependencyProperty.Register(\"${name}\", typeof(${type}), typeof(${ClassName})," + Environment.NewLine
 							+ "\t                            new FrameworkPropertyMetadata());" + Environment.NewLine
@@ -124,37 +129,37 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "ctor",
-						Description = "Constructor",
+						Description = Text("Constructor"),
 						Text = "public ${ClassName}(${anchor:parameterList})\n{\n\t${refactoring:ctor}\n}",
 						Keyword = "event"
 					},
 					new CodeSnippet {
 						Name = "switch",
-						Description = "Switch statement",
+						Description = Text("Statement", "Switch"),
 						Text = "switch (${condition}) {\n\t${Caret}\n}",
 						Keyword = "switch"
 					},
 					new CodeSnippet {
 						Name = "try",
-						Description = "Try-catch statement",
+						Description = Text("Statement", "Try-catch"),
 						Text = "try {\n\t${Selection}\n} catch (Exception) {\n\t${Caret}\n\tthrow;\n}",
 						Keyword = "try"
 					},
 					new CodeSnippet {
 						Name = "trycf",
-						Description = "Try-catch-finally statement",
+						Description = Text("Statement", "Try-catch-finally"),
 						Text = "try {\n\t${Selection}\n} catch (Exception) {\n\t${Caret}\n\tthrow;\n} finally {\n\t\n}",
 						Keyword = "try"
 					},
 					new CodeSnippet {
 						Name = "tryf",
-						Description = "Try-finally statement",
+						Description = Text("Statement", "Try-finally"),
 						Text = "try {\n\t${Selection}\n} finally {\n\t${Caret}\n}",
 						Keyword = "try"
 					},
 					new CodeSnippet {
 						Name = "using",
-						Description = "Using statement",
+						Description = Text("Statement", "Using"),
 						Text = "using (${resource=null}) {\n\t${Selection}\n}",
 						Keyword = "try" // using is not a good keyword, because it is usable outside of method bodies as well.
 					},
@@ -165,7 +170,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 				Snippets = {
 					new CodeSnippet {
 						Name = "If",
-						Description = "If statement",
+						Description = Text("Statement", "If"),
 						Text = "If ${condition} Then\n" +
 							"\t${Selection}\n" +
 							"End If",
@@ -173,7 +178,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "IfElse",
-						Description = "If-Else statement",
+						Description = Text("Statement", "If-Else"),
 						Text = "If ${condition} Then\n" +
 							"\t${Selection}\n" +
 							"Else\n" +
@@ -183,7 +188,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "For",
-						Description = "For loop",
+						Description = Text("Loop", "For"),
 						Text = "For ${counter=i} As ${type=Integer} = ${start=0} To ${end}\n" +
 							"\t${Selection}\n" +
 							"Next ${counter}",
@@ -191,7 +196,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "ForStep",
-						Description = "For loop with Step",
+						Description = Text("LoopWithStep", "For"),
 						Text = "For ${counter=i} As ${type=Integer} = ${start=0} To ${end} Step ${step=1}\n" +
 							"\t${Selection}\n" +
 							"Next ${counter}",
@@ -199,7 +204,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "DoLoopUn",
-						Description = "Do ... Loop Until statement",
+						Description = Text("Statement", "Do ... Loop Until"),
 						Text = "Do\n" +
 							"\t${Selection}\n" +
 							"Loop Until ${expression}",
@@ -207,7 +212,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "DoLoopWh",
-						Description = "Do ... Loop While statement",
+						Description = Text("Statement", "Do ... Loop While"),
 						Text = "Do\n" +
 							"\t${Selection}\n" +
 							"Loop While ${expression}",
@@ -215,7 +220,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "DoWhile",
-						Description = "Do While ... Loop statement",
+						Description = Text("Statement", "Do While ... Loop"),
 						Text = "Do While ${expression}\n" +
 							"\t${Selection}\n" +
 							"Loop",
@@ -223,7 +228,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "DoUntil",
-						Description = "Do Until ... Loop statement",
+						Description = Text("Statement", "Do Until ... Loop"),
 						Text = "Do Until ${expression}\n" +
 							"\t${Selection}\n" +
 							"Loop",
@@ -231,7 +236,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "ForEach",
-						Description = "For Each statement",
+						Description = Text("Statement", "For Each"),
 						Text = "For Each ${item} As ${type} In ${collection}\n" +
 							"\t${Selection}\n" +
 							"Next",
@@ -239,7 +244,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Snippets
 					},
 					new CodeSnippet {
 						Name = "IfElseIf",
-						Description = "If ... ElseIf ... End If statement",
+						Description = Text("Statement", "If ... ElseIf ... End If"),
 						Text = @"If ${condition1} Then
 	${Selection}
 ElseIf ${condition2} Then
@@ -251,7 +256,7 @@ End If",
 					},
 					new CodeSnippet {
 						Name = "While",
-						Description = "While statement",
+						Description = Text("Statement", "While"),
 						Text = @"While ${condition}
 	${Selection}
 End While",
@@ -259,7 +264,7 @@ End While",
 					},
 					new CodeSnippet {
 						Name = "ctor",
-						Description = "Constructor",
+						Description = Text("Constructor"),
 						Text = @"Public Sub New(${anchor:parameterList})
 	${refactoring:ctor}
 End Sub",
@@ -267,7 +272,7 @@ End Sub",
 					},
 					new CodeSnippet {
 						Name = "Select",
-						Description = "Select statement",
+						Description = Text("Statement", "Select"),
 						Text = @"Select Case ${variable}
     Case ${case1}
 		${Selection}
@@ -278,25 +283,25 @@ End Select",
 					},
 					new CodeSnippet {
 						Name = "Try",
-						Description = "Try-catch statement",
+						Description = Text("Statement", "Try-catch"),
 						Text = "Try\n\t${Selection}\nCatch ${var=ex} As ${Exception=Exception}\n\t${Caret}\n\tThrow\nEnd Try",
 						Keyword = "Try"
 					},
 					new CodeSnippet {
 						Name = "TryCF",
-						Description = "Try-catch-finally statement",
+						Description = Text("Statement", "Try-catch-finally"),
 						Text = "Try\n\t${Selection}\nCatch ${var=ex} As ${Exception=Exception}\n\t${Caret}\n\tThrow\nFinally\n\t\nEnd Try",
 						Keyword = "Try"
 					},
 					new CodeSnippet {
 						Name = "TryF",
-						Description = "Try-finally statement",
+						Description = Text("Statement", "Try-finally"),
 						Text = "Try\n\t${Selection}\nFinally\n\t${Caret}\nEnd Try",
 						Keyword = "Try"
 					},
 					new CodeSnippet {
 						Name = "Using",
-						Description = "Using statement",
+						Description = Text("Statement", "Using"),
 						Text = @"Using ${var=obj} As ${type}
 	${Selection}
 End Using",
@@ -304,7 +309,7 @@ End Using",
 					},
 					new CodeSnippet {
 						Name = "propfull",
-						Description = "Property",
+						Description = Text("Property"),
 						Text = @"Private ${toFieldName(name)} As ${type}
 Public Property ${name=Property} As ${type=Integer}
 	Get

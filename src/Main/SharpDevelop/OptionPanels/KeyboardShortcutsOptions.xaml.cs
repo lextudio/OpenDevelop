@@ -12,6 +12,7 @@ using System.Windows.Input;
 
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.Gui;
 
 namespace ICSharpCode.SharpDevelop.OptionPanels
@@ -39,6 +40,12 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 						case "Toolbars": return Text("Group.Toolbars}");
 						case "Pads": return Text("Group.Pads}");
 						case "Tools": return Text("Group.Tools}");
+						case "Designer": return Text("Group.Designer}");
+						case "OpenFileTab": return Text("Group.DocumentTabs}");
+						case "Extensibility": return Text("Group.ContextMenus}"); // the menus that add-ins show themselves
+						case "ModuleContextMenu": return ExternalCommand.Localize("MainWindow.Windows.Debug.Modules", Row.GroupName);
+						case "Terminal": return ExternalCommand.Localize("Terminal.Options.Title", Row.GroupName); // a text of the add-in
+						case EditorKeyBindings.Scope:
 						case "TextEditor":
 						case "AvalonEdit": return StringParser.Parse("${res:Dialog.Options.IDEOptions.TextEditorOptionsText}");
 						default: return Row.GroupName;

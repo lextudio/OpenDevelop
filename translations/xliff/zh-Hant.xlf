@@ -10908,6 +10908,240 @@ Do you want to stop debugging?</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk></target>
       </segment>
     </unit>
+    <unit id="u-878fb5550153" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="7801f772db4d">
+      <segment state="translated">
+        <source>Move Left By Character</source>
+        <target>將游標移到左邊一個字元</target>
+      </segment>
+    </unit>
+    <unit id="u-7d44e73989fe" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByCharacter" its:tool="Claude Opus 5.6" lx:written="81b04408813a">
+      <segment state="translated">
+        <source>Move Right By Character</source>
+        <target>將游標移到右邊一個字元</target>
+      </segment>
+    </unit>
+    <unit id="u-495b79fa52b7" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByWord" its:tool="Claude Opus 5.6" lx:written="5647d493db64">
+      <segment state="translated">
+        <source>Move Left By Word</source>
+        <target>將游標移到左邊一個單字</target>
+      </segment>
+    </unit>
+    <unit id="u-da625cae1c9e" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByWord" its:tool="Claude Opus 5.6" lx:written="ecf7d0abcc46">
+      <segment state="translated">
+        <source>Move Right By Word</source>
+        <target>將游標移到右邊一個單字</target>
+      </segment>
+    </unit>
+    <unit id="u-525bb1a8ce62" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByLine" its:tool="Claude Opus 5.6" lx:written="9f0a5467fd2d">
+      <segment state="translated">
+        <source>Move Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>將游標移到上一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-84414737eab1" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByLine" its:tool="Claude Opus 5.6" lx:written="5a6a3a6f8706">
+      <segment state="translated">
+        <source>Move Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>將游標移到下一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3531512aeb51" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByPage" its:tool="Claude Opus 5.6" lx:written="1faefd59974e">
+      <segment state="translated">
+        <source>Move Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>將游標移到上一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-67395cd29b00" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByPage" its:tool="Claude Opus 5.6" lx:written="d1e9af631292">
+      <segment state="translated">
+        <source>Move Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>將游標移到下一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1131b774a739" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineStart" its:tool="Claude Opus 5.6" lx:written="8cd127ff30b9">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>將游標移到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>首</target>
+      </segment>
+    </unit>
+    <unit id="u-4a25a552066d" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineEnd" its:tool="Claude Opus 5.6" lx:written="3b6304af7937">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>將游標移到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>尾</target>
+      </segment>
+    </unit>
+    <unit id="u-b0927a0cc839" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentStart" its:tool="Claude Opus 5.6" lx:written="e544687f76d8">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> Start</source>
+        <target>將游標移到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文件</mrk>開頭</target>
+      </segment>
+    </unit>
+    <unit id="u-666e7bd9bcdb" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentEnd" its:tool="Claude Opus 5.6" lx:written="74913237326d">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> End</source>
+        <target>將游標移到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文件</mrk>結尾</target>
+      </segment>
+    </unit>
+    <unit id="u-31a2e558293c" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="0b9358411291">
+      <segment state="translated">
+        <source>Select Left By Character</source>
+        <target>將選取範圍延伸到左邊一個字元</target>
+      </segment>
+    </unit>
+    <unit id="u-ac989c321ba7" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByCharacter" its:tool="Claude Opus 5.6" lx:written="d2e5abc0623e">
+      <segment state="translated">
+        <source>Select Right By Character</source>
+        <target>將選取範圍延伸到右邊一個字元</target>
+      </segment>
+    </unit>
+    <unit id="u-9542dadda2ec" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByWord" its:tool="Claude Opus 5.6" lx:written="b5a7112e831a">
+      <segment state="translated">
+        <source>Select Left By Word</source>
+        <target>將選取範圍延伸到左邊一個單字</target>
+      </segment>
+    </unit>
+    <unit id="u-69f084162f59" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByWord" its:tool="Claude Opus 5.6" lx:written="c24c24e36db3">
+      <segment state="translated">
+        <source>Select Right By Word</source>
+        <target>將選取範圍延伸到右邊一個單字</target>
+      </segment>
+    </unit>
+    <unit id="u-924ac8272d3f" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByLine" its:tool="Claude Opus 5.6" lx:written="7c29053e0f53">
+      <segment state="translated">
+        <source>Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>將選取範圍延伸到上一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-91a7fd20398c" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByLine" its:tool="Claude Opus 5.6" lx:written="b03916e1e8e8">
+      <segment state="translated">
+        <source>Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>將選取範圍延伸到下一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-447d8ae62632" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByPage" its:tool="Claude Opus 5.6" lx:written="48a95c82e07a">
+      <segment state="translated">
+        <source>Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>將選取範圍延伸到上一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-a74b86897aa6" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByPage" its:tool="Claude Opus 5.6" lx:written="70c472b0db52">
+      <segment state="translated">
+        <source>Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>將選取範圍延伸到下一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b1804abfce28" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineStart" its:tool="Claude Opus 5.6" lx:written="e993dcef89f6">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>將選取範圍延伸到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>首</target>
+      </segment>
+    </unit>
+    <unit id="u-3f9eb090f6e7" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineEnd" its:tool="Claude Opus 5.6" lx:written="be012e0887b9">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>將選取範圍延伸到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>尾</target>
+      </segment>
+    </unit>
+    <unit id="u-a15c6fb75361" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentStart" its:tool="Claude Opus 5.6" lx:written="85d5b3542f50">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> Start</source>
+        <target>將選取範圍延伸到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文件</mrk>開頭</target>
+      </segment>
+    </unit>
+    <unit id="u-d5033c7e6511" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentEnd" its:tool="Claude Opus 5.6" lx:written="c49f2957e67f">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> End</source>
+        <target>將選取範圍延伸到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文件</mrk>結尾</target>
+      </segment>
+    </unit>
+    <unit id="u-580bd54dd31e" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="551c55372f8d">
+      <segment state="translated">
+        <source>Box Select Left By Character</source>
+        <target>將矩形選取範圍延伸到左邊一個字元</target>
+      </segment>
+    </unit>
+    <unit id="u-b0bdf622e699" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByCharacter" its:tool="Claude Opus 5.6" lx:written="13571470edda">
+      <segment state="translated">
+        <source>Box Select Right By Character</source>
+        <target>將矩形選取範圍延伸到右邊一個字元</target>
+      </segment>
+    </unit>
+    <unit id="u-9bab4a7111d5" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByWord" its:tool="Claude Opus 5.6" lx:written="2556990bd248">
+      <segment state="translated">
+        <source>Box Select Left By Word</source>
+        <target>將矩形選取範圍延伸到左邊一個單字</target>
+      </segment>
+    </unit>
+    <unit id="u-b6673fb338cc" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByWord" its:tool="Claude Opus 5.6" lx:written="03eb26e3bbe5">
+      <segment state="translated">
+        <source>Box Select Right By Word</source>
+        <target>將矩形選取範圍延伸到右邊一個單字</target>
+      </segment>
+    </unit>
+    <unit id="u-48fb9149e688" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectUpByLine" its:tool="Claude Opus 5.6" lx:written="e1a31365429c">
+      <segment state="translated">
+        <source>Box Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>將矩形選取範圍延伸到上一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-4520780db473" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectDownByLine" its:tool="Claude Opus 5.6" lx:written="0fdbcb031480">
+      <segment state="translated">
+        <source>Box Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>將矩形選取範圍延伸到下一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-9760a76da03e" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineStart" its:tool="Claude Opus 5.6" lx:written="e88dc6afdf87">
+      <segment state="translated">
+        <source>Box Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>將矩形選取範圍延伸到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>首</target>
+      </segment>
+    </unit>
+    <unit id="u-74a4c3991398" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineEnd" its:tool="Claude Opus 5.6" lx:written="a96198e245bf">
+      <segment state="translated">
+        <source>Box Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>將矩形選取範圍延伸到<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>尾</target>
+      </segment>
+    </unit>
+    <unit id="u-bc818ed00de5" name="Dialog.Options.IDEOptions.Keyboard.Editor.Backspace" its:tool="Claude Opus 5.6" lx:written="8957efef27e9">
+      <segment state="translated">
+        <source>Backspace</source>
+        <target>刪除前一個字元</target>
+      </segment>
+    </unit>
+    <unit id="u-38c7c2197113" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteNextWord" its:tool="Claude Opus 5.6" lx:written="7d10eec1714d">
+      <segment state="translated">
+        <source>Delete Next Word</source>
+        <target>刪除下一個單字</target>
+      </segment>
+    </unit>
+    <unit id="u-651cac5b652d" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeletePreviousWord" its:tool="Claude Opus 5.6" lx:written="0441300b0e43">
+      <segment state="translated">
+        <source>Delete Previous Word</source>
+        <target>刪除上一個單字</target>
+      </segment>
+    </unit>
+    <unit id="u-bae3cb294ba7" name="Dialog.Options.IDEOptions.Keyboard.Group.Designer" its:tool="Claude Opus 5.6" lx:written="0642fc97d032">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">設計工具</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2a5110776cf4" name="Dialog.Options.IDEOptions.Keyboard.Group.DocumentTabs" its:tool="Claude Opus 5.6" lx:written="0730de0d9f73">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> tabs</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">文件</mrk>索引標籤</target>
+      </segment>
+    </unit>
+    <unit id="u-f3590dab1f55" name="Dialog.Options.IDEOptions.Keyboard.Group.ContextMenus" its:tool="Claude Opus 5.6" lx:written="6d87358c98b4">
+      <segment state="translated">
+        <source>Context menus</source>
+        <target>操作功能表</target>
+      </segment>
+    </unit>
+    <unit id="u-7b3db58e0462" name="Dialog.Options.IDEOptions.DotNetSdk.Bundled" its:tool="Claude Opus 5.6" lx:written="6bfc5f523433">
+      <segment state="translated">
+        <source>OpenDevelop Bundled SDK</source>
+        <target>OpenDevelop 隨附的 SDK</target>
+      </segment>
+    </unit>
     <unit id="u-a6f6c5a2682b" name="Dialog.Options.IDEOptions.Keyboard.SearchByShortcut" lx:written="60bba2921b10" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>By shortcut</source>
@@ -18481,6 +18715,60 @@ Then mark this step as done.</source>
         <target>在搜尋結果中顯示</target>
       </segment>
     </unit>
+    <unit id="u-bca1c4d14445" name="CodeTemplate.Loop" its:tool="Claude Opus 5.6" lx:written="24bf35ea31ba">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> loop</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 迴圈</target>
+      </segment>
+    </unit>
+    <unit id="u-bec7f0908304" name="CodeTemplate.Statement" its:tool="Claude Opus 5.6" lx:written="725adb82def6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> statement</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 陳述式</target>
+      </segment>
+    </unit>
+    <unit id="u-6695ed4c1f28" name="CodeTemplate.LoopWithStep" its:tool="Claude Opus 5.6" lx:written="a65b89c4be3d">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> loop with Step</source>
+        <target>含間距的 <mrk id="m1" translate="no">{0}</mrk> 迴圈</target>
+      </segment>
+    </unit>
+    <unit id="u-d2a5956da47f" name="CodeTemplate.Property" its:tool="Claude Opus 5.6" lx:written="e1d9c41216c5">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">屬性</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1b8b9618e719" name="CodeTemplate.PropertyWithPrivateSetter" its:tool="Claude Opus 5.6" lx:written="6ceaa3054ed7">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> with private setter</source>
+        <target>具有私用 set 的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">屬性</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-40562d94cc30" name="CodeTemplate.PropertyWithBackingField" its:tool="Claude Opus 5.6" lx:written="92d3c542e2af">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> with backing field</source>
+        <target>具有支援欄位的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">屬性</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b7fe5d2d64a8" name="CodeTemplate.PropertiesForAllFields" its:tool="Claude Opus 5.6" lx:written="836bf762a1ee">
+      <segment state="translated">
+        <source>Allows to implement properties for all fields in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk></source>
+        <target>可為<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">類別</mrk>中的所有欄位實作屬性</target>
+      </segment>
+    </unit>
+    <unit id="u-0d67c7b26da8" name="CodeTemplate.DependencyProperty" its:tool="Claude Opus 5.6" lx:written="c262ab0b4a1b">
+      <segment state="translated">
+        <source>Dependency <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk></source>
+        <target>相依性<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">屬性</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e1eff995bb90" name="CodeTemplate.Constructor" its:tool="Claude Opus 5.6" lx:written="f13584d5d9f4">
+      <segment state="translated">
+        <source>Constructor</source>
+        <target>建構函式</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="f883d7b8ab4f" its:tool="Claude Opus 5.6">
@@ -18511,6 +18799,18 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>Draw designed windows' title bars in this operating system's style (instead of the UI framework's own)</source>
         <target>依本作業系統的樣式繪製所設計視窗的標題列（而不是 UI 架構自己的樣式）</target>
+      </segment>
+    </unit>
+    <unit id="u-fd44cbf4f0c1" name="Designer.Status.StartingHost" its:tool="Claude Opus 5.6" lx:written="aa8e1328cdfb">
+      <segment state="translated">
+        <source>Starting the design host…</source>
+        <target>正在啟動設計宿主…</target>
+      </segment>
+    </unit>
+    <unit id="u-c2a48324036e" name="Designer.Tab.Design" its:tool="Claude Opus 5.6" lx:written="19f4b2729332">
+      <segment state="translated">
+        <source>Design</source>
+        <target>設計</target>
       </segment>
     </unit>
   </file>
@@ -23879,6 +24179,48 @@ Then mark this step as done.</source>
         <target>在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中選取一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>，例如 README 中的命令，在上面按右鍵並選擇「傳送到<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」。
 
 然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-86f96bc42afc" name="Terminal.Command.ZoomIn" its:tool="Claude Opus 5.6" lx:written="80f8fbcfa011">
+      <segment state="translated">
+        <source>Zoom In</source>
+        <target>放大</target>
+      </segment>
+    </unit>
+    <unit id="u-90310e145d02" name="Terminal.Command.ZoomOut" its:tool="Claude Opus 5.6" lx:written="092a4a0ba550">
+      <segment state="translated">
+        <source>Zoom Out</source>
+        <target>縮小</target>
+      </segment>
+    </unit>
+    <unit id="u-f2893a775bfe" name="Terminal.Command.ZoomReset" its:tool="Claude Opus 5.6" lx:written="b41efbe8e46d">
+      <segment state="translated">
+        <source>Reset Zoom</source>
+        <target>重設縮放</target>
+      </segment>
+    </unit>
+    <unit id="u-26251515860f" name="Terminal.Command.ScrollPageUp" its:tool="Claude Opus 5.6" lx:written="5671999aa350">
+      <segment state="translated">
+        <source>Scroll <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Up</source>
+        <target>向上捲動一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-00abc0da5641" name="Terminal.Command.ScrollPageDown" its:tool="Claude Opus 5.6" lx:written="0fa417cc6277">
+      <segment state="translated">
+        <source>Scroll <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Down</source>
+        <target>向下捲動一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f059855d7dcc" name="Terminal.Command.ScrollToTop" its:tool="Claude Opus 5.6" lx:written="2627a982b189">
+      <segment state="translated">
+        <source>Scroll To Top</source>
+        <target>捲動到頂端</target>
+      </segment>
+    </unit>
+    <unit id="u-7ae43ab95d18" name="Terminal.Command.ScrollToBottom" its:tool="Claude Opus 5.6" lx:written="3c6a55fb29e1">
+      <segment state="translated">
+        <source>Scroll To Bottom</source>
+        <target>捲動到底端</target>
       </segment>
     </unit>
   </file>

@@ -193,14 +193,15 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 					results.Add(info);
 			}
 
-			TryAdd(SD.GetService<BundledDotNetSdk>()?.RootPath, "OpenDevelop Bundled SDK", DotNetSdkOrigin.Bundled);
+			string bundledLabel = StringParser.Parse("${res:Dialog.Options.IDEOptions.DotNetSdk.Bundled}");
+			TryAdd(SD.GetService<BundledDotNetSdk>()?.RootPath, bundledLabel, DotNetSdkOrigin.Bundled);
 
 			// Bundled: the SDK this OpenDevelop process itself is running under (launch.sh sets
 			// DOTNET_ROOT before "dotnet run" starts the app), so it's always discoverable even
 			// though it usually lives at a non-standard path (e.g. a cloned librewpf checkout)
 			// that the system-install candidates below would never find.
 			string bundledRoot = Environment.GetEnvironmentVariable("DOTNET_ROOT");
-			TryAdd(bundledRoot, "OpenDevelop Bundled SDK", DotNetSdkOrigin.Bundled);
+			TryAdd(bundledRoot, bundledLabel, DotNetSdkOrigin.Bundled);
 
 			// Whatever bare "dotnet" resolves to via PATH is what every terminal/script on this
 			// machine means by "the system SDK" - added first so ResolveEffectiveSdk's "first

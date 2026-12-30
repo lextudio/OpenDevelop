@@ -10845,6 +10845,240 @@ Başlatılırken <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">hata<
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Araç</mrk>lar</target>
       </segment>
     </unit>
+    <unit id="u-878fb5550153" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="6d954a65636b">
+      <segment state="translated">
+        <source>Move Left By Character</source>
+        <target>İmleci bir karakter sola taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-7d44e73989fe" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByCharacter" its:tool="Claude Opus 5.6" lx:written="6bd0b8591c57">
+      <segment state="translated">
+        <source>Move Right By Character</source>
+        <target>İmleci bir karakter sağa taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-495b79fa52b7" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveLeftByWord" its:tool="Claude Opus 5.6" lx:written="10a4cd998ed4">
+      <segment state="translated">
+        <source>Move Left By Word</source>
+        <target>İmleci bir sözcük sola taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-da625cae1c9e" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveRightByWord" its:tool="Claude Opus 5.6" lx:written="9bfaad17334f">
+      <segment state="translated">
+        <source>Move Right By Word</source>
+        <target>İmleci bir sözcük sağa taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-525bb1a8ce62" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByLine" its:tool="Claude Opus 5.6" lx:written="14d01777f726">
+      <segment state="translated">
+        <source>Move Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>İmleci bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> yukarı taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-84414737eab1" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByLine" its:tool="Claude Opus 5.6" lx:written="36d6a13e68ef">
+      <segment state="translated">
+        <source>Move Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>İmleci bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> aşağı taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-3531512aeb51" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveUpByPage" its:tool="Claude Opus 5.6" lx:written="73414b3b2122">
+      <segment state="translated">
+        <source>Move Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>İmleci bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk> yukarı taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-67395cd29b00" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveDownByPage" its:tool="Claude Opus 5.6" lx:written="c72e019b47f1">
+      <segment state="translated">
+        <source>Move Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>İmleci bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk> aşağı taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-1131b774a739" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineStart" its:tool="Claude Opus 5.6" lx:written="f3bcc03a8636">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>İmleci <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> başına taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-4a25a552066d" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToLineEnd" its:tool="Claude Opus 5.6" lx:written="9f2631635f51">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>İmleci <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> sonuna taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-b0927a0cc839" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentStart" its:tool="Claude Opus 5.6" lx:written="bad6ca650ee8">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> Start</source>
+        <target>İmleci <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">belge</mrk> başına taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-666e7bd9bcdb" name="Dialog.Options.IDEOptions.Keyboard.Editor.MoveToDocumentEnd" its:tool="Claude Opus 5.6" lx:written="fb152f42b25f">
+      <segment state="translated">
+        <source>Move To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> End</source>
+        <target>İmleci <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">belge</mrk> sonuna taşı</target>
+      </segment>
+    </unit>
+    <unit id="u-31a2e558293c" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="b8907387c675">
+      <segment state="translated">
+        <source>Select Left By Character</source>
+        <target>Seçimi bir karakter sola genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-ac989c321ba7" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByCharacter" its:tool="Claude Opus 5.6" lx:written="cac63189fbb6">
+      <segment state="translated">
+        <source>Select Right By Character</source>
+        <target>Seçimi bir karakter sağa genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-9542dadda2ec" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectLeftByWord" its:tool="Claude Opus 5.6" lx:written="a15a7b8327ee">
+      <segment state="translated">
+        <source>Select Left By Word</source>
+        <target>Seçimi bir sözcük sola genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-69f084162f59" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectRightByWord" its:tool="Claude Opus 5.6" lx:written="b8a5fd6eb2fc">
+      <segment state="translated">
+        <source>Select Right By Word</source>
+        <target>Seçimi bir sözcük sağa genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-924ac8272d3f" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByLine" its:tool="Claude Opus 5.6" lx:written="26ba83b6586d">
+      <segment state="translated">
+        <source>Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Seçimi bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> yukarı genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-91a7fd20398c" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByLine" its:tool="Claude Opus 5.6" lx:written="f35222a18331">
+      <segment state="translated">
+        <source>Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Seçimi bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> aşağı genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-447d8ae62632" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectUpByPage" its:tool="Claude Opus 5.6" lx:written="3a19116cf528">
+      <segment state="translated">
+        <source>Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Seçimi bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk> yukarı genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-a74b86897aa6" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectDownByPage" its:tool="Claude Opus 5.6" lx:written="20325ef32d5c">
+      <segment state="translated">
+        <source>Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>Seçimi bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk> aşağı genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-b1804abfce28" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineStart" its:tool="Claude Opus 5.6" lx:written="875cd03b463a">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>Seçimi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> başına kadar genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-3f9eb090f6e7" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToLineEnd" its:tool="Claude Opus 5.6" lx:written="73ce8fb8bbe0">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>Seçimi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> sonuna kadar genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-a15c6fb75361" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentStart" its:tool="Claude Opus 5.6" lx:written="fbfcbb3d751e">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> Start</source>
+        <target>Seçimi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">belge</mrk> başına kadar genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-d5033c7e6511" name="Dialog.Options.IDEOptions.Keyboard.Editor.SelectToDocumentEnd" its:tool="Claude Opus 5.6" lx:written="a44dd35c59b7">
+      <segment state="translated">
+        <source>Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> End</source>
+        <target>Seçimi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">belge</mrk> sonuna kadar genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-580bd54dd31e" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByCharacter" its:tool="Claude Opus 5.6" lx:written="da10a2c65af2">
+      <segment state="translated">
+        <source>Box Select Left By Character</source>
+        <target>Dikdörtgen seçimi bir karakter sola genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-b0bdf622e699" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByCharacter" its:tool="Claude Opus 5.6" lx:written="29b63965cea1">
+      <segment state="translated">
+        <source>Box Select Right By Character</source>
+        <target>Dikdörtgen seçimi bir karakter sağa genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-9bab4a7111d5" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectLeftByWord" its:tool="Claude Opus 5.6" lx:written="50719a2fe613">
+      <segment state="translated">
+        <source>Box Select Left By Word</source>
+        <target>Dikdörtgen seçimi bir sözcük sola genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-b6673fb338cc" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectRightByWord" its:tool="Claude Opus 5.6" lx:written="3e9fadd8fde4">
+      <segment state="translated">
+        <source>Box Select Right By Word</source>
+        <target>Dikdörtgen seçimi bir sözcük sağa genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-48fb9149e688" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectUpByLine" its:tool="Claude Opus 5.6" lx:written="95bfb6b6eb6a">
+      <segment state="translated">
+        <source>Box Select Up By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Dikdörtgen seçimi bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> yukarı genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-4520780db473" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectDownByLine" its:tool="Claude Opus 5.6" lx:written="97aa51f84951">
+      <segment state="translated">
+        <source>Box Select Down By <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Dikdörtgen seçimi bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> aşağı genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-9760a76da03e" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineStart" its:tool="Claude Opus 5.6" lx:written="380934bc8f3e">
+      <segment state="translated">
+        <source>Box Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> Start</source>
+        <target>Dikdörtgen seçimi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> başına kadar genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-74a4c3991398" name="Dialog.Options.IDEOptions.Keyboard.Editor.BoxSelectToLineEnd" its:tool="Claude Opus 5.6" lx:written="2bcd2fe6b4b8">
+      <segment state="translated">
+        <source>Box Select To <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk> End</source>
+        <target>Dikdörtgen seçimi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk> sonuna kadar genişlet</target>
+      </segment>
+    </unit>
+    <unit id="u-bc818ed00de5" name="Dialog.Options.IDEOptions.Keyboard.Editor.Backspace" its:tool="Claude Opus 5.6" lx:written="1486980e2bb4">
+      <segment state="translated">
+        <source>Backspace</source>
+        <target>Önceki karakteri sil</target>
+      </segment>
+    </unit>
+    <unit id="u-38c7c2197113" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteNextWord" its:tool="Claude Opus 5.6" lx:written="bfe81562e936">
+      <segment state="translated">
+        <source>Delete Next Word</source>
+        <target>Sonraki sözcüğü sil</target>
+      </segment>
+    </unit>
+    <unit id="u-651cac5b652d" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeletePreviousWord" its:tool="Claude Opus 5.6" lx:written="c86358850d08">
+      <segment state="translated">
+        <source>Delete Previous Word</source>
+        <target>Önceki sözcüğü sil</target>
+      </segment>
+    </unit>
+    <unit id="u-bae3cb294ba7" name="Dialog.Options.IDEOptions.Keyboard.Group.Designer" its:tool="Claude Opus 5.6" lx:written="c89555f7f2f3">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Tasarımcı</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2a5110776cf4" name="Dialog.Options.IDEOptions.Keyboard.Group.DocumentTabs" its:tool="Claude Opus 5.6" lx:written="ff85a60d2f1c">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> tabs</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Belge</mrk> sekmeleri</target>
+      </segment>
+    </unit>
+    <unit id="u-f3590dab1f55" name="Dialog.Options.IDEOptions.Keyboard.Group.ContextMenus" its:tool="Claude Opus 5.6" lx:written="b99c194e9aed">
+      <segment state="translated">
+        <source>Context menus</source>
+        <target>Bağlam menüleri</target>
+      </segment>
+    </unit>
+    <unit id="u-7b3db58e0462" name="Dialog.Options.IDEOptions.DotNetSdk.Bundled" its:tool="Claude Opus 5.6" lx:written="1f8dd8cf6e8e">
+      <segment state="translated">
+        <source>OpenDevelop Bundled SDK</source>
+        <target>OpenDevelop ile gelen SDK</target>
+      </segment>
+    </unit>
     <unit id="u-a6f6c5a2682b" name="Dialog.Options.IDEOptions.Keyboard.SearchByShortcut" lx:written="36196a0c14ca" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>By shortcut</source>
@@ -18397,6 +18631,60 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Arama Sonuçlarında Göster</target>
       </segment>
     </unit>
+    <unit id="u-bca1c4d14445" name="CodeTemplate.Loop" its:tool="Claude Opus 5.6" lx:written="31837398e7e4">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> loop</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> döngüsü</target>
+      </segment>
+    </unit>
+    <unit id="u-bec7f0908304" name="CodeTemplate.Statement" its:tool="Claude Opus 5.6" lx:written="fa70f7491431">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> statement</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> deyimi</target>
+      </segment>
+    </unit>
+    <unit id="u-6695ed4c1f28" name="CodeTemplate.LoopWithStep" its:tool="Claude Opus 5.6" lx:written="7223d72667a1">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> loop with Step</source>
+        <target>Adımlı <mrk id="m1" translate="no">{0}</mrk> döngüsü</target>
+      </segment>
+    </unit>
+    <unit id="u-d2a5956da47f" name="CodeTemplate.Property" its:tool="Claude Opus 5.6" lx:written="40dac94bb215">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Özellik</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1b8b9618e719" name="CodeTemplate.PropertyWithPrivateSetter" its:tool="Claude Opus 5.6" lx:written="e7d4e4ba4a06">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> with private setter</source>
+        <target>Özel set yöntemi olan <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">özellik</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-40562d94cc30" name="CodeTemplate.PropertyWithBackingField" its:tool="Claude Opus 5.6" lx:written="1becbd5fe419">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> with backing field</source>
+        <target>Destek alanı olan <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">özellik</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b7fe5d2d64a8" name="CodeTemplate.PropertiesForAllFields" its:tool="Claude Opus 5.6" lx:written="af61ac21df8f">
+      <segment state="translated">
+        <source>Allows to implement properties for all fields in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Sınıf</mrk>taki tüm alanlar için özellikler uygulamanızı sağlar</target>
+      </segment>
+    </unit>
+    <unit id="u-0d67c7b26da8" name="CodeTemplate.DependencyProperty" its:tool="Claude Opus 5.6" lx:written="de18ac6ba9ce">
+      <segment state="translated">
+        <source>Dependency <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk></source>
+        <target>Bağımlılık <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">özelli</mrk>ği</target>
+      </segment>
+    </unit>
+    <unit id="u-e1eff995bb90" name="CodeTemplate.Constructor" its:tool="Claude Opus 5.6" lx:written="11c29fce60da">
+      <segment state="translated">
+        <source>Constructor</source>
+        <target>Oluşturucu</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="3df3a2eafb61" its:tool="Claude Opus 5.6">
@@ -18427,6 +18715,18 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       <segment state="translated">
         <source>Draw designed windows' title bars in this operating system's style (instead of the UI framework's own)</source>
         <target>Tasarlanan pencerelerin başlık çubuklarını (UI çerçevesinin kendi stili yerine) bu işletim sisteminin stilinde çiz</target>
+      </segment>
+    </unit>
+    <unit id="u-fd44cbf4f0c1" name="Designer.Status.StartingHost" its:tool="Claude Opus 5.6" lx:written="102e8085a21a">
+      <segment state="translated">
+        <source>Starting the design host…</source>
+        <target>Tasarım ana bilgisayarı başlatılıyor…</target>
+      </segment>
+    </unit>
+    <unit id="u-c2a48324036e" name="Designer.Tab.Design" its:tool="Claude Opus 5.6" lx:written="4e863dcba391">
+      <segment state="translated">
+        <source>Design</source>
+        <target>Tasarım</target>
       </segment>
     </unit>
   </file>
@@ -23765,6 +24065,48 @@ Then mark this step as done.</source>
         <target>Bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>da, örneğin bir README içinde, bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">komut</mrk> seçin, ona sağ tıklayın ve "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>e Gönder" seçeneğini belirleyin.
 
 Ardından bu adımı tamamlandı olarak işaretleyin.</target>
+      </segment>
+    </unit>
+    <unit id="u-86f96bc42afc" name="Terminal.Command.ZoomIn" its:tool="Claude Opus 5.6" lx:written="c2655422772b">
+      <segment state="translated">
+        <source>Zoom In</source>
+        <target>Yakınlaştır</target>
+      </segment>
+    </unit>
+    <unit id="u-90310e145d02" name="Terminal.Command.ZoomOut" its:tool="Claude Opus 5.6" lx:written="2e4fb0e2949e">
+      <segment state="translated">
+        <source>Zoom Out</source>
+        <target>Uzaklaştır</target>
+      </segment>
+    </unit>
+    <unit id="u-f2893a775bfe" name="Terminal.Command.ZoomReset" its:tool="Claude Opus 5.6" lx:written="96ad7a2772c8">
+      <segment state="translated">
+        <source>Reset Zoom</source>
+        <target>Yakınlaştırmayı sıfırla</target>
+      </segment>
+    </unit>
+    <unit id="u-26251515860f" name="Terminal.Command.ScrollPageUp" its:tool="Claude Opus 5.6" lx:written="b76eede970a3">
+      <segment state="translated">
+        <source>Scroll <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Up</source>
+        <target>Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk> yukarı kaydır</target>
+      </segment>
+    </unit>
+    <unit id="u-00abc0da5641" name="Terminal.Command.ScrollPageDown" its:tool="Claude Opus 5.6" lx:written="445e4395ac1f">
+      <segment state="translated">
+        <source>Scroll <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> Down</source>
+        <target>Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk> aşağı kaydır</target>
+      </segment>
+    </unit>
+    <unit id="u-f059855d7dcc" name="Terminal.Command.ScrollToTop" its:tool="Claude Opus 5.6" lx:written="ef488461d335">
+      <segment state="translated">
+        <source>Scroll To Top</source>
+        <target>Başa kaydır</target>
+      </segment>
+    </unit>
+    <unit id="u-7ae43ab95d18" name="Terminal.Command.ScrollToBottom" its:tool="Claude Opus 5.6" lx:written="dbcc080971f8">
+      <segment state="translated">
+        <source>Scroll To Bottom</source>
+        <target>Sona kaydır</target>
       </segment>
     </unit>
   </file>
