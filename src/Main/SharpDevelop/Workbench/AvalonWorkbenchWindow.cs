@@ -522,19 +522,23 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			PrepareVisibleSplitView(secondView);
 			if (rebuildContentAgain)
 				return;   // the indices above are stale; the next pass builds the split
+			splitSplitter = CreateSplitSplitter();
 			splitBar = BuildSplitBar();
 
 			if (splitHorizontal) {
 				Grid.SetRow(splitTopHost, 0);
+				Grid.SetRow(splitSplitter, 1);
 				Grid.SetRow(splitBar, 1);
 				Grid.SetRow(splitBottomHost, 2);
 			} else {
 				Grid.SetColumn(splitTopHost, 0);
+				Grid.SetColumn(splitSplitter, 1);
 				Grid.SetColumn(splitBar, 1);
 				Grid.SetColumn(splitBottomHost, 2);
 			}
 
 			splitHost.Children.Add(splitTopHost);
+			splitHost.Children.Add(splitSplitter);
 			splitHost.Children.Add(splitBar);
 			splitHost.Children.Add(splitBottomHost);
 			ApplySplitCollapse();
@@ -583,15 +587,33 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 
 		/// <summary>
+		/// Resizes the two panes. It lies below the split bar in the lane between them and has to be a child of the grid
+		/// of the panes itself: a GridSplitter resizes the rows or columns of its parent.
+		/// </summary>
+		GridSplitter CreateSplitSplitter()
+		{
+			var splitter = new GridSplitter {
+				HorizontalAlignment = HorizontalAlignment.Stretch,
+				VerticalAlignment = VerticalAlignment.Stretch,
+				ResizeDirection = splitHorizontal ? GridResizeDirection.Rows : GridResizeDirection.Columns,
+				ResizeBehavior = GridResizeBehavior.PreviousAndNext,
+				Cursor = splitHorizontal ? Cursors.SizeNS : Cursors.SizeWE,
+				ToolTip = ResourceService.GetString("Workbench.DragToResizeToolTip")
+			};
+			// Resource references here and in the bar: they stay when the theme changes.
+			splitter.SetResourceReference(Control.BackgroundProperty, "ToolWindowBackground");
+			return splitter;
+		}
+
+		/// <summary>
 		/// Visual Studio-style design/source split chrome. Each tab opens toward the pane it names;
 		/// the swap glyph belongs between those tabs. The resize lane and the remaining commands are
 		/// deliberately separate, so the relationship stays intact in either orientation.
 		/// </summary>
 		FrameworkElement BuildSplitBar()
 		{
-			// Resource references throughout the bar: it stays when the theme changes.
+			// No background: between the tabs and the commands the mouse reaches the splitter below, which draws it.
 			var bar = new Grid();
-			bar.SetResourceReference(Panel.BackgroundProperty, "ToolWindowBackground");
 			if (splitHorizontal) {
 				bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 				bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -619,19 +641,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// stacked, below it when side by side.
 			tabs.Children.Add(CreateSplitButton("Move this view to a separate window", "NavigateExternalInlineNoHalo", PopOutSecondPane));
 			Place(bar, tabs, 0);
-
-			// The splitter owns only the intentionally empty centre lane. The surrounding chrome is
-			// still clickable, while resizing cannot accidentally invoke one of the commands.
-			var splitter = splitSplitter = new GridSplitter {
-				HorizontalAlignment = HorizontalAlignment.Stretch,
-				VerticalAlignment = VerticalAlignment.Stretch,
-				ResizeDirection = splitHorizontal ? GridResizeDirection.Rows : GridResizeDirection.Columns,
-				ResizeBehavior = GridResizeBehavior.PreviousAndNext,
-				Background = Brushes.Transparent,
-				Cursor = splitHorizontal ? Cursors.SizeNS : Cursors.SizeWE,
-				ToolTip = ResourceService.GetString("Workbench.DragToResizeToolTip")
-			};
-			Place(bar, splitter, 1);
 
 			var commands = new StackPanel {
 				Orientation = splitHorizontal ? Orientation.Horizontal : Orientation.Vertical,
