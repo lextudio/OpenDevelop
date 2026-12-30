@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -22,6 +23,22 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					theme[type] = style;
 			}
 			return theme;
+		}
+
+		/// <summary>
+		/// Lets that menu, which WPF makes each time it opens, follow the UI language of the IDE. The language is changed inside asynchronous
+		/// work (the Options dialog), and when that ends .NET gives the main thread the culture back that it had before.
+		/// </summary>
+		public static void FollowLanguage()
+		{
+			foreach (var type in new[] { typeof(TextBox), typeof(RichTextBox), typeof(PasswordBox) })
+				EventManager.RegisterClassHandler(type, FrameworkElement.ContextMenuOpeningEvent, new ContextMenuEventHandler((_, _) => UseLanguage()));
+		}
+
+		internal static void UseLanguage()
+		{
+			if (CultureInfo.DefaultThreadCurrentUICulture is { } language && !language.Equals(CultureInfo.CurrentUICulture))
+				CultureInfo.CurrentUICulture = language;
 		}
 	}
 }
