@@ -721,6 +721,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				throw;
 			} catch (Exception ex) {
 				LoggingService.Warn("Up-front restore of " + solutionOrProject + " failed to run: " + ex.Message);
+				feedbackSink?.ReportMessage(new RichText(ex.Message));
 				return false;
 			}
 		}
