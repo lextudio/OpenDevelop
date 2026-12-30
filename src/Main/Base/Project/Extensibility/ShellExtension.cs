@@ -21,6 +21,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>A text editor is active.</summary>
 		internal static ActivationConstraint EditorActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Shell.TextEditorActive, "^true$");
 
+		/// <summary>The active document is no decompiled code, which is only there to read. The commands that change its text are disabled there,
+		/// and <see cref="MainThreadCommand.ChangesText"/> refuses what reaches them in another way.</summary>
+		internal static ActivationConstraint NotDecompiled { get; } = !ShellContextKey.Has(ShellContextKey.ActiveDocumentState, "decompiled");
+
+		/// <summary>A text editor is active, and its text can be changed.</summary>
+		internal static ActivationConstraint EditorWriteable { get; } = EditorActive & NotDecompiled;
+
 		/// <summary>Any document is active.</summary>
 		internal static ActivationConstraint DocumentActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveViewType, ".");
 

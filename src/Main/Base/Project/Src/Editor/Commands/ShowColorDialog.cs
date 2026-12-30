@@ -43,7 +43,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.ToolMenu.InsColor}") {
 			Placements = [PasteAsCommand.InsertMenu],
-			EnabledWhen = ShellExtension.EditorActive,
+			EnabledWhen = ShellExtension.EditorWriteable,
 			SeparatorBefore = true,
 			Order = 30,
 		};

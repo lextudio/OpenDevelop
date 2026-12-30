@@ -41,7 +41,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			],
 			ItemId = "Comment",
 			Icon = "Icons.16x16.CommentRegion",
-			EnabledWhen = ShellExtension.EditorActive,
+			EnabledWhen = ShellExtension.EditorWriteable,
 			Shortcut = new CommandShortcut(ModifierKey.Control, "OemQuestion"),
 		};
 

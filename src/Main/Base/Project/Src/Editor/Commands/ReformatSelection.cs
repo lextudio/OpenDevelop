@@ -39,6 +39,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Reformat}") {
 			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(100)],
 			ItemId = "Reformat",
+			EnabledWhen = ShellExtension.NotDecompiled,
 			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "I"),
 		};
 
@@ -91,6 +92,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.OrganizeImports}") {
 			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(101)],
 			ItemId = "OrganizeImports",
+			EnabledWhen = ShellExtension.NotDecompiled,
 			VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorFileName, @"\.(cs|vb)$"),
 		};
 

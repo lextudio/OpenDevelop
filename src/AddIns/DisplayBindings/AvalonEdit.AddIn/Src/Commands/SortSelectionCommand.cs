@@ -40,7 +40,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 			Placements = [CommandPlacement.KnownPlacements.EditFormatMenu],
 			Order = 90,
 			SeparatorBefore = true,
-			EnabledWhen = AvalonEditExtension.EditorActive,
+			EnabledWhen = AvalonEditExtension.EditorWriteable,
 			InsertBefore = AvalonEditExtension.FormatTail,
 		};
 

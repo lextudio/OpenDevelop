@@ -41,7 +41,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 			Placements = [CommandPlacement.KnownPlacements.EditFormatMenu],
 			Order = 140,
 			SeparatorBefore = true,
-			EnabledWhen = AvalonEditExtension.EditorActive,
+			EnabledWhen = AvalonEditExtension.EditorWriteable,
 			InsertBefore = AvalonEditExtension.FormatTail,
 			Shortcut = new CommandShortcut(ModifierKey.Control, "J"),
 		};

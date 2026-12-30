@@ -450,6 +450,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				}
 			};
 			CommandManager.AddPreviewExecutedHandler(codeEditorView.TextArea, ToggleOverstrike);
+			CommandManager.AddPreviewCanExecuteHandler(codeEditorView.TextArea, DisableWhereOnlyToRead);
 			codeEditorView.TextArea.DefaultInputHandler.CommandBindings.Add(
 				new CommandBinding(CustomCommands.CtrlSpaceCompletion, OnCodeCompletion));
 			codeEditorView.TextArea.DefaultInputHandler.CommandBindings.Add(
@@ -831,6 +832,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 		#endregion
 		
+		// AvalonEdit offers these for every selection; it asks whether the text can be changed only for Paste.
+		void DisableWhereOnlyToRead(object sender, CanExecuteRoutedEventArgs e)
+		{
+			if ((e.Command == ApplicationCommands.Cut || e.Command == ApplicationCommands.Delete) && ReadOnlyProjects.Find(this.FileName) != null) {
+				e.CanExecute = false;
+				e.Handled = true;
+			}
+		}
+
 		void TextAreaTextEntering(object sender, TextCompositionEventArgs e)
 		{
 			if (ReadOnlyProjects.RefuseChange(this.FileName)) {

@@ -26,6 +26,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Editor.Dialogs;
 using ICSharpCode.SharpDevelop.Editor.Search;
@@ -121,7 +122,20 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				new TextLocation(span.Start.Line, span.Start.Column),
 				new TextLocation(span.End.Line, span.End.Column),
 				startOffset, Math.Max(0, endOffset - startOffset),
-				displayText: null, defaultTextColor: null);
+				LineOf(text, startOffset, endOffset), defaultTextColor: null);
+		}
+
+		/// <summary>The line that begins the match, with the match in bold, as a text search shows it.</summary>
+		static RichText LineOf(string text, int startOffset, int endOffset)
+		{
+			int start = startOffset == 0 ? 0 : text.LastIndexOf('\n', startOffset - 1) + 1;
+			int end = text.IndexOfAny(['\r', '\n'], startOffset);
+			if (end < 0)
+				end = text.Length;
+			var model = new RichTextModel();
+			if (Math.Min(end, endOffset) > startOffset)
+				model.SetFontWeight(startOffset - start, Math.Min(end, endOffset) - startOffset, System.Windows.FontWeights.Bold);
+			return new RichText(text[start..end], model);
 		}
 
 		internal static int GetOffset(string text, int requestedLine, int requestedColumn)
@@ -151,6 +165,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.RenameCommand}") {
 			Placements = [CommandPlacement.KnownPlacements.SearchMenu.WithInsertPosition(insertAfter: "FindReferences").WithPriority(90)],
 			ItemId = "Rename",
+			EnabledWhen = ShellExtension.NotDecompiled,
 			Shortcut = new CommandShortcut(ModifierKey.Control, "R"),
 		};
 

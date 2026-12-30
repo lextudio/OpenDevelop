@@ -30,6 +30,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		/// <summary>The legacy <c>WindowActive activewindow="ITextEditor"</c> condition.</summary>
 		internal static ActivationConstraint EditorActive { get; } = ActivationConstraint.ClientContext(ClientContextKey.Shell.TextEditorActive, "^true$");
 
+		/// <summary>A text editor is active, and not with decompiled code, which is only there to read. The key is the IDE's own
+		/// (ShellContextKey.ActiveDocumentState).</summary>
+		internal static ActivationConstraint EditorWriteable { get; } = EditorActive
+			& !ActivationConstraint.ClientContext("OpenDevelop.ActiveDocumentState", "(^|;)decompiled(;|$)");
+
 		/// <summary>The commands that act on a type or member: a context menu opened on one, or the caret on one.</summary>
 		internal static ActivationConstraint TypeOrMember { get; } = ActivationConstraint.ClientContext(ClientContextKey.Shell.SymbolKindAtCaret, "^(type|member)$");
 
@@ -102,7 +107,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		static HostContribution Format(string command, string label, int order, bool separatorBefore = false, string icon = null)
 			=> HostContribution.RoutedCommandItem(typeof(AvalonEditCommands), command, label, CommandPlacement.KnownPlacements.EditFormatMenu,
-				icon: icon, separatorBefore: separatorBefore, order: order, enabledWhen: EditorActive, insertBefore: FormatTail);
+				icon: icon, separatorBefore: separatorBefore, order: order, enabledWhen: EditorWriteable, insertBefore: FormatTail);
 
 		// Tools > Options. The generator lists a node's pages by property name, hence the numbered names.
 	}

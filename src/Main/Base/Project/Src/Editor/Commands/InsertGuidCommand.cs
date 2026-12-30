@@ -32,7 +32,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.ToolMenu.InsGUID}") {
 			Placements = [PasteAsCommand.InsertMenu],
-			EnabledWhen = ShellExtension.EditorActive,
+			EnabledWhen = ShellExtension.EditorWriteable,
 			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "G"),
 			Order = 40,
 		};

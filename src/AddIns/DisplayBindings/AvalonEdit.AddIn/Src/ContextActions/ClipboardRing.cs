@@ -28,7 +28,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		public override CommandConfiguration CommandConfiguration => new("${res:SharpDevelop.Refactoring.ClipboardRingCommand}") {
 			Placements = [CommandPlacement.KnownPlacements.EditInsertMenu],
 			SeparatorBefore = true,
-			EnabledWhen = AvalonEditExtension.EditorActive,
+			EnabledWhen = AvalonEditExtension.EditorWriteable,
 			Shortcut = new CommandShortcut(ModifierKey.Control | ModifierKey.Shift, "V"),
 		};
 

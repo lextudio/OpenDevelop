@@ -38,7 +38,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.TextAreaContextMenu.Indent}") {
 			Placements = [CommandPlacement.KnownPlacements.TextEditorContextMenu.WithPriority(90)],
 			ItemId = "Indent",
-			EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.CanIndentLines, "^true$"),
+			EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.CanIndentLines, "^true$") & ShellExtension.NotDecompiled,
 			Shortcut = new CommandShortcut(ModifierKey.Control, "I"),
 		};
 

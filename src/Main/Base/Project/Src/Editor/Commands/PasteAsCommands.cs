@@ -72,7 +72,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.Paste.AsComment}") {
 			Placements = [InsertMenu],
-			EnabledWhen = ShellExtension.EditorActive,
+			EnabledWhen = ShellExtension.EditorWriteable,
 			Order = 10,
 		};
 
@@ -148,7 +148,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:XML.MainMenu.EditMenu.Paste.AsString}") {
 			Placements = [InsertMenu],
-			EnabledWhen = ShellExtension.EditorActive,
+			EnabledWhen = ShellExtension.EditorWriteable,
 			Order = 20,
 		};
 
