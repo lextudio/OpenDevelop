@@ -1205,9 +1205,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 			MakeCurrentView();
 			string? refusal = null;
 			if (PrimaryFile.CurrentView is { } active && active != this)
-				refusal = "The source view is the active one. Activate the designer before editing in it.";
+				refusal = ResourceService.GetString("WpfDesign.Status.SourceIsActive");
 			else if (generation != loadGeneration || (inFlightSourceText != null && !inFlightTextSent))
-				refusal = "The designer has taken over changes from the source. Please repeat the edit.";
+				refusal = ResourceService.GetString("WpfDesign.Status.SourceTakenOver");
 			else if (sourceError != null)
 				refusal = SourceErrorText;
 			else if (lastLoadedSourceText == null)

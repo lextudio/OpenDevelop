@@ -1,5 +1,6 @@
 {
   "TextTemplating.Menu.Title": "Process T4 Templates...",
+  "TextTemplating.NoTemplates": "The solution has no T4 templates (.tt or .t4).",
   "Walkthrough.T4.Title": "Generate code with a template",
   "Walkthrough.T4.Description": "Let a T4 template write code that would be tedious to write by hand.",
   "Walkthrough.T4.Create.Text": "Choose File > New > Solution. In the window, choose Console App, enter a name and create the solution.",

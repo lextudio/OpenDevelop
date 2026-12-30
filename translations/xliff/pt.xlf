@@ -19813,6 +19813,18 @@ Depois marque este passo como concluído.</target>
         <target>O design mostra o último texto completo. O código-fonte tem um <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">erro</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-0b00422a3788" name="WpfDesign.Status.SourceIsActive" its:tool="Claude Opus 5.6" lx:written="61c743895555">
+      <segment state="translated">
+        <source>The source view is the active one. Activate the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> before editing in it.</source>
+        <target>A vista do código-fonte está ativa. Ative o estruturador antes de editar nele.</target>
+      </segment>
+    </unit>
+    <unit id="u-04f2189d9bc7" name="WpfDesign.Status.SourceTakenOver" its:tool="Claude Opus 5.6" lx:written="690260de2a19">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> has taken over changes from the source. Please repeat the edit.</source>
+        <target>O estruturador assumiu alterações do código-fonte. Repita a edição.</target>
+      </segment>
+    </unit>
     <unit id="u-829a28d53e10" name="WpfDesign.Status.DropRejected" lx:written="9cf81e1ed010" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>the drop was rejected.</source>
@@ -24319,6 +24331,12 @@ Depois marque este passo como concluído.</target>
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk> T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">Templates</mrk>...</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">Process</mrk>ar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">modelo</mrk>s T4...</target>
+      </segment>
+    </unit>
+    <unit id="u-0a493151d42e" name="TextTemplating.NoTemplates" its:tool="Claude Opus 5.6" lx:written="21b835a22fc8">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has no T4 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">templates</mrk> (<mrk id="m3" translate="no">.tt</mrk> or <mrk id="m4" translate="no">.t4</mrk>).</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solução</mrk> não tem nenhum <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">modelo</mrk> T4 (<mrk id="m3" translate="no">.tt</mrk> ou <mrk id="m4" translate="no">.t4</mrk>).</target>
       </segment>
     </unit>
     <unit id="u-581d7db139ae" name="Walkthrough.T4.Title" lx:written="3e297fb2121c" its:tool="Claude Opus 5.6">

@@ -10,6 +10,7 @@ using Mono.TextTemplating;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
 using OpenDevelop.Extensibility.Documents;
+using OpenDevelop.Extensibility.Shell;
 using OpenDevelop.Extensibility.Workspaces;
 
 namespace ICSharpCode.TextTemplating
@@ -47,8 +48,10 @@ namespace ICSharpCode.TextTemplating
 				var files = await Extensibility.Workspaces().QueryProjectByPathAsync(projects => projects.SelectMany(project => project.Files), path, cancellationToken);
 				templates.AddRange(files.Where(file => TextTemplatingTool.IsTemplate(file.FilePath)).Select(file => (path, file.FilePath)));
 			}
-			if (templates.Count == 0)
+			if (templates.Count == 0) {
+				await Extensibility.Shell().ShowPromptAsync("${res:TextTemplating.NoTemplates}", PromptOptions.OK, cancellationToken);
 				return;
+			}
 			// The host skips a template whose item names no Generator, and says so in the Output pad.
 			await Extensibility.Workspaces().UpdateAsync(batch => {
 				foreach (var (project, file) in templates)

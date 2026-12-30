@@ -244,7 +244,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 		}
 
 		/// <summary>Registers a context-menu command visible only while its scope is active. The
-		/// shared pad stays framework-neutral; the action itself remains owned by its add-in.</summary>
+		/// shared pad stays framework-neutral; the action itself remains owned by its add-in. A label with ${res:...} follows
+		/// the language of the IDE.</summary>
 		public void RegisterContextAction(string scope, string label, Action execute)
 		{
 			if (String.IsNullOrWhiteSpace(scope)) throw new ArgumentException("A scope is required.", nameof(scope));
@@ -264,7 +265,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 			}
 			var menu = new ContextMenu();
 			foreach (var action in available) {
-				var menuItem = new MenuItem { Header = action.Label };
+				var menuItem = new MenuItem { Header = ICSharpCode.Core.StringParser.Parse(action.Label) };
+				menu.Opened += (_, _) => menuItem.Header = ICSharpCode.Core.StringParser.Parse(action.Label);
 				menuItem.Click += (_, _) => action.Execute();
 				menu.Items.Add(menuItem);
 			}

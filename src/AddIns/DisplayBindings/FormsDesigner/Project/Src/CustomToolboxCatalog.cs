@@ -35,7 +35,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			if (contextActionRegistered) return;
 			contextActionRegistered = true;
-			SharedToolbox.Instance.RegisterContextAction(Scope, DesignerText.Get("Designer.Toolbox.Choose", "Choose Toolbox Items") + "...", ShowChooser);
+			SharedToolbox.Instance.RegisterContextAction(Scope, "${res:Designer.Toolbox.Choose}...", ShowChooser);
 			Rebuild();
 		}
 
