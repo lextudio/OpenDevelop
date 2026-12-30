@@ -1070,6 +1070,8 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (!target.TryEnd())
 				return;
+			if (target.Session.DebuggeeExitCode is { } exitCode)
+				PrintDebugMessage("> " + target.Name + " has exited with code " + exitCode + " (0x" + exitCode.ToString("x") + ").\n");
 			var (wasCurrent, wasLast) = focus.Remove(target);
 			if (wasLast) {
 				DebuggingEnded(target);

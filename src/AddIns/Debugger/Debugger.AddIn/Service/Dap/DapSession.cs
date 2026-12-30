@@ -80,6 +80,9 @@ namespace Debugger.AddIn.Service.Dap
 		/// <summary>The operating system id of the program being debugged, once known; null before that.</summary>
 		public int? DebuggeeProcessId { get; private set; }
 
+		/// <summary>The exit code of the program that has ended by itself, before <see cref="Exited"/> is raised; null when it is not known.</summary>
+		public int? DebuggeeExitCode { get; private set; }
+
 		/// <summary>
 		/// Whether the adapter and the program run in another environment (<see cref="StartElsewhereAsync"/>, <see cref="AttachElsewhereAsync"/>): process ids and
 		/// module paths it reports are not this machine's, so <see cref="DebuggeeProcessId"/> stays null.
@@ -727,6 +730,8 @@ namespace Debugger.AddIn.Service.Dap
 					return;
 				} catch (ServerNotAvailableException) {
 					if (process.HasExited) {
+						// What it wrote, such as why the host found no runtime, comes before the error.
+						await WaitForEndAsync(process).ConfigureAwait(false);
 						// A program the terminal started is not this process's child: its exit code cannot be read
 						throw new DapStartFailedException(TerminalLauncher == null
 							? "The debuggee exited with code " + process.ExitCode + " before it could be resumed." : EndedInTerminal);
@@ -736,6 +741,43 @@ namespace Debugger.AddIn.Service.Dap
 					await Task.Delay(100).ConfigureAwait(false);
 				}
 			}
+		}
+
+		/// <summary>Waits until a program that is ending is gone and its output is read. A child of it can keep the output open: not for long.</summary>
+		/// <returns>The exit code, if it can be read: not that of a program which the terminal started.</returns>
+		static async Task<int?> WaitForEndAsync(Process process)
+		{
+			using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+			try {
+				await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+			} catch (OperationCanceledException) {
+			}
+			try {
+				return process.HasExited ? process.ExitCode : null;
+			} catch (InvalidOperationException) {
+				return null;
+			}
+		}
+
+		void ProgramEnded(int? exitCode)
+		{
+			// "exited" and "terminated" both come.
+			if (programEnded)
+				return;
+			programEnded = true;
+			var process = Interlocked.Exchange(ref debuggeeProcess, null);
+			CleanupSession();
+			if (process == null) {
+				// SharpDbg says 0 also when it does not know the code.
+				DebuggeeExitCode = exitCode != 0 ? exitCode : null;
+				Exited?.Invoke();
+				return;
+			}
+			Task.Run(async () => {
+				using (process)
+					DebuggeeExitCode = await WaitForEndAsync(process).ConfigureAwait(false);
+				Exited?.Invoke();
+			}).FireAndForget();
 		}
 
 		/// <param name="allCondition">The exception types the "all" filter is limited to (DAP's filterOptions); null sends no such filter.</param>
@@ -2010,9 +2052,7 @@ namespace Debugger.AddIn.Service.Dap
 					break;
 				case "terminated":
 				case "exited":
-					programEnded = true;
-					CleanupSession();
-					Exited?.Invoke();
+					ProgramEnded(body?["exitCode"]?.GetValue<int>());
 					break;
 			}
 		}

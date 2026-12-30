@@ -65,6 +65,13 @@ public sealed class DapAdapterStarterTests : IDisposable
 			}
 		}
 
+		public async Task SendEventAsync(string name, JsonObject content)
+		{
+			byte[] body = Encoding.UTF8.GetBytes(new JsonObject { ["seq"] = 2, ["type"] = "event", ["event"] = name, ["body"] = content }.ToJsonString());
+			await output.Writer.WriteAsync(Encoding.ASCII.GetBytes($"Content-Length: {body.Length}\r\n\r\n"));
+			await output.Writer.WriteAsync(body);
+		}
+
 		public async Task SayAsync(string line) => await error.Writer.WriteAsync(Encoding.UTF8.GetBytes(line + "\n"));
 
 		public void End(int code)
@@ -89,6 +96,28 @@ public sealed class DapAdapterStarterTests : IDisposable
 	{
 		public IReadOnlyList<string> Shells => [];
 		public Task<ITerminalProcess> StartAsync(TerminalProcessStart start, CancellationToken cancellationToken) => throw new NotSupportedException();
+	}
+
+	[Theory]
+	[InlineData(3, 3)]
+	[InlineData(0, null)] // also what SharpDbg says when it does not know
+	public async Task TheExitCodeIsKnownWhenTheProgramHasEnded(int told, int? expected)
+	{
+		var adapter = new PageAdapter();
+		using var session = new DapSession(sharpDbgArtifactsPathFromRepoRoot: adapterFile.Path) { AdapterStarter = adapter };
+		var ended = new TaskCompletionSource<int?>();
+		int times = 0;
+		session.Exited += () => {
+			times++;
+			ended.TrySetResult(session.DebuggeeExitCode);
+		};
+		await session.StartAsync(typeof(DapAdapterStarterTests).Assembly.Location, "/work", false, [], DapLaunchMode.Launch,
+			TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+		await adapter.SendEventAsync("exited", new JsonObject { ["exitCode"] = told });
+
+		Assert.Equal(expected, await ended.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+		Assert.Equal(1, times);
 	}
 
 	/// <summary>F5: the IDE would start the program suspended and attach to it.</summary>
