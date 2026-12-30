@@ -2604,6 +2604,12 @@ Możesz też przechowywać ustawienie w <mrk id="m16" type="term" ref="../OpenDe
         <target>&amp;Program:</target>
       </segment>
     </unit>
+    <unit id="u-b20575dd71c6" name="Gui.ProjectBrowser.OpenWith.Bindings.AutoDetect" its:tool="Claude Opus 5.6" lx:written="536a58713c0a">
+      <segment state="translated">
+        <source>Auto-detect <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> type</source>
+        <target>Automatycznie wykryj typ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>u</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="e52f1d05848b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>

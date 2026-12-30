@@ -47,6 +47,19 @@ namespace ICSharpCode.SharpDevelop.Gui
 			UpdateGroups();
 		}
 
+		void RenameGroups(Dictionary<string, string> renamed)
+		{
+			foreach (var names in new[] { openAtFirst, foldedInSearch }) {
+				var current = names.Select(name => renamed.GetValueOrDefault(name, name)).ToList();
+				names.Clear();
+				names.UnionWith(current);
+			}
+			var choices = groupChoices.ToList();
+			groupChoices.Clear();
+			foreach (var (name, isOpen) in choices) groupChoices[renamed.GetValueOrDefault(name, name)] = isOpen;
+			groups.Clear();
+		}
+
 		void UpdateGroups()
 		{
 			foreach (var group in groups.Values) group.Update();

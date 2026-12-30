@@ -2628,6 +2628,12 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>程式(&amp;P):</target>
       </segment>
     </unit>
+    <unit id="u-b20575dd71c6" name="Gui.ProjectBrowser.OpenWith.Bindings.AutoDetect" its:tool="Claude Opus 5.6" lx:written="2a06eb84a4b5">
+      <segment state="translated">
+        <source>Auto-detect <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> type</source>
+        <target>自動偵測<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>類型</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="47a61793451d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>

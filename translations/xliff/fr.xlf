@@ -2624,6 +2624,12 @@ Vous pouvez aussi choisir de stocker la configuration dans le <mrk id="m16" type
         <target>&amp;Programme:</target>
       </segment>
     </unit>
+    <unit id="u-b20575dd71c6" name="Gui.ProjectBrowser.OpenWith.Bindings.AutoDetect" its:tool="Claude Opus 5.6" lx:written="b5b63cd76c79">
+      <segment state="translated">
+        <source>Auto-detect <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> type</source>
+        <target>Détecter automatiquement le type de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="5a39c801b292" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>

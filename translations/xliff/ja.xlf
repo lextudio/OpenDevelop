@@ -2658,6 +2658,12 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>プログラム(&amp;P):</target>
       </segment>
     </unit>
+    <unit id="u-b20575dd71c6" name="Gui.ProjectBrowser.OpenWith.Bindings.AutoDetect" its:tool="Claude Opus 5.6" lx:written="8c6e686397cd">
+      <segment state="translated">
+        <source>Auto-detect <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> type</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>の種類を自動検出する</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="719143570670" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>

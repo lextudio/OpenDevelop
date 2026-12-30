@@ -1373,6 +1373,9 @@ You can also choose to store the setting in the .user-file instead of the projec
   <data name="Gui.ProjectBrowser.OpenWith.AddProgram.Program" xml:space="preserve">
     <value>&amp;Program:</value>
   </data>
+  <data name="Gui.ProjectBrowser.OpenWith.Bindings.AutoDetect" xml:space="preserve">
+    <value>Auto-detect file type</value>
+  </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" xml:space="preserve">
     <value>Use the default application for this file</value>
   </data>

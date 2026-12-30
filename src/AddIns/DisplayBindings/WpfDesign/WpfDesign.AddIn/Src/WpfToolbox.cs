@@ -132,17 +132,17 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 		public WpfToolbox()
 		{
-			var common = DesignerText.Get("WpfDesign.Toolbox.CommonControls", "Common WPF Controls");
-			AddGroup(common, CommonControls);
-			SharedToolbox.Instance.OpenAtFirst(common);
-			AddGroup(DesignerText.Get("WpfDesign.Toolbox.AllControls", "All WPF Controls"), AllControls);
+			static string Common() => DesignerText.Get("WpfDesign.Toolbox.CommonControls", "Common WPF Controls");
+			AddGroup(Common, CommonControls);
+			SharedToolbox.Instance.OpenAtFirst(Common());
+			AddGroup(() => DesignerText.Get("WpfDesign.Toolbox.AllControls", "All WPF Controls"), AllControls);
 
 			// Registered here (not by FormsDesigner) so neither AddIn needs a compile-time
 			// reference to the other - see ISharedToolboxHost's own doc comment.
 			SD.Services.AddService(typeof(ISharedToolboxHost), this);
 		}
 
-		void AddGroup(string name, Type[] controls)
+		void AddGroup(Func<string> name, Type[] controls)
 			=> SharedToolbox.Instance.AddItems(controls.Select(type => CreateWpfItem(name, type)).Prepend(new SharedToolboxItem(name, "Pointer", WpfScope,
 				icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
 				onActivated: ClearSelectedWinFormsTool)).ToList());
@@ -152,7 +152,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 		internal static System.Windows.Media.ImageSource GetIcon(ICSharpCode.SharpDevelop.Designer.Remote.DesignerElementNode node)
 			=> new[] { WpfScope }.Concat(projectScopes).SelectMany(SharedToolbox.Instance.Items).FirstOrDefault(item => item.Payload != null && item.DisplayName == node.Type)?.Icon ?? DesignerTypeIcons.GetIcon(node);
 
-		SharedToolboxItem CreateWpfItem(string categoryName, Type componentType)
+		SharedToolboxItem CreateWpfItem(Func<string> categoryName, Type componentType)
 		{
 			var item = BuildToolboxItemInfo(componentType);
 			return new SharedToolboxItem(categoryName, componentType.Name, WpfScope,
@@ -385,7 +385,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			var winFormsItems = new List<SharedToolboxItem>();
 			SharedToolbox.Instance.OpenAtFirst(WinFormsGroupName("CommonControls", "Common Controls"));
 			foreach (var (key, englishName, typeNames) in WinFormsGroups) {
-				var category = WinFormsGroupName(key, englishName);
+				Func<string> category = () => WinFormsGroupName(key, englishName);
 				winFormsItems.Add(new SharedToolboxItem(category, "Pointer", WinFormsScope,
 					icon: IconService.GetImageSource("Icons.16x16.FormsDesigner.PointerIcon"),
 					onActivated: ClearSelectedWinFormsTool));
@@ -439,7 +439,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			});
 			if (controls.Count > 0)
 				SharedToolbox.Instance.AddItems(controls.Select(control => CreateWpfItem(
-					control.PackageGroup ?? string.Format(DesignerText.Get("WpfDesign.Toolbox.ProjectControls", "{0} Controls"), control.AssemblyName), control)).ToList());
+					() => control.PackageGroup ?? string.Format(DesignerText.Get("WpfDesign.Toolbox.ProjectControls", "{0} Controls"), control.AssemblyName), control)).ToList());
 			return scopes;
 		}
 
@@ -469,7 +469,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return projects.Concat(own).Distinct().Select((name, index) => (name, index)).ToDictionary(group => group.name, group => group.index);
 		}
 
-		SharedToolboxItem CreateWpfItem(string categoryName, ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.ControlInfo componentType)
+		SharedToolboxItem CreateWpfItem(Func<string> categoryName, ICSharpCode.SharpDevelop.Designer.Remote.ToolboxMetadataDiscovery.ControlInfo componentType)
 		{
 			var item = BuildToolboxItemInfo(componentType);
 			return new SharedToolboxItem(categoryName, componentType.Name, ScopeOf(componentType.AssemblyName),

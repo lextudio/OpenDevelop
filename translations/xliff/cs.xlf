@@ -2676,6 +2676,12 @@ Specifické pro <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-platform">pl
         <target>&amp;Program:</target>
       </segment>
     </unit>
+    <unit id="u-b20575dd71c6" name="Gui.ProjectBrowser.OpenWith.Bindings.AutoDetect" its:tool="Claude Opus 5.6" lx:written="306ef92321b5">
+      <segment state="translated">
+        <source>Auto-detect <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> type</source>
+        <target>Automaticky rozpoznat typ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u</target>
+      </segment>
+    </unit>
     <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="d78f3ec0c769" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>

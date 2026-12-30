@@ -37,7 +37,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 	/// <c>ToolboxItem</c> is.</summary>
 	public sealed class SharedToolboxItem
 	{
-		public string CategoryName { get; }
+		public string CategoryName { get; private set; }
+		readonly Func<string> categoryNameSource;
 		public string DisplayName { get; }
 		public ImageSource Icon { get; }
 		// Assigned once when the row enters SharedToolbox. It keeps the existing, curated item
@@ -81,6 +82,16 @@ namespace ICSharpCode.SharpDevelop.Gui
 			OnActivated = onActivated;
 			Filters = filters ?? Array.Empty<DesignerToolboxFilterInfo>();
 		}
+
+		/// <param name="categoryName">The name of the category in the language of the IDE. It is asked again when that changes.</param>
+		public SharedToolboxItem(Func<string> categoryName, string displayName, string scope,
+			ImageSource icon = null, object payload = null,
+			Action<DataObject> packDragData = null, Action onActivated = null,
+			IReadOnlyList<DesignerToolboxFilterInfo> filters = null)
+			: this(categoryName(), displayName, scope, icon, payload, packDragData, onActivated, filters)
+			=> categoryNameSource = categoryName;
+
+		internal void UpdateCategoryName() => CategoryName = categoryNameSource?.Invoke() ?? CategoryName;
 
 		public override string ToString() => DisplayName;
 	}
@@ -138,6 +149,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 
 		SharedToolbox()
 		{
+			SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(UpdateCategoryNames);
 			itemsView.Source = items;
 			itemsView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SharedToolboxItem.CategoryName)));
 			if (itemsView.View is System.Windows.Data.ListCollectionView view)
@@ -228,6 +240,23 @@ namespace ICSharpCode.SharpDevelop.Gui
 				}
 			// List<T> raises no collection-change notification, so the CollectionViewSource.View
 			// bound as the ListBox's ItemsSource won't pick up these .Add()s on its own.
+			itemsView.View.Refresh();
+			UpdateGroups();
+		}
+
+		/// <summary>Reads the names of the categories again in the language of the IDE. What is open, and the order, stay.</summary>
+		internal void UpdateCategoryNames()
+		{
+			var renamed = new Dictionary<string, string>(StringComparer.Ordinal);
+			foreach (var item in items) {
+				var before = item.CategoryName;
+				item.UpdateCategoryName();
+				if (item.CategoryName != before) renamed.TryAdd(before, item.CategoryName);
+			}
+			if (renamed.Count == 0) return;
+			activeCategoryPriorities = activeCategoryPriorities?.GroupBy(pair => renamed.GetValueOrDefault(pair.Key, pair.Key))
+				.ToDictionary(group => group.Key, group => group.Min(pair => pair.Value), StringComparer.Ordinal);
+			RenameGroups(renamed);
 			itemsView.View.Refresh();
 			UpdateGroups();
 		}

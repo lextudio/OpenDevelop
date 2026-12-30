@@ -116,7 +116,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		// Auto-detect is asked first; every editor that takes any file names ShellExecute to come before it.
 		[Contribution]
 		public static HostContribution AutoDetect { get; } =
-			HostContribution.DisplayBinding(typeof(AutoDetectDisplayBinding), ".*", secondary: false, "Auto-detect file type").WithId("AutoDetect").WithOrder(10);
+			HostContribution.DisplayBinding(typeof(AutoDetectDisplayBinding), ".*", secondary: false,
+				"${res:Gui.ProjectBrowser.OpenWith.Bindings.AutoDetect}").WithId("AutoDetect").WithOrder(10);
 
 		[Contribution]
 		public static HostContribution ShellExecute { get; } =

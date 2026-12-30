@@ -33,6 +33,7 @@ internal sealed class ToolsPadViewModel : ToolPaneModel, IToolsPadHost
     {
         public FrameworkElement Control { get; init; }
         public TextBox Search { get; init; }
+        public Action Localize { get; init; }
     }
     bool subscribed;
 
@@ -76,6 +77,12 @@ internal sealed class ToolsPadViewModel : ToolPaneModel, IToolsPadHost
         subscribed = true;
 
         MessageBus<WorkbenchContextChangedEventArgs>.Subscribers += WorkbenchActiveContentChanged;
+        SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(() => {
+            if (hostedContent == null)
+                ShowNoTools();
+            foreach (var (_, wrapper) in toolboxWrappers)
+                wrapper.Localize();
+        });
         WorkbenchActiveContentChanged(null, null);
     }
 
@@ -103,10 +110,15 @@ internal sealed class ToolsPadViewModel : ToolPaneModel, IToolsPadHost
             contentControl.Content = CreateSearchableToolbox(element, filterable);
         else {
             searchBox = null;
-            contentControl.Content = hostedContent
-                ?? new TextBlock { Text = StringParser.Parse("${res:SharpDevelop.SideBar.NoToolsAvailableForCurrentDocument}"), TextWrapping = TextWrapping.Wrap };
+            if (hostedContent == null)
+                ShowNoTools();
+            else
+                contentControl.Content = hostedContent;
         }
     }
+
+    void ShowNoTools()
+        => contentControl.Content = new TextBlock { Text = StringParser.Parse("${res:SharpDevelop.SideBar.NoToolsAvailableForCurrentDocument}"), TextWrapping = TextWrapping.Wrap };
 
     /// <summary>
     /// The toolbox of the document <paramref name="view"/> belongs to. The active view's own content
@@ -145,12 +157,19 @@ internal sealed class ToolsPadViewModel : ToolPaneModel, IToolsPadHost
         var header = new Grid { Margin = new Thickness(6) };
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        searchBox = new TextBox { Text = filterable.FilterText, ToolTip = ResourceService.GetString("ToolsPad.FilterToolTip"), MinHeight = 24 };
+        searchBox = new TextBox { Text = filterable.FilterText, MinHeight = 24 };
         var search = searchBox;
-        var clear = new Button { Content = "×", ToolTip = ResourceService.GetString("ToolsPad.ClearFilterToolTip"), Margin = new Thickness(4, 0, 0, 0), MinWidth = 24 };
+        var clear = new Button { Content = "×", Margin = new Thickness(4, 0, 0, 0), MinWidth = 24 };
         var body = new Grid();
-        var empty = new TextBlock { Text = ResourceService.GetString("ToolsPad.NoMatchingControls"), Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var empty = new TextBlock { Margin = new Thickness(10), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         empty.SetResourceReference(TextBlock.ForegroundProperty, "MutedForeground");
+        void Localize()
+        {
+            search.ToolTip = ResourceService.GetString("ToolsPad.FilterToolTip");
+            clear.ToolTip = ResourceService.GetString("ToolsPad.ClearFilterToolTip");
+            empty.Text = ResourceService.GetString("ToolsPad.NoMatchingControls");
+        }
+        Localize();
         void UpdateEmptyMessage() => empty.Visibility = filterable.VisibleItemCount == 0 ? Visibility.Visible : Visibility.Collapsed;
         void ApplyFilter() { filterable.Filter(search.Text); UpdateEmptyMessage(); }
         search.TextChanged += (_, _) => ApplyFilter();
@@ -174,7 +193,7 @@ internal sealed class ToolsPadViewModel : ToolPaneModel, IToolsPadHost
         header.Children.Add(search); Grid.SetColumn(clear, 1); header.Children.Add(clear);
         body.Children.Add(toolbox); body.Children.Add(empty); ApplyFilter();
         grid.Children.Add(header); Grid.SetRow(body, 1); grid.Children.Add(body);
-        toolboxWrappers.Add(toolbox, new ToolboxWrapper { Control = grid, Search = searchBox });
+        toolboxWrappers.Add(toolbox, new ToolboxWrapper { Control = grid, Search = searchBox, Localize = Localize });
         return grid;
     }
 }

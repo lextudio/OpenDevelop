@@ -101,6 +101,29 @@ public sealed class SharedToolboxTests : IClassFixture<SharedToolboxThreadFixtur
 		}
 	}
 
+	/// <summary>Another language of the IDE: the names change, and with them the order and what is open must not.</summary>
+	[Fact]
+	public void CategoryNames_FollowTheLanguage()
+	{
+		toolboxThread.Invoke(() => {
+			var toolbox = SharedToolbox.Instance;
+			const string scope = "base-test-language";
+			bool german = true;
+			SharedToolboxItem Item(string name, string germanName, string control) => new(() => german ? germanName : name, control, scope, payload: control);
+			toolbox.AddItems([Item("Dialogs", "Dialogfelder", "FontDialog"), Item("Common", "Allgemein", "Button"), Item("Data", "Daten", "Grid"),
+				new SharedToolboxItem("Vendor", "Gauge", scope, payload: "Gauge")]);
+			toolbox.OpenAtFirst("Allgemein");
+			toolbox.SetActiveScopes(owner: new object(), selectFirst: false, new Dictionary<string, int> { ["Daten"] = 0, ["Dialogfelder"] = 1, ["Allgemein"] = 2 }, scope);
+			toolbox.SetGroupOpen("Daten", true);
+			(string, bool)[] Groups() => toolbox.VisibleItems.Select(item => (item.CategoryName, toolbox.IsGroupOpen(item.CategoryName))).ToArray();
+			Assert.Equal([("Daten", true), ("Dialogfelder", false), ("Allgemein", true), ("Vendor", false)], Groups());
+
+			german = false;
+			toolbox.UpdateCategoryNames();
+			Assert.Equal([("Data", true), ("Dialogs", false), ("Common", true), ("Vendor", false)], Groups());
+		});
+	}
+
 	[Fact]
 	public void CategoryPriority_ReordersCategoriesButPreservesItemRegistrationOrder()
 	{

@@ -46,7 +46,7 @@ namespace ICSharpCode.FormsDesigner
 			// TypeName alone: the drop handler and the child need nothing else, and building a
 			// ToolboxItem from a Type would load the project assembly here.
 			var toolboxItem = new ToolboxItem { TypeName = control.FullName, DisplayName = control.Name };
-			return new SharedToolboxItem(control.PackageGroup ?? GroupName(assemblyName), control.Name, FormsToolboxScopes.Of(assemblyName),
+			return new SharedToolboxItem(() => control.PackageGroup ?? GroupName(assemblyName), control.Name, FormsToolboxScopes.Of(assemblyName),
 				icon: DesignerTypeIcons.GetIcon(control.Name, control.IsUserControl ? "UserControl" : DesignerTypeIcons.FallbackIconName),
 				payload: toolboxItem,
 				packDragData: data => data.SetData(typeof(ToolboxItem), toolboxItem),
