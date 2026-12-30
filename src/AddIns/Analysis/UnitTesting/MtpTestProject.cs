@@ -474,6 +474,22 @@ namespace ICSharpCode.UnitTesting
 		}
 
 		/// <summary>
+		/// The selected tests, discovered first when none is known yet: only C# has its tests in the tree before a build, and a tree
+		/// that was never opened has none at all. Empty when there is really nothing to run.
+		/// </summary>
+		internal async Task<IReadOnlyList<MtpTestMethod>> FindTestMethodsAsync(IReadOnlyList<ITest> selectedTests, CancellationToken cancellationToken)
+		{
+			var methods = GetTestMethodsForSelectedTests(selectedTests);
+			// A discovery that is under way may have looked for the assembly before the build wrote it: then ask once more.
+			for (int left = discoveryInProgress ? 2 : 1; methods.Count == 0 && left > 0; left--) {
+				await RefreshAsync(cancellationToken);
+				cancellationToken.ThrowIfCancellationRequested();
+				methods = GetTestMethodsForSelectedTests(selectedTests);
+			}
+			return methods;
+		}
+
+		/// <summary>
 		/// The command that runs the selected tests in their own test host process: the built test assembly with one
 		/// filter per test, in the words of the project's test framework. For tools that have to start the host themselves, such as the debugger
 		/// and the profiler.

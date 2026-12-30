@@ -71,6 +71,12 @@ namespace ICSharpCode.UnitTesting.Frameworks
 			GroupTestsByProject(selectedTests);
 			
 			ClearTasks();
+			if (testsByProject.Count == 0) {
+				// Such as the context menu of the pad's empty area, with nothing selected. The totals stay those of the last run.
+				ShowOutputPad();
+				new MessageViewCategoryTextWriter(testService.UnitTestMessageView).WriteLine("No tests to run.");
+				return;
+			}
 			ShowUnitTestsPad();
 			ShowOutputPad();
 			OutputChannel.WriteResource("UnitTesting", "Output.UnitTesting.Running", "Running {0} tests...", selectedTests.Count());
@@ -123,6 +129,8 @@ namespace ICSharpCode.UnitTesting.Frameworks
 								// test count (the lazy UI tree snapshot used by StartUnitTestsPadStatus
 								// can under-count Theory data rows); update the status bar when it arrives.
 								mtpRunner.TestCountDiscovered += MtpRunner_TestCountDiscovered;
+							} else if (testRunner is MtpTestDebugger mtpDebugger) {
+								mtpDebugger.TestCountDiscovered += MtpRunner_TestCountDiscovered;
 							}
 							var writer = new MessageViewCategoryTextWriter(testService.UnitTestMessageView);
 							await testRunner.RunAsync(g, testProgressMonitor, writer, testProgressMonitor.CancellationToken);

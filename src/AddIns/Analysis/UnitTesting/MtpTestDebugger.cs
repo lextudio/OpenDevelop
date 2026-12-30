@@ -23,9 +23,15 @@ namespace ICSharpCode.UnitTesting
 			this.testProject = testProject;
 		}
 
+		/// <summary>Raised with the number of tests once they are known, as by <see cref="MtpTestRunner.TestCountDiscovered"/>.</summary>
+		public event EventHandler<int> TestCountDiscovered;
+
+		int expectedResults;
+
 		public override int GetExpectedNumberOfTestResults(IEnumerable<ITest> selectedTests)
 		{
-			return testProject.GetTestNodesForSelectedTests(selectedTests).Count;
+			// All target frameworks together, though each is debugged in a run of its own.
+			return expectedResults;
 		}
 
 		public override async Task RunAsync(
@@ -35,7 +41,11 @@ namespace ICSharpCode.UnitTesting
 			CancellationToken cancellationToken)
 		{
 			var selectedSnapshot = selectedTests.ToList();
-			var requested = testProject.GetTestMethodsForSelectedTests(selectedSnapshot);
+			var requested = await testProject.FindTestMethodsAsync(selectedSnapshot, cancellationToken);
+			if (requested.Count == 0) {
+				output.WriteLine("No tests to run.");
+				return;
+			}
 			var confirmed = await testProject.ConfirmTestMethodsAsync(selectedSnapshot, cancellationToken);
 			if (confirmed.Count != requested.Count) {
 				var names = string.Join(", ", requested.Select(method => method.FullyQualifiedName));
@@ -47,7 +57,14 @@ namespace ICSharpCode.UnitTesting
 				return;
 			}
 
-			await base.RunAsync(confirmed, progress, output, cancellationToken);
+			expectedResults = confirmed.Count;
+			TestCountDiscovered?.Invoke(this, confirmed.Count);
+			// Each target framework has a test program of its own.
+			foreach (var group in confirmed.GroupBy(method => method.TargetFramework, StringComparer.OrdinalIgnoreCase)) {
+				cancellationToken.ThrowIfCancellationRequested();
+				await base.RunAsync(group.ToList(), progress, output, cancellationToken);
+				await Task.Yield(); // out of the debugger's DebugStopped event before it starts the next one
+			}
 		}
 
 		protected override ProcessStartInfo GetProcessStartInfo(IEnumerable<ITest> selectedTests)

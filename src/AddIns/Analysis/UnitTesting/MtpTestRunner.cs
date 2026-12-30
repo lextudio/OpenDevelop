@@ -39,13 +39,7 @@ namespace ICSharpCode.UnitTesting
 				output.WriteLine(VsTestNotice.HelpUrl);
 				return;
 			}
-			var testMethods = testProject.GetTestMethodsForSelectedTests(selectedTests);
-			if (testMethods.Count == 0) {
-				// Only C# has its tests in the tree before a build. For another language the first run is here before the discovery
-				// that the build started has ended.
-				await testProject.RefreshAsync(cancellationToken);
-				testMethods = testProject.GetTestMethodsForSelectedTests(selectedTests);
-			}
+			var testMethods = await testProject.FindTestMethodsAsync(selectedTests.ToList(), cancellationToken);
 			if (testMethods.Count == 0) {
 				output.WriteLine("No tests to run.");
 				return;

@@ -51,6 +51,9 @@ namespace ICSharpCode.UnitTesting
 				if (CanStopDebugging()) {
 					debugger.Stop();
 					Start(startInfo);
+				} else {
+					// Nothing was started, so no DebugStopped will end the run.
+					OnAllTestsFinished();
 				}
 			} else {
 				Start(startInfo);

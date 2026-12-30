@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Debugging;
+using ICSharpCode.UnitTesting;
+using ICSharpCode.UnitTesting.Mtp;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>Run with debugger of the Unit Tests pad always comes to an end, also when there is nothing to start.</summary>
+[Collection(ProcessWideStateCollection.Name)]
+public sealed class DebugTestRunTests : IDisposable
+{
+	readonly List<string> debuggerCalls = [];
+	bool isDebugging, stopsDebugging;
+
+	public DebugTestRunTests()
+	{
+		SD.InitializeForUnitTests();
+		SD.Services.AddService(typeof(IDebuggerService), StartKeyTests.Fake<IDebuggerService>.Make(name => {
+			debuggerCalls.Add(name);
+			return name is "get_IsDebugging" or "get_IsDebuggerLoaded" ? isDebugging : null;
+		}));
+		SD.Services.AddService(typeof(ICSharpCode.Core.IMessageService),
+			StartKeyTests.Fake<ICSharpCode.Core.IMessageService>.Make(name => name == "AskQuestion" ? stopsDebugging : null));
+	}
+
+	public void Dispose() => SD.TearDownForUnitTests();
+
+	static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
+
+	static void Set(MtpTestProject project, string name, object value)
+		=> typeof(MtpTestProject).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(project, value);
+
+	/// <summary>A project whose own discovery finds nothing.</summary>
+	static MtpTestProject Project()
+	{
+		var project = (MtpTestProject)RuntimeHelpers.GetUninitializedObject(typeof(MtpTestProject));
+		Set(project, "<UsesVsTest>k__BackingField", true);
+		return project;
+	}
+
+	[Fact]
+	public async Task AClassWithoutTests_EndsTheRun_AndSaysSo()
+	{
+		var project = Project();
+		var output = new StringWriter();
+		using var debugger = new MtpTestDebugger(project, new TestExecutionOptions { UseDebugger = true });
+
+		await debugger.RunAsync([new MtpTestClass(project, "Empty")], new Progress<double>(), output, CancellationToken.None).WaitAsync(Limit, TestContext.Current.CancellationToken);
+
+		Assert.Equal("No tests to run.", output.ToString().Trim());
+		Assert.DoesNotContain("Start", debuggerCalls);
+	}
+
+	// The tree was never opened, or the project is a Visual Basic or F# one: the discovery is still under way.
+	[Fact]
+	public async Task TestsThatAreStillBeingDiscovered_AreFound()
+	{
+		var project = Project();
+		var selected = new MtpTestClass(project, "PriceTests");
+		var discovery = new TaskCompletionSource();
+		Set(project, "<UsesVsTest>k__BackingField", false);
+		Set(project, "discoveryInProgress", true);
+		Set(project, "discoveryTask", discovery.Task);
+
+		var found = project.FindTestMethodsAsync([selected], CancellationToken.None);
+		Assert.False(found.IsCompleted);
+		var node = MtpTestNode.FromJson(JsonSerializer.SerializeToElement(new Dictionary<string, object?> { ["uid"] = "1", ["display-name"] = "PriceTests.AddsTheTax", ["node-type"] = "action" }));
+		selected.NestedTests.Add(new MtpTestMethod(project, node, "net11.0"));
+		discovery.SetResult();
+
+		Assert.Equal("PriceTests.AddsTheTax", Assert.Single(await found.WaitAsync(Limit, TestContext.Current.CancellationToken)).DisplayName);
+	}
+
+	sealed class Debugged : TestDebuggerBase
+	{
+		public override int GetExpectedNumberOfTestResults(IEnumerable<ITest> selectedTests) => 1;
+		protected override ProcessStartInfo GetProcessStartInfo(IEnumerable<ITest> selectedTests) => new("tests");
+	}
+
+	[Fact]
+	public async Task KeepingTheProgramThatIsDebugged_EndsTheRun()
+	{
+		isDebugging = true;
+		stopsDebugging = false;
+
+		await new Debugged().RunAsync([], new Progress<double>(), TextWriter.Null, CancellationToken.None).WaitAsync(Limit, TestContext.Current.CancellationToken);
+
+		Assert.DoesNotContain("Stop", debuggerCalls);
+		Assert.DoesNotContain("Start", debuggerCalls);
+	}
+}
