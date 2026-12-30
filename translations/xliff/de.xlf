@@ -2215,6 +2215,24 @@ Sie können die Einstellungen auch in einer <mrk id="m15" translate="no">.user</
         <target>Keine gespeicherten Layouts. Mit Fenster &gt; Fensterlayout speichern behalten Sie die aktuelle Anordnung unter einem Namen.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="6eaa8d611014">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Neues Fenster</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="8307fc7171a0">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop ist bereits geöffnet. In welchem Fenster soll <mrk id="m1" translate="no">{0}</mrk> geöffnet werden?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="f05a8bef4a1e">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Fenster auswählen</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="df1c8431f087" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

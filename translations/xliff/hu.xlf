@@ -2103,6 +2103,24 @@ A <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-setting">beállítás</mrk
         <target>Nincsenek mentett elrendezések. Az Ablak &gt; Ablakelrendezés mentése paranccsal elmentheti az aktuális elrendezést egy név alatt.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="f8006210b4d8">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Új ablak</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="8e476344ab1a">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>Az OpenDevelop már meg van nyitva. Melyik ablakban nyíljon meg: <mrk id="m1" translate="no">{0}</mrk>?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="ab90d3815fab">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Ablak kiválasztása</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="1424253ac9be" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

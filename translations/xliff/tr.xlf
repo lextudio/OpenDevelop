@@ -2214,6 +2214,24 @@ Ayrıca bir <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-setting">ayar</m
         <target>Kayıtlı düzen yok. Geçerli yerleşimi bir ad altında saklamak için Pencere &gt; Pencere Düzenini Kaydet seçeneğini kullanın.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="c798f085bcd8">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Yeni pencere</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="19968d11ceb3">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop zaten açık. <mrk id="m1" translate="no">{0}</mrk> hangi pencerede açılsın?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="6e4e72307eb7">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Pencere seçin</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="c2b5b18790e0" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

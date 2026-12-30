@@ -2232,6 +2232,24 @@ Puoi anche scegliere di memorizzare le <mrk id="m14" type="term" ref="../OpenDev
         <target>Nessun layout salvato. Usa Finestra &gt; Salva layout finestra per conservare la disposizione corrente con un nome.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="0d2f67c682f6">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Nuova finestra</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="5928eb15c948">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop è già aperto. In quale finestra aprire <mrk id="m1" translate="no">{0}</mrk>?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="f2ecf0475bda">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Scegli una finestra</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="1161abbaa412" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

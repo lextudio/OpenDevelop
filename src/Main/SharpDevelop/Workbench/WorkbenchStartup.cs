@@ -222,6 +222,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			SD.Workbench.MainWindow.ContentRendered -= OnMainWindowFirstRender;
 			RunExtensionStartup();
+			SingleInstanceHelper.Listen(SD.Workbench.MainWindow, OpenStartupFilesAsync);
 			UnsavedFiles.Watch(app, () => {
 				// The question of an earlier try may still be open. WPF does not take a second Close then.
 				if (app.MainWindow is WpfWorkbench { IsClosing: false } workbench)

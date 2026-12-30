@@ -171,8 +171,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		protected override void OnSourceInitialized(EventArgs e)
 		{
 			base.OnSourceInitialized(e);
-			// SingleInstanceHelper.WndProc (Win32 window-message hook) removed - single-instance
-			// forwarding is out of MVP scope.
 			// validate after PresentationSource is initialized
 			Rect bounds = new Rect(Left, Top, Width, Height);
 			bounds = FormLocationHelper.Validate(bounds);

@@ -2103,6 +2103,24 @@ U kunt de <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-setting">instellin
         <target>Geen opgeslagen indelingen. Gebruik Venster &gt; Vensterindeling opslaan om de huidige opstelling onder een naam te bewaren.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="0e9bb2214b66">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Nieuw venster</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="0e1595719254">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop is al geopend. In welk venster wilt u <mrk id="m1" translate="no">{0}</mrk> openen?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="dad94794ac16">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Venster kiezen</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="e65f500dff94" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

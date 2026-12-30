@@ -271,6 +271,8 @@ namespace ICSharpCode.SharpDevelop.Startup
 					workbenchSettings.InitialFileList.Add(fileList[i]);
 				}
 				SDTraceListener.Install();
+				// A product has windows of its own kind, and a test its own process.
+				SingleInstanceHelper.IsEnabled = product == null && !TestMode.IsActive;
 
 				// The splash shows OpenDevelop's artwork, so a product starts without one.
 				if (product != null || SplashScreenForm.IsLogoSuppressed()) {
@@ -423,6 +425,9 @@ namespace ICSharpCode.SharpDevelop.Startup
 						return false;
 					}
 				}
+				// A folder opens like a solution. Parameters such as -addindir are meant for this process.
+				if (Array.Exists(fileList, Directory.Exists) || Array.Exists(SplashScreenForm.GetParameterList(), parameter => !string.Equals(parameter, "nologo", StringComparison.OrdinalIgnoreCase)))
+					return false;
 				return SingleInstanceHelper.OpenFilesInPreviousInstance(fileList);
 			} catch (Exception ex) {
 				LoggingService.Error(ex);

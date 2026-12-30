@@ -2220,6 +2220,24 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>Nenhum layout salvo. Use Janela &gt; Salvar Layout da Janela para guardar a disposição atual com um nome.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="1b81baf7adb8">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Nova janela</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="975c0d7e04f1">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>O OpenDevelop já está aberto. Em qual janela deseja abrir <mrk id="m1" translate="no">{0}</mrk>?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="1b0dd044de41">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Escolher uma janela</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="7ee838bc5e39" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

@@ -2253,6 +2253,24 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>저장된 레이아웃이 없습니다. 창 &gt; 창 레이아웃 저장을 사용하면 현재 배치를 이름을 붙여 보관할 수 있습니다.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="6250f9c31a0a">
+      <segment state="translated">
+        <source>New window</source>
+        <target>새 창</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="56634b5e2654">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop이 이미 열려 있습니다. 어느 창에서 <mrk id="m1" translate="no">{0}</mrk>을(를) 여시겠습니까?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="9ed4da2047ee">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>창 선택</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="a9aaa7cccc27" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

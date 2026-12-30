@@ -2235,6 +2235,24 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>沒有已儲存的版面配置。使用「視窗」&gt;「儲存視窗版面配置」為目前的排列命名並儲存。</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="029358dc6de5">
+      <segment state="translated">
+        <source>New window</source>
+        <target>新視窗</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="764ab6f77b14">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop 已經開啟。要在哪個視窗中開啟 <mrk id="m1" translate="no">{0}</mrk>?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="aaae6793ec2f">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>選擇視窗</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="ea20ddcbc597" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

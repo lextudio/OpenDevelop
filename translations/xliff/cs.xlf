@@ -2280,6 +2280,24 @@ Specifické pro <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-platform">pl
         <target>Nejsou uložena žádná rozložení. Pomocí Okno &gt; Uložit rozložení oken uložíte aktuální uspořádání pod názvem.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="b53b62e4246c">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Nové okno</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="d1110383bd80">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop je už otevřený. Ve kterém okně se má otevřít <mrk id="m1" translate="no">{0}</mrk>?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="68aeed97784c">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Volba okna</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="e3db20ca0e2a" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

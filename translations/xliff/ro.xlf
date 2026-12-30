@@ -2103,6 +2103,24 @@ Puteți, de asemenea, alege să stocați setarea în fișierul <mrk id="m15" tra
         <target>Nu există aranjamente salvate. Folosiți Ferestre &gt; Salvează aranjamentul ferestrelor pentru a păstra aranjamentul curent sub un nume.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="715c863408ef">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Fereastră nouă</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="78c217f08e14">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop este deja deschis. În ce fereastră doriți să deschideți <mrk id="m1" translate="no">{0}</mrk>?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="8a7edbf77455">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Alegeți o fereastră</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="9c59d1c4aa73" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Manage Window Layouts</source>

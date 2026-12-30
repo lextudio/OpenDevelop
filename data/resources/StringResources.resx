@@ -1185,6 +1185,16 @@ You can also choose to store the setting in the .user-file instead of the projec
   <data name="Dialog.WindowLayouts.Empty" xml:space="preserve">
     <value>No saved layouts. Use Window &gt; Save Window Layout to keep the current arrangement under a name.</value>
   </data>
+  <data name="Dialog.ChooseWindow.NewWindow" xml:space="preserve">
+    <value>New window</value>
+  </data>
+  <data name="Dialog.ChooseWindow.Question" xml:space="preserve">
+    <value>OpenDevelop is already open. Which window should open {0}?</value>
+    <comment>{0} is the name of the file, or several names</comment>
+  </data>
+  <data name="Dialog.ChooseWindow.Title" xml:space="preserve">
+    <value>Choose a Window</value>
+  </data>
   <data name="Dialog.WindowLayouts.ManageTitle" xml:space="preserve">
     <value>Manage Window Layouts</value>
   </data>

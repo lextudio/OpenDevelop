@@ -2175,6 +2175,24 @@ También puede elegir guardar la opción en el <mrk id="m16" type="term" ref="..
         <target>No hay diseños guardados. Use Ventana &gt; Guardar diseño de ventanas para conservar la disposición actual con un nombre.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="1023900e0154">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Nueva ventana</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="dbd328cdca9c">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop ya está abierto. ¿En qué ventana desea abrir <mrk id="m1" translate="no">{0}</mrk>?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="b103a12d9b0f">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Elegir una ventana</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="177253672e56" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

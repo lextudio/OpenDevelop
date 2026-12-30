@@ -2228,6 +2228,24 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>Сохранённых макетов нет. Чтобы сохранить текущее расположение окон под именем, выберите Окно &gt; Сохранить макет окон.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="c40c0b934fbc">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Новое окно</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="8fd9862f45db">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop уже открыт. В каком окне открыть <mrk id="m1" translate="no">{0}</mrk>?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="fd28e947c739">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Выбор окна</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="5011ce2aee51" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

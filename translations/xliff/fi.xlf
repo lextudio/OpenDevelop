@@ -2103,6 +2103,24 @@ Voit myös tallentaa asetuksen <mrk id="m15" translate="no">.user</mrk>-<mrk id=
         <target>Tallennettuja asetteluja ei ole. Tallenna nykyinen järjestely nimellä valitsemalla Ikkuna &gt; Tallenna ikkunan asettelu.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="e17b0e7b6911">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Uusi ikkuna</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="4de5e7888f9d">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop on jo avoinna. Missä ikkunassa <mrk id="m1" translate="no">{0}</mrk> avataan?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="3973c3e2bc20">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Valitse ikkuna</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="0d00a29ec4ec" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

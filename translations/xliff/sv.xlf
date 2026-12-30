@@ -2103,6 +2103,24 @@ Du kan också välja att lagra <mrk id="m14" type="term" ref="../OpenDevelop.tbx
         <target>Inga sparade layouter. Använd Fönster &gt; Spara fönsterlayout för att spara den aktuella placeringen under ett namn.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="da3a66822332">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Nytt fönster</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="eb9439555370">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>OpenDevelop är redan öppet. I vilket fönster ska <mrk id="m1" translate="no">{0}</mrk> öppnas?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="433a99647505">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Välj ett fönster</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="2430b213cfd3" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>

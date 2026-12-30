@@ -2217,6 +2217,24 @@ Możesz też przechowywać ustawienie w <mrk id="m16" type="term" ref="../OpenDe
         <target>Brak zapisanych układów. Użyj Okna &gt; Zapisz układ okien, aby zachować bieżące rozmieszczenie pod nazwą.</target>
       </segment>
     </unit>
+    <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="a9d387b3b753">
+      <segment state="translated">
+        <source>New window</source>
+        <target>Nowe okno</target>
+      </segment>
+    </unit>
+    <unit id="u-ecca024d1ec2" name="Dialog.ChooseWindow.Question" its:tool="Claude Opus 5.6" lx:written="8d168748b8f8">
+      <segment state="translated">
+        <source>OpenDevelop is already open. Which window should open <mrk id="m1" translate="no">{0}</mrk>?</source>
+        <target>Program OpenDevelop jest już otwarty. W którym oknie otworzyć <mrk id="m1" translate="no">{0}</mrk>?</target>
+      </segment>
+    </unit>
+    <unit id="u-d6feeabed876" name="Dialog.ChooseWindow.Title" its:tool="Claude Opus 5.6" lx:written="6a3d895cf02b">
+      <segment state="translated">
+        <source>Choose a Window</source>
+        <target>Wybór okna</target>
+      </segment>
+    </unit>
     <unit id="u-1dd3c938a6a8" name="Dialog.WindowLayouts.ManageTitle" lx:written="d026f1e4b070" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage Window Layouts</source>
