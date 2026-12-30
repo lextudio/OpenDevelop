@@ -78,11 +78,11 @@ public sealed class TerminalPadTests
 		// Keys go through the view's key handler and libghostty's encoder; `cat -v` shows the bytes that arrive.
 		await SendAsync("cat -v\r");
 		await KeyAsync("Up");
-		await KeyAsync("F5");
+		await KeyAsync("F6"); // F5 stays with the IDE
 		await KeyAsync("Tab", "shift");
 		await KeyAsync("X", "alt");
 		await SendAsync("\r"); // cat only echoes a complete line
-		var keys = await WaitForAsync("^[[A^[[15~^[[Z^[x");
+		var keys = await WaitForAsync("^[[A^[[17~^[[Z^[x");
 		// Application cursor keys (DECCKM) change what the same key sends; the encoder follows the terminal's mode.
 		await SendAsync("\u0004"); // EOF ends cat
 		await SendAsync("printf '\\033[?1h'; cat -v\r");
@@ -93,9 +93,11 @@ public sealed class TerminalPadTests
 			"A plain text key must be left to text input.");
 		// Ctrl+C reaches the shell as ETX and interrupts a running program.
 		// The program says that it runs and becomes the sleep then: pressed earlier, Ctrl+C would be lost.
-		await SendAsync("\u0004sh -c 'echo started-$((1+1)); exec sleep 60'; echo interrupted-$?\r");
+		await SendAsync("\u0004sh -c 'echo started-$((1+1)); exec sleep 60'\r");
 		await WaitForAsync("started-2");
 		await KeyAsync("C", "ctrl");
+		// On a line of its own: an interrupted shell drops the rest of the line that it was running.
+		await SendAsync("echo interrupted-$?\r");
 		await WaitForAsync("interrupted-130");
 
 		// Full-screen program: its screen replaces the shell's and the shell's comes back on exit. The marker is
@@ -386,7 +388,7 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_ReportsMouseToPrograms_ScrollsAlternateScreens_AndSelectsWordsAndLines()
 	{
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 
 		// Double click selects a word, triple click the line.
 		await SendAsync("echo one two three\r");
@@ -441,7 +443,7 @@ public sealed class TerminalPadTests
 		var scrollback = original.GetProperty("scrollbackLines").GetInt32();
 		try
 		{
-			Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+			await NewShellAsync();
 			var before = await WaitForColumnsAsync(c => c > 0);
 
 			// A bigger font means fewer columns in the same pad, and the shell is told (stty size).
@@ -455,14 +457,14 @@ public sealed class TerminalPadTests
 
 			// Scrollback is fixed when a terminal starts: none at 0 lines, a lot at the default.
 			await app.InvokeAsync("od.terminal.settings", 0, 0);
-			Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+			await NewShellAsync();
 			await SendAsync("seq 1 500\r");
 			var screen = await WaitForLineAsync("500");
 			Assert.Equal((ulong)screen.GetProperty("rows").GetInt32(), screen.GetProperty("scrollback").GetProperty("total").GetUInt64());
 			await app.InvokeAsync("od.terminal.kill");
 
 			await app.InvokeAsync("od.terminal.settings", 0, 2000);
-			Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+			await NewShellAsync();
 			await SendAsync("seq 1 500\r");
 			var kept = await WaitForLineAsync("500");
 			Assert.True(kept.GetProperty("scrollback").GetProperty("total").GetUInt64() > 400, kept.ToString());
@@ -538,7 +540,7 @@ public sealed class TerminalPadTests
 			// A terminal started under the Dark theme uses the Dark colours (the theme's tool window background and
 			// foreground, and the dark set of ANSI colours: SGR 32 is #0dbc79).
 			await app.InvokeAsync("od.workbench.set-theme", "Dark");
-			Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+			await NewShellAsync();
 			await SendAsync("printf '\\033[32mGREENXYZ\\033[0m\\n'\r");
 			await WaitForLineAsync("GREENXYZ");
 			await Task.Delay(500); // the next prompt may scroll a full screen
@@ -585,7 +587,7 @@ public sealed class TerminalPadTests
 		{
 			// The terminal starts in the solution folder, so a relative path resolves against it. One link per line, each with a
 			// prefix that the typed command line does not start with, so the output rows can be told from the echoed input.
-			Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+			await NewShellAsync();
 			await SendAsync($"P='{scratch}'; printf 'abs %s:3:5\\n' \"$P\"; printf 'rel SampleApp/Program.cs(2,1)\\n'; printf 'none nothere/x.cs:9\\n'; printf 'big %s:99999999999999999999:5\\n' \"$P\"; printf 'wide %s:\uff11\uff12\\n' \"$P\"; printf 'web https://example.com/a.b-c, done\\n'\r");
 			await WaitForLineAsync("web https://example.com/a.b-c, done");
 			await Task.Delay(500);
@@ -644,7 +646,7 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_TakesTheKeyRowOfPhonesAndTablets()
 	{
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		var bar = await app.InvokeAsync("od.terminal.key-bar");
 		Assert.False(bar.GetProperty("visible").GetBoolean()); // not on a desktop
 		Assert.Equal("None", bar.GetProperty("latched").GetString());
@@ -683,7 +685,7 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_FindsTextInTheScrollback()
 	{
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		// 200 rows, "needle" on rows 20 and 150 only (built with two string parts so the typed command line does not contain it).
 		await SendAsync("awk 'BEGIN { for (i = 1; i <= 200; i++) if (i == 20 || i == 150) print \"need\" \"le \" i; else print \"line \" i }'\r");
 		await WaitForLineAsync("line 200");
@@ -751,7 +753,7 @@ public sealed class TerminalPadTests
 		File.WriteAllLines(Path.Combine(folder, "cwdfile.cs"), new[] { "// one", "// two", "// three" });
 		try
 		{
-			Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+			await NewShellAsync();
 			var started = (await app.InvokeAsync("od.terminal.cwd")).GetProperty("initial").GetString();
 			Assert.NotEqual(folder, started);
 
@@ -798,7 +800,7 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_HasARightClickMenu()
 	{
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		await SendAsync("printf 'menu-marker\\n'; printf 'web https://example.com/x\\n'\r");
 		await WaitForLineAsync("web https://example.com/x");
 		await Task.Delay(500);
@@ -855,7 +857,7 @@ public sealed class TerminalPadTests
 		File.WriteAllText(file, "x");
 		try
 		{
-			Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+			await NewShellAsync();
 
 			// A dropped file pastes its quoted path, so the shell reads it back as the one argument it was.
 			await SendAsync("printf '[%s]\\n' ");
@@ -897,7 +899,7 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_RunsTheEditorsTextInTheTerminal()
 	{
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		var script = $"/tmp/od-send-{Guid.NewGuid():N}".Substring(0, 18) + ".sh";
 		File.WriteAllText(script, "echo from-editor-one\necho from-editor-two\necho multi-a\necho multi-b\n");
 		try
@@ -944,7 +946,7 @@ public sealed class TerminalPadTests
 		if (!OperatingSystem.IsMacOS())
 			return; // the mapping exists only on macOS
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		// Read 12 raw bytes (no line editing, so Ctrl+U and friends reach us) and print them in hex.
 		await SendAsync("stty -icanon -echo min 1 time 0; head -c 12 | od -An -tx1; stty sane\r");
 		await Task.Delay(500);
@@ -981,7 +983,7 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_FollowsTheCursorTheProgramAsksFor()
 	{
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		async Task ExpectCursorAsync(string sequence, string style, bool visible)
 		{
 			await SendAsync($"printf '{sequence}'\r");
@@ -1019,7 +1021,7 @@ public sealed class TerminalPadTests
 		var original = (await app.InvokeAsync("od.terminal.settings")).GetProperty("fontFamily").GetString()!;
 		try
 		{
-			Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+			await NewShellAsync();
 			await app.InvokeAsync("od.terminal.settings", 0, -1, "default");
 			async Task<double> CellWidthAsync() => (await app.InvokeAsync("od.terminal.text")).GetProperty("cellWidth").GetDouble();
 			async Task<double> WaitForCellWidthAsync(Func<double, bool> accept)
@@ -1083,7 +1085,7 @@ public sealed class TerminalPadTests
 		var originalBell = (await app.InvokeAsync("od.terminal.settings")).GetProperty("visualBell").GetBoolean();
 		try
 		{
-			Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+			await NewShellAsync();
 			await app.InvokeAsync("od.terminal.settings", 0, -1, "", "on");
 			async Task<(int count, int flashes)> BellAsync()
 			{
@@ -1146,7 +1148,7 @@ public sealed class TerminalPadTests
 		// shared fixture leaves other tests' focus behind. Activate before the pointer journey.
 		await app.InvokeAsync("od.activate");
 		await Task.Delay(300);
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		var scratch = $"/tmp/od-real-{Guid.NewGuid():N}.cs".Substring(0, 22) + ".cs";
 		File.WriteAllLines(scratch, new[] { "// a", "// b", "// c" });
 		try
@@ -1220,7 +1222,7 @@ public sealed class TerminalPadTests
 	public async Task TerminalPad_ToolbarWorksWithRealClicks()
 	{
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		async Task<JsonElement> ToolbarAsync() => await app.InvokeAsync("od.terminal.toolbar");
 		async Task<int> SessionCountAsync() => (await app.InvokeAsync("od.terminal.list")).GetProperty("sessions").GetArrayLength();
 		var toolbar = await ToolbarAsync();
@@ -1293,7 +1295,7 @@ public sealed class TerminalPadTests
 		if (!OperatingSystem.IsMacOS())
 			return; // the wheel is posted through Quartz Event Services
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		await SendAsync("seq 1 200\r");
 		await WaitForLineAsync("200");
 		async Task<ulong> OffsetAsync() => (await app.InvokeAsync("od.terminal.text")).GetProperty("scrollback").GetProperty("offset").GetUInt64();
@@ -1338,7 +1340,7 @@ public sealed class TerminalPadTests
 		// in front; activate first, as the real keyboard journey does.
 		await app.InvokeAsync("od.activate");
 		await Task.Delay(300);
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		await SendAsync("clear\r");
 		await Task.Delay(500);
 		var point = await app.InvokeAsync("od.terminal.screen-point", 4, 1);
@@ -1364,7 +1366,7 @@ public sealed class TerminalPadTests
 		await ShowPadAsync();
 		await app.InvokeAsync("od.activate");
 		await Task.Delay(300);
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		await SendAsync("clear; printf '\\033[?1000h\\033[?1006h'; cat -v\r");
 		await WaitForMouseTrackingAsync(true);
 		var point = await app.InvokeAsync("od.terminal.screen-point", 4, 2);
@@ -1388,7 +1390,7 @@ public sealed class TerminalPadTests
 		if (!OperatingSystem.IsMacOS())
 			return; // real key injection is the macOS cliclick path
 		await ShowPadAsync();
-		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		await NewShellAsync();
 		await SendAsync("clear\r");
 		await Task.Delay(500);
 		var point = await app.InvokeAsync("od.terminal.screen-point", 2, 3);
@@ -1460,6 +1462,22 @@ public sealed class TerminalPadTests
 	}
 
 	static IEnumerable<string> Lines(JsonElement screen) => (screen.GetProperty("text").GetString() ?? "").Split('\n');
+
+	/// <summary>A new shell that has printed its prompt: what is typed earlier is echoed in front of the prompt, and the prompt then stands
+	/// in front of the first line of output.</summary>
+	async Task NewShellAsync()
+	{
+		Assert.True((await app.InvokeAsync("od.terminal.new", "/bin/sh")).GetProperty("success").GetBoolean());
+		JsonElement last = default;
+		for (var attempt = 0; attempt < 50; attempt++)
+		{
+			last = await app.InvokeAsync("od.terminal.text");
+			if (last.TryGetProperty("text", out _) && Lines(last).Any(line => line.TrimEnd().EndsWith('$')))
+				return;
+			await Task.Delay(100);
+		}
+		Assert.Fail($"The new shell never showed its prompt.\n{last}");
+	}
 
 	async Task<JsonElement> WaitForLineAsync(params string[] anyOf)
 	{
