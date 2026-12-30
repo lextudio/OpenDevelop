@@ -452,8 +452,8 @@ public class DesignSurface : DesignerCanvas
 		var dark = string.Equals(theme, "Dark", StringComparison.OrdinalIgnoreCase);
 		DesignTheme = theme;
 		ApplyDesignTheme(dark);
-		// A desktop window frame follows the preview's theme.
-		if (deviceChrome?.Kind == DesignerDeviceKind.DesktopWindow)
+		// A desktop window frame follows the preview's theme, and so does the empty page in every frame.
+		if (deviceChrome != null)
 			ApplyViewport();
 	}
 
@@ -1507,13 +1507,30 @@ public class DesignSurface : DesignerCanvas
 	/// <summary>
 	/// Paints an opaque page behind the rendered frame, exactly its size. For a framework whose
 	/// root has no background of its own (a WPF Window/UserControl), where the canvas pattern would
-	/// otherwise show through the page. Null (the default) leaves the frame as rendered.
+	/// otherwise show through the page. Null (the default) leaves the frame as rendered; inside a
+	/// device or window body it then lies on the empty screen or window of the previewed theme.
 	/// </summary>
 	public Brush? FrameBackground
 	{
-		get => frameBackdrop.Background;
-		set => frameBackdrop.Background = value;
+		get => frameBackground;
+		set {
+			frameBackground = value;
+			UpdateFrameBackdrop();
+		}
 	}
+	Brush? frameBackground;
+
+	static readonly Brush EmptyDarkPage = CreateEmptyDarkPage();
+	static Brush CreateEmptyDarkPage()
+	{
+		var brush = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x20));
+		brush.Freeze();
+		return brush;
+	}
+
+	// The body is as large as the page and painted in the colour of its edge.
+	void UpdateFrameBackdrop()
+		=> frameBackdrop.Background = frameBackground ?? (deviceChrome == null ? null : IsDarkPreview ? EmptyDarkPage : Brushes.White);
 
 	/// <summary>
 	/// Optional device body drawn around the design preview. Set by a backend that knows it is
@@ -1668,6 +1685,7 @@ public class DesignSurface : DesignerCanvas
 	{
 		var chrome = deviceChrome;
 		var on = chrome != null && viewportCanvas.Width > 0 && viewportCanvas.Height > 0;
+		UpdateFrameBackdrop();
 		chromeBody.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
 		chromeHomeBar.Visibility = on && chrome!.HomeIndicator ? Visibility.Visible : Visibility.Collapsed;
 		chromeNotch.Visibility = Visibility.Collapsed;

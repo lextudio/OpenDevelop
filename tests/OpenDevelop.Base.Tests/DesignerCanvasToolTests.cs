@@ -21,6 +21,10 @@ public sealed class DesignerCanvasToolTests
 		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_click_on_the_drawn_title_bar_selects_the_window");
 
 	[Fact]
+	public void A_page_without_a_background_is_not_drawn_in_the_colour_of_the_window_edge()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_page_without_a_background_is_not_drawn_in_the_colour_of_the_window_edge");
+
+	[Fact]
 	public void A_click_beside_the_design_clears_the_selection()
 		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_click_beside_the_design_clears_the_selection");
 
@@ -68,6 +72,34 @@ public sealed class DesignerCanvasToolChildTests
 		surface.ExtensionLayer.Children.Add(new System.Windows.Controls.RichTextBox { Document = document });
 		Assert.False(IsTaken(run, corner.Value));
 		Assert.False(IsTaken(document, corner.Value));
+	}
+
+	[UIFact]
+	public void A_page_without_a_background_is_not_drawn_in_the_colour_of_the_window_edge()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by DesignerCanvasToolTests in a fresh process.");
+		var surface = new DesignSurface();
+		surface.Measure(new Size(800, 600));
+		surface.Arrange(new Rect(0, 0, 800, 600));
+		surface.SetRender(new DesignerRenderFrame { Width = 300, Height = 200, Dpi = 1, Data = DesignerFrameCodec.EncodeDeflateBase64(new byte[300 * 200 * 4]) });
+		System.Windows.Media.Color? Page() => (((System.Windows.Controls.Border)typeof(DesignSurface)
+			.GetField("frameBackdrop", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(surface)!)
+			.Background as System.Windows.Media.SolidColorBrush)?.Color;
+		surface.SetTheme("Light");
+		Assert.Null(Page()); // without a window the canvas shows through
+
+		surface.DeviceChrome = DesignerDeviceChrome.ForWindow(new DesignerWindowChrome { Platform = DesignerWindowChromePlatforms.Gnome, Title = "Window" }, false);
+		surface.UpdateLayout();
+		Assert.Equal(System.Windows.Media.Colors.White, Page());
+		surface.SetTheme("Dark");
+		Assert.Equal(System.Windows.Media.Color.FromRgb(0x20, 0x20, 0x20), Page());
+		surface.FrameBackground = System.Windows.Media.Brushes.Red;
+		Assert.Equal(System.Windows.Media.Colors.Red, Page());
+		surface.FrameBackground = null;
+		surface.DeviceChrome = null;
+		surface.UpdateLayout();
+		Assert.Null(Page());
 	}
 
 	[UIFact]
