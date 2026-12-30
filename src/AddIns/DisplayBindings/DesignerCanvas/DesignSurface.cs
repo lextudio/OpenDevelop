@@ -185,6 +185,8 @@ public class DesignSurface : DesignerCanvas
 		ContentHost.Content = scroller;
 		ContextMenu = BuildContextMenu();
 		Focusable = true;
+		// It gets the keyboard with its tab; Windows would draw a dotted frame round the whole view.
+		FocusVisualStyle = null;
 		KeyDown += OnKeyDown;
 		KeyUp += OnKeyUp;
 		PreviewMouseWheel += OnPreviewMouseWheel;
