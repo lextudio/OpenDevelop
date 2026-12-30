@@ -13506,6 +13506,60 @@ Dodaj ten <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk> 
         <target>Niezapisane <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>i</target>
       </segment>
     </unit>
+    <unit id="u-f3f258e15cd4" name="Workbench.Split.SwapPanes" its:tool="Claude Opus 5.6" lx:written="b2257122b496">
+      <segment state="translated">
+        <source>Swap the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> and source panes</source>
+        <target>Zamień miejscami okienka <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">projektant</mrk>a i kodu źródłowego</target>
+      </segment>
+    </unit>
+    <unit id="u-0e68adcf98f6" name="Workbench.Split.MoveToWindow" its:tool="Claude Opus 5.6" lx:written="f544625d4c1b">
+      <segment state="translated">
+        <source>Move this view to a separate window</source>
+        <target>Przenieś ten widok do osobnego okna</target>
+      </segment>
+    </unit>
+    <unit id="u-64155f15e4fd" name="Workbench.Split.SideBySide" its:tool="Claude Opus 5.6" lx:written="5c206a592939">
+      <segment state="translated">
+        <source>Switch to a side-by-side split</source>
+        <target>Przełącz na podział obok siebie</target>
+      </segment>
+    </unit>
+    <unit id="u-d6cefecfc80d" name="Workbench.Split.Stacked" its:tool="Claude Opus 5.6" lx:written="ccb445dc3903">
+      <segment state="translated">
+        <source>Switch to a stacked split</source>
+        <target>Przełącz na podział jeden nad drugim</target>
+      </segment>
+    </unit>
+    <unit id="u-5337f0592d7d" name="Workbench.Split.ExpandBottom" its:tool="Claude Opus 5.6" lx:written="b017e9b7c701">
+      <segment state="translated">
+        <source>Expand the bottom view</source>
+        <target>Rozwiń dolny widok</target>
+      </segment>
+    </unit>
+    <unit id="u-a79ac928abe2" name="Workbench.Split.CollapseBottom" its:tool="Claude Opus 5.6" lx:written="7ad2ce4bfdde">
+      <segment state="translated">
+        <source>Collapse the bottom view</source>
+        <target>Zwiń dolny widok</target>
+      </segment>
+    </unit>
+    <unit id="u-986846dc464c" name="Workbench.Split.ExpandRight" its:tool="Claude Opus 5.6" lx:written="5ba51e4038c1">
+      <segment state="translated">
+        <source>Expand the right view</source>
+        <target>Rozwiń prawy widok</target>
+      </segment>
+    </unit>
+    <unit id="u-e3cabe47d694" name="Workbench.Split.CollapseRight" its:tool="Claude Opus 5.6" lx:written="6777101889fa">
+      <segment state="translated">
+        <source>Collapse the right view</source>
+        <target>Zwiń prawy widok</target>
+      </segment>
+    </unit>
+    <unit id="u-9e095aedecc6" name="Workbench.Split.LoadingDesign" its:tool="Claude Opus 5.6" lx:written="8ef7933b8a52">
+      <segment state="translated">
+        <source>Loading design view…</source>
+        <target>Ładowanie widoku Projekt…</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="81713834c05f" its:tool="Claude Opus 5.6">

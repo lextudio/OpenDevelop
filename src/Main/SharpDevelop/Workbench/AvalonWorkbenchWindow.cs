@@ -232,6 +232,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		GridLength splitSecondLength = new GridLength(1, GridUnitType.Star);
 		SplitBarThumb splitSplitter;
 		Button splitCollapseButton;
+		readonly List<Button> splitButtons = new List<Button>();
 		Window splitFloatWindow;       // non-null while the second pane is popped out into its own window
 		int splitFloatIndex = -1;      // the view index living in splitFloatWindow
 
@@ -553,7 +554,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// visual tree. Scheduling it at Loaded leaves one compositor frame where a new designer
 			// pane is entirely blank, which looks indistinguishable from a failed load.
 			if (view is AbstractViewContentHandlingLoadErrors delayedView)
-				delayedView.ShowLoadingPlaceholder("Loading design view…");
+				delayedView.ShowLoadingPlaceholder(ResourceService.GetString("Workbench.Split.LoadingDesign"));
 		}
 
 		/// <summary>
@@ -624,6 +625,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			int firstIndex = SplitFirstIndex;
 			int secondIndex = SplitSecondIndex;
 			splitLabelHosts.Clear();
+			splitButtons.Clear();
 
 			var tabs = new StackPanel {
 				Orientation = splitHorizontal ? Orientation.Horizontal : Orientation.Vertical,
@@ -631,12 +633,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				HorizontalAlignment = HorizontalAlignment.Stretch
 			};
 			tabs.Children.Add(CreateSplitTab(ViewContents[firstIndex], firstIndex, facesFirstPane: true));
-			tabs.Children.Add(CreateSplitButton("Swap the designer and source panes",
+			tabs.Children.Add(CreateSplitButton("Workbench.Split.SwapPanes",
 				"SwitchSourceOrTarget", SwapSplitPanes));
 			tabs.Children.Add(CreateSplitTab(ViewContents[secondIndex], secondIndex, facesFirstPane: false));
 			// Pop-out acts on the second pane, so it sits beside that pane's tab: to its right when
 			// stacked, below it when side by side.
-			tabs.Children.Add(CreateSplitButton("Move this view to a separate window", "NavigateExternalInlineNoHalo", PopOutSecondPane));
+			tabs.Children.Add(CreateSplitButton("Workbench.Split.MoveToWindow", "NavigateExternalInlineNoHalo", PopOutSecondPane));
 			Place(bar, tabs, 0);
 
 			var commands = new StackPanel {
@@ -653,11 +655,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			separator.SetResourceReference(Border.BackgroundProperty, "Border");
 			commands.Children.Add(separator);
 			commands.Children.Add(CreateSplitButton(
-				splitHorizontal ? "Switch to a side-by-side (vertical) split" : "Switch to a stacked (horizontal) split",
+				splitHorizontal ? "Workbench.Split.SideBySide" : "Workbench.Split.Stacked",
 				splitHorizontal ? "SplitScreenVertically" : "SplitScreenHorizontally", ToggleSplitOrientation));
 			// Collapsing keeps the split: the second pane folds against the edge and this button
 			// turns into the one that brings it back (ApplySplitCollapse sets its glyph).
-			splitCollapseButton = CreateSplitButton("", "ExpandDown", ToggleSecondPaneCollapsed);
+			splitCollapseButton = CreateSplitButton(SplitCollapseText, "ExpandDown", ToggleSecondPaneCollapsed);
 			commands.Children.Add(splitCollapseButton);
 			Place(bar, commands, 2);
 			RefreshSplitLabels();
@@ -756,7 +758,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			return facesFirstPane ? new Thickness(0, 1, 1, 1) : new Thickness(1, 1, 0, 1);
 		}
 
-		Button CreateSplitButton(string tooltip, string iconName, Action action)
+		Button CreateSplitButton(string textName, string iconName, Action action)
 		{
 			var button = new Button {
 				Width = 18,
@@ -766,7 +768,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				BorderThickness = new Thickness(0),
 				Background = Brushes.Transparent,
 				Focusable = false,
-				ToolTip = tooltip,
+				Tag = textName,
 				Content = new Image {
 					Source = PresentationResourceService.GetImageSource("Icons.16x16." + iconName),
 					Width = 14,
@@ -774,6 +776,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					Stretch = Stretch.Uniform
 				}
 			};
+			RefreshSplitButtonText(button);
+			splitButtons.Add(button);
 			var style = new Style(typeof(Button));
 			style.Setters.Add(new Setter(Control.BackgroundProperty, Brushes.Transparent));
 			style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(0)));
@@ -826,6 +830,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			return (splitHost.ColumnDefinitions[0].Width, splitHost.ColumnDefinitions[2].Width);
 		}
 
+		string SplitCollapseText => splitSecondCollapsed
+			? (splitHorizontal ? "Workbench.Split.ExpandBottom" : "Workbench.Split.ExpandRight")
+			: (splitHorizontal ? "Workbench.Split.CollapseBottom" : "Workbench.Split.CollapseRight");
+
+		/// <summary>The tooltip of a button of the split bar, whose tag is the name of the text.</summary>
+		static void RefreshSplitButtonText(Button button) => button.ToolTip = ResourceService.GetString((string)button.Tag);
+
 		void ApplySplitCollapse()
 		{
 			if (splitHost == null)
@@ -843,10 +854,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (splitSplitter != null)
 				splitSplitter.IsEnabled = !splitSecondCollapsed;
 			if (splitCollapseButton != null) {
-				string where = splitHorizontal ? "bottom" : "right";
-				splitCollapseButton.ToolTip = splitSecondCollapsed
-					? "Expand the " + where + " view"
-					: "Collapse the " + where + " view";
+				splitCollapseButton.Tag = SplitCollapseText;
+				RefreshSplitButtonText(splitCollapseButton);
 				// A chevron pair: collapse points toward the edge the pane folds into (down / right),
 				// expand points back the way it comes out (up / left).
 				string glyph = splitHorizontal
@@ -1171,6 +1180,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		void RefreshTabPageTexts()
 		{
+			splitButtons.ForEach(RefreshSplitButtonText);
+			if (splitSplitter != null)
+				splitSplitter.ToolTip = ResourceService.GetString("Workbench.DragToResizeToolTip");
 			foreach (var (tab, label, index, _) in splitLabelHosts) {
 				if (index < 0 || index >= ViewContents.Count)
 					continue;

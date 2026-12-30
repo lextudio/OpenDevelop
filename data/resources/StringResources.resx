@@ -6764,4 +6764,31 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   <data name="UnsavedFiles.Title" xml:space="preserve">
     <value>Unsaved Files</value>
   </data>
+  <data name="Workbench.Split.SwapPanes" xml:space="preserve">
+    <value>Swap the designer and source panes</value>
+  </data>
+  <data name="Workbench.Split.MoveToWindow" xml:space="preserve">
+    <value>Move this view to a separate window</value>
+  </data>
+  <data name="Workbench.Split.SideBySide" xml:space="preserve">
+    <value>Switch to a side-by-side split</value>
+  </data>
+  <data name="Workbench.Split.Stacked" xml:space="preserve">
+    <value>Switch to a stacked split</value>
+  </data>
+  <data name="Workbench.Split.ExpandBottom" xml:space="preserve">
+    <value>Expand the bottom view</value>
+  </data>
+  <data name="Workbench.Split.CollapseBottom" xml:space="preserve">
+    <value>Collapse the bottom view</value>
+  </data>
+  <data name="Workbench.Split.ExpandRight" xml:space="preserve">
+    <value>Expand the right view</value>
+  </data>
+  <data name="Workbench.Split.CollapseRight" xml:space="preserve">
+    <value>Collapse the right view</value>
+  </data>
+  <data name="Workbench.Split.LoadingDesign" xml:space="preserve">
+    <value>Loading design view…</value>
+  </data>
 </root>

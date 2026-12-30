@@ -13602,6 +13602,60 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>未保存的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk></target>
       </segment>
     </unit>
+    <unit id="u-f3f258e15cd4" name="Workbench.Split.SwapPanes" its:tool="Claude Opus 5.6" lx:written="a034cff901bd">
+      <segment state="translated">
+        <source>Swap the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> and source panes</source>
+        <target>交换<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">设计器</mrk>和源代码窗格</target>
+      </segment>
+    </unit>
+    <unit id="u-0e68adcf98f6" name="Workbench.Split.MoveToWindow" its:tool="Claude Opus 5.6" lx:written="c3a67a0a8508">
+      <segment state="translated">
+        <source>Move this view to a separate window</source>
+        <target>将此视图移到单独的窗口</target>
+      </segment>
+    </unit>
+    <unit id="u-64155f15e4fd" name="Workbench.Split.SideBySide" its:tool="Claude Opus 5.6" lx:written="833edaed1906">
+      <segment state="translated">
+        <source>Switch to a side-by-side split</source>
+        <target>切换为左右拆分</target>
+      </segment>
+    </unit>
+    <unit id="u-d6cefecfc80d" name="Workbench.Split.Stacked" its:tool="Claude Opus 5.6" lx:written="e73049fcbc76">
+      <segment state="translated">
+        <source>Switch to a stacked split</source>
+        <target>切换为上下拆分</target>
+      </segment>
+    </unit>
+    <unit id="u-5337f0592d7d" name="Workbench.Split.ExpandBottom" its:tool="Claude Opus 5.6" lx:written="aca784cfe648">
+      <segment state="translated">
+        <source>Expand the bottom view</source>
+        <target>展开下方视图</target>
+      </segment>
+    </unit>
+    <unit id="u-a79ac928abe2" name="Workbench.Split.CollapseBottom" its:tool="Claude Opus 5.6" lx:written="28ba68bf475a">
+      <segment state="translated">
+        <source>Collapse the bottom view</source>
+        <target>折叠下方视图</target>
+      </segment>
+    </unit>
+    <unit id="u-986846dc464c" name="Workbench.Split.ExpandRight" its:tool="Claude Opus 5.6" lx:written="d8349d0601f5">
+      <segment state="translated">
+        <source>Expand the right view</source>
+        <target>展开右侧视图</target>
+      </segment>
+    </unit>
+    <unit id="u-e3cabe47d694" name="Workbench.Split.CollapseRight" its:tool="Claude Opus 5.6" lx:written="b1da2b35ce04">
+      <segment state="translated">
+        <source>Collapse the right view</source>
+        <target>折叠右侧视图</target>
+      </segment>
+    </unit>
+    <unit id="u-9e095aedecc6" name="Workbench.Split.LoadingDesign" its:tool="Claude Opus 5.6" lx:written="665990550fec">
+      <segment state="translated">
+        <source>Loading design view…</source>
+        <target>正在加载设计视图…</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a064a6e578e2" its:person="SharpDevelop translators">
