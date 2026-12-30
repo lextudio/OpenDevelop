@@ -766,6 +766,306 @@ Do you want to add the new file to the project ${CurrentProjectName}?</value>
     <value>Reset to defaults</value>
     <comment>Button above a settings page: puts the default values back into the fields; they are saved with OK</comment>
   </data>
+  <data name="Dialog.Options.Decompiler.NativeIntegers" xml:space="preserve">
+    <value>Use nint/nuint types</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.NumericIntPtr" xml:space="preserve">
+    <value>Treat (U)IntPtr as n(u)int</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.CovariantReturns" xml:space="preserve">
+    <value>Use covariant return types</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.InitAccessors" xml:space="preserve">
+    <value>Allow init; accessors</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RecordClasses" xml:space="preserve">
+    <value>Record classes</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RecordStructs" xml:space="preserve">
+    <value>Record structs</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.StructDefaultConstructorsAndFieldInitializers" xml:space="preserve">
+    <value>Use struct field initializers and default constructors</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.WithExpressions" xml:space="preserve">
+    <value>'with' initializer expressions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntax" xml:space="preserve">
+    <value>Use primary constructor syntax with records</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.FunctionPointers" xml:space="preserve">
+    <value>Function pointers</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ScopedRef" xml:space="preserve">
+    <value>'scoped' lifetime annotation</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RequiredMembers" xml:space="preserve">
+    <value>Required members</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SwitchExpressions" xml:space="preserve">
+    <value>Switch expressions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.FileScopedNamespaces" xml:space="preserve">
+    <value>Use file-scoped namespace declarations</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AnonymousMethods" xml:space="preserve">
+    <value>Decompile anonymous methods/lambdas</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AnonymousTypes" xml:space="preserve">
+    <value>Decompile anonymous types</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UseLambdaSyntax" xml:space="preserve">
+    <value>Use lambda syntax, if possible</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ExpressionTrees" xml:space="preserve">
+    <value>Decompile expression trees</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.YieldReturn" xml:space="preserve">
+    <value>Decompile enumerators (yield return)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Dynamic" xml:space="preserve">
+    <value>Decompile use of the 'dynamic' type</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AsyncAwait" xml:space="preserve">
+    <value>Decompile async methods</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AwaitInCatchFinally" xml:space="preserve">
+    <value>Decompile await in catch/finally blocks</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AsyncEnumerator" xml:space="preserve">
+    <value>Decompile async IAsyncEnumerator methods</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.DecimalConstants" xml:space="preserve">
+    <value>Decompile [DecimalConstant(...)] as simple literal values</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.FixedBuffers" xml:space="preserve">
+    <value>Decompile C# 1.0 'public unsafe fixed int arr[10];' members</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.StringConcat" xml:space="preserve">
+    <value>Decompile 'string.Concat(a, b)' calls into 'a + b'</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LiftNullables" xml:space="preserve">
+    <value>Use lifted operators for nullables</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.NullPropagation" xml:space="preserve">
+    <value>Decompile ?. and ?[] operators</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AutomaticProperties" xml:space="preserve">
+    <value>Decompile automatic properties</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.GetterOnlyAutomaticProperties" xml:space="preserve">
+    <value>Decompile getter-only automatic properties</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AutomaticEvents" xml:space="preserve">
+    <value>Decompile automatic events</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsingStatement" xml:space="preserve">
+    <value>Detect using statements</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UseEnhancedUsing" xml:space="preserve">
+    <value>Use enhanced using variable declarations</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ForEachStatement" xml:space="preserve">
+    <value>Detect foreach statements</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ForEachWithGetEnumeratorExtension" xml:space="preserve">
+    <value>Decompile foreach statements with GetEnumerator extension methods</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ParamsCollections" xml:space="preserve">
+    <value>Decompile params collections</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LockStatement" xml:space="preserve">
+    <value>Detect lock statements</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SwitchStatementOnString" xml:space="preserve">
+    <value>Detect switch on string</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SparseIntegerSwitch" xml:space="preserve">
+    <value>Detect switch on integer even if IL code does not use a jump table</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ExtensionMethods" xml:space="preserve">
+    <value>Use extension method syntax</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.QueryExpressions" xml:space="preserve">
+    <value>Use LINQ expression syntax</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UseImplicitMethodGroupConversion" xml:space="preserve">
+    <value>Use implicit method group conversions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UseObjectCreationOfGenericTypeParameter" xml:space="preserve">
+    <value>Use new T() instead of Activator.CreateInstance&lt;T&gt;</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UseDebugSymbols" xml:space="preserve">
+    <value>Use variable names from debug symbols, if available</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ArrayInitializers" xml:space="preserve">
+    <value>Array initializer expressions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ObjectOrCollectionInitializers" xml:space="preserve">
+    <value>Object/collection initializer expressions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.DictionaryInitializers" xml:space="preserve">
+    <value>Dictionary initializer expressions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ExtensionMethodsInCollectionInitializers" xml:space="preserve">
+    <value>Allow extension 'Add' methods in collection initializer expressions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UseRefLocalsForAccurateOrderOfEvaluation" xml:space="preserve">
+    <value>Use ref locals to accurately represent order of evaluation</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RefExtensionMethods" xml:space="preserve">
+    <value>Use 'ref' extension methods</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.StringInterpolation" xml:space="preserve">
+    <value>Use string interpolation</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Utf8StringLiterals" xml:space="preserve">
+    <value>UTF-8 string literals</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SwitchOnReadOnlySpanChar" xml:space="preserve">
+    <value>Use switch on (ReadOnly)Span&lt;char&gt;</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UnsignedRightShift" xml:space="preserve">
+    <value>Unsigned right shift (&gt;&gt;&gt;)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.CheckedOperators" xml:space="preserve">
+    <value>User-defined checked operators</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UseExpressionBodyForCalculatedGetterOnlyProperties" xml:space="preserve">
+    <value>Use expression-bodied member syntax for get-only properties</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.OutVariables" xml:space="preserve">
+    <value>Use out variable declarations</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Discards" xml:space="preserve">
+    <value>Use discards</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.IntroduceRefModifiersOnStructs" xml:space="preserve">
+    <value>IsByRefLikeAttribute should be replaced with 'ref' modifiers on structs</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.IntroduceReadonlyAndInModifiers" xml:space="preserve">
+    <value>IsReadOnlyAttribute should be replaced with 'readonly'/'in' modifiers on structs/parameters</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.IntroducePrivateProtectedAccessibility" xml:space="preserve">
+    <value>Introduce 'private protected' accessibility</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ReadOnlyMethods" xml:space="preserve">
+    <value>Read-only methods</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AsyncUsingAndForEachStatement" xml:space="preserve">
+    <value>Detect awaited using and foreach statements</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.IntroduceUnmanagedConstraint" xml:space="preserve">
+    <value>IsUnmanagedAttribute on type parameters should be replaced with 'unmanaged' constraints</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.StackAllocInitializers" xml:space="preserve">
+    <value>Use stackalloc initializer syntax</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.PatternBasedFixedStatement" xml:space="preserve">
+    <value>Use pattern-based fixed statement</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.TupleTypes" xml:space="preserve">
+    <value>Use tuple type syntax</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ThrowExpressions" xml:space="preserve">
+    <value>Use throw expressions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.DefaultLiterals" xml:space="preserve">
+    <value>Use 'default' literals</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.TupleConversions" xml:space="preserve">
+    <value>Use implicit conversions between tuple types</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.TupleComparisons" xml:space="preserve">
+    <value>Detect tuple comparisons</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.NamedArguments" xml:space="preserve">
+    <value>Use named arguments</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.NonTrailingNamedArguments" xml:space="preserve">
+    <value>Use non-trailing named arguments</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.OptionalArguments" xml:space="preserve">
+    <value>Remove optional arguments, if possible</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ExpandParamsArguments" xml:space="preserve">
+    <value>Expand params arguments by removing explicit array creation</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LocalFunctions" xml:space="preserve">
+    <value>Introduce local functions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Deconstruction" xml:space="preserve">
+    <value>Detect deconstruction assignments</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.PatternMatching" xml:space="preserve">
+    <value>Use pattern matching expressions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RecursivePatternMatching" xml:space="preserve">
+    <value>Recursive pattern matching</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.PatternCombinators" xml:space="preserve">
+    <value>Pattern combinators (and, or, not)</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RelationalPatterns" xml:space="preserve">
+    <value>Relational patterns</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.StaticLocalFunctions" xml:space="preserve">
+    <value>Introduce static local functions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Ranges" xml:space="preserve">
+    <value>Ranges</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.NullableReferenceTypes" xml:space="preserve">
+    <value>Nullable reference types</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ApplyWindowsRuntimeProjections" xml:space="preserve">
+    <value>Apply Windows Runtime projections on loaded assemblies</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.AutoLoadAssemblyReferences" xml:space="preserve">
+    <value>Automatically load assembly references</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ForStatement" xml:space="preserve">
+    <value>Transform to for, if possible</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.DoWhileStatement" xml:space="preserve">
+    <value>Transform to do-while, if possible</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.RefReadOnlyParameters" xml:space="preserve">
+    <value>'ref readonly' parameters</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntaxForNonRecordTypes" xml:space="preserve">
+    <value>Use primary constructor syntax for non-record types</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.InlineArrays" xml:space="preserve">
+    <value>Use inline arrays</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.LambdaOptionalAndParamsParameters" xml:space="preserve">
+    <value>Use optional and 'params' parameters in lambda expressions</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.ExtensionMembers" xml:space="preserve">
+    <value>Use extension members</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.FirstClassSpanTypes" xml:space="preserve">
+    <value>Treat Span&lt;T&gt; and ReadOnlySpan&lt;T&gt; as built-in types</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.FieldKeyword" xml:space="preserve">
+    <value>Use the 'field' keyword in property accessors</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.UseNestedDirectoriesForNamespaces" xml:space="preserve">
+    <value>Use nested directories for namespaces</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.SortSwitchSections" xml:space="preserve">
+    <value>Sort switch sections</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Category.fSharp" xml:space="preserve">
+    <value>F#-specific options</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Category.other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Dialog.Options.Decompiler.Category.projectExport" xml:space="preserve">
+    <value>Project export</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Code Completion</value>
     <comment>Title of the code completion option panel</comment>

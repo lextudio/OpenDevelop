@@ -1278,6 +1278,612 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>标记(&amp;T)</target>
       </segment>
     </unit>
+    <unit id="u-e051818dfd9f" name="Dialog.Options.ResetToDefaults" its:tool="Claude Opus 5.6" lx:written="7e2f65b12a52">
+      <segment state="translated">
+        <source>Reset to defaults</source>
+        <target>重置为默认值</target>
+      </segment>
+    </unit>
+    <unit id="u-c8e5ec0aa9db" name="Dialog.Options.Decompiler.NativeIntegers" its:person="ILSpy translators" lx:written="2ffbbb4d0c5c">
+      <segment state="translated">
+        <source>Use <mrk id="m1" translate="no">nint/nuint</mrk> types</source>
+        <target>使用 <mrk id="m1" translate="no">nint/nuint</mrk> 类型</target>
+      </segment>
+    </unit>
+    <unit id="u-c730cbd480b7" name="Dialog.Options.Decompiler.NumericIntPtr" its:tool="Claude Opus 5.6" lx:written="f225ef7259cf">
+      <segment state="translated">
+        <source>Treat (U)IntPtr as n(u)int</source>
+        <target>将 (U)IntPtr 视为 n(u)int</target>
+      </segment>
+    </unit>
+    <unit id="u-385dd562cd3b" name="Dialog.Options.Decompiler.CovariantReturns" its:tool="Claude Opus 5.6" lx:written="d36a8735d605">
+      <segment state="translated">
+        <source>Use covariant return types</source>
+        <target>使用协变返回类型</target>
+      </segment>
+    </unit>
+    <unit id="u-2d48a589f6b9" name="Dialog.Options.Decompiler.InitAccessors" its:person="ILSpy translators" lx:written="a16a05b2bd2f">
+      <segment state="translated">
+        <source>Allow init; accessors</source>
+        <target>允许 init; 访问器</target>
+      </segment>
+    </unit>
+    <unit id="u-1c4cf4c9a534" name="Dialog.Options.Decompiler.RecordClasses" its:tool="Claude Opus 5.6" lx:written="b2612ff38edb">
+      <segment state="translated">
+        <source>Record classes</source>
+        <target>记录类</target>
+      </segment>
+    </unit>
+    <unit id="u-6a26806da8f5" name="Dialog.Options.Decompiler.RecordStructs" its:person="ILSpy translators" lx:written="fc6e12a2c328">
+      <segment state="translated">
+        <source>Record structs</source>
+        <target>记录结构</target>
+      </segment>
+    </unit>
+    <unit id="u-6cd513250538" name="Dialog.Options.Decompiler.StructDefaultConstructorsAndFieldInitializers" its:tool="Claude Opus 5.6" lx:written="b64b81667988">
+      <segment state="translated">
+        <source>Use struct field initializers and default constructors</source>
+        <target>使用结构字段初始值设定项和默认构造函数</target>
+      </segment>
+    </unit>
+    <unit id="u-4c941b6f9711" name="Dialog.Options.Decompiler.WithExpressions" its:person="ILSpy translators" lx:written="ddfad3358ffb">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">with</mrk>' initializer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>'<mrk id="m1" translate="no">with</mrk>' 初始化器<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ebf9410b8414" name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntax" its:tool="Claude Opus 5.6" lx:written="f7dd0405fa67">
+      <segment state="translated">
+        <source>Use primary constructor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> with records</source>
+        <target>对记录使用主构造函数<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">语法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-7157385c7a02" name="Dialog.Options.Decompiler.FunctionPointers" its:person="ILSpy translators" lx:written="496ffc1ee0ee">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk> pointers</source>
+        <target>函数指针</target>
+      </segment>
+    </unit>
+    <unit id="u-ca9f55b31b6f" name="Dialog.Options.Decompiler.ScopedRef" its:tool="Claude Opus 5.6" lx:written="bdd83bf6d6a4">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">scoped</mrk>' lifetime annotation</source>
+        <target>'<mrk id="m1" translate="no">scoped</mrk>' 生存期注释</target>
+      </segment>
+    </unit>
+    <unit id="u-82869d394208" name="Dialog.Options.Decompiler.RequiredMembers" its:tool="Claude Opus 5.6" lx:written="e9517c7ea065">
+      <segment state="translated">
+        <source>Required <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>必需<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">成员</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ab386e96756c" name="Dialog.Options.Decompiler.SwitchExpressions" its:person="ILSpy translators" lx:written="1d39da5f1c0f">
+      <segment state="translated">
+        <source>Switch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>switch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6d5a5b103d68" name="Dialog.Options.Decompiler.FileScopedNamespaces" its:tool="Claude Opus 5.6" lx:written="e5a2bb7de546">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>-scoped <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> declarations</source>
+        <target>使用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>范围的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空间</mrk>声明</target>
+      </segment>
+    </unit>
+    <unit id="u-383d8067b93f" name="Dialog.Options.Decompiler.AnonymousMethods" its:person="ILSpy translators" lx:written="6b02bc77ad18">
+      <segment state="translated">
+        <source>Decompile anonymous <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk>/lambdas</source>
+        <target>反编译匿名<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>或 lambda</target>
+      </segment>
+    </unit>
+    <unit id="u-6cf5d29cc5ef" name="Dialog.Options.Decompiler.AnonymousTypes" its:person="ILSpy translators" lx:written="7e0a4a74c20d">
+      <segment state="translated">
+        <source>Decompile anonymous types</source>
+        <target>反编译匿名类型</target>
+      </segment>
+    </unit>
+    <unit id="u-0e619444a819" name="Dialog.Options.Decompiler.UseLambdaSyntax" its:tool="Claude Opus 5.6" lx:written="625df2bffde7">
+      <segment state="translated">
+        <source>Use lambda <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>, if possible</source>
+        <target>如果可能，使用 lambda <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">语法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-d8a104bc8360" name="Dialog.Options.Decompiler.ExpressionTrees" its:tool="Claude Opus 5.6" lx:written="268c3d4a55c3">
+      <segment state="translated">
+        <source>Decompile <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> trees</source>
+        <target>反编译<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk>树</target>
+      </segment>
+    </unit>
+    <unit id="u-c32a72ceb5c8" name="Dialog.Options.Decompiler.YieldReturn" its:person="ILSpy translators" lx:written="d55b14d80129">
+      <segment state="translated">
+        <source>Decompile enumerators (yield return)</source>
+        <target>反编译枚举器(yield return)</target>
+      </segment>
+    </unit>
+    <unit id="u-eedd9869fa4c" name="Dialog.Options.Decompiler.Dynamic" its:person="ILSpy translators" lx:written="b316feacef21">
+      <segment state="translated">
+        <source>Decompile use of the '<mrk id="m1" translate="no">dynamic</mrk>' type</source>
+        <target>反编译 <mrk id="m1" translate="no">dynamic</mrk> 类型</target>
+      </segment>
+    </unit>
+    <unit id="u-9a3d861ce6dc" name="Dialog.Options.Decompiler.AsyncAwait" its:person="ILSpy translators" lx:written="4dd9e9c7a73c">
+      <segment state="translated">
+        <source>Decompile async <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>反编译异步<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-cf4b2702cf4a" name="Dialog.Options.Decompiler.AwaitInCatchFinally" its:person="ILSpy translators" lx:written="a1444b4612fa">
+      <segment state="translated">
+        <source>Decompile await in <mrk id="m1" translate="no">catch/finally</mrk> blocks</source>
+        <target>反编译 <mrk id="m1" translate="no">catch/finally</mrk> 内的 await</target>
+      </segment>
+    </unit>
+    <unit id="u-c768ad30a617" name="Dialog.Options.Decompiler.AsyncEnumerator" its:person="ILSpy translators" lx:written="83f6b9033a6f">
+      <segment state="translated">
+        <source>Decompile async IAsyncEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>反编译异步 IAsyncEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b421d0ca2dd0" name="Dialog.Options.Decompiler.DecimalConstants" its:person="ILSpy translators" lx:written="9fd0225db104">
+      <segment state="translated">
+        <source>Decompile [DecimalConstant(...)] as simple literal <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk></source>
+        <target>反编译 [DecimalConstant(...)] 作为简单的字面<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b6e091bd0c71" name="Dialog.Options.Decompiler.FixedBuffers" its:person="ILSpy translators" lx:written="1ddd7a72c92e">
+      <segment state="translated">
+        <source>Decompile C# 1.0 'public unsafe fixed int arr[10];' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>反编译 C# 1.0“public unsafe fixed int arr[10];”<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">成员</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-d81c8aadbc1f" name="Dialog.Options.Decompiler.StringConcat" its:person="ILSpy translators" lx:written="0b380a5559c7">
+      <segment state="translated">
+        <source>Decompile '<mrk id="m1" translate="no">string.Concat</mrk>(a, b)' calls into 'a + b'</source>
+        <target>反编译 '<mrk id="m1" translate="no">string.Concat</mrk>(a, b)' 调用为 'a + b'</target>
+      </segment>
+    </unit>
+    <unit id="u-ad673996e3bf" name="Dialog.Options.Decompiler.LiftNullables" its:person="ILSpy translators" lx:written="4ee11d5e871f">
+      <segment state="translated">
+        <source>Use lifted operators for nullables</source>
+        <target>对可为空类型使用提升运算符</target>
+      </segment>
+    </unit>
+    <unit id="u-a90fdf921f53" name="Dialog.Options.Decompiler.NullPropagation" its:tool="Claude Opus 5.6" lx:written="863d7e044a1b">
+      <segment state="translated">
+        <source>Decompile ?. and ?[] operators</source>
+        <target>反编译 ?. 和 ?[] 运算符</target>
+      </segment>
+    </unit>
+    <unit id="u-ac46d42eef28" name="Dialog.Options.Decompiler.AutomaticProperties" its:person="ILSpy translators" lx:written="642118674a00">
+      <segment state="translated">
+        <source>Decompile automatic properties</source>
+        <target>反编译自动属性</target>
+      </segment>
+    </unit>
+    <unit id="u-20f298941db5" name="Dialog.Options.Decompiler.GetterOnlyAutomaticProperties" its:person="ILSpy translators" lx:written="78cfc6be1523">
+      <segment state="translated">
+        <source>Decompile getter-only automatic properties</source>
+        <target>反编译 getter-only 自动属性</target>
+      </segment>
+    </unit>
+    <unit id="u-3dec641875c6" name="Dialog.Options.Decompiler.AutomaticEvents" its:person="ILSpy translators" lx:written="e2ae09149941">
+      <segment state="translated">
+        <source>Decompile automatic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">events</mrk></source>
+        <target>反编译自动<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">事件</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-bf9ce4e48705" name="Dialog.Options.Decompiler.UsingStatement" its:person="ILSpy translators" lx:written="fb32fbe2c22b">
+      <segment state="translated">
+        <source>Detect using statements</source>
+        <target>检测 using 语句</target>
+      </segment>
+    </unit>
+    <unit id="u-c548d4cc9123" name="Dialog.Options.Decompiler.UseEnhancedUsing" its:person="ILSpy translators" lx:written="d1facfc434e8">
+      <segment state="translated">
+        <source>Use enhanced using <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations</source>
+        <target>使用增强的 using <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>声明</target>
+      </segment>
+    </unit>
+    <unit id="u-01c10efde5bf" name="Dialog.Options.Decompiler.ForEachStatement" its:person="ILSpy translators" lx:written="55491ff844f4">
+      <segment state="translated">
+        <source>Detect foreach statements</source>
+        <target>检测 foreach 语句</target>
+      </segment>
+    </unit>
+    <unit id="u-0c2302dae83c" name="Dialog.Options.Decompiler.ForEachWithGetEnumeratorExtension" its:person="ILSpy translators" lx:written="1dac25651d1a">
+      <segment state="translated">
+        <source>Decompile foreach statements with GetEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>反编译使用 GetEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">扩展</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>的 foreach 语句</target>
+      </segment>
+    </unit>
+    <unit id="u-c57d279a5bb1" name="Dialog.Options.Decompiler.ParamsCollections" its:tool="Claude Opus 5.6" lx:written="960ec11039e0">
+      <segment state="translated">
+        <source>Decompile params collections</source>
+        <target>反编译 params 集合</target>
+      </segment>
+    </unit>
+    <unit id="u-934a88a068ab" name="Dialog.Options.Decompiler.LockStatement" its:person="ILSpy translators" lx:written="d89a58813fff">
+      <segment state="translated">
+        <source>Detect lock statements</source>
+        <target>检测 lock 语句</target>
+      </segment>
+    </unit>
+    <unit id="u-3714b6578be9" name="Dialog.Options.Decompiler.SwitchStatementOnString" its:person="ILSpy translators" lx:written="e25be489ac21">
+      <segment state="translated">
+        <source>Detect switch on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk></source>
+        <target>检测字符串 switch 语句</target>
+      </segment>
+    </unit>
+    <unit id="u-ba36cf215a72" name="Dialog.Options.Decompiler.SparseIntegerSwitch" its:person="ILSpy translators" lx:written="2f2bb7b4c13a">
+      <segment state="translated">
+        <source>Detect switch on integer even if IL code does not use a jump table</source>
+        <target>检测整型 switch 即使 IL 代码不使用跳转表</target>
+      </segment>
+    </unit>
+    <unit id="u-c554d6e4abe8" name="Dialog.Options.Decompiler.ExtensionMethods" its:person="ILSpy translators" lx:written="fc981a409cf9">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>使用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">扩展</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">语法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-9e4fcc225648" name="Dialog.Options.Decompiler.QueryExpressions" its:person="ILSpy translators" lx:written="5e0fd02ae403">
+      <segment state="translated">
+        <source>Use LINQ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>使用 LINQ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">语法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-62fd43436a16" name="Dialog.Options.Decompiler.UseImplicitMethodGroupConversion" its:person="ILSpy translators" lx:written="ba265f6b790c">
+      <segment state="translated">
+        <source>Use implicit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> group conversions</source>
+        <target>使用隐式<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>组转换</target>
+      </segment>
+    </unit>
+    <unit id="u-b78b34dd4336" name="Dialog.Options.Decompiler.UseObjectCreationOfGenericTypeParameter" its:tool="Claude Opus 5.6" lx:written="ace404b53c83">
+      <segment state="translated">
+        <source>Use new T() instead of <mrk id="m1" translate="no">Activator.CreateInstance&lt;T</mrk>&gt;</source>
+        <target>使用 new T() 代替 <mrk id="m1" translate="no">Activator.CreateInstance&lt;T</mrk>&gt;</target>
+      </segment>
+    </unit>
+    <unit id="u-f8fe9764ed4a" name="Dialog.Options.Decompiler.UseDebugSymbols" its:person="ILSpy translators" lx:written="62d512b6b79a">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> names from debug <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>使用调试<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">符号</mrk>中的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>名(如果可用)</target>
+      </segment>
+    </unit>
+    <unit id="u-37822b2c19ab" name="Dialog.Options.Decompiler.ArrayInitializers" its:person="ILSpy translators" lx:written="d9be7fc5f05f">
+      <segment state="translated">
+        <source>Array initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>数组初始化器<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-9b9ac4129178" name="Dialog.Options.Decompiler.ObjectOrCollectionInitializers" its:person="ILSpy translators" lx:written="ff4c8b874615">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">Object</mrk>/collection initializer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">对象</mrk>或集合初始化器<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-d2200d823c51" name="Dialog.Options.Decompiler.DictionaryInitializers" its:person="ILSpy translators" lx:written="2c585d9e81e1">
+      <segment state="translated">
+        <source>Dictionary initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Dictionary 初始值设定项<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e306f2fe1972" name="Dialog.Options.Decompiler.ExtensionMethodsInCollectionInitializers" its:person="ILSpy translators" lx:written="711dc63e30e2">
+      <segment state="translated">
+        <source>Allow <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> '<mrk id="m2" translate="no">Add</mrk>' <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk> in collection initializer <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>允许使用 <mrk id="m2" translate="no">Add</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">扩展</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>的集合初始化器<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-101d67a7580b" name="Dialog.Options.Decompiler.UseRefLocalsForAccurateOrderOfEvaluation" its:person="ILSpy translators" lx:written="9d25a0e04744">
+      <segment state="translated">
+        <source>Use ref locals to accurately represent order of evaluation</source>
+        <target>使用 ref 局部变量以准确表达求值顺序</target>
+      </segment>
+    </unit>
+    <unit id="u-6fd02c184a9b" name="Dialog.Options.Decompiler.RefExtensionMethods" its:person="ILSpy translators" lx:written="e1811edc2c26">
+      <segment state="translated">
+        <source>Use '<mrk id="m1" translate="no">ref</mrk>' <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>使用 <mrk id="m1" translate="no">ref</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">扩展</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8b0e5857a2da" name="Dialog.Options.Decompiler.StringInterpolation" its:person="ILSpy translators" lx:written="037f3c3334d7">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> interpolation</source>
+        <target>使用字符串内插</target>
+      </segment>
+    </unit>
+    <unit id="u-7e2bb18a85d5" name="Dialog.Options.Decompiler.Utf8StringLiterals" its:tool="Claude Opus 5.6" lx:written="e05a8004d4ea">
+      <segment state="translated">
+        <source>UTF-8 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> literals</source>
+        <target>UTF-8 字符串字面量</target>
+      </segment>
+    </unit>
+    <unit id="u-d6e814b759bf" name="Dialog.Options.Decompiler.SwitchOnReadOnlySpanChar" its:tool="Claude Opus 5.6" lx:written="36c0d432352b">
+      <segment state="translated">
+        <source>Use switch on (ReadOnly)<mrk id="m1" translate="no">Span&lt;char</mrk>&gt;</source>
+        <target>对 (ReadOnly)<mrk id="m1" translate="no">Span&lt;char</mrk>&gt; 使用 switch</target>
+      </segment>
+    </unit>
+    <unit id="u-bdd92af1d907" name="Dialog.Options.Decompiler.UnsignedRightShift" its:tool="Claude Opus 5.6" lx:written="39a542d89f51">
+      <segment state="translated">
+        <source>Unsigned right shift (&gt;&gt;&gt;)</source>
+        <target>无符号右移 (&gt;&gt;&gt;)</target>
+      </segment>
+    </unit>
+    <unit id="u-c65a0c0916cf" name="Dialog.Options.Decompiler.CheckedOperators" its:tool="Claude Opus 5.6" lx:written="8ae454229930">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk>-defined checked operators</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">用户</mrk>定义的 checked 运算符</target>
+      </segment>
+    </unit>
+    <unit id="u-cec4d2bfb77c" name="Dialog.Options.Decompiler.UseExpressionBodyForCalculatedGetterOnlyProperties" its:person="ILSpy translators" lx:written="d992b0fc2739">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>-bodied <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> for get-only properties</source>
+        <target>对仅有 getter 访问器的属性使用 Expression-bodied <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">成员</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">语法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2f5c4dc93b82" name="Dialog.Options.Decompiler.OutVariables" its:person="ILSpy translators" lx:written="bacfd2198d55">
+      <segment state="translated">
+        <source>Use out <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations</source>
+        <target>使用 out <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">变量</mrk>声明</target>
+      </segment>
+    </unit>
+    <unit id="u-19d99656fef7" name="Dialog.Options.Decompiler.Discards" its:person="ILSpy translators" lx:written="aff3fd847fc6">
+      <segment state="translated">
+        <source>Use discards</source>
+        <target>使用弃元</target>
+      </segment>
+    </unit>
+    <unit id="u-3d9fc253e1ca" name="Dialog.Options.Decompiler.IntroduceRefModifiersOnStructs" its:person="ILSpy translators" lx:written="1bf83c64f5a6">
+      <segment state="translated">
+        <source>IsByRefLikeAttribute should be replaced with '<mrk id="m1" translate="no">ref</mrk>' modifiers on structs</source>
+        <target>IsByRefLikeAttribute 应替换为结构上的 <mrk id="m1" translate="no">ref</mrk> 修饰符</target>
+      </segment>
+    </unit>
+    <unit id="u-491ba6c4febe" name="Dialog.Options.Decompiler.IntroduceReadonlyAndInModifiers" its:tool="Claude Opus 5.6" lx:written="bc1196816d4f">
+      <segment state="translated">
+        <source>IsReadOnlyAttribute should be replaced with '<mrk id="m1" translate="no">readonly</mrk>'<mrk id="m2" translate="no">/</mrk>'<mrk id="m3" translate="no">in</mrk>' modifiers on structs/parameters</source>
+        <target>IsReadOnlyAttribute 应替换为结构<mrk id="m2" translate="no">/</mrk>参数上的 <mrk id="m1" translate="no">readonly</mrk>/<mrk id="m3" translate="no">in</mrk> 修饰符</target>
+      </segment>
+    </unit>
+    <unit id="u-09ca24304528" name="Dialog.Options.Decompiler.IntroducePrivateProtectedAccessibility" its:tool="Claude Opus 5.6" lx:written="9789253141d4">
+      <segment state="translated">
+        <source>Introduce 'private protected' accessibility</source>
+        <target>引入 'private protected' 可访问性</target>
+      </segment>
+    </unit>
+    <unit id="u-5b683395ffab" name="Dialog.Options.Decompiler.ReadOnlyMethods" its:person="ILSpy translators" lx:written="2437b733dd32">
+      <segment state="translated">
+        <source>Read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>只读<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2a29e1244fc4" name="Dialog.Options.Decompiler.AsyncUsingAndForEachStatement" its:person="ILSpy translators" lx:written="ada0e66bcebf">
+      <segment state="translated">
+        <source>Detect awaited using and foreach statements</source>
+        <target>检测使用了 await 的 using 和 foreach 块</target>
+      </segment>
+    </unit>
+    <unit id="u-368ecd55f8d7" name="Dialog.Options.Decompiler.IntroduceUnmanagedConstraint" its:person="ILSpy translators" lx:written="5af2f529fc41">
+      <segment state="translated">
+        <source>IsUnmanagedAttribute on type parameters should be replaced with '<mrk id="m1" translate="no">unmanaged</mrk>' constraints</source>
+        <target>类型参数上的 IsUnmanagedAttribute 应替换为 <mrk id="m1" translate="no">unmanaged</mrk> 约束</target>
+      </segment>
+    </unit>
+    <unit id="u-94364bef3f83" name="Dialog.Options.Decompiler.StackAllocInitializers" its:person="ILSpy translators" lx:written="a22af3d3e7ed">
+      <segment state="translated">
+        <source>Use stackalloc initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>使用 stackalloc 初始化器<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">语法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e716befbac13" name="Dialog.Options.Decompiler.PatternBasedFixedStatement" its:person="ILSpy translators" lx:written="456c82d92e49">
+      <segment state="translated">
+        <source>Use pattern-based fixed statement</source>
+        <target>使用基于模式的 fixed 语句</target>
+      </segment>
+    </unit>
+    <unit id="u-5175e3adb6f1" name="Dialog.Options.Decompiler.TupleTypes" its:person="ILSpy translators" lx:written="5365e051d843">
+      <segment state="translated">
+        <source>Use tuple type <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>使用元组类型<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">语法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6852713593b5" name="Dialog.Options.Decompiler.ThrowExpressions" its:person="ILSpy translators" lx:written="ce304ee12df8">
+      <segment state="translated">
+        <source>Use throw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>使用 throw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2ae38f7a8a0c" name="Dialog.Options.Decompiler.DefaultLiterals" its:tool="Claude Opus 5.6" lx:written="0cd85b810412">
+      <segment state="translated">
+        <source>Use '<mrk id="m1" translate="no">default</mrk>' literals</source>
+        <target>使用“<mrk id="m1" translate="no">default</mrk>”字面量</target>
+      </segment>
+    </unit>
+    <unit id="u-b780bf8af0f2" name="Dialog.Options.Decompiler.TupleConversions" its:person="ILSpy translators" lx:written="d99fd9dcbdeb">
+      <segment state="translated">
+        <source>Use implicit conversions between tuple types</source>
+        <target>在元组类型之间使用隐式转换</target>
+      </segment>
+    </unit>
+    <unit id="u-110eb2c02fe7" name="Dialog.Options.Decompiler.TupleComparisons" its:person="ILSpy translators" lx:written="68ef28325b64">
+      <segment state="translated">
+        <source>Detect tuple comparisons</source>
+        <target>检测元组比较</target>
+      </segment>
+    </unit>
+    <unit id="u-8a4788796732" name="Dialog.Options.Decompiler.NamedArguments" its:person="ILSpy translators" lx:written="4465637f27fe">
+      <segment state="translated">
+        <source>Use named arguments</source>
+        <target>使用命名参数</target>
+      </segment>
+    </unit>
+    <unit id="u-e63d8924e102" name="Dialog.Options.Decompiler.NonTrailingNamedArguments" its:person="ILSpy translators" lx:written="490257738348">
+      <segment state="translated">
+        <source>Use non-trailing named arguments</source>
+        <target>使用非尾随命名参数</target>
+      </segment>
+    </unit>
+    <unit id="u-49f932bd8b76" name="Dialog.Options.Decompiler.OptionalArguments" its:person="ILSpy translators" lx:written="6396f06459a7">
+      <segment state="translated">
+        <source>Remove optional arguments, if possible</source>
+        <target>如果可能，删除可选参数</target>
+      </segment>
+    </unit>
+    <unit id="u-ca96b4148475" name="Dialog.Options.Decompiler.ExpandParamsArguments" its:tool="Claude Opus 5.6" lx:written="ff6895ddb434">
+      <segment state="translated">
+        <source>Expand params arguments by removing explicit array creation</source>
+        <target>通过移除显式数组创建来展开 params 参数</target>
+      </segment>
+    </unit>
+    <unit id="u-2c5cdc460b2e" name="Dialog.Options.Decompiler.LocalFunctions" its:person="ILSpy translators" lx:written="251b13c19dbd">
+      <segment state="translated">
+        <source>Introduce local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">functions</mrk></source>
+        <target>引入局部函数(local functions)</target>
+      </segment>
+    </unit>
+    <unit id="u-0944c2f8956e" name="Dialog.Options.Decompiler.Deconstruction" its:person="ILSpy translators" lx:written="3fb7cdcd0c88">
+      <segment state="translated">
+        <source>Detect deconstruction assignments</source>
+        <target>检测解构赋值</target>
+      </segment>
+    </unit>
+    <unit id="u-ba2e610a1801" name="Dialog.Options.Decompiler.PatternMatching" its:person="ILSpy translators" lx:written="530f1058f299">
+      <segment state="translated">
+        <source>Use pattern matching <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>使用模式匹配<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-87cda58943a1" name="Dialog.Options.Decompiler.RecursivePatternMatching" its:tool="Claude Opus 5.6" lx:written="d5717516ba04">
+      <segment state="translated">
+        <source>Recursive pattern matching</source>
+        <target>递归模式匹配</target>
+      </segment>
+    </unit>
+    <unit id="u-98d5a3cd0adf" name="Dialog.Options.Decompiler.PatternCombinators" its:tool="Claude Opus 5.6" lx:written="184b0cfb4ea6">
+      <segment state="translated">
+        <source>Pattern combinators (and, or, not)</source>
+        <target>模式组合器(and、or、not)</target>
+      </segment>
+    </unit>
+    <unit id="u-78e65db33967" name="Dialog.Options.Decompiler.RelationalPatterns" its:tool="Claude Opus 5.6" lx:written="f70e28bf6147">
+      <segment state="translated">
+        <source>Relational patterns</source>
+        <target>关系模式</target>
+      </segment>
+    </unit>
+    <unit id="u-a0ec665ad9d3" name="Dialog.Options.Decompiler.StaticLocalFunctions" its:person="ILSpy translators" lx:written="32a89f02cc41">
+      <segment state="translated">
+        <source>Introduce static local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">functions</mrk></source>
+        <target>引入静态局部函数(static local functions)</target>
+      </segment>
+    </unit>
+    <unit id="u-5d9c362f14ef" name="Dialog.Options.Decompiler.Ranges" its:person="ILSpy translators" lx:written="47013a1bf953">
+      <segment state="translated">
+        <source>Ranges</source>
+        <target>范围(ranges)</target>
+      </segment>
+    </unit>
+    <unit id="u-8a21dce89701" name="Dialog.Options.Decompiler.NullableReferenceTypes" its:person="ILSpy translators" lx:written="0cc3dbef7ae6">
+      <segment state="translated">
+        <source>Nullable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> types</source>
+        <target>可空<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk>类型</target>
+      </segment>
+    </unit>
+    <unit id="u-76e18ebe71a3" name="Dialog.Options.Decompiler.ApplyWindowsRuntimeProjections" its:person="ILSpy translators" lx:written="93945d75c563">
+      <segment state="translated">
+        <source>Apply Windows Runtime projections on loaded assemblies</source>
+        <target>在已加载的程序集上应用 Windows 运行时投影</target>
+      </segment>
+    </unit>
+    <unit id="u-07ae00a4ec9f" name="Dialog.Options.Decompiler.AutoLoadAssemblyReferences" its:tool="Claude Opus 5.6" lx:written="8be98db6b36b">
+      <segment state="translated">
+        <source>Automatically load <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <target>自动加载<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk>的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">程序集</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-70d490af89d5" name="Dialog.Options.Decompiler.ForStatement" its:person="ILSpy translators" lx:written="a8536ac24db1">
+      <segment state="translated">
+        <source>Transform to for, if possible</source>
+        <target>如果可能，转换到 for 块</target>
+      </segment>
+    </unit>
+    <unit id="u-2b8757e23fd5" name="Dialog.Options.Decompiler.DoWhileStatement" its:person="ILSpy translators" lx:written="64f926701de8">
+      <segment state="translated">
+        <source>Transform to do-while, if possible</source>
+        <target>如果可能，转换到 do-while 块</target>
+      </segment>
+    </unit>
+    <unit id="u-2734bbd562a4" name="Dialog.Options.Decompiler.RefReadOnlyParameters" its:tool="Claude Opus 5.6" lx:written="d501ea38b05b">
+      <segment state="translated">
+        <source>'ref readonly' parameters</source>
+        <target>'ref readonly' 参数</target>
+      </segment>
+    </unit>
+    <unit id="u-0690e5eb2c80" name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntaxForNonRecordTypes" its:tool="Claude Opus 5.6" lx:written="8e1c188c3cd5">
+      <segment state="translated">
+        <source>Use primary constructor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> for non-record types</source>
+        <target>对非记录类型使用主构造函数<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">语法</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-9690a8eb35fa" name="Dialog.Options.Decompiler.InlineArrays" its:tool="Claude Opus 5.6" lx:written="0ada437fc1cf">
+      <segment state="translated">
+        <source>Use inline arrays</source>
+        <target>使用内联数组</target>
+      </segment>
+    </unit>
+    <unit id="u-2ad903022489" name="Dialog.Options.Decompiler.LambdaOptionalAndParamsParameters" its:tool="Claude Opus 5.6" lx:written="fcd42f0b6594">
+      <segment state="translated">
+        <source>Use optional and '<mrk id="m1" translate="no">params</mrk>' parameters in lambda <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>在 lambda <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk>中使用可选参数和“<mrk id="m1" translate="no">params</mrk>”参数</target>
+      </segment>
+    </unit>
+    <unit id="u-c13ac59e8d43" name="Dialog.Options.Decompiler.ExtensionMembers" its:tool="Claude Opus 5.6" lx:written="52da011da83a">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>使用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">扩展</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">成员</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b7532796fd4f" name="Dialog.Options.Decompiler.FirstClassSpanTypes" its:tool="Claude Opus 5.6" lx:written="419d0e8ef5be">
+      <segment state="translated">
+        <source>Treat <mrk id="m1" translate="no">Span&lt;T</mrk>&gt; and <mrk id="m2" translate="no">ReadOnlySpan&lt;T</mrk>&gt; as built-in types</source>
+        <target>将 <mrk id="m1" translate="no">Span&lt;T</mrk>&gt; 和 <mrk id="m2" translate="no">ReadOnlySpan&lt;T</mrk>&gt; 视为内置类型</target>
+      </segment>
+    </unit>
+    <unit id="u-073dd48df5fd" name="Dialog.Options.Decompiler.FieldKeyword" its:tool="Claude Opus 5.6" lx:written="1635b1932f55">
+      <segment state="translated">
+        <source>Use the '<mrk id="m1" translate="no">field</mrk>' keyword in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-property">property</mrk> accessors</source>
+        <target>在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-property">属性</mrk>访问器中使用“<mrk id="m1" translate="no">field</mrk>”关键字</target>
+      </segment>
+    </unit>
+    <unit id="u-3f7727cae063" name="Dialog.Options.Decompiler.UseNestedDirectoriesForNamespaces" its:person="ILSpy translators" lx:written="9b15ba11b37d">
+      <segment state="translated">
+        <source>Use nested directories for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespaces</mrk></source>
+        <target>为<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">命名空间</mrk>使用嵌套目录</target>
+      </segment>
+    </unit>
+    <unit id="u-01d0dc6bd379" name="Dialog.Options.Decompiler.SortSwitchSections" its:tool="Claude Opus 5.6" lx:written="f04a51a083d8">
+      <segment state="translated">
+        <source>Sort switch sections</source>
+        <target>对 switch 节排序</target>
+      </segment>
+    </unit>
+    <unit id="u-cd2e936e296a" name="Dialog.Options.Decompiler.Category.fSharp" its:person="ILSpy translators" lx:written="ae83893dc30b">
+      <segment state="translated">
+        <source>F#-specific <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>F# 特定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">选项</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3eebf4783a65" name="Dialog.Options.Decompiler.Category.other" its:person="ILSpy translators" lx:written="d2909f1647e7">
+      <segment state="translated">
+        <source>Other</source>
+        <target>其他</target>
+      </segment>
+    </unit>
+    <unit id="u-d55ce9a3bf7a" name="Dialog.Options.Decompiler.Category.projectExport" its:person="ILSpy translators" lx:written="78ca82842ea7">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> export</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>导出</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="8e89b483e441" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>Code Completion</source>

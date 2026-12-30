@@ -1281,6 +1281,612 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>Seznam &amp;tokenů</target>
       </segment>
     </unit>
+    <unit id="u-e051818dfd9f" name="Dialog.Options.ResetToDefaults" its:tool="Claude Opus 5.6" lx:written="9c69dc8ebf2d">
+      <segment state="translated">
+        <source>Reset to defaults</source>
+        <target>Obnovit výchozí hodnoty</target>
+      </segment>
+    </unit>
+    <unit id="u-c8e5ec0aa9db" name="Dialog.Options.Decompiler.NativeIntegers" its:tool="Claude Opus 5.5" lx:written="68a2d43bda07">
+      <segment state="translated">
+        <source>Use <mrk id="m1" translate="no">nint/nuint</mrk> types</source>
+        <target>Používat typy <mrk id="m1" translate="no">nint/nuint</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c730cbd480b7" name="Dialog.Options.Decompiler.NumericIntPtr" its:tool="Claude Opus 5.5" lx:written="c48f2db06642">
+      <segment state="translated">
+        <source>Treat (U)IntPtr as n(u)int</source>
+        <target>Považovat (U)IntPtr za n(u)int</target>
+      </segment>
+    </unit>
+    <unit id="u-385dd562cd3b" name="Dialog.Options.Decompiler.CovariantReturns" its:tool="Claude Opus 5.6" lx:written="a0fead0c8d66">
+      <segment state="translated">
+        <source>Use covariant return types</source>
+        <target>Používat kovariantní návratové typy</target>
+      </segment>
+    </unit>
+    <unit id="u-2d48a589f6b9" name="Dialog.Options.Decompiler.InitAccessors" its:tool="Claude Opus 5.5" lx:written="5c91a6de0f26">
+      <segment state="translated">
+        <source>Allow init; accessors</source>
+        <target>Povolit přístupové metody init;</target>
+      </segment>
+    </unit>
+    <unit id="u-1c4cf4c9a534" name="Dialog.Options.Decompiler.RecordClasses" its:tool="Claude Opus 5.5" lx:written="e581caa1002d">
+      <segment state="translated">
+        <source>Record classes</source>
+        <target>Třídy record</target>
+      </segment>
+    </unit>
+    <unit id="u-6a26806da8f5" name="Dialog.Options.Decompiler.RecordStructs" its:tool="Claude Opus 5.5" lx:written="a31c51b0a8e6">
+      <segment state="translated">
+        <source>Record structs</source>
+        <target>Struktury record</target>
+      </segment>
+    </unit>
+    <unit id="u-6cd513250538" name="Dialog.Options.Decompiler.StructDefaultConstructorsAndFieldInitializers" its:tool="Claude Opus 5.5" lx:written="ec7920595438">
+      <segment state="translated">
+        <source>Use struct field initializers and default constructors</source>
+        <target>Používat inicializátory polí struktur a výchozí konstruktory</target>
+      </segment>
+    </unit>
+    <unit id="u-4c941b6f9711" name="Dialog.Options.Decompiler.WithExpressions" its:tool="Claude Opus 5.5" lx:written="66f36bbc91ac">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">with</mrk>' initializer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">Výraz</mrk>y inicializátoru „<mrk id="m1" translate="no">with</mrk>“</target>
+      </segment>
+    </unit>
+    <unit id="u-ebf9410b8414" name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntax" its:tool="Claude Opus 5.5" lx:written="49b60fddc118">
+      <segment state="translated">
+        <source>Use primary constructor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> with records</source>
+        <target>Používat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>i primárního konstruktoru u typů record</target>
+      </segment>
+    </unit>
+    <unit id="u-7157385c7a02" name="Dialog.Options.Decompiler.FunctionPointers" its:tool="Claude Opus 5.5" lx:written="3e7f793d9629">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk> pointers</source>
+        <target>Ukazatele na <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funkce</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ca9f55b31b6f" name="Dialog.Options.Decompiler.ScopedRef" its:tool="Claude Opus 5.5" lx:written="c81e1ae796d8">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">scoped</mrk>' lifetime annotation</source>
+        <target>Anotace životnosti „<mrk id="m1" translate="no">scoped</mrk>“</target>
+      </segment>
+    </unit>
+    <unit id="u-82869d394208" name="Dialog.Options.Decompiler.RequiredMembers" its:tool="Claude Opus 5.5" lx:written="8519249c7f22">
+      <segment state="translated">
+        <source>Required <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>Povinné <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>y</target>
+      </segment>
+    </unit>
+    <unit id="u-ab386e96756c" name="Dialog.Options.Decompiler.SwitchExpressions" its:tool="Claude Opus 5.5" lx:written="5339445930e5">
+      <segment state="translated">
+        <source>Switch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Výraz</mrk>y switch</target>
+      </segment>
+    </unit>
+    <unit id="u-6d5a5b103d68" name="Dialog.Options.Decompiler.FileScopedNamespaces" its:tool="Claude Opus 5.5" lx:written="a915f3ca3e50">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>-scoped <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> declarations</source>
+        <target>Používat deklarace oboru názvů s oborem <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u</target>
+      </segment>
+    </unit>
+    <unit id="u-383d8067b93f" name="Dialog.Options.Decompiler.AnonymousMethods" its:tool="Claude Opus 5.5" lx:written="90eb9a275a56">
+      <segment state="translated">
+        <source>Decompile anonymous <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk>/lambdas</source>
+        <target>Dekompilovat anonymní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk>y a lambda výrazy</target>
+      </segment>
+    </unit>
+    <unit id="u-6cf5d29cc5ef" name="Dialog.Options.Decompiler.AnonymousTypes" its:tool="Claude Opus 5.5" lx:written="6311e15f06bc">
+      <segment state="translated">
+        <source>Decompile anonymous types</source>
+        <target>Dekompilovat anonymní typy</target>
+      </segment>
+    </unit>
+    <unit id="u-0e619444a819" name="Dialog.Options.Decompiler.UseLambdaSyntax" its:tool="Claude Opus 5.5" lx:written="ab34a68d500a">
+      <segment state="translated">
+        <source>Use lambda <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>, if possible</source>
+        <target>Používat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>i lambda, pokud je to možné</target>
+      </segment>
+    </unit>
+    <unit id="u-d8a104bc8360" name="Dialog.Options.Decompiler.ExpressionTrees" its:tool="Claude Opus 5.5" lx:written="436e920f43c5">
+      <segment state="translated">
+        <source>Decompile <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> trees</source>
+        <target>Dekompilovat stromy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk>ů</target>
+      </segment>
+    </unit>
+    <unit id="u-c32a72ceb5c8" name="Dialog.Options.Decompiler.YieldReturn" its:tool="Claude Opus 5.5" lx:written="ff9d81c03460">
+      <segment state="translated">
+        <source>Decompile enumerators (yield return)</source>
+        <target>Dekompilovat enumerátory (yield return)</target>
+      </segment>
+    </unit>
+    <unit id="u-eedd9869fa4c" name="Dialog.Options.Decompiler.Dynamic" its:tool="Claude Opus 5.5" lx:written="4233a1852028">
+      <segment state="translated">
+        <source>Decompile use of the '<mrk id="m1" translate="no">dynamic</mrk>' type</source>
+        <target>Dekompilovat použití typu „<mrk id="m1" translate="no">dynamic</mrk>“</target>
+      </segment>
+    </unit>
+    <unit id="u-9a3d861ce6dc" name="Dialog.Options.Decompiler.AsyncAwait" its:tool="Claude Opus 5.5" lx:written="c72b271e64b5">
+      <segment state="translated">
+        <source>Decompile async <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Dekompilovat asynchronní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk>y</target>
+      </segment>
+    </unit>
+    <unit id="u-cf4b2702cf4a" name="Dialog.Options.Decompiler.AwaitInCatchFinally" its:tool="Claude Opus 5.5" lx:written="c38d2abbefab">
+      <segment state="translated">
+        <source>Decompile await in <mrk id="m1" translate="no">catch/finally</mrk> blocks</source>
+        <target>Dekompilovat await v blocích <mrk id="m1" translate="no">catch/finally</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c768ad30a617" name="Dialog.Options.Decompiler.AsyncEnumerator" its:tool="Claude Opus 5.5" lx:written="fdfaf6593127">
+      <segment state="translated">
+        <source>Decompile async IAsyncEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Dekompilovat asynchronní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk>y IAsyncEnumerator</target>
+      </segment>
+    </unit>
+    <unit id="u-b421d0ca2dd0" name="Dialog.Options.Decompiler.DecimalConstants" its:tool="Claude Opus 5.5" lx:written="126742e8a98d">
+      <segment state="translated">
+        <source>Decompile [DecimalConstant(...)] as simple literal <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk></source>
+        <target>Dekompilovat [DecimalConstant(...)] jako jednoduché <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">hodnot</mrk>y literálů</target>
+      </segment>
+    </unit>
+    <unit id="u-b6e091bd0c71" name="Dialog.Options.Decompiler.FixedBuffers" its:tool="Claude Opus 5.5" lx:written="bac568c93ac0">
+      <segment state="translated">
+        <source>Decompile C# 1.0 'public unsafe fixed int arr[10];' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>Dekompilovat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>y C# 1.0 „public unsafe fixed int arr[10];“</target>
+      </segment>
+    </unit>
+    <unit id="u-d81c8aadbc1f" name="Dialog.Options.Decompiler.StringConcat" its:tool="Claude Opus 5.5" lx:written="36bd59aaab96">
+      <segment state="translated">
+        <source>Decompile '<mrk id="m1" translate="no">string.Concat</mrk>(a, b)' calls into 'a + b'</source>
+        <target>Dekompilovat volání „<mrk id="m1" translate="no">string.Concat</mrk>(a, b)“ na „a + b“</target>
+      </segment>
+    </unit>
+    <unit id="u-ad673996e3bf" name="Dialog.Options.Decompiler.LiftNullables" its:tool="Claude Opus 5.5" lx:written="ed44906bf63b">
+      <segment state="translated">
+        <source>Use lifted operators for nullables</source>
+        <target>Používat zvednuté operátory pro typy s povolenou hodnotou null</target>
+      </segment>
+    </unit>
+    <unit id="u-a90fdf921f53" name="Dialog.Options.Decompiler.NullPropagation" its:tool="Claude Opus 5.5" lx:written="43d54ede36a7">
+      <segment state="translated">
+        <source>Decompile ?. and ?[] operators</source>
+        <target>Dekompilovat operátory ?. a ?[]</target>
+      </segment>
+    </unit>
+    <unit id="u-ac46d42eef28" name="Dialog.Options.Decompiler.AutomaticProperties" its:tool="Claude Opus 5.5" lx:written="072389d12e74">
+      <segment state="translated">
+        <source>Decompile automatic properties</source>
+        <target>Dekompilovat automatické vlastnosti</target>
+      </segment>
+    </unit>
+    <unit id="u-20f298941db5" name="Dialog.Options.Decompiler.GetterOnlyAutomaticProperties" its:tool="Claude Opus 5.5" lx:written="426e33bed08a">
+      <segment state="translated">
+        <source>Decompile getter-only automatic properties</source>
+        <target>Dekompilovat automatické vlastnosti pouze s getterem</target>
+      </segment>
+    </unit>
+    <unit id="u-3dec641875c6" name="Dialog.Options.Decompiler.AutomaticEvents" its:tool="Claude Opus 5.5" lx:written="1dfa64940b7e">
+      <segment state="translated">
+        <source>Decompile automatic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">events</mrk></source>
+        <target>Dekompilovat automatické <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">událost</mrk>i</target>
+      </segment>
+    </unit>
+    <unit id="u-bf9ce4e48705" name="Dialog.Options.Decompiler.UsingStatement" its:tool="Claude Opus 5.5" lx:written="7c7128412a44">
+      <segment state="translated">
+        <source>Detect using statements</source>
+        <target>Rozpoznávat příkazy using</target>
+      </segment>
+    </unit>
+    <unit id="u-c548d4cc9123" name="Dialog.Options.Decompiler.UseEnhancedUsing" its:tool="Claude Opus 5.5" lx:written="c1cc4d23187a">
+      <segment state="translated">
+        <source>Use enhanced using <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations</source>
+        <target>Používat rozšířené deklarace <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">proměnn</mrk>ých using</target>
+      </segment>
+    </unit>
+    <unit id="u-01c10efde5bf" name="Dialog.Options.Decompiler.ForEachStatement" its:tool="Claude Opus 5.5" lx:written="ee4bb2377557">
+      <segment state="translated">
+        <source>Detect foreach statements</source>
+        <target>Rozpoznávat příkazy foreach</target>
+      </segment>
+    </unit>
+    <unit id="u-0c2302dae83c" name="Dialog.Options.Decompiler.ForEachWithGetEnumeratorExtension" its:tool="Claude Opus 5.5" lx:written="371244a42b2f">
+      <segment state="translated">
+        <source>Decompile foreach statements with GetEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Dekompilovat příkazy foreach s rozšiřujícími <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">metoda</mrk>mi GetEnumerator</target>
+      </segment>
+    </unit>
+    <unit id="u-c57d279a5bb1" name="Dialog.Options.Decompiler.ParamsCollections" its:tool="Claude Opus 5.5" lx:written="0e57b0aee3a6">
+      <segment state="translated">
+        <source>Decompile params collections</source>
+        <target>Dekompilovat kolekce params</target>
+      </segment>
+    </unit>
+    <unit id="u-934a88a068ab" name="Dialog.Options.Decompiler.LockStatement" its:tool="Claude Opus 5.5" lx:written="5be24c1be9cb">
+      <segment state="translated">
+        <source>Detect lock statements</source>
+        <target>Rozpoznávat příkazy lock</target>
+      </segment>
+    </unit>
+    <unit id="u-3714b6578be9" name="Dialog.Options.Decompiler.SwitchStatementOnString" its:tool="Claude Opus 5.5" lx:written="7687f22a13c8">
+      <segment state="translated">
+        <source>Detect switch on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk></source>
+        <target>Rozpoznávat switch nad řetězcem</target>
+      </segment>
+    </unit>
+    <unit id="u-ba36cf215a72" name="Dialog.Options.Decompiler.SparseIntegerSwitch" its:tool="Claude Opus 5.5" lx:written="fdfa5b44c1ad">
+      <segment state="translated">
+        <source>Detect switch on integer even if IL code does not use a jump table</source>
+        <target>Rozpoznávat switch nad celým číslem, i když kód IL nepoužívá tabulku skoků</target>
+      </segment>
+    </unit>
+    <unit id="u-c554d6e4abe8" name="Dialog.Options.Decompiler.ExtensionMethods" its:tool="Claude Opus 5.5" lx:written="2a0b99dcf1c8">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Používat <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>i rozšiřujících <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-9e4fcc225648" name="Dialog.Options.Decompiler.QueryExpressions" its:tool="Claude Opus 5.5" lx:written="066cd5cb6714">
+      <segment state="translated">
+        <source>Use LINQ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Používat <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk>ů LINQ</target>
+      </segment>
+    </unit>
+    <unit id="u-62fd43436a16" name="Dialog.Options.Decompiler.UseImplicitMethodGroupConversion" its:tool="Claude Opus 5.5" lx:written="5e6f4a9ba938">
+      <segment state="translated">
+        <source>Use implicit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> group conversions</source>
+        <target>Používat implicitní převody skupin <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b78b34dd4336" name="Dialog.Options.Decompiler.UseObjectCreationOfGenericTypeParameter" its:tool="Claude Opus 5.5" lx:written="54bf8d86e0c1">
+      <segment state="translated">
+        <source>Use new T() instead of <mrk id="m1" translate="no">Activator.CreateInstance&lt;T</mrk>&gt;</source>
+        <target>Používat new T() místo <mrk id="m1" translate="no">Activator.CreateInstance&lt;T</mrk>&gt;</target>
+      </segment>
+    </unit>
+    <unit id="u-f8fe9764ed4a" name="Dialog.Options.Decompiler.UseDebugSymbols" its:tool="Claude Opus 5.5" lx:written="51b50519f265">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> names from debug <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>Používat názvy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">proměnn</mrk>ých z ladicích <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk>ů, pokud jsou k dispozici</target>
+      </segment>
+    </unit>
+    <unit id="u-37822b2c19ab" name="Dialog.Options.Decompiler.ArrayInitializers" its:tool="Claude Opus 5.5" lx:written="7d36248ad6e9">
+      <segment state="translated">
+        <source>Array initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Výraz</mrk>y inicializátoru pole</target>
+      </segment>
+    </unit>
+    <unit id="u-9b9ac4129178" name="Dialog.Options.Decompiler.ObjectOrCollectionInitializers" its:tool="Claude Opus 5.5" lx:written="55e53353c4d4">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">Object</mrk>/collection initializer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">Výraz</mrk>y inicializátoru <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">objekt</mrk>ů/kolekcí</target>
+      </segment>
+    </unit>
+    <unit id="u-d2200d823c51" name="Dialog.Options.Decompiler.DictionaryInitializers" its:tool="Claude Opus 5.5" lx:written="6b426216dab9">
+      <segment state="translated">
+        <source>Dictionary initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Výraz</mrk>y inicializátoru slovníku</target>
+      </segment>
+    </unit>
+    <unit id="u-e306f2fe1972" name="Dialog.Options.Decompiler.ExtensionMethodsInCollectionInitializers" its:tool="Claude Opus 5.5" lx:written="320b51985c02">
+      <segment state="translated">
+        <source>Allow <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> '<mrk id="m2" translate="no">Add</mrk>' <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk> in collection initializer <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Povolit rozšiřující <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk>y „<mrk id="m2" translate="no">Add</mrk>“ ve <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk>ech inicializátoru kolekce</target>
+      </segment>
+    </unit>
+    <unit id="u-101d67a7580b" name="Dialog.Options.Decompiler.UseRefLocalsForAccurateOrderOfEvaluation" its:tool="Claude Opus 5.5" lx:written="e8073ec344ca">
+      <segment state="translated">
+        <source>Use ref locals to accurately represent order of evaluation</source>
+        <target>Používat lokální proměnné ref pro přesné zachycení pořadí vyhodnocení</target>
+      </segment>
+    </unit>
+    <unit id="u-6fd02c184a9b" name="Dialog.Options.Decompiler.RefExtensionMethods" its:tool="Claude Opus 5.5" lx:written="a690f632bf18">
+      <segment state="translated">
+        <source>Use '<mrk id="m1" translate="no">ref</mrk>' <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Používat rozšiřující <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk>y „<mrk id="m1" translate="no">ref</mrk>“</target>
+      </segment>
+    </unit>
+    <unit id="u-8b0e5857a2da" name="Dialog.Options.Decompiler.StringInterpolation" its:tool="Claude Opus 5.5" lx:written="b1bbfb432d52">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> interpolation</source>
+        <target>Používat interpolaci řetězců</target>
+      </segment>
+    </unit>
+    <unit id="u-7e2bb18a85d5" name="Dialog.Options.Decompiler.Utf8StringLiterals" its:tool="Claude Opus 5.5" lx:written="16d24cee7b12">
+      <segment state="translated">
+        <source>UTF-8 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> literals</source>
+        <target>Řetězcové literály UTF-8</target>
+      </segment>
+    </unit>
+    <unit id="u-d6e814b759bf" name="Dialog.Options.Decompiler.SwitchOnReadOnlySpanChar" its:tool="Claude Opus 5.5" lx:written="4bf4e27784e7">
+      <segment state="translated">
+        <source>Use switch on (ReadOnly)<mrk id="m1" translate="no">Span&lt;char</mrk>&gt;</source>
+        <target>Používat switch nad (ReadOnly)<mrk id="m1" translate="no">Span&lt;char</mrk>&gt;</target>
+      </segment>
+    </unit>
+    <unit id="u-bdd92af1d907" name="Dialog.Options.Decompiler.UnsignedRightShift" its:tool="Claude Opus 5.5" lx:written="c557dbec4f30">
+      <segment state="translated">
+        <source>Unsigned right shift (&gt;&gt;&gt;)</source>
+        <target>Posun doprava bez znaménka (&gt;&gt;&gt;)</target>
+      </segment>
+    </unit>
+    <unit id="u-c65a0c0916cf" name="Dialog.Options.Decompiler.CheckedOperators" its:tool="Claude Opus 5.5" lx:written="c902137f04ae">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk>-defined checked operators</source>
+        <target>Uživatelem definované operátory checked</target>
+      </segment>
+    </unit>
+    <unit id="u-cec4d2bfb77c" name="Dialog.Options.Decompiler.UseExpressionBodyForCalculatedGetterOnlyProperties" its:tool="Claude Opus 5.5" lx:written="63a3ebadb5cc">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>-bodied <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> for get-only properties</source>
+        <target>Používat <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>ů s <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk>ovým tělem pro vlastnosti pouze s get</target>
+      </segment>
+    </unit>
+    <unit id="u-2f5c4dc93b82" name="Dialog.Options.Decompiler.OutVariables" its:tool="Claude Opus 5.5" lx:written="d232ece7136b">
+      <segment state="translated">
+        <source>Use out <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations</source>
+        <target>Používat deklarace <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">proměnn</mrk>ých out</target>
+      </segment>
+    </unit>
+    <unit id="u-19d99656fef7" name="Dialog.Options.Decompiler.Discards" its:tool="Claude Opus 5.5" lx:written="6b5cc78dd4bc">
+      <segment state="translated">
+        <source>Use discards</source>
+        <target>Používat zahazování</target>
+      </segment>
+    </unit>
+    <unit id="u-3d9fc253e1ca" name="Dialog.Options.Decompiler.IntroduceRefModifiersOnStructs" its:tool="Claude Opus 5.5" lx:written="1052e5af00b8">
+      <segment state="translated">
+        <source>IsByRefLikeAttribute should be replaced with '<mrk id="m1" translate="no">ref</mrk>' modifiers on structs</source>
+        <target>IsByRefLikeAttribute by měl být nahrazen modifikátory „<mrk id="m1" translate="no">ref</mrk>“ u struktur</target>
+      </segment>
+    </unit>
+    <unit id="u-491ba6c4febe" name="Dialog.Options.Decompiler.IntroduceReadonlyAndInModifiers" its:tool="Claude Opus 5.5" lx:written="46cc2191be5c">
+      <segment state="translated">
+        <source>IsReadOnlyAttribute should be replaced with '<mrk id="m1" translate="no">readonly</mrk>'<mrk id="m2" translate="no">/</mrk>'<mrk id="m3" translate="no">in</mrk>' modifiers on structs/parameters</source>
+        <target>IsReadOnlyAttribute by měl být nahrazen modifikátory „<mrk id="m1" translate="no">readonly</mrk>“<mrk id="m2" translate="no">/</mrk>„<mrk id="m3" translate="no">in</mrk>“ u struktur/parametrů</target>
+      </segment>
+    </unit>
+    <unit id="u-09ca24304528" name="Dialog.Options.Decompiler.IntroducePrivateProtectedAccessibility" its:tool="Claude Opus 5.5" lx:written="86496becc45c">
+      <segment state="translated">
+        <source>Introduce 'private protected' accessibility</source>
+        <target>Zavádět přístupnost „private protected“</target>
+      </segment>
+    </unit>
+    <unit id="u-5b683395ffab" name="Dialog.Options.Decompiler.ReadOnlyMethods" its:tool="Claude Opus 5.5" lx:written="824268fddb49">
+      <segment state="translated">
+        <source>Read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">Metod</mrk>y jen pro čtení</target>
+      </segment>
+    </unit>
+    <unit id="u-2a29e1244fc4" name="Dialog.Options.Decompiler.AsyncUsingAndForEachStatement" its:tool="Claude Opus 5.5" lx:written="52ed8f3b7b7e">
+      <segment state="translated">
+        <source>Detect awaited using and foreach statements</source>
+        <target>Rozpoznávat příkazy using a foreach s await</target>
+      </segment>
+    </unit>
+    <unit id="u-368ecd55f8d7" name="Dialog.Options.Decompiler.IntroduceUnmanagedConstraint" its:tool="Claude Opus 5.5" lx:written="758c0f7a1029">
+      <segment state="translated">
+        <source>IsUnmanagedAttribute on type parameters should be replaced with '<mrk id="m1" translate="no">unmanaged</mrk>' constraints</source>
+        <target>IsUnmanagedAttribute u parametrů typu by měl být nahrazen omezeními „<mrk id="m1" translate="no">unmanaged</mrk>“</target>
+      </segment>
+    </unit>
+    <unit id="u-94364bef3f83" name="Dialog.Options.Decompiler.StackAllocInitializers" its:tool="Claude Opus 5.5" lx:written="09c568873986">
+      <segment state="translated">
+        <source>Use stackalloc initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Používat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>i inicializátoru stackalloc</target>
+      </segment>
+    </unit>
+    <unit id="u-e716befbac13" name="Dialog.Options.Decompiler.PatternBasedFixedStatement" its:tool="Claude Opus 5.5" lx:written="461cbcdd3e57">
+      <segment state="translated">
+        <source>Use pattern-based fixed statement</source>
+        <target>Používat příkaz fixed založený na vzoru</target>
+      </segment>
+    </unit>
+    <unit id="u-5175e3adb6f1" name="Dialog.Options.Decompiler.TupleTypes" its:tool="Claude Opus 5.5" lx:written="799dd46db30c">
+      <segment state="translated">
+        <source>Use tuple type <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Používat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>i typů n-tic</target>
+      </segment>
+    </unit>
+    <unit id="u-6852713593b5" name="Dialog.Options.Decompiler.ThrowExpressions" its:tool="Claude Opus 5.5" lx:written="2583f1c37ce6">
+      <segment state="translated">
+        <source>Use throw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Používat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk>y throw</target>
+      </segment>
+    </unit>
+    <unit id="u-2ae38f7a8a0c" name="Dialog.Options.Decompiler.DefaultLiterals" its:tool="Claude Opus 5.6" lx:written="a34e4f6b7e22">
+      <segment state="translated">
+        <source>Use '<mrk id="m1" translate="no">default</mrk>' literals</source>
+        <target>Používat literály <mrk id="m1" translate="no">default</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b780bf8af0f2" name="Dialog.Options.Decompiler.TupleConversions" its:tool="Claude Opus 5.5" lx:written="7799ce29b1f2">
+      <segment state="translated">
+        <source>Use implicit conversions between tuple types</source>
+        <target>Používat implicitní převody mezi typy n-tic</target>
+      </segment>
+    </unit>
+    <unit id="u-110eb2c02fe7" name="Dialog.Options.Decompiler.TupleComparisons" its:tool="Claude Opus 5.5" lx:written="2a978bd28160">
+      <segment state="translated">
+        <source>Detect tuple comparisons</source>
+        <target>Rozpoznávat porovnání n-tic</target>
+      </segment>
+    </unit>
+    <unit id="u-8a4788796732" name="Dialog.Options.Decompiler.NamedArguments" its:tool="Claude Opus 5.5" lx:written="80aa97599fa4">
+      <segment state="translated">
+        <source>Use named arguments</source>
+        <target>Používat pojmenované argumenty</target>
+      </segment>
+    </unit>
+    <unit id="u-e63d8924e102" name="Dialog.Options.Decompiler.NonTrailingNamedArguments" its:tool="Claude Opus 5.5" lx:written="be20aa474ecf">
+      <segment state="translated">
+        <source>Use non-trailing named arguments</source>
+        <target>Používat pojmenované argumenty, které nejsou na konci</target>
+      </segment>
+    </unit>
+    <unit id="u-49f932bd8b76" name="Dialog.Options.Decompiler.OptionalArguments" its:tool="Claude Opus 5.5" lx:written="a272e262c79c">
+      <segment state="translated">
+        <source>Remove optional arguments, if possible</source>
+        <target>Odebírat nepovinné argumenty, pokud je to možné</target>
+      </segment>
+    </unit>
+    <unit id="u-ca96b4148475" name="Dialog.Options.Decompiler.ExpandParamsArguments" its:tool="Claude Opus 5.5" lx:written="999447fc7a60">
+      <segment state="translated">
+        <source>Expand params arguments by removing explicit array creation</source>
+        <target>Rozbalovat argumenty params odebráním explicitního vytvoření pole</target>
+      </segment>
+    </unit>
+    <unit id="u-2c5cdc460b2e" name="Dialog.Options.Decompiler.LocalFunctions" its:tool="Claude Opus 5.5" lx:written="d6f1fb5b292f">
+      <segment state="translated">
+        <source>Introduce local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">functions</mrk></source>
+        <target>Zavádět lokální <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funkce</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-0944c2f8956e" name="Dialog.Options.Decompiler.Deconstruction" its:tool="Claude Opus 5.5" lx:written="3f71801a162b">
+      <segment state="translated">
+        <source>Detect deconstruction assignments</source>
+        <target>Rozpoznávat přiřazení dekonstrukce</target>
+      </segment>
+    </unit>
+    <unit id="u-ba2e610a1801" name="Dialog.Options.Decompiler.PatternMatching" its:tool="Claude Opus 5.5" lx:written="be05454e7931">
+      <segment state="translated">
+        <source>Use pattern matching <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Používat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk>y porovnávání se vzorem</target>
+      </segment>
+    </unit>
+    <unit id="u-87cda58943a1" name="Dialog.Options.Decompiler.RecursivePatternMatching" its:tool="Claude Opus 5.5" lx:written="b0ae40df72c2">
+      <segment state="translated">
+        <source>Recursive pattern matching</source>
+        <target>Rekurzivní porovnávání se vzorem</target>
+      </segment>
+    </unit>
+    <unit id="u-98d5a3cd0adf" name="Dialog.Options.Decompiler.PatternCombinators" its:tool="Claude Opus 5.5" lx:written="1bc24a7a43f7">
+      <segment state="translated">
+        <source>Pattern combinators (and, or, not)</source>
+        <target>Kombinátory vzorů (and, or, not)</target>
+      </segment>
+    </unit>
+    <unit id="u-78e65db33967" name="Dialog.Options.Decompiler.RelationalPatterns" its:tool="Claude Opus 5.5" lx:written="6e3cefd77a58">
+      <segment state="translated">
+        <source>Relational patterns</source>
+        <target>Relační vzory</target>
+      </segment>
+    </unit>
+    <unit id="u-a0ec665ad9d3" name="Dialog.Options.Decompiler.StaticLocalFunctions" its:tool="Claude Opus 5.5" lx:written="969be2794efa">
+      <segment state="translated">
+        <source>Introduce static local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">functions</mrk></source>
+        <target>Zavádět statické lokální <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">funkce</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5d9c362f14ef" name="Dialog.Options.Decompiler.Ranges" its:tool="Claude Opus 5.5" lx:written="388154ce5663">
+      <segment state="translated">
+        <source>Ranges</source>
+        <target>Rozsahy</target>
+      </segment>
+    </unit>
+    <unit id="u-8a21dce89701" name="Dialog.Options.Decompiler.NullableReferenceTypes" its:tool="Claude Opus 5.5" lx:written="1516ebe71ce3">
+      <segment state="translated">
+        <source>Nullable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> types</source>
+        <target>Referenční typy s povolenou hodnotou null</target>
+      </segment>
+    </unit>
+    <unit id="u-76e18ebe71a3" name="Dialog.Options.Decompiler.ApplyWindowsRuntimeProjections" its:tool="Claude Opus 5.5" lx:written="e47cd53336ad">
+      <segment state="translated">
+        <source>Apply Windows Runtime projections on loaded assemblies</source>
+        <target>Použít projekce Windows Runtime na načtená sestavení</target>
+      </segment>
+    </unit>
+    <unit id="u-07ae00a4ec9f" name="Dialog.Options.Decompiler.AutoLoadAssemblyReferences" its:tool="Claude Opus 5.5" lx:written="2fdff3f46a70">
+      <segment state="translated">
+        <source>Automatically load <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <target>Automaticky načítat odkazy na <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">sestavení</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-70d490af89d5" name="Dialog.Options.Decompiler.ForStatement" its:tool="Claude Opus 5.5" lx:written="194b580ed5b9">
+      <segment state="translated">
+        <source>Transform to for, if possible</source>
+        <target>Převádět na for, pokud je to možné</target>
+      </segment>
+    </unit>
+    <unit id="u-2b8757e23fd5" name="Dialog.Options.Decompiler.DoWhileStatement" its:tool="Claude Opus 5.5" lx:written="89a707025083">
+      <segment state="translated">
+        <source>Transform to do-while, if possible</source>
+        <target>Převádět na do-while, pokud je to možné</target>
+      </segment>
+    </unit>
+    <unit id="u-2734bbd562a4" name="Dialog.Options.Decompiler.RefReadOnlyParameters" its:tool="Claude Opus 5.5" lx:written="0fccaa632b5b">
+      <segment state="translated">
+        <source>'ref readonly' parameters</source>
+        <target>Parametry „ref readonly“</target>
+      </segment>
+    </unit>
+    <unit id="u-0690e5eb2c80" name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntaxForNonRecordTypes" its:tool="Claude Opus 5.5" lx:written="c4c7064e294b">
+      <segment state="translated">
+        <source>Use primary constructor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> for non-record types</source>
+        <target>Používat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>i primárního konstruktoru pro typy, které nejsou record</target>
+      </segment>
+    </unit>
+    <unit id="u-9690a8eb35fa" name="Dialog.Options.Decompiler.InlineArrays" its:tool="Claude Opus 5.6" lx:written="7fe95e8b83b8">
+      <segment state="translated">
+        <source>Use inline arrays</source>
+        <target>Používat vložená pole</target>
+      </segment>
+    </unit>
+    <unit id="u-2ad903022489" name="Dialog.Options.Decompiler.LambdaOptionalAndParamsParameters" its:tool="Claude Opus 5.6" lx:written="74541a0b83f1">
+      <segment state="translated">
+        <source>Use optional and '<mrk id="m1" translate="no">params</mrk>' parameters in lambda <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Používat volitelné parametry a parametry <mrk id="m1" translate="no">params</mrk> ve <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">výraz</mrk>ech lambda</target>
+      </segment>
+    </unit>
+    <unit id="u-c13ac59e8d43" name="Dialog.Options.Decompiler.ExtensionMembers" its:tool="Claude Opus 5.6" lx:written="20037f335877">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>Používat <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>y rozšíření</target>
+      </segment>
+    </unit>
+    <unit id="u-b7532796fd4f" name="Dialog.Options.Decompiler.FirstClassSpanTypes" its:tool="Claude Opus 5.5" lx:written="862ea19aa191">
+      <segment state="translated">
+        <source>Treat <mrk id="m1" translate="no">Span&lt;T</mrk>&gt; and <mrk id="m2" translate="no">ReadOnlySpan&lt;T</mrk>&gt; as built-in types</source>
+        <target>Považovat <mrk id="m1" translate="no">Span&lt;T</mrk>&gt; a <mrk id="m2" translate="no">ReadOnlySpan&lt;T</mrk>&gt; za vestavěné typy</target>
+      </segment>
+    </unit>
+    <unit id="u-073dd48df5fd" name="Dialog.Options.Decompiler.FieldKeyword" its:tool="Claude Opus 5.6" lx:written="addeea0d42dd">
+      <segment state="translated">
+        <source>Use the '<mrk id="m1" translate="no">field</mrk>' keyword in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-property">property</mrk> accessors</source>
+        <target>Používat klíčové slovo <mrk id="m1" translate="no">field</mrk> v přístupových objektech <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-property">vlastnost</mrk>í</target>
+      </segment>
+    </unit>
+    <unit id="u-3f7727cae063" name="Dialog.Options.Decompiler.UseNestedDirectoriesForNamespaces" its:tool="Claude Opus 5.5" lx:written="855a6ebcd838">
+      <segment state="translated">
+        <source>Use nested directories for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespaces</mrk></source>
+        <target>Používat vnořené adresáře pro obory názvů</target>
+      </segment>
+    </unit>
+    <unit id="u-01d0dc6bd379" name="Dialog.Options.Decompiler.SortSwitchSections" its:tool="Claude Opus 5.6" lx:written="b4e5bf026051">
+      <segment state="translated">
+        <source>Sort switch sections</source>
+        <target>Řadit oddíly příkazu switch</target>
+      </segment>
+    </unit>
+    <unit id="u-cd2e936e296a" name="Dialog.Options.Decompiler.Category.fSharp" its:tool="Claude Opus 5.5" lx:written="48ce48df160b">
+      <segment state="translated">
+        <source>F#-specific <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Možnost</mrk>i specifické pro F#</target>
+      </segment>
+    </unit>
+    <unit id="u-3eebf4783a65" name="Dialog.Options.Decompiler.Category.other" its:tool="Claude Opus 5.5" lx:written="05c74fa3258e">
+      <segment state="translated">
+        <source>Other</source>
+        <target>Ostatní</target>
+      </segment>
+    </unit>
+    <unit id="u-d55ce9a3bf7a" name="Dialog.Options.Decompiler.Category.projectExport" its:tool="Claude Opus 5.5" lx:written="ba03efdfa052">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> export</source>
+        <target>Export <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="c018a9fa1370" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Code Completion</source>

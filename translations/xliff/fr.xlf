@@ -1274,6 +1274,612 @@ Voulez-vous ajouter le nouveau <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
         <target>Liste des &amp;jetons</target>
       </segment>
     </unit>
+    <unit id="u-e051818dfd9f" name="Dialog.Options.ResetToDefaults" its:tool="Claude Opus 5.6" lx:written="e5b3e6e131f1">
+      <segment state="translated">
+        <source>Reset to defaults</source>
+        <target>Rétablir les valeurs par défaut</target>
+      </segment>
+    </unit>
+    <unit id="u-c8e5ec0aa9db" name="Dialog.Options.Decompiler.NativeIntegers" its:tool="Claude Opus 5.5" lx:written="9866082a4407">
+      <segment state="translated">
+        <source>Use <mrk id="m1" translate="no">nint/nuint</mrk> types</source>
+        <target>Utiliser les types <mrk id="m1" translate="no">nint/nuint</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c730cbd480b7" name="Dialog.Options.Decompiler.NumericIntPtr" its:tool="Claude Opus 5.5" lx:written="3aae92bfd250">
+      <segment state="translated">
+        <source>Treat (U)IntPtr as n(u)int</source>
+        <target>Traiter (U)IntPtr comme n(u)int</target>
+      </segment>
+    </unit>
+    <unit id="u-385dd562cd3b" name="Dialog.Options.Decompiler.CovariantReturns" its:tool="Claude Opus 5.6" lx:written="e9e81a971275">
+      <segment state="translated">
+        <source>Use covariant return types</source>
+        <target>Utiliser les types de retour covariants</target>
+      </segment>
+    </unit>
+    <unit id="u-2d48a589f6b9" name="Dialog.Options.Decompiler.InitAccessors" its:tool="Claude Opus 5.5" lx:written="4122ebf0b36e">
+      <segment state="translated">
+        <source>Allow init; accessors</source>
+        <target>Autoriser les accesseurs init;</target>
+      </segment>
+    </unit>
+    <unit id="u-1c4cf4c9a534" name="Dialog.Options.Decompiler.RecordClasses" its:tool="Claude Opus 5.5" lx:written="6e7610b68544">
+      <segment state="translated">
+        <source>Record classes</source>
+        <target>Classes record</target>
+      </segment>
+    </unit>
+    <unit id="u-6a26806da8f5" name="Dialog.Options.Decompiler.RecordStructs" its:tool="Claude Opus 5.5" lx:written="29fbfa44474a">
+      <segment state="translated">
+        <source>Record structs</source>
+        <target>Structs record</target>
+      </segment>
+    </unit>
+    <unit id="u-6cd513250538" name="Dialog.Options.Decompiler.StructDefaultConstructorsAndFieldInitializers" its:tool="Claude Opus 5.5" lx:written="8c1916759032">
+      <segment state="translated">
+        <source>Use struct field initializers and default constructors</source>
+        <target>Utiliser les initialiseurs de champs et les constructeurs par défaut de struct</target>
+      </segment>
+    </unit>
+    <unit id="u-4c941b6f9711" name="Dialog.Options.Decompiler.WithExpressions" its:tool="Claude Opus 5.5" lx:written="e8ed11b3b955">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">with</mrk>' initializer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">Expression</mrk>s d’initialiseur « <mrk id="m1" translate="no">with</mrk> »</target>
+      </segment>
+    </unit>
+    <unit id="u-ebf9410b8414" name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntax" its:tool="Claude Opus 5.5" lx:written="e07538c4a79d">
+      <segment state="translated">
+        <source>Use primary constructor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> with records</source>
+        <target>Utiliser la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaxe</mrk> de constructeur principal avec les records</target>
+      </segment>
+    </unit>
+    <unit id="u-7157385c7a02" name="Dialog.Options.Decompiler.FunctionPointers" its:tool="Claude Opus 5.5" lx:written="7100a0a7ffd2">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk> pointers</source>
+        <target>Pointeurs de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">fonction</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ca9f55b31b6f" name="Dialog.Options.Decompiler.ScopedRef" its:tool="Claude Opus 5.5" lx:written="43cf0b3ea3c4">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">scoped</mrk>' lifetime annotation</source>
+        <target>Annotation de durée de vie « <mrk id="m1" translate="no">scoped</mrk> »</target>
+      </segment>
+    </unit>
+    <unit id="u-82869d394208" name="Dialog.Options.Decompiler.RequiredMembers" its:tool="Claude Opus 5.5" lx:written="85ff9a92f7a0">
+      <segment state="translated">
+        <source>Required <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">Membre</mrk>s requis</target>
+      </segment>
+    </unit>
+    <unit id="u-ab386e96756c" name="Dialog.Options.Decompiler.SwitchExpressions" its:tool="Claude Opus 5.5" lx:written="710d310ab0f9">
+      <segment state="translated">
+        <source>Switch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Expression</mrk>s switch</target>
+      </segment>
+    </unit>
+    <unit id="u-6d5a5b103d68" name="Dialog.Options.Decompiler.FileScopedNamespaces" its:tool="Claude Opus 5.5" lx:written="1b04e94eb04c">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>-scoped <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> declarations</source>
+        <target>Utiliser les déclarations d’<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">espace de noms</mrk> à portée de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-383d8067b93f" name="Dialog.Options.Decompiler.AnonymousMethods" its:tool="Claude Opus 5.5" lx:written="bb57aabc0558">
+      <segment state="translated">
+        <source>Decompile anonymous <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk>/lambdas</source>
+        <target>Décompiler les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">méthode</mrk>s anonymes/lambdas</target>
+      </segment>
+    </unit>
+    <unit id="u-6cf5d29cc5ef" name="Dialog.Options.Decompiler.AnonymousTypes" its:tool="Claude Opus 5.5" lx:written="718136ab5bda">
+      <segment state="translated">
+        <source>Decompile anonymous types</source>
+        <target>Décompiler les types anonymes</target>
+      </segment>
+    </unit>
+    <unit id="u-0e619444a819" name="Dialog.Options.Decompiler.UseLambdaSyntax" its:tool="Claude Opus 5.5" lx:written="b5f748df072b">
+      <segment state="translated">
+        <source>Use lambda <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>, if possible</source>
+        <target>Utiliser la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaxe</mrk> lambda, si possible</target>
+      </segment>
+    </unit>
+    <unit id="u-d8a104bc8360" name="Dialog.Options.Decompiler.ExpressionTrees" its:tool="Claude Opus 5.5" lx:written="5b9b576eb110">
+      <segment state="translated">
+        <source>Decompile <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> trees</source>
+        <target>Décompiler les arborescences d’<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>s</target>
+      </segment>
+    </unit>
+    <unit id="u-c32a72ceb5c8" name="Dialog.Options.Decompiler.YieldReturn" its:tool="Claude Opus 5.5" lx:written="d3cd95f2797b">
+      <segment state="translated">
+        <source>Decompile enumerators (yield return)</source>
+        <target>Décompiler les énumérateurs (yield return)</target>
+      </segment>
+    </unit>
+    <unit id="u-eedd9869fa4c" name="Dialog.Options.Decompiler.Dynamic" its:tool="Claude Opus 5.5" lx:written="23f08a3ef7c1">
+      <segment state="translated">
+        <source>Decompile use of the '<mrk id="m1" translate="no">dynamic</mrk>' type</source>
+        <target>Décompiler l’utilisation du type « <mrk id="m1" translate="no">dynamic</mrk> »</target>
+      </segment>
+    </unit>
+    <unit id="u-9a3d861ce6dc" name="Dialog.Options.Decompiler.AsyncAwait" its:tool="Claude Opus 5.5" lx:written="5bd6b864989e">
+      <segment state="translated">
+        <source>Decompile async <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Décompiler les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">méthode</mrk>s async</target>
+      </segment>
+    </unit>
+    <unit id="u-cf4b2702cf4a" name="Dialog.Options.Decompiler.AwaitInCatchFinally" its:tool="Claude Opus 5.5" lx:written="c2d4618f9861">
+      <segment state="translated">
+        <source>Decompile await in <mrk id="m1" translate="no">catch/finally</mrk> blocks</source>
+        <target>Décompiler await dans les blocs <mrk id="m1" translate="no">catch/finally</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c768ad30a617" name="Dialog.Options.Decompiler.AsyncEnumerator" its:tool="Claude Opus 5.5" lx:written="5f326e80a72d">
+      <segment state="translated">
+        <source>Decompile async IAsyncEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Décompiler les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">méthode</mrk>s asynchrones IAsyncEnumerator</target>
+      </segment>
+    </unit>
+    <unit id="u-b421d0ca2dd0" name="Dialog.Options.Decompiler.DecimalConstants" its:tool="Claude Opus 5.5" lx:written="359c1b3bed34">
+      <segment state="translated">
+        <source>Decompile [DecimalConstant(...)] as simple literal <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk></source>
+        <target>Décompiler [DecimalConstant(...)] en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">valeur</mrk>s littérales simples</target>
+      </segment>
+    </unit>
+    <unit id="u-b6e091bd0c71" name="Dialog.Options.Decompiler.FixedBuffers" its:tool="Claude Opus 5.5" lx:written="49495b91b973">
+      <segment state="translated">
+        <source>Decompile C# 1.0 'public unsafe fixed int arr[10];' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>Décompiler les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">membre</mrk>s C# 1.0 « public unsafe fixed int arr[10]; »</target>
+      </segment>
+    </unit>
+    <unit id="u-d81c8aadbc1f" name="Dialog.Options.Decompiler.StringConcat" its:tool="Claude Opus 5.5" lx:written="891585592a35">
+      <segment state="translated">
+        <source>Decompile '<mrk id="m1" translate="no">string.Concat</mrk>(a, b)' calls into 'a + b'</source>
+        <target>Décompiler les appels « <mrk id="m1" translate="no">string.Concat</mrk>(a, b) » en « a + b »</target>
+      </segment>
+    </unit>
+    <unit id="u-ad673996e3bf" name="Dialog.Options.Decompiler.LiftNullables" its:tool="Claude Opus 5.5" lx:written="2e9dbc55ee5f">
+      <segment state="translated">
+        <source>Use lifted operators for nullables</source>
+        <target>Utiliser les opérateurs levés pour les types nullables</target>
+      </segment>
+    </unit>
+    <unit id="u-a90fdf921f53" name="Dialog.Options.Decompiler.NullPropagation" its:tool="Claude Opus 5.5" lx:written="99ed6f5aca85">
+      <segment state="translated">
+        <source>Decompile ?. and ?[] operators</source>
+        <target>Décompiler les opérateurs ?. et ?[]</target>
+      </segment>
+    </unit>
+    <unit id="u-ac46d42eef28" name="Dialog.Options.Decompiler.AutomaticProperties" its:tool="Claude Opus 5.5" lx:written="7ebe594eb2b2">
+      <segment state="translated">
+        <source>Decompile automatic properties</source>
+        <target>Décompiler les propriétés automatiques</target>
+      </segment>
+    </unit>
+    <unit id="u-20f298941db5" name="Dialog.Options.Decompiler.GetterOnlyAutomaticProperties" its:tool="Claude Opus 5.5" lx:written="e0004655059b">
+      <segment state="translated">
+        <source>Decompile getter-only automatic properties</source>
+        <target>Décompiler les propriétés automatiques en lecture seule (getter uniquement)</target>
+      </segment>
+    </unit>
+    <unit id="u-3dec641875c6" name="Dialog.Options.Decompiler.AutomaticEvents" its:tool="Claude Opus 5.5" lx:written="fdbc3ea2ac21">
+      <segment state="translated">
+        <source>Decompile automatic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">events</mrk></source>
+        <target>Décompiler les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">événement</mrk>s automatiques</target>
+      </segment>
+    </unit>
+    <unit id="u-bf9ce4e48705" name="Dialog.Options.Decompiler.UsingStatement" its:tool="Claude Opus 5.5" lx:written="7b77fd936eba">
+      <segment state="translated">
+        <source>Detect using statements</source>
+        <target>Détecter les instructions using</target>
+      </segment>
+    </unit>
+    <unit id="u-c548d4cc9123" name="Dialog.Options.Decompiler.UseEnhancedUsing" its:tool="Claude Opus 5.5" lx:written="c2d1c7c0c57f">
+      <segment state="translated">
+        <source>Use enhanced using <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations</source>
+        <target>Utiliser les déclarations de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> using améliorées</target>
+      </segment>
+    </unit>
+    <unit id="u-01c10efde5bf" name="Dialog.Options.Decompiler.ForEachStatement" its:tool="Claude Opus 5.5" lx:written="f518263e1f9b">
+      <segment state="translated">
+        <source>Detect foreach statements</source>
+        <target>Détecter les instructions foreach</target>
+      </segment>
+    </unit>
+    <unit id="u-0c2302dae83c" name="Dialog.Options.Decompiler.ForEachWithGetEnumeratorExtension" its:tool="Claude Opus 5.5" lx:written="1b2de224a01f">
+      <segment state="translated">
+        <source>Decompile foreach statements with GetEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Décompiler les instructions foreach avec des <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">méthode</mrk>s d’<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> GetEnumerator</target>
+      </segment>
+    </unit>
+    <unit id="u-c57d279a5bb1" name="Dialog.Options.Decompiler.ParamsCollections" its:tool="Claude Opus 5.5" lx:written="b492b5226af2">
+      <segment state="translated">
+        <source>Decompile params collections</source>
+        <target>Décompiler les collections params</target>
+      </segment>
+    </unit>
+    <unit id="u-934a88a068ab" name="Dialog.Options.Decompiler.LockStatement" its:tool="Claude Opus 5.5" lx:written="dce0481997da">
+      <segment state="translated">
+        <source>Detect lock statements</source>
+        <target>Détecter les instructions lock</target>
+      </segment>
+    </unit>
+    <unit id="u-3714b6578be9" name="Dialog.Options.Decompiler.SwitchStatementOnString" its:tool="Claude Opus 5.5" lx:written="b087f1c3a6f9">
+      <segment state="translated">
+        <source>Detect switch on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk></source>
+        <target>Détecter switch sur <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">chaîne</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ba36cf215a72" name="Dialog.Options.Decompiler.SparseIntegerSwitch" its:tool="Claude Opus 5.5" lx:written="811bf6a97c2f">
+      <segment state="translated">
+        <source>Detect switch on integer even if IL code does not use a jump table</source>
+        <target>Détecter switch sur entier même si le code IL n’utilise pas de table de sauts</target>
+      </segment>
+    </unit>
+    <unit id="u-c554d6e4abe8" name="Dialog.Options.Decompiler.ExtensionMethods" its:tool="Claude Opus 5.5" lx:written="426e819cc8f2">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Utiliser la <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaxe</mrk> des <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">méthode</mrk>s d’<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-9e4fcc225648" name="Dialog.Options.Decompiler.QueryExpressions" its:tool="Claude Opus 5.5" lx:written="66545eb9977a">
+      <segment state="translated">
+        <source>Use LINQ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Utiliser la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaxe</mrk> d’<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> LINQ</target>
+      </segment>
+    </unit>
+    <unit id="u-62fd43436a16" name="Dialog.Options.Decompiler.UseImplicitMethodGroupConversion" its:tool="Claude Opus 5.5" lx:written="520951363c0e">
+      <segment state="translated">
+        <source>Use implicit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> group conversions</source>
+        <target>Utiliser les conversions implicites de groupes de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">méthode</mrk>s</target>
+      </segment>
+    </unit>
+    <unit id="u-b78b34dd4336" name="Dialog.Options.Decompiler.UseObjectCreationOfGenericTypeParameter" its:tool="Claude Opus 5.5" lx:written="5083101344ee">
+      <segment state="translated">
+        <source>Use new T() instead of <mrk id="m1" translate="no">Activator.CreateInstance&lt;T</mrk>&gt;</source>
+        <target>Utiliser new T() au lieu de <mrk id="m1" translate="no">Activator.CreateInstance&lt;T</mrk>&gt;</target>
+      </segment>
+    </unit>
+    <unit id="u-f8fe9764ed4a" name="Dialog.Options.Decompiler.UseDebugSymbols" its:tool="Claude Opus 5.5" lx:written="3e7759d6fb2e">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> names from debug <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target>Utiliser les noms de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk>s des <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">symbole</mrk>s de débogage, si disponibles</target>
+      </segment>
+    </unit>
+    <unit id="u-37822b2c19ab" name="Dialog.Options.Decompiler.ArrayInitializers" its:tool="Claude Opus 5.5" lx:written="1ca60a5f50cf">
+      <segment state="translated">
+        <source>Array initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Expression</mrk>s d’initialiseur de tableau</target>
+      </segment>
+    </unit>
+    <unit id="u-9b9ac4129178" name="Dialog.Options.Decompiler.ObjectOrCollectionInitializers" its:tool="Claude Opus 5.5" lx:written="86a5fef16df8">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">Object</mrk>/collection initializer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">Expression</mrk>s d’initialiseur d’<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">objet</mrk>/de collection</target>
+      </segment>
+    </unit>
+    <unit id="u-d2200d823c51" name="Dialog.Options.Decompiler.DictionaryInitializers" its:tool="Claude Opus 5.5" lx:written="73d3282c4355">
+      <segment state="translated">
+        <source>Dictionary initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Expression</mrk>s d’initialiseur de dictionnaire</target>
+      </segment>
+    </unit>
+    <unit id="u-e306f2fe1972" name="Dialog.Options.Decompiler.ExtensionMethodsInCollectionInitializers" its:tool="Claude Opus 5.5" lx:written="60d03c6dd766">
+      <segment state="translated">
+        <source>Allow <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> '<mrk id="m2" translate="no">Add</mrk>' <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk> in collection initializer <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Autoriser les <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">méthode</mrk>s d’<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> « <mrk id="m2" translate="no">Add</mrk> » dans les <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>s d’initialiseur de collection</target>
+      </segment>
+    </unit>
+    <unit id="u-101d67a7580b" name="Dialog.Options.Decompiler.UseRefLocalsForAccurateOrderOfEvaluation" its:tool="Claude Opus 5.5" lx:written="5e63738c7b69">
+      <segment state="translated">
+        <source>Use ref locals to accurately represent order of evaluation</source>
+        <target>Utiliser des variables locales ref pour représenter précisément l’ordre d’évaluation</target>
+      </segment>
+    </unit>
+    <unit id="u-6fd02c184a9b" name="Dialog.Options.Decompiler.RefExtensionMethods" its:tool="Claude Opus 5.5" lx:written="0baa6ac13b0f">
+      <segment state="translated">
+        <source>Use '<mrk id="m1" translate="no">ref</mrk>' <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Utiliser les <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">méthode</mrk>s d’<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> « <mrk id="m1" translate="no">ref</mrk> »</target>
+      </segment>
+    </unit>
+    <unit id="u-8b0e5857a2da" name="Dialog.Options.Decompiler.StringInterpolation" its:tool="Claude Opus 5.5" lx:written="384d9055bf4a">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> interpolation</source>
+        <target>Utiliser l’interpolation de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">chaîne</mrk>s</target>
+      </segment>
+    </unit>
+    <unit id="u-7e2bb18a85d5" name="Dialog.Options.Decompiler.Utf8StringLiterals" its:tool="Claude Opus 5.5" lx:written="f2f635a2626b">
+      <segment state="translated">
+        <source>UTF-8 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> literals</source>
+        <target>Littéraux de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">chaîne</mrk> UTF-8</target>
+      </segment>
+    </unit>
+    <unit id="u-d6e814b759bf" name="Dialog.Options.Decompiler.SwitchOnReadOnlySpanChar" its:tool="Claude Opus 5.5" lx:written="edfdf4de0a17">
+      <segment state="translated">
+        <source>Use switch on (ReadOnly)<mrk id="m1" translate="no">Span&lt;char</mrk>&gt;</source>
+        <target>Utiliser switch sur (ReadOnly)<mrk id="m1" translate="no">Span&lt;char</mrk>&gt;</target>
+      </segment>
+    </unit>
+    <unit id="u-bdd92af1d907" name="Dialog.Options.Decompiler.UnsignedRightShift" its:tool="Claude Opus 5.5" lx:written="01e77b12e59d">
+      <segment state="translated">
+        <source>Unsigned right shift (&gt;&gt;&gt;)</source>
+        <target>Décalage à droite non signé (&gt;&gt;&gt;)</target>
+      </segment>
+    </unit>
+    <unit id="u-c65a0c0916cf" name="Dialog.Options.Decompiler.CheckedOperators" its:tool="Claude Opus 5.5" lx:written="dd1125535a8b">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk>-defined checked operators</source>
+        <target>Opérateurs checked définis par l’<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">utilisateur</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-cec4d2bfb77c" name="Dialog.Options.Decompiler.UseExpressionBodyForCalculatedGetterOnlyProperties" its:tool="Claude Opus 5.5" lx:written="fccac0520dbe">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>-bodied <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> for get-only properties</source>
+        <target>Utiliser la <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaxe</mrk> de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">membre</mrk> à corps d’<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> pour les propriétés en lecture seule</target>
+      </segment>
+    </unit>
+    <unit id="u-2f5c4dc93b82" name="Dialog.Options.Decompiler.OutVariables" its:tool="Claude Opus 5.5" lx:written="7d9b804c01b2">
+      <segment state="translated">
+        <source>Use out <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations</source>
+        <target>Utiliser les déclarations de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> out</target>
+      </segment>
+    </unit>
+    <unit id="u-19d99656fef7" name="Dialog.Options.Decompiler.Discards" its:tool="Claude Opus 5.5" lx:written="f7303a943c67">
+      <segment state="translated">
+        <source>Use discards</source>
+        <target>Utiliser les variables discard</target>
+      </segment>
+    </unit>
+    <unit id="u-3d9fc253e1ca" name="Dialog.Options.Decompiler.IntroduceRefModifiersOnStructs" its:tool="Claude Opus 5.5" lx:written="698668703b97">
+      <segment state="translated">
+        <source>IsByRefLikeAttribute should be replaced with '<mrk id="m1" translate="no">ref</mrk>' modifiers on structs</source>
+        <target>IsByRefLikeAttribute doit être remplacé par des modificateurs « <mrk id="m1" translate="no">ref</mrk> » sur les structs</target>
+      </segment>
+    </unit>
+    <unit id="u-491ba6c4febe" name="Dialog.Options.Decompiler.IntroduceReadonlyAndInModifiers" its:tool="Claude Opus 5.5" lx:written="618f4ef8503c">
+      <segment state="translated">
+        <source>IsReadOnlyAttribute should be replaced with '<mrk id="m1" translate="no">readonly</mrk>'<mrk id="m2" translate="no">/</mrk>'<mrk id="m3" translate="no">in</mrk>' modifiers on structs/parameters</source>
+        <target>IsReadOnlyAttribute doit être remplacé par des modificateurs « <mrk id="m1" translate="no">readonly</mrk> »<mrk id="m2" translate="no">/</mrk>« <mrk id="m3" translate="no">in</mrk> » sur les structs/paramètres</target>
+      </segment>
+    </unit>
+    <unit id="u-09ca24304528" name="Dialog.Options.Decompiler.IntroducePrivateProtectedAccessibility" its:tool="Claude Opus 5.5" lx:written="ab4597206b35">
+      <segment state="translated">
+        <source>Introduce 'private protected' accessibility</source>
+        <target>Introduire l’accessibilité « private protected »</target>
+      </segment>
+    </unit>
+    <unit id="u-5b683395ffab" name="Dialog.Options.Decompiler.ReadOnlyMethods" its:tool="Claude Opus 5.5" lx:written="29a8dd025b51">
+      <segment state="translated">
+        <source>Read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">Méthode</mrk>s en lecture seule</target>
+      </segment>
+    </unit>
+    <unit id="u-2a29e1244fc4" name="Dialog.Options.Decompiler.AsyncUsingAndForEachStatement" its:tool="Claude Opus 5.5" lx:written="45d77b288eb0">
+      <segment state="translated">
+        <source>Detect awaited using and foreach statements</source>
+        <target>Détecter les instructions using et foreach avec await</target>
+      </segment>
+    </unit>
+    <unit id="u-368ecd55f8d7" name="Dialog.Options.Decompiler.IntroduceUnmanagedConstraint" its:tool="Claude Opus 5.5" lx:written="97a8e9bcf93a">
+      <segment state="translated">
+        <source>IsUnmanagedAttribute on type parameters should be replaced with '<mrk id="m1" translate="no">unmanaged</mrk>' constraints</source>
+        <target>IsUnmanagedAttribute sur les paramètres de type doit être remplacé par des contraintes « <mrk id="m1" translate="no">unmanaged</mrk> »</target>
+      </segment>
+    </unit>
+    <unit id="u-94364bef3f83" name="Dialog.Options.Decompiler.StackAllocInitializers" its:tool="Claude Opus 5.5" lx:written="4a66c9ce2025">
+      <segment state="translated">
+        <source>Use stackalloc initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Utiliser la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaxe</mrk> d’initialiseur stackalloc</target>
+      </segment>
+    </unit>
+    <unit id="u-e716befbac13" name="Dialog.Options.Decompiler.PatternBasedFixedStatement" its:tool="Claude Opus 5.5" lx:written="0a84d467e35b">
+      <segment state="translated">
+        <source>Use pattern-based fixed statement</source>
+        <target>Utiliser l’instruction fixed basée sur un modèle</target>
+      </segment>
+    </unit>
+    <unit id="u-5175e3adb6f1" name="Dialog.Options.Decompiler.TupleTypes" its:tool="Claude Opus 5.5" lx:written="28e58a375c8f">
+      <segment state="translated">
+        <source>Use tuple type <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Utiliser la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaxe</mrk> de type tuple</target>
+      </segment>
+    </unit>
+    <unit id="u-6852713593b5" name="Dialog.Options.Decompiler.ThrowExpressions" its:tool="Claude Opus 5.5" lx:written="e0c05302c3d9">
+      <segment state="translated">
+        <source>Use throw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Utiliser les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>s throw</target>
+      </segment>
+    </unit>
+    <unit id="u-2ae38f7a8a0c" name="Dialog.Options.Decompiler.DefaultLiterals" its:tool="Claude Opus 5.6" lx:written="7c63dbecf9ff">
+      <segment state="translated">
+        <source>Use '<mrk id="m1" translate="no">default</mrk>' literals</source>
+        <target>Utiliser les littéraux '<mrk id="m1" translate="no">default</mrk>'</target>
+      </segment>
+    </unit>
+    <unit id="u-b780bf8af0f2" name="Dialog.Options.Decompiler.TupleConversions" its:tool="Claude Opus 5.5" lx:written="521ce8ff48e1">
+      <segment state="translated">
+        <source>Use implicit conversions between tuple types</source>
+        <target>Utiliser les conversions implicites entre types tuple</target>
+      </segment>
+    </unit>
+    <unit id="u-110eb2c02fe7" name="Dialog.Options.Decompiler.TupleComparisons" its:tool="Claude Opus 5.5" lx:written="bb005ee43e38">
+      <segment state="translated">
+        <source>Detect tuple comparisons</source>
+        <target>Détecter les comparaisons de tuples</target>
+      </segment>
+    </unit>
+    <unit id="u-8a4788796732" name="Dialog.Options.Decompiler.NamedArguments" its:tool="Claude Opus 5.5" lx:written="e23d5b09e5fe">
+      <segment state="translated">
+        <source>Use named arguments</source>
+        <target>Utiliser les arguments nommés</target>
+      </segment>
+    </unit>
+    <unit id="u-e63d8924e102" name="Dialog.Options.Decompiler.NonTrailingNamedArguments" its:tool="Claude Opus 5.5" lx:written="8649a68fff76">
+      <segment state="translated">
+        <source>Use non-trailing named arguments</source>
+        <target>Utiliser les arguments nommés non finaux</target>
+      </segment>
+    </unit>
+    <unit id="u-49f932bd8b76" name="Dialog.Options.Decompiler.OptionalArguments" its:tool="Claude Opus 5.5" lx:written="7f05e2fed804">
+      <segment state="translated">
+        <source>Remove optional arguments, if possible</source>
+        <target>Supprimer les arguments facultatifs, si possible</target>
+      </segment>
+    </unit>
+    <unit id="u-ca96b4148475" name="Dialog.Options.Decompiler.ExpandParamsArguments" its:tool="Claude Opus 5.5" lx:written="c5f498b0494f">
+      <segment state="translated">
+        <source>Expand params arguments by removing explicit array creation</source>
+        <target>Développer les arguments params en supprimant la création explicite de tableau</target>
+      </segment>
+    </unit>
+    <unit id="u-2c5cdc460b2e" name="Dialog.Options.Decompiler.LocalFunctions" its:tool="Claude Opus 5.5" lx:written="14795fe0b1ed">
+      <segment state="translated">
+        <source>Introduce local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">functions</mrk></source>
+        <target>Introduire des <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">fonction</mrk>s locales</target>
+      </segment>
+    </unit>
+    <unit id="u-0944c2f8956e" name="Dialog.Options.Decompiler.Deconstruction" its:tool="Claude Opus 5.5" lx:written="2e8fabaf917e">
+      <segment state="translated">
+        <source>Detect deconstruction assignments</source>
+        <target>Détecter les affectations de déconstruction</target>
+      </segment>
+    </unit>
+    <unit id="u-ba2e610a1801" name="Dialog.Options.Decompiler.PatternMatching" its:tool="Claude Opus 5.5" lx:written="9d5bc1e63ecf">
+      <segment state="translated">
+        <source>Use pattern matching <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Utiliser les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>s de critères spéciaux</target>
+      </segment>
+    </unit>
+    <unit id="u-87cda58943a1" name="Dialog.Options.Decompiler.RecursivePatternMatching" its:tool="Claude Opus 5.5" lx:written="f424c2b9d2f9">
+      <segment state="translated">
+        <source>Recursive pattern matching</source>
+        <target>Critères spéciaux récursifs</target>
+      </segment>
+    </unit>
+    <unit id="u-98d5a3cd0adf" name="Dialog.Options.Decompiler.PatternCombinators" its:tool="Claude Opus 5.5" lx:written="c53971582bd0">
+      <segment state="translated">
+        <source>Pattern combinators (and, or, not)</source>
+        <target>Combinateurs de modèles (and, or, not)</target>
+      </segment>
+    </unit>
+    <unit id="u-78e65db33967" name="Dialog.Options.Decompiler.RelationalPatterns" its:tool="Claude Opus 5.5" lx:written="3cd408e44302">
+      <segment state="translated">
+        <source>Relational patterns</source>
+        <target>Modèles relationnels</target>
+      </segment>
+    </unit>
+    <unit id="u-a0ec665ad9d3" name="Dialog.Options.Decompiler.StaticLocalFunctions" its:tool="Claude Opus 5.5" lx:written="010a184884ba">
+      <segment state="translated">
+        <source>Introduce static local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">functions</mrk></source>
+        <target>Introduire des <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">fonction</mrk>s locales statiques</target>
+      </segment>
+    </unit>
+    <unit id="u-5d9c362f14ef" name="Dialog.Options.Decompiler.Ranges" its:tool="Claude Opus 5.5" lx:written="f0568089291d">
+      <segment state="translated">
+        <source>Ranges</source>
+        <target>Plages</target>
+      </segment>
+    </unit>
+    <unit id="u-8a21dce89701" name="Dialog.Options.Decompiler.NullableReferenceTypes" its:tool="Claude Opus 5.5" lx:written="5c42a3efbd4b">
+      <segment state="translated">
+        <source>Nullable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> types</source>
+        <target>Types <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">référence</mrk> Nullable</target>
+      </segment>
+    </unit>
+    <unit id="u-76e18ebe71a3" name="Dialog.Options.Decompiler.ApplyWindowsRuntimeProjections" its:tool="Claude Opus 5.5" lx:written="ea121f0a5ee8">
+      <segment state="translated">
+        <source>Apply Windows Runtime projections on loaded assemblies</source>
+        <target>Appliquer les projections Windows Runtime aux assemblies chargées</target>
+      </segment>
+    </unit>
+    <unit id="u-07ae00a4ec9f" name="Dialog.Options.Decompiler.AutoLoadAssemblyReferences" its:tool="Claude Opus 5.5" lx:written="caac2b757e70">
+      <segment state="translated">
+        <source>Automatically load <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <target>Charger automatiquement les <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">référence</mrk>s d’<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-70d490af89d5" name="Dialog.Options.Decompiler.ForStatement" its:tool="Claude Opus 5.5" lx:written="15791f8c876c">
+      <segment state="translated">
+        <source>Transform to for, if possible</source>
+        <target>Transformer en for, si possible</target>
+      </segment>
+    </unit>
+    <unit id="u-2b8757e23fd5" name="Dialog.Options.Decompiler.DoWhileStatement" its:tool="Claude Opus 5.5" lx:written="dfd542c48fa3">
+      <segment state="translated">
+        <source>Transform to do-while, if possible</source>
+        <target>Transformer en do-while, si possible</target>
+      </segment>
+    </unit>
+    <unit id="u-2734bbd562a4" name="Dialog.Options.Decompiler.RefReadOnlyParameters" its:tool="Claude Opus 5.5" lx:written="01e8df0f6a1e">
+      <segment state="translated">
+        <source>'ref readonly' parameters</source>
+        <target>Paramètres « ref readonly »</target>
+      </segment>
+    </unit>
+    <unit id="u-0690e5eb2c80" name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntaxForNonRecordTypes" its:tool="Claude Opus 5.5" lx:written="155b4ddca9da">
+      <segment state="translated">
+        <source>Use primary constructor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> for non-record types</source>
+        <target>Utiliser la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntaxe</mrk> de constructeur principal pour les types non-record</target>
+      </segment>
+    </unit>
+    <unit id="u-9690a8eb35fa" name="Dialog.Options.Decompiler.InlineArrays" its:tool="Claude Opus 5.6" lx:written="451ec5eeec5f">
+      <segment state="translated">
+        <source>Use inline arrays</source>
+        <target>Utiliser les tableaux inline</target>
+      </segment>
+    </unit>
+    <unit id="u-2ad903022489" name="Dialog.Options.Decompiler.LambdaOptionalAndParamsParameters" its:tool="Claude Opus 5.6" lx:written="2a087b66e3fb">
+      <segment state="translated">
+        <source>Use optional and '<mrk id="m1" translate="no">params</mrk>' parameters in lambda <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Utiliser les paramètres facultatifs et '<mrk id="m1" translate="no">params</mrk>' dans les <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>s lambda</target>
+      </segment>
+    </unit>
+    <unit id="u-c13ac59e8d43" name="Dialog.Options.Decompiler.ExtensionMembers" its:tool="Claude Opus 5.6" lx:written="18754e68bef4">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>Utiliser les <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">membre</mrk>s d'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b7532796fd4f" name="Dialog.Options.Decompiler.FirstClassSpanTypes" its:tool="Claude Opus 5.5" lx:written="93ffe9306af3">
+      <segment state="translated">
+        <source>Treat <mrk id="m1" translate="no">Span&lt;T</mrk>&gt; and <mrk id="m2" translate="no">ReadOnlySpan&lt;T</mrk>&gt; as built-in types</source>
+        <target>Traiter <mrk id="m1" translate="no">Span&lt;T</mrk>&gt; et <mrk id="m2" translate="no">ReadOnlySpan&lt;T</mrk>&gt; comme des types intégrés</target>
+      </segment>
+    </unit>
+    <unit id="u-073dd48df5fd" name="Dialog.Options.Decompiler.FieldKeyword" its:tool="Claude Opus 5.6" lx:written="082c0daa895a">
+      <segment state="translated">
+        <source>Use the '<mrk id="m1" translate="no">field</mrk>' keyword in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-property">property</mrk> accessors</source>
+        <target>Utiliser le mot clé '<mrk id="m1" translate="no">field</mrk>' dans les accesseurs de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-property">propriété</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3f7727cae063" name="Dialog.Options.Decompiler.UseNestedDirectoriesForNamespaces" its:tool="Claude Opus 5.5" lx:written="eeb5c9ba95f3">
+      <segment state="translated">
+        <source>Use nested directories for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespaces</mrk></source>
+        <target>Utiliser des répertoires imbriqués pour les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">espaces de noms</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-01d0dc6bd379" name="Dialog.Options.Decompiler.SortSwitchSections" its:tool="Claude Opus 5.6" lx:written="91077edab1b9">
+      <segment state="translated">
+        <source>Sort switch sections</source>
+        <target>Trier les sections switch</target>
+      </segment>
+    </unit>
+    <unit id="u-cd2e936e296a" name="Dialog.Options.Decompiler.Category.fSharp" its:tool="Claude Opus 5.5" lx:written="7f459464495e">
+      <segment state="translated">
+        <source>F#-specific <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">Option</mrk>s spécifiques à F#</target>
+      </segment>
+    </unit>
+    <unit id="u-3eebf4783a65" name="Dialog.Options.Decompiler.Category.other" its:tool="Claude Opus 5.5" lx:written="eaa2318178c8">
+      <segment state="translated">
+        <source>Other</source>
+        <target>Autres</target>
+      </segment>
+    </unit>
+    <unit id="u-d55ce9a3bf7a" name="Dialog.Options.Decompiler.Category.projectExport" its:tool="Claude Opus 5.5" lx:written="be58d148033a">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> export</source>
+        <target>Exportation de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="7f8ff5aee49e" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Code Completion</source>

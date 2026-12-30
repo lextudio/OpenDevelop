@@ -1269,6 +1269,612 @@ Hozzáadja az új <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fájl
         <target>Címkék li&amp;stája</target>
       </segment>
     </unit>
+    <unit id="u-e051818dfd9f" name="Dialog.Options.ResetToDefaults" its:tool="Claude Opus 5.6" lx:written="85410fdc54f1">
+      <segment state="translated">
+        <source>Reset to defaults</source>
+        <target>Alapértelmezett értékek visszaállítása</target>
+      </segment>
+    </unit>
+    <unit id="u-c8e5ec0aa9db" name="Dialog.Options.Decompiler.NativeIntegers" its:tool="Claude Opus 5.5" lx:written="9f4985bbac14">
+      <segment state="translated">
+        <source>Use <mrk id="m1" translate="no">nint/nuint</mrk> types</source>
+        <target><mrk id="m1" translate="no">nint/nuint</mrk> típusok használata</target>
+      </segment>
+    </unit>
+    <unit id="u-c730cbd480b7" name="Dialog.Options.Decompiler.NumericIntPtr" its:tool="Claude Opus 5.5" lx:written="aeaef2a9cb03">
+      <segment state="translated">
+        <source>Treat (U)IntPtr as n(u)int</source>
+        <target>Az (U)IntPtr kezelése n(u)int-ként</target>
+      </segment>
+    </unit>
+    <unit id="u-385dd562cd3b" name="Dialog.Options.Decompiler.CovariantReturns" its:tool="Claude Opus 5.6" lx:written="7634b2cdee8b">
+      <segment state="translated">
+        <source>Use covariant return types</source>
+        <target>Kovariáns visszatérési típusok használata</target>
+      </segment>
+    </unit>
+    <unit id="u-2d48a589f6b9" name="Dialog.Options.Decompiler.InitAccessors" its:tool="Claude Opus 5.5" lx:written="8258e2135636">
+      <segment state="translated">
+        <source>Allow init; accessors</source>
+        <target>init; hozzáférők engedélyezése</target>
+      </segment>
+    </unit>
+    <unit id="u-1c4cf4c9a534" name="Dialog.Options.Decompiler.RecordClasses" its:tool="Claude Opus 5.5" lx:written="77acf9b146e9">
+      <segment state="translated">
+        <source>Record classes</source>
+        <target>Rekordosztályok</target>
+      </segment>
+    </unit>
+    <unit id="u-6a26806da8f5" name="Dialog.Options.Decompiler.RecordStructs" its:tool="Claude Opus 5.5" lx:written="20a3ba92b6e8">
+      <segment state="translated">
+        <source>Record structs</source>
+        <target>Rekordstruktúrák</target>
+      </segment>
+    </unit>
+    <unit id="u-6cd513250538" name="Dialog.Options.Decompiler.StructDefaultConstructorsAndFieldInitializers" its:tool="Claude Opus 5.5" lx:written="94891e177129">
+      <segment state="translated">
+        <source>Use struct field initializers and default constructors</source>
+        <target>Struktúra-mezőinicializálók és alapértelmezett konstruktorok használata</target>
+      </segment>
+    </unit>
+    <unit id="u-4c941b6f9711" name="Dialog.Options.Decompiler.WithExpressions" its:tool="Claude Opus 5.5" lx:written="18af53f5c98f">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">with</mrk>' initializer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>„<mrk id="m1" translate="no">with</mrk>” inicializáló <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ek</target>
+      </segment>
+    </unit>
+    <unit id="u-ebf9410b8414" name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntax" its:tool="Claude Opus 5.5" lx:written="331a78cd1b11">
+      <segment state="translated">
+        <source>Use primary constructor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> with records</source>
+        <target>Elsődleges konstruktor-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">szintaxis</mrk> használata rekordoknál</target>
+      </segment>
+    </unit>
+    <unit id="u-7157385c7a02" name="Dialog.Options.Decompiler.FunctionPointers" its:tool="Claude Opus 5.5" lx:written="5f0b295d0445">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">Function</mrk> pointers</source>
+        <target>Függvénymutatók</target>
+      </segment>
+    </unit>
+    <unit id="u-ca9f55b31b6f" name="Dialog.Options.Decompiler.ScopedRef" its:tool="Claude Opus 5.5" lx:written="e2bb204917b0">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">scoped</mrk>' lifetime annotation</source>
+        <target>„<mrk id="m1" translate="no">scoped</mrk>” élettartam-annotáció</target>
+      </segment>
+    </unit>
+    <unit id="u-82869d394208" name="Dialog.Options.Decompiler.RequiredMembers" its:tool="Claude Opus 5.5" lx:written="98ff14b533a5">
+      <segment state="translated">
+        <source>Required <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>Kötelező tagok</target>
+      </segment>
+    </unit>
+    <unit id="u-ab386e96756c" name="Dialog.Options.Decompiler.SwitchExpressions" its:tool="Claude Opus 5.5" lx:written="c737345b02c8">
+      <segment state="translated">
+        <source>Switch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>switch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ek</target>
+      </segment>
+    </unit>
+    <unit id="u-6d5a5b103d68" name="Dialog.Options.Decompiler.FileScopedNamespaces" its:tool="Claude Opus 5.5" lx:written="c1228a0415aa">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>-scoped <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> declarations</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fájl</mrk> hatókörű <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-namespace">névtér</mrk>-deklarációk használata</target>
+      </segment>
+    </unit>
+    <unit id="u-383d8067b93f" name="Dialog.Options.Decompiler.AnonymousMethods" its:tool="Claude Opus 5.5" lx:written="3713a0ae1828">
+      <segment state="translated">
+        <source>Decompile anonymous <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk>/lambdas</source>
+        <target>Névtelen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>ok/lambdák visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-6cf5d29cc5ef" name="Dialog.Options.Decompiler.AnonymousTypes" its:tool="Claude Opus 5.5" lx:written="de03ed42c149">
+      <segment state="translated">
+        <source>Decompile anonymous types</source>
+        <target>Névtelen típusok visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-0e619444a819" name="Dialog.Options.Decompiler.UseLambdaSyntax" its:tool="Claude Opus 5.5" lx:written="5c4d304e2fe0">
+      <segment state="translated">
+        <source>Use lambda <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk>, if possible</source>
+        <target>Lambda-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">szintaxis</mrk> használata, ha lehetséges</target>
+      </segment>
+    </unit>
+    <unit id="u-d8a104bc8360" name="Dialog.Options.Decompiler.ExpressionTrees" its:tool="Claude Opus 5.5" lx:written="bb91b1d5f369">
+      <segment state="translated">
+        <source>Decompile <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> trees</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Kifejezés</mrk>fák visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-c32a72ceb5c8" name="Dialog.Options.Decompiler.YieldReturn" its:tool="Claude Opus 5.5" lx:written="6c28a7b86b18">
+      <segment state="translated">
+        <source>Decompile enumerators (yield return)</source>
+        <target>Enumerátorok (yield return) visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-eedd9869fa4c" name="Dialog.Options.Decompiler.Dynamic" its:tool="Claude Opus 5.5" lx:written="90406f255438">
+      <segment state="translated">
+        <source>Decompile use of the '<mrk id="m1" translate="no">dynamic</mrk>' type</source>
+        <target>A „<mrk id="m1" translate="no">dynamic</mrk>” típus használatának visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-9a3d861ce6dc" name="Dialog.Options.Decompiler.AsyncAwait" its:tool="Claude Opus 5.5" lx:written="0ca0ff3d2860">
+      <segment state="translated">
+        <source>Decompile async <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Aszinkron <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>ok visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-cf4b2702cf4a" name="Dialog.Options.Decompiler.AwaitInCatchFinally" its:tool="Claude Opus 5.5" lx:written="4b269ffb5cf6">
+      <segment state="translated">
+        <source>Decompile await in <mrk id="m1" translate="no">catch/finally</mrk> blocks</source>
+        <target>Await visszafordítása a <mrk id="m1" translate="no">catch/finally</mrk> blokkokban</target>
+      </segment>
+    </unit>
+    <unit id="u-c768ad30a617" name="Dialog.Options.Decompiler.AsyncEnumerator" its:tool="Claude Opus 5.5" lx:written="b8d7babab1ad">
+      <segment state="translated">
+        <source>Decompile async IAsyncEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Aszinkron IAsyncEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>ok visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-b421d0ca2dd0" name="Dialog.Options.Decompiler.DecimalConstants" its:tool="Claude Opus 5.5" lx:written="1c874efc742b">
+      <segment state="translated">
+        <source>Decompile [DecimalConstant(...)] as simple literal <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk></source>
+        <target>A [DecimalConstant(...)] visszafordítása egyszerű literál<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">érték</mrk>ekké</target>
+      </segment>
+    </unit>
+    <unit id="u-b6e091bd0c71" name="Dialog.Options.Decompiler.FixedBuffers" its:tool="Claude Opus 5.5" lx:written="935b55f2d97f">
+      <segment state="translated">
+        <source>Decompile C# 1.0 'public unsafe fixed int arr[10];' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target>C# 1.0 „public unsafe fixed int arr[10];” tagok visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-d81c8aadbc1f" name="Dialog.Options.Decompiler.StringConcat" its:tool="Claude Opus 5.5" lx:written="8aac53bec5f1">
+      <segment state="translated">
+        <source>Decompile '<mrk id="m1" translate="no">string.Concat</mrk>(a, b)' calls into 'a + b'</source>
+        <target>A „<mrk id="m1" translate="no">string.Concat</mrk>(a, b)” hívások visszafordítása „a + b” kifejezésekké</target>
+      </segment>
+    </unit>
+    <unit id="u-ad673996e3bf" name="Dialog.Options.Decompiler.LiftNullables" its:tool="Claude Opus 5.5" lx:written="d53992aade4d">
+      <segment state="translated">
+        <source>Use lifted operators for nullables</source>
+        <target>Emelt operátorok használata a nullázható típusoknál</target>
+      </segment>
+    </unit>
+    <unit id="u-a90fdf921f53" name="Dialog.Options.Decompiler.NullPropagation" its:tool="Claude Opus 5.5" lx:written="b102c5396a14">
+      <segment state="translated">
+        <source>Decompile ?. and ?[] operators</source>
+        <target>A ?. és ?[] operátorok visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-ac46d42eef28" name="Dialog.Options.Decompiler.AutomaticProperties" its:tool="Claude Opus 5.5" lx:written="a229b186dd9a">
+      <segment state="translated">
+        <source>Decompile automatic properties</source>
+        <target>Automatikus tulajdonságok visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-20f298941db5" name="Dialog.Options.Decompiler.GetterOnlyAutomaticProperties" its:tool="Claude Opus 5.5" lx:written="e84b221e05e6">
+      <segment state="translated">
+        <source>Decompile getter-only automatic properties</source>
+        <target>Csak getter-rel rendelkező automatikus tulajdonságok visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-3dec641875c6" name="Dialog.Options.Decompiler.AutomaticEvents" its:tool="Claude Opus 5.5" lx:written="493ea8c74df0">
+      <segment state="translated">
+        <source>Decompile automatic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">events</mrk></source>
+        <target>Automatikus <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">esemény</mrk>ek visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-bf9ce4e48705" name="Dialog.Options.Decompiler.UsingStatement" its:tool="Claude Opus 5.5" lx:written="bdb8cfe5379b">
+      <segment state="translated">
+        <source>Detect using statements</source>
+        <target>using utasítások felismerése</target>
+      </segment>
+    </unit>
+    <unit id="u-c548d4cc9123" name="Dialog.Options.Decompiler.UseEnhancedUsing" its:tool="Claude Opus 5.5" lx:written="8965600a6678">
+      <segment state="translated">
+        <source>Use enhanced using <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations</source>
+        <target>Továbbfejlesztett using <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>deklarációk használata</target>
+      </segment>
+    </unit>
+    <unit id="u-01c10efde5bf" name="Dialog.Options.Decompiler.ForEachStatement" its:tool="Claude Opus 5.5" lx:written="d0ca5c481a0a">
+      <segment state="translated">
+        <source>Detect foreach statements</source>
+        <target>foreach utasítások felismerése</target>
+      </segment>
+    </unit>
+    <unit id="u-0c2302dae83c" name="Dialog.Options.Decompiler.ForEachWithGetEnumeratorExtension" its:tool="Claude Opus 5.5" lx:written="0fac9102dd3c">
+      <segment state="translated">
+        <source>Decompile foreach statements with GetEnumerator <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>GetEnumerator bővítő <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>t használó foreach utasítások visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-c57d279a5bb1" name="Dialog.Options.Decompiler.ParamsCollections" its:tool="Claude Opus 5.5" lx:written="b00942f4a053">
+      <segment state="translated">
+        <source>Decompile params collections</source>
+        <target>A params gyűjtemények visszafordítása</target>
+      </segment>
+    </unit>
+    <unit id="u-934a88a068ab" name="Dialog.Options.Decompiler.LockStatement" its:tool="Claude Opus 5.5" lx:written="016295bb2f2a">
+      <segment state="translated">
+        <source>Detect lock statements</source>
+        <target>lock utasítások felismerése</target>
+      </segment>
+    </unit>
+    <unit id="u-3714b6578be9" name="Dialog.Options.Decompiler.SwitchStatementOnString" its:tool="Claude Opus 5.5" lx:written="ddce7d69c888">
+      <segment state="translated">
+        <source>Detect switch on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk></source>
+        <target>Sztringen végzett switch felismerése</target>
+      </segment>
+    </unit>
+    <unit id="u-ba36cf215a72" name="Dialog.Options.Decompiler.SparseIntegerSwitch" its:tool="Claude Opus 5.5" lx:written="99896a5da2b6">
+      <segment state="translated">
+        <source>Detect switch on integer even if IL code does not use a jump table</source>
+        <target>Egész számon végzett switch felismerése akkor is, ha az IL-kód nem használ ugrótáblát</target>
+      </segment>
+    </unit>
+    <unit id="u-c554d6e4abe8" name="Dialog.Options.Decompiler.ExtensionMethods" its:tool="Claude Opus 5.5" lx:written="a8da86b2beda">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Bővítő <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">szintaxis</mrk> használata</target>
+      </segment>
+    </unit>
+    <unit id="u-9e4fcc225648" name="Dialog.Options.Decompiler.QueryExpressions" its:tool="Claude Opus 5.5" lx:written="cef00954c78f">
+      <segment state="translated">
+        <source>Use LINQ <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>LINQ-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ek <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-syntax">szintaxis</mrk>ának használata</target>
+      </segment>
+    </unit>
+    <unit id="u-62fd43436a16" name="Dialog.Options.Decompiler.UseImplicitMethodGroupConversion" its:tool="Claude Opus 5.5" lx:written="5be16793c200">
+      <segment state="translated">
+        <source>Use implicit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> group conversions</source>
+        <target>Implicit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>csoport-konverziók használata</target>
+      </segment>
+    </unit>
+    <unit id="u-b78b34dd4336" name="Dialog.Options.Decompiler.UseObjectCreationOfGenericTypeParameter" its:tool="Claude Opus 5.5" lx:written="47f1cb3c8857">
+      <segment state="translated">
+        <source>Use new T() instead of <mrk id="m1" translate="no">Activator.CreateInstance&lt;T</mrk>&gt;</source>
+        <target>new T() használata az <mrk id="m1" translate="no">Activator.CreateInstance&lt;T</mrk>&gt; helyett</target>
+      </segment>
+    </unit>
+    <unit id="u-f8fe9764ed4a" name="Dialog.Options.Decompiler.UseDebugSymbols" its:tool="Claude Opus 5.5" lx:written="9380ede18e70">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> names from debug <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">symbols</mrk>, if available</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">Változó</mrk>nevek használata a hibakeresési <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">szimbólum</mrk>okból, ha elérhetők</target>
+      </segment>
+    </unit>
+    <unit id="u-37822b2c19ab" name="Dialog.Options.Decompiler.ArrayInitializers" its:tool="Claude Opus 5.5" lx:written="3fe6ddfd8a83">
+      <segment state="translated">
+        <source>Array initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Tömbinicializáló <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ek</target>
+      </segment>
+    </unit>
+    <unit id="u-9b9ac4129178" name="Dialog.Options.Decompiler.ObjectOrCollectionInitializers" its:tool="Claude Opus 5.5" lx:written="16c793d0a445">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">Object</mrk>/collection initializer <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-object">Objektum</mrk>-/gyűjteményinicializáló <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ek</target>
+      </segment>
+    </unit>
+    <unit id="u-d2200d823c51" name="Dialog.Options.Decompiler.DictionaryInitializers" its:tool="Claude Opus 5.5" lx:written="ddf199618c35">
+      <segment state="translated">
+        <source>Dictionary initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Szótárinicializáló <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ek</target>
+      </segment>
+    </unit>
+    <unit id="u-e306f2fe1972" name="Dialog.Options.Decompiler.ExtensionMethodsInCollectionInitializers" its:tool="Claude Opus 5.5" lx:written="51f43b40562c">
+      <segment state="translated">
+        <source>Allow <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> '<mrk id="m2" translate="no">Add</mrk>' <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk> in collection initializer <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Bővítő „<mrk id="m2" translate="no">Add</mrk>” <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>ok engedélyezése a gyűjtemény-inicializáló <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ekben</target>
+      </segment>
+    </unit>
+    <unit id="u-101d67a7580b" name="Dialog.Options.Decompiler.UseRefLocalsForAccurateOrderOfEvaluation" its:tool="Claude Opus 5.5" lx:written="a1c66bc81aeb">
+      <segment state="translated">
+        <source>Use ref locals to accurately represent order of evaluation</source>
+        <target>ref helyi változók használata a kiértékelési sorrend pontos megjelenítéséhez</target>
+      </segment>
+    </unit>
+    <unit id="u-6fd02c184a9b" name="Dialog.Options.Decompiler.RefExtensionMethods" its:tool="Claude Opus 5.5" lx:written="e4eb6344f38e">
+      <segment state="translated">
+        <source>Use '<mrk id="m1" translate="no">ref</mrk>' <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>„<mrk id="m1" translate="no">ref</mrk>” bővítő <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>ok használata</target>
+      </segment>
+    </unit>
+    <unit id="u-8b0e5857a2da" name="Dialog.Options.Decompiler.StringInterpolation" its:tool="Claude Opus 5.5" lx:written="2d03239823e3">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> interpolation</source>
+        <target>Sztring-interpoláció használata</target>
+      </segment>
+    </unit>
+    <unit id="u-7e2bb18a85d5" name="Dialog.Options.Decompiler.Utf8StringLiterals" its:tool="Claude Opus 5.5" lx:written="c7c828cc44bb">
+      <segment state="translated">
+        <source>UTF-8 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk> literals</source>
+        <target>UTF-8 sztringliterálok</target>
+      </segment>
+    </unit>
+    <unit id="u-d6e814b759bf" name="Dialog.Options.Decompiler.SwitchOnReadOnlySpanChar" its:tool="Claude Opus 5.5" lx:written="566065dbca82">
+      <segment state="translated">
+        <source>Use switch on (ReadOnly)<mrk id="m1" translate="no">Span&lt;char</mrk>&gt;</source>
+        <target>switch használata (ReadOnly)<mrk id="m1" translate="no">Span&lt;char</mrk>&gt; típuson</target>
+      </segment>
+    </unit>
+    <unit id="u-bdd92af1d907" name="Dialog.Options.Decompiler.UnsignedRightShift" its:tool="Claude Opus 5.5" lx:written="2a28d5066e39">
+      <segment state="translated">
+        <source>Unsigned right shift (&gt;&gt;&gt;)</source>
+        <target>Előjel nélküli jobbra léptetés (&gt;&gt;&gt;)</target>
+      </segment>
+    </unit>
+    <unit id="u-c65a0c0916cf" name="Dialog.Options.Decompiler.CheckedOperators" its:tool="Claude Opus 5.5" lx:written="71bd1906aa25">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk>-defined checked operators</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">Felhasználó</mrk> által definiált checked operátorok</target>
+      </segment>
+    </unit>
+    <unit id="u-cec4d2bfb77c" name="Dialog.Options.Decompiler.UseExpressionBodyForCalculatedGetterOnlyProperties" its:tool="Claude Opus 5.5" lx:written="443a8089dd17">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>-bodied <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> for get-only properties</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Kifejezés</mrk> törzsű tagok <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-syntax">szintaxis</mrk>ának használata a csak get tulajdonságoknál</target>
+      </segment>
+    </unit>
+    <unit id="u-2f5c4dc93b82" name="Dialog.Options.Decompiler.OutVariables" its:tool="Claude Opus 5.5" lx:written="a90e42ecf602">
+      <segment state="translated">
+        <source>Use out <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations</source>
+        <target>out <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>deklarációk használata</target>
+      </segment>
+    </unit>
+    <unit id="u-19d99656fef7" name="Dialog.Options.Decompiler.Discards" its:tool="Claude Opus 5.5" lx:written="8054a4eb8220">
+      <segment state="translated">
+        <source>Use discards</source>
+        <target>Eldobások használata</target>
+      </segment>
+    </unit>
+    <unit id="u-3d9fc253e1ca" name="Dialog.Options.Decompiler.IntroduceRefModifiersOnStructs" its:tool="Claude Opus 5.5" lx:written="fbb133a2ba96">
+      <segment state="translated">
+        <source>IsByRefLikeAttribute should be replaced with '<mrk id="m1" translate="no">ref</mrk>' modifiers on structs</source>
+        <target>Az IsByRefLikeAttribute lecserélendő „<mrk id="m1" translate="no">ref</mrk>” módosítóra a struktúrákon</target>
+      </segment>
+    </unit>
+    <unit id="u-491ba6c4febe" name="Dialog.Options.Decompiler.IntroduceReadonlyAndInModifiers" its:tool="Claude Opus 5.5" lx:written="fe022cd44724">
+      <segment state="translated">
+        <source>IsReadOnlyAttribute should be replaced with '<mrk id="m1" translate="no">readonly</mrk>'<mrk id="m2" translate="no">/</mrk>'<mrk id="m3" translate="no">in</mrk>' modifiers on structs/parameters</source>
+        <target>Az IsReadOnlyAttribute lecserélendő „<mrk id="m1" translate="no">readonly</mrk>”<mrk id="m2" translate="no">/</mrk>„<mrk id="m3" translate="no">in</mrk>” módosítóra a struktúrákon/paramétereken</target>
+      </segment>
+    </unit>
+    <unit id="u-09ca24304528" name="Dialog.Options.Decompiler.IntroducePrivateProtectedAccessibility" its:tool="Claude Opus 5.5" lx:written="15df7d203e8c">
+      <segment state="translated">
+        <source>Introduce 'private protected' accessibility</source>
+        <target>A „private protected” elérhetőség bevezetése</target>
+      </segment>
+    </unit>
+    <unit id="u-5b683395ffab" name="Dialog.Options.Decompiler.ReadOnlyMethods" its:tool="Claude Opus 5.5" lx:written="03ef86ada248">
+      <segment state="translated">
+        <source>Read-only <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">methods</mrk></source>
+        <target>Csak olvasható <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>ok</target>
+      </segment>
+    </unit>
+    <unit id="u-2a29e1244fc4" name="Dialog.Options.Decompiler.AsyncUsingAndForEachStatement" its:tool="Claude Opus 5.6" lx:written="6e383bb6cd8f">
+      <segment state="translated">
+        <source>Detect awaited using and foreach statements</source>
+        <target>Awaittel használt using és foreach utasítások felismerése</target>
+      </segment>
+    </unit>
+    <unit id="u-368ecd55f8d7" name="Dialog.Options.Decompiler.IntroduceUnmanagedConstraint" its:tool="Claude Opus 5.5" lx:written="4fa89f4622c3">
+      <segment state="translated">
+        <source>IsUnmanagedAttribute on type parameters should be replaced with '<mrk id="m1" translate="no">unmanaged</mrk>' constraints</source>
+        <target>A típusparamétereken az IsUnmanagedAttribute lecserélendő „<mrk id="m1" translate="no">unmanaged</mrk>” megszorításra</target>
+      </segment>
+    </unit>
+    <unit id="u-94364bef3f83" name="Dialog.Options.Decompiler.StackAllocInitializers" its:tool="Claude Opus 5.5" lx:written="3e6a96906dec">
+      <segment state="translated">
+        <source>Use stackalloc initializer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>stackalloc inicializáló <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">szintaxis</mrk> használata</target>
+      </segment>
+    </unit>
+    <unit id="u-e716befbac13" name="Dialog.Options.Decompiler.PatternBasedFixedStatement" its:tool="Claude Opus 5.5" lx:written="515d1f5089fb">
+      <segment state="translated">
+        <source>Use pattern-based fixed statement</source>
+        <target>Mintaalapú fixed utasítás használata</target>
+      </segment>
+    </unit>
+    <unit id="u-5175e3adb6f1" name="Dialog.Options.Decompiler.TupleTypes" its:tool="Claude Opus 5.5" lx:written="552dd6a7a3c4">
+      <segment state="translated">
+        <source>Use tuple type <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk></source>
+        <target>Rekordtípus-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">szintaxis</mrk> használata</target>
+      </segment>
+    </unit>
+    <unit id="u-6852713593b5" name="Dialog.Options.Decompiler.ThrowExpressions" its:tool="Claude Opus 5.5" lx:written="d3267ff2019f">
+      <segment state="translated">
+        <source>Use throw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>throw <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ek használata</target>
+      </segment>
+    </unit>
+    <unit id="u-2ae38f7a8a0c" name="Dialog.Options.Decompiler.DefaultLiterals" its:tool="Claude Opus 5.6" lx:written="3dc5949645ee">
+      <segment state="translated">
+        <source>Use '<mrk id="m1" translate="no">default</mrk>' literals</source>
+        <target>A <mrk id="m1" translate="no">default</mrk> literálok használata</target>
+      </segment>
+    </unit>
+    <unit id="u-b780bf8af0f2" name="Dialog.Options.Decompiler.TupleConversions" its:tool="Claude Opus 5.5" lx:written="55e8b0c803f4">
+      <segment state="translated">
+        <source>Use implicit conversions between tuple types</source>
+        <target>Implicit konverziók használata a rekordtípusok között</target>
+      </segment>
+    </unit>
+    <unit id="u-110eb2c02fe7" name="Dialog.Options.Decompiler.TupleComparisons" its:tool="Claude Opus 5.5" lx:written="a775b82d4200">
+      <segment state="translated">
+        <source>Detect tuple comparisons</source>
+        <target>Rekordösszehasonlítások felismerése</target>
+      </segment>
+    </unit>
+    <unit id="u-8a4788796732" name="Dialog.Options.Decompiler.NamedArguments" its:tool="Claude Opus 5.5" lx:written="23c0b75956c9">
+      <segment state="translated">
+        <source>Use named arguments</source>
+        <target>Elnevezett argumentumok használata</target>
+      </segment>
+    </unit>
+    <unit id="u-e63d8924e102" name="Dialog.Options.Decompiler.NonTrailingNamedArguments" its:tool="Claude Opus 5.5" lx:written="0e62d1f15870">
+      <segment state="translated">
+        <source>Use non-trailing named arguments</source>
+        <target>Nem záró elnevezett argumentumok használata</target>
+      </segment>
+    </unit>
+    <unit id="u-49f932bd8b76" name="Dialog.Options.Decompiler.OptionalArguments" its:tool="Claude Opus 5.5" lx:written="9231edeafc17">
+      <segment state="translated">
+        <source>Remove optional arguments, if possible</source>
+        <target>Az opcionális argumentumok eltávolítása, ha lehetséges</target>
+      </segment>
+    </unit>
+    <unit id="u-ca96b4148475" name="Dialog.Options.Decompiler.ExpandParamsArguments" its:tool="Claude Opus 5.5" lx:written="5e0053035f9c">
+      <segment state="translated">
+        <source>Expand params arguments by removing explicit array creation</source>
+        <target>A params argumentumok kibontása az explicit tömblétrehozás eltávolításával</target>
+      </segment>
+    </unit>
+    <unit id="u-2c5cdc460b2e" name="Dialog.Options.Decompiler.LocalFunctions" its:tool="Claude Opus 5.5" lx:written="69ac07adb0e2">
+      <segment state="translated">
+        <source>Introduce local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">functions</mrk></source>
+        <target>Helyi függvények bevezetése</target>
+      </segment>
+    </unit>
+    <unit id="u-0944c2f8956e" name="Dialog.Options.Decompiler.Deconstruction" its:tool="Claude Opus 5.5" lx:written="d79a819cfbc4">
+      <segment state="translated">
+        <source>Detect deconstruction assignments</source>
+        <target>Dekonstrukciós értékadások felismerése</target>
+      </segment>
+    </unit>
+    <unit id="u-ba2e610a1801" name="Dialog.Options.Decompiler.PatternMatching" its:tool="Claude Opus 5.5" lx:written="bffda747e469">
+      <segment state="translated">
+        <source>Use pattern matching <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Mintaillesztő <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ek használata</target>
+      </segment>
+    </unit>
+    <unit id="u-87cda58943a1" name="Dialog.Options.Decompiler.RecursivePatternMatching" its:tool="Claude Opus 5.5" lx:written="73983d5546ab">
+      <segment state="translated">
+        <source>Recursive pattern matching</source>
+        <target>Rekurzív mintaillesztés</target>
+      </segment>
+    </unit>
+    <unit id="u-98d5a3cd0adf" name="Dialog.Options.Decompiler.PatternCombinators" its:tool="Claude Opus 5.5" lx:written="d8de1a4c3ee0">
+      <segment state="translated">
+        <source>Pattern combinators (and, or, not)</source>
+        <target>Mintakombinátorok (and, or, not)</target>
+      </segment>
+    </unit>
+    <unit id="u-78e65db33967" name="Dialog.Options.Decompiler.RelationalPatterns" its:tool="Claude Opus 5.5" lx:written="c7fbb6b8781d">
+      <segment state="translated">
+        <source>Relational patterns</source>
+        <target>Relációs minták</target>
+      </segment>
+    </unit>
+    <unit id="u-a0ec665ad9d3" name="Dialog.Options.Decompiler.StaticLocalFunctions" its:tool="Claude Opus 5.5" lx:written="c18574d8f0bb">
+      <segment state="translated">
+        <source>Introduce static local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-function">functions</mrk></source>
+        <target>Statikus helyi függvények bevezetése</target>
+      </segment>
+    </unit>
+    <unit id="u-5d9c362f14ef" name="Dialog.Options.Decompiler.Ranges" its:tool="Claude Opus 5.5" lx:written="8470d2005f37">
+      <segment state="translated">
+        <source>Ranges</source>
+        <target>Tartományok</target>
+      </segment>
+    </unit>
+    <unit id="u-8a21dce89701" name="Dialog.Options.Decompiler.NullableReferenceTypes" its:tool="Claude Opus 5.5" lx:written="fb0f81523830">
+      <segment state="translated">
+        <source>Nullable <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> types</source>
+        <target>Nullázható referenciatípusok</target>
+      </segment>
+    </unit>
+    <unit id="u-76e18ebe71a3" name="Dialog.Options.Decompiler.ApplyWindowsRuntimeProjections" its:tool="Claude Opus 5.5" lx:written="69d5847166cb">
+      <segment state="translated">
+        <source>Apply Windows Runtime projections on loaded assemblies</source>
+        <target>Windows Runtime-vetítések alkalmazása a betöltött szerelvényeken</target>
+      </segment>
+    </unit>
+    <unit id="u-07ae00a4ec9f" name="Dialog.Options.Decompiler.AutoLoadAssemblyReferences" its:tool="Claude Opus 5.5" lx:written="2f186707461b">
+      <segment state="translated">
+        <source>Automatically load <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">Szerelvény</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">hivatkozás</mrk>ok automatikus betöltése</target>
+      </segment>
+    </unit>
+    <unit id="u-70d490af89d5" name="Dialog.Options.Decompiler.ForStatement" its:tool="Claude Opus 5.5" lx:written="575f206e63f7">
+      <segment state="translated">
+        <source>Transform to for, if possible</source>
+        <target>Átalakítás for ciklussá, ha lehetséges</target>
+      </segment>
+    </unit>
+    <unit id="u-2b8757e23fd5" name="Dialog.Options.Decompiler.DoWhileStatement" its:tool="Claude Opus 5.5" lx:written="0aa80f40d4ca">
+      <segment state="translated">
+        <source>Transform to do-while, if possible</source>
+        <target>Átalakítás do-while ciklussá, ha lehetséges</target>
+      </segment>
+    </unit>
+    <unit id="u-2734bbd562a4" name="Dialog.Options.Decompiler.RefReadOnlyParameters" its:tool="Claude Opus 5.5" lx:written="6b4fbffc892f">
+      <segment state="translated">
+        <source>'ref readonly' parameters</source>
+        <target>„ref readonly” paraméterek</target>
+      </segment>
+    </unit>
+    <unit id="u-0690e5eb2c80" name="Dialog.Options.Decompiler.UsePrimaryConstructorSyntaxForNonRecordTypes" its:tool="Claude Opus 5.5" lx:written="5fe03af56d2a">
+      <segment state="translated">
+        <source>Use primary constructor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">syntax</mrk> for non-record types</source>
+        <target>Elsődleges konstruktor-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-syntax">szintaxis</mrk> használata nem rekord típusoknál</target>
+      </segment>
+    </unit>
+    <unit id="u-9690a8eb35fa" name="Dialog.Options.Decompiler.InlineArrays" its:tool="Claude Opus 5.6" lx:written="5d321b3897ec">
+      <segment state="translated">
+        <source>Use inline arrays</source>
+        <target>Beágyazott tömbök használata</target>
+      </segment>
+    </unit>
+    <unit id="u-2ad903022489" name="Dialog.Options.Decompiler.LambdaOptionalAndParamsParameters" its:tool="Claude Opus 5.6" lx:written="db94182e800d">
+      <segment state="translated">
+        <source>Use optional and '<mrk id="m1" translate="no">params</mrk>' parameters in lambda <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk></source>
+        <target>Választható és <mrk id="m1" translate="no">params</mrk> paraméterek használata lambda <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk>ekben</target>
+      </segment>
+    </unit>
+    <unit id="u-c13ac59e8d43" name="Dialog.Options.Decompiler.ExtensionMembers" its:tool="Claude Opus 5.6" lx:written="cb568051fe22">
+      <segment state="translated">
+        <source>Use <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">Bővítmény</mrk>tagok használata</target>
+      </segment>
+    </unit>
+    <unit id="u-b7532796fd4f" name="Dialog.Options.Decompiler.FirstClassSpanTypes" its:tool="Claude Opus 5.5" lx:written="3011bac7b2f4">
+      <segment state="translated">
+        <source>Treat <mrk id="m1" translate="no">Span&lt;T</mrk>&gt; and <mrk id="m2" translate="no">ReadOnlySpan&lt;T</mrk>&gt; as built-in types</source>
+        <target>A <mrk id="m1" translate="no">Span&lt;T</mrk>&gt; és a <mrk id="m2" translate="no">ReadOnlySpan&lt;T</mrk>&gt; kezelése beépített típusként</target>
+      </segment>
+    </unit>
+    <unit id="u-073dd48df5fd" name="Dialog.Options.Decompiler.FieldKeyword" its:tool="Claude Opus 5.6" lx:written="85f09c9b739b">
+      <segment state="translated">
+        <source>Use the '<mrk id="m1" translate="no">field</mrk>' keyword in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-property">property</mrk> accessors</source>
+        <target>A <mrk id="m1" translate="no">field</mrk> kulcsszó használata a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-property">tulajdonság</mrk>elérőkben</target>
+      </segment>
+    </unit>
+    <unit id="u-3f7727cae063" name="Dialog.Options.Decompiler.UseNestedDirectoriesForNamespaces" its:tool="Claude Opus 5.5" lx:written="d03ed00044a1">
+      <segment state="translated">
+        <source>Use nested directories for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">namespaces</mrk></source>
+        <target>Beágyazott könyvtárak használata a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-namespace">névt</mrk>erekhez</target>
+      </segment>
+    </unit>
+    <unit id="u-01d0dc6bd379" name="Dialog.Options.Decompiler.SortSwitchSections" its:tool="Claude Opus 5.6" lx:written="2d9a8862eb40">
+      <segment state="translated">
+        <source>Sort switch sections</source>
+        <target>A switch szakaszainak rendezése</target>
+      </segment>
+    </unit>
+    <unit id="u-cd2e936e296a" name="Dialog.Options.Decompiler.Category.fSharp" its:tool="Claude Opus 5.5" lx:written="fe2f40159034">
+      <segment state="translated">
+        <source>F#-specific <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk></source>
+        <target>F#-specifikus <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>ok</target>
+      </segment>
+    </unit>
+    <unit id="u-3eebf4783a65" name="Dialog.Options.Decompiler.Category.other" its:tool="Claude Opus 5.5" lx:written="fe8d634d41e4">
+      <segment state="translated">
+        <source>Other</source>
+        <target>Egyéb</target>
+      </segment>
+    </unit>
+    <unit id="u-d55ce9a3bf7a" name="Dialog.Options.Decompiler.Category.projectExport" its:tool="Claude Opus 5.5" lx:written="073348c716f1">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> export</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> exportálása</target>
+      </segment>
+    </unit>
     <unit id="u-8d013decd9dc" name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" lx:written="a4d96ef384fb" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Code Completion</source>
