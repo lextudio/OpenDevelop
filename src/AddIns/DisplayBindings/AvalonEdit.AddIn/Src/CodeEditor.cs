@@ -441,6 +441,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			codeEditorView.TextArea.TextEntered += TextAreaTextEntered;
 			codeEditorView.TextArea.Caret.PositionChanged += TextAreaCaretPositionChanged;
 			codeEditorView.TextArea.SelectionChanged += TextAreaSelectionChanged;
+			codeEditorView.TextArea.GotKeyboardFocus += (sender, _) => ShowInsertMode((TextArea)sender);
+			CommandManager.AddPreviewExecutedHandler(codeEditorView.TextArea, ToggleOverstrike);
 			codeEditorView.TextArea.DefaultInputHandler.CommandBindings.Add(
 				new CommandBinding(CustomCommands.CtrlSpaceCompletion, OnCodeCompletion));
 			codeEditorView.TextArea.DefaultInputHandler.CommandBindings.Add(
@@ -700,6 +702,19 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			SD.StatusBar.SetCaretPosition(col, this.Line, chOffset);
 		}
 		
+		// The Insert key. AvalonEdit's own handler does nothing unless an option is set, and tells nobody of the change.
+		static void ToggleOverstrike(object sender, ExecutedRoutedEventArgs e)
+		{
+			if (e.Command != AvalonEditCommands.ToggleOverstrike)
+				return;
+			var textArea = (TextArea)sender;
+			textArea.OverstrikeMode = !textArea.OverstrikeMode;
+			ShowInsertMode(textArea);
+			e.Handled = true;
+		}
+
+		static void ShowInsertMode(TextArea textArea) => SD.StatusBar.SetInsertMode(!textArea.OverstrikeMode);
+
 		void TextAreaSelectionChanged(object sender, EventArgs e)
 		{
 			if (document == null)

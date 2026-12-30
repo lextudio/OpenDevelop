@@ -38,7 +38,11 @@ namespace ICSharpCode.SharpDevelop.Gui
 		/// <param name="y">line number</param>
 		/// <param name="charOffset">character number</param>
 		void SetCaretPosition(int x, int y, int charOffset);
-		//void SetInsertMode(bool insertMode);
+
+		/// <summary>
+		/// Sets whether the status bar shows that typed text is inserted or that it overwrites the text after the caret.
+		/// </summary>
+		void SetInsertMode(bool insertMode);
 		
 		/// <summary>
 		/// Sets the selection length in the status bar.
