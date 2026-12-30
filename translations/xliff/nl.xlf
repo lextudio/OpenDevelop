@@ -16719,10 +16719,10 @@ Druk op F5. Wijzig daarna n * n in n + n en kies Foutopsporing &gt; Hot Reload-w
         <target>XML-documentatieopmerkingen opnemen in de gedecompileerde code</target>
       </segment>
     </unit>
-    <unit id="u-f62ae9ce40f1" name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" lx:written="49b854adebb6" its:tool="Claude Opus 5.6">
+    <unit id="u-f62ae9ce40f1" name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" lx:written="d0ef21a16f8f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Separate local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations and initializers (int x = 5; -&gt; int x; x = 5;), if possible</source>
-        <target>Declaraties en initialisaties van lokale <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n scheiden (int x = 5; -&gt; int x; x = 5;), indien mogelijk</target>
+        <target>Lokale <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variabele</mrk>n apart declareren/initialiseren (int x = 5; -&gt; int x; x = 5;), zo mogelijk</target>
       </segment>
     </unit>
     <unit id="u-20f1563d8121" name="Dialog.Options.Decompiler.AggressiveInlining" lx:written="824174745020" its:tool="Claude Opus 5.6">
@@ -17785,10 +17785,10 @@ Markeer deze stap daarna als voltooid.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">Document</mrk> opmaken bij Opslaan en Alles opslaan</target>
       </segment>
     </unit>
-    <unit id="u-14d7898dae77" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" lx:written="e5316eab41bb" its:tool="Claude Opus 5.5">
+    <unit id="u-14d7898dae77" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" lx:written="012576a7f872" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Remove and sort usings on Save and Save All (C#, Visual Basic)</source>
-        <target>Using-instructies verwijderen en sorteren bij Opslaan en Alles opslaan (C#, Visual Basic)</target>
+        <target>Using-instructies verwijderen en sorteren bij opslaan (C#, Visual Basic)</target>
       </segment>
     </unit>
     <unit id="u-3653ab308951" name="CodeCompletion.Filter.Namespace" lx:written="9673ca6c8f96" its:tool="Claude Opus 5.6">

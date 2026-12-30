@@ -16719,10 +16719,10 @@ Nyomja le az F5 billentyűt. Ezután írja át az n * n kifejezést n + n-re, é
         <target>XML-dokumentációs <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">megjegyzés</mrk>ek belefoglalása a visszafejtett kódba</target>
       </segment>
     </unit>
-    <unit id="u-f62ae9ce40f1" name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" lx:written="913dfbed8871" its:tool="Claude Opus 5.6">
+    <unit id="u-f62ae9ce40f1" name="Dialog.Options.Decompiler.SeparateLocalVariableDeclarations" lx:written="94c61a3d33c1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Separate local <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> declarations and initializers (int x = 5; -&gt; int x; x = 5;), if possible</source>
-        <target>A helyi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>k deklarációjának és inicializálójának szétválasztása, ha lehetséges (int x = 5; -&gt; int x; x = 5;)</target>
+        <target>Helyi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>k deklarációja és inicializálása külön, ha lehet (int x = 5; -&gt; int x; x = 5;)</target>
       </segment>
     </unit>
     <unit id="u-20f1563d8121" name="Dialog.Options.Decompiler.AggressiveInlining" lx:written="9f4da7681553" its:tool="Claude Opus 5.6">
@@ -17785,10 +17785,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-document">dokumentum</mrk> formázása a Mentés és az Összes mentése parancsnál</target>
       </segment>
     </unit>
-    <unit id="u-14d7898dae77" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" lx:written="2e68a4bba88e" its:tool="Claude Opus 5.5">
+    <unit id="u-14d7898dae77" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.OrganizeImportsOnSave" lx:written="4b6a9866244c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Remove and sort usings on Save and Save All (C#, Visual Basic)</source>
-        <target>Using direktívák eltávolítása és rendezése Mentéskor és Az összes mentésekor (C#, Visual Basic)</target>
+        <target>Using direktívák eltávolítása és rendezése mentéskor (C#, Visual Basic)</target>
       </segment>
     </unit>
     <unit id="u-3653ab308951" name="CodeCompletion.Filter.Namespace" lx:written="46c4bcb82651" its:tool="Claude Opus 5.6">
