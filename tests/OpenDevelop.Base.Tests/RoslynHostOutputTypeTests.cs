@@ -115,6 +115,22 @@ public sealed class RoslynHostOutputTypeTests : IDisposable
 		Assert.Empty(await DiagnosticsAsync(caller));
 	}
 
+	/// <summary>The compiler options of the project: without them the analysis reports what the build does not, or the other way round.</summary>
+	[Theory]
+	[InlineData(true, null, "class A { unsafe int M(int* p) => *p; }", "CS0227", false)]
+	[InlineData(false, null, "class A { unsafe int M(int* p) => *p; }", "CS0227", true)]
+	[InlineData(false, "enable", "class A { string M() => null; }", "CS8603", true)]
+	[InlineData(false, "warnings", "class A { int M(string text) { if (text == null) { } return text.Length; } }", "CS8602", true)]
+	[InlineData(false, "annotations", "class A { string? M() => null; }", "CS8632", false)]
+	[InlineData(false, null, "class A { string? M() => null; }", "CS8632", true)]
+	public async Task TheCompilerOptionsOfTheProjectApply(bool unsafeBlocks, string? nullable, string text, string id, bool reported)
+	{
+		var source = Path.Combine(directory.FullName, "Options.cs");
+		await File.WriteAllTextAsync(source, text, token);
+		await protocol.RoslynProjectLoadAsync(new LanguageServiceProjectSnapshot(ProjectPath("Options", "C#"), "C#", [source], References(), [], [], null, nullable) { AllowUnsafeBlocks = unsafeBlocks, TreatWarningsAsErrors = true }, token);
+		Assert.Equal(reported, (await DiagnosticsAsync(source)).Contains(id));
+	}
+
 	/// <summary>Hot Reload refuses a project with errors, so a missing generated entry point must not be one.</summary>
 	[Theory]
 	[InlineData("public class View { public string Text() => \"v1\"; }")]

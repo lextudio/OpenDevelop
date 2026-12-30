@@ -359,6 +359,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 WarningsAsErrors = msbuildProject?.GetEvaluatedProperty("WarningsAsErrors"),
                 WarningsNotAsErrors = msbuildProject?.GetEvaluatedProperty("WarningsNotAsErrors"),
                 TreatWarningsAsErrors = string.Equals(msbuildProject?.GetEvaluatedProperty("TreatWarningsAsErrors"), "true", StringComparison.OrdinalIgnoreCase),
+                AllowUnsafeBlocks = string.Equals(msbuildProject?.GetEvaluatedProperty("AllowUnsafeBlocks"), "true", StringComparison.OrdinalIgnoreCase),
+                CheckForOverflowUnderflow = string.Equals(msbuildProject?.GetEvaluatedProperty("CheckForOverflowUnderflow"), "true", StringComparison.OrdinalIgnoreCase),
                 GlobalUsings = GlobalUsingDirectives(platformItems("Using").Select(item => (item.Include, item.Metadata("Alias"), item.Metadata("Static")))),
                 GeneratedFileNames = msbuildProject is null || usesXamlSourceGenerator
                     ? Array.Empty<string>()
@@ -637,6 +639,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                     WarningsAsErrors = evaluated.GetPropertyValue("WarningsAsErrors"),
                     WarningsNotAsErrors = evaluated.GetPropertyValue("WarningsNotAsErrors"),
                     TreatWarningsAsErrors = string.Equals(evaluated.GetPropertyValue("TreatWarningsAsErrors"), "true", StringComparison.OrdinalIgnoreCase),
+                    AllowUnsafeBlocks = string.Equals(evaluated.GetPropertyValue("AllowUnsafeBlocks"), "true", StringComparison.OrdinalIgnoreCase),
+                    CheckForOverflowUnderflow = string.Equals(evaluated.GetPropertyValue("CheckForOverflowUnderflow"), "true", StringComparison.OrdinalIgnoreCase),
                     GlobalUsings = globalUsings,
                     GeneratedFileNames = UsesXamlSourceGenerator(evaluated.GetPropertyValue(XamlSourceGeneratorProperty))
                         ? Array.Empty<string>()
@@ -1016,6 +1020,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 public string? WarningsAsErrors { get; set; }
                 public string? WarningsNotAsErrors { get; set; }
                 public bool TreatWarningsAsErrors { get; set; }
+                // Null in an entry written before it was recorded: unsafe code would stay an error (CS0227).
+                public bool? AllowUnsafeBlocks { get; set; }
+                public bool CheckForOverflowUnderflow { get; set; }
                 // Whether the entry's analyzers include resolved ones (OD_RESOLVE_ANALYZERS).
                 public bool AnalyzersResolved { get; set; }
                 // False in an entry written before the symbols included the SDK's NET8_0_OR_GREATER and the like.
@@ -1032,7 +1039,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                 try
                 {
                     var entry = JsonSerializer.Deserialize<Entry>(File.ReadAllText(path));
-                    if (entry is null || entry.Fingerprint != fingerprint || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.CompilerFeatures is null || entry.VisualBasicOptions is null || entry.OutputType is null || !entry.ImplicitDefines
+                    if (entry is null || entry.Fingerprint != fingerprint || entry.AdditionalFileNames is null || entry.GlobalUsings is null || entry.AnalyzerConfigFileNames is null || entry.GeneratedFileNames is null || entry.CompilerFeatures is null || entry.VisualBasicOptions is null || entry.OutputType is null || entry.AllowUnsafeBlocks is null || !entry.ImplicitDefines
                         || entry.AnalyzersResolved != ResolvedAnalyzerPaths.Enabled
                         || entry.IncludeSdkCodeQualityAnalyzers != ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers)
                         return null;
@@ -1090,6 +1097,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         OutputType = entry.OutputType,
                         NoWarn = entry.NoWarn, WarningsAsErrors = entry.WarningsAsErrors,
                         WarningsNotAsErrors = entry.WarningsNotAsErrors, TreatWarningsAsErrors = entry.TreatWarningsAsErrors,
+                        AllowUnsafeBlocks = entry.AllowUnsafeBlocks == true, CheckForOverflowUnderflow = entry.CheckForOverflowUnderflow,
                     };
                 }
                 catch (Exception ex)
@@ -1129,6 +1137,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
                         OutputType = snapshot.OutputType ?? "",
                         NoWarn = snapshot.NoWarn, WarningsAsErrors = snapshot.WarningsAsErrors,
                         WarningsNotAsErrors = snapshot.WarningsNotAsErrors, TreatWarningsAsErrors = snapshot.TreatWarningsAsErrors,
+                        AllowUnsafeBlocks = snapshot.AllowUnsafeBlocks, CheckForOverflowUnderflow = snapshot.CheckForOverflowUnderflow,
                         AnalyzersResolved = ResolvedAnalyzerPaths.Enabled,
                         ImplicitDefines = true,
                         IncludeSdkCodeQualityAnalyzers = ResolvedAnalyzerPaths.IncludeSdkCodeQualityAnalyzers,

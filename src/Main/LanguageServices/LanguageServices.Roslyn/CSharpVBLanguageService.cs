@@ -2514,7 +2514,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             CompilationOptions options = language == LanguageNames.VisualBasic
                 ? CreateVisualBasicOptions(snapshot)
                 : new Microsoft.CodeAnalysis.CSharp.CSharpCompilationOptions(ToOutputKind(snapshot?.OutputType))
-                    .WithNullableContextOptions(string.Equals(nullableContext, "enable", StringComparison.OrdinalIgnoreCase) ? NullableContextOptions.Enable : NullableContextOptions.Disable);
+                    .WithNullableContextOptions(nullableContext?.Trim().ToLowerInvariant() switch {
+                        "enable" => NullableContextOptions.Enable,
+                        "warnings" => NullableContextOptions.Warnings,
+                        "annotations" => NullableContextOptions.Annotations,
+                        _ => NullableContextOptions.Disable,
+                    })
+                    .WithAllowUnsafe(snapshot?.AllowUnsafeBlocks == true)
+                    .WithOverflowChecks(snapshot?.CheckForOverflowUnderflow == true);
             if (snapshot is null) return options;
             var specific = new Dictionary<string, ReportDiagnostic>(StringComparer.OrdinalIgnoreCase);
             void Add(string? values, ReportDiagnostic severity)

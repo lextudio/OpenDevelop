@@ -48,6 +48,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public string? WarningsAsErrors { get; init; }
 		public string? WarningsNotAsErrors { get; init; }
 		public bool TreatWarningsAsErrors { get; init; }
+		public bool AllowUnsafeBlocks { get; init; }
+		public bool CheckForOverflowUnderflow { get; init; }
 		public string? SolutionDirectory { get; init; }
 		/// <summary>The evaluated MSBuild <c>OutputType</c> (Exe, WinExe, Library, ...); null or empty when the project sets none.</summary>
 		public string? OutputType { get; init; }
@@ -96,6 +98,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				AdditionalFileNames) { SolutionDirectory = directory, GlobalUsings = GlobalUsings, GeneratedFileNames = GeneratedFileNames, CompilerFeatures = CompilerFeatures, VisualBasicOptions = VisualBasicOptions,
 					IntermediateAssemblyFileName = IntermediateAssemblyFileName, IsReadOnly = IsReadOnly,
 					AnalyzerConfigFileNames = AnalyzerConfigFileNames, NoWarn = NoWarn, WarningsAsErrors = WarningsAsErrors,
-					WarningsNotAsErrors = WarningsNotAsErrors, TreatWarningsAsErrors = TreatWarningsAsErrors, OutputType = OutputType };
+					WarningsNotAsErrors = WarningsNotAsErrors, TreatWarningsAsErrors = TreatWarningsAsErrors, OutputType = OutputType,
+					AllowUnsafeBlocks = AllowUnsafeBlocks, CheckForOverflowUnderflow = CheckForOverflowUnderflow };
 	}
 }
