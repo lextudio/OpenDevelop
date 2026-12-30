@@ -15,11 +15,9 @@ namespace Hornung.ResourceToolkit.Refactoring
             this.key = key;
         }
 
-        public int GetNextPossibleOffset(string fileName, string fileContent, int startOffset)
+        public int GetNextPossibleOffset(string fileName, string fileContent, int previousOffset)
         {
-            if (startOffset < 0) startOffset = 0;
-            int index = fileContent.IndexOf(this.key, startOffset, StringComparison.Ordinal);
-            return index;
+            return fileContent.IndexOf(this.key, previousOffset + 1, StringComparison.OrdinalIgnoreCase);
         }
 
         public bool IsReferenceToResource(ResourceResolveResult result)

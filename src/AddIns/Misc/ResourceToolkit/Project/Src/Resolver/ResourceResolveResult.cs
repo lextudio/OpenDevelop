@@ -1,5 +1,6 @@
 ﻿using System;
 using Hornung.ResourceToolkit.ResourceFileContent;
+using Microsoft.CodeAnalysis.Text;
 
 namespace Hornung.ResourceToolkit.Resolver
 {
@@ -39,6 +40,9 @@ namespace Hornung.ResourceToolkit.Resolver
                 return null;
             }
         }
+
+        /// <summary>The place of the key in the text that was resolved, or null when it is not known.</summary>
+        public TextSpan? KeySpan { get; init; }
 
         public ResourceResolveResult(ResourceSetReference resourceSetReference, string key)
         {

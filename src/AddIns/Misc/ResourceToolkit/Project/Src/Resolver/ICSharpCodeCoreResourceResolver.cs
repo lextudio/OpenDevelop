@@ -55,6 +55,7 @@ namespace Hornung.ResourceToolkit.Resolver
                 return null;
             }
             offset += 5;
+            int keyStart = offset;
 
             StringBuilder key = new StringBuilder();
             while (offset < text.Length && !Char.IsWhiteSpace(ch = text[offset++]) && ch != '}') {
@@ -66,7 +67,9 @@ namespace Hornung.ResourceToolkit.Resolver
 
             ResourceSetReference resource = ResolveICSharpCodeCoreResourceSet(key == null ? null : key.ToString(), fileName);
 
-            return new ResourceResolveResult(resource, key == null ? null : key.ToString());
+            return new ResourceResolveResult(resource, key == null ? null : key.ToString()) {
+                KeySpan = key == null ? null : new Microsoft.CodeAnalysis.Text.TextSpan(keyStart, key.Length),
+            };
         }
 
         public static ResourceSetReference ResolveICSharpCodeCoreResourceSet(string key, string sourceFileName)

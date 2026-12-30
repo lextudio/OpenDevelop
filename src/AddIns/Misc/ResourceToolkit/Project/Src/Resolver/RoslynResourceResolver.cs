@@ -95,6 +95,15 @@ namespace Hornung.ResourceToolkit.Resolver
             return first;
         }
 
+        /// <summary>The place of the key in the file, without the quotes around it.</summary>
+        internal static TextSpan GetKeySpan(LiteralExpressionSyntax literal)
+        {
+            string text = literal.Token.Text;
+            int start = text.IndexOf('"') + 1;
+            int length = text.LastIndexOf('"') - start;
+            return length < 0 ? new TextSpan(literal.SpanStart + start, 0) : new TextSpan(literal.SpanStart + start, length);
+        }
+
         public static ResourceSetReference GetResourceSetReference(string sourceFileName, string resourceName)
         {
             if (resourceName == null) {
@@ -110,16 +119,17 @@ namespace Hornung.ResourceToolkit.Resolver
                 }
             }
 
-            if (sourceFileName != null) {
+            if (!String.IsNullOrEmpty(sourceFileName)) {
                 string directory = Path.GetDirectoryName(sourceFileName);
                 string resourcePart = resourceName;
                 string fileName;
 
+                // The added extension is the one that is replaced: a name of a resource set has dots itself.
                 while (true) {
-                    if ((fileName = FindResourceFileName(Path.Combine(directory, resourcePart.Replace('.', Path.DirectorySeparatorChar)))) != null) {
+                    if ((fileName = FindResourceFileName(Path.Combine(directory, resourcePart.Replace('.', Path.DirectorySeparatorChar)) + ".resx")) != null) {
                         return new ResourceSetReference(resourceName, fileName);
                     }
-                    if ((fileName = FindResourceFileName(Path.Combine(directory, resourcePart))) != null) {
+                    if ((fileName = FindResourceFileName(Path.Combine(directory, resourcePart) + ".resx")) != null) {
                         return new ResourceSetReference(resourceName, fileName);
                     }
 
@@ -152,7 +162,7 @@ namespace Hornung.ResourceToolkit.Resolver
                 int lastDotIndex = virtualName.LastIndexOf('.');
                 if (lastDotIndex == -1) continue;
 
-                if (virtualName.Substring(0, lastDotIndex).Replace('\\', '.').Equals(resourceName, StringComparison.OrdinalIgnoreCase) &&
+                if (virtualName.Substring(0, lastDotIndex).Replace('\\', '.').Replace('/', '.').Equals(resourceName, StringComparison.OrdinalIgnoreCase) &&
                     File.Exists(fpi.FileName) &&
                     ResourceFileContentRegistry.GetResourceFileContentFactory(fpi.FileName) != null) {
                     return fpi.FileName;

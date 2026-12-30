@@ -2,8 +2,10 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using ICSharpCode.SharpDevelop;
 using Hornung.ResourceToolkit.ResourceFileContent;
 using ICSharpCode.Core;
@@ -17,7 +19,7 @@ namespace Hornung.ResourceToolkit.Gui
     public class UnusedResourceKeysViewContent : AbstractViewContent, IFilterHost<ResourceItem>
     {
         readonly ICollection<ResourceItem> unusedKeys;
-        readonly StackPanel panel;
+        readonly DockPanel panel;
         readonly ListView listView;
         readonly ToolBar toolBar;
 
@@ -44,16 +46,17 @@ namespace Hornung.ResourceToolkit.Gui
             }
             this.unusedKeys = unusedKeys;
 
-            this.panel = new StackPanel { Orientation = Orientation.Vertical };
+            this.panel = new DockPanel();
 
             this.toolBar = new ToolBar();
             this.toolBar.Loaded += ToolBarLoaded;
+            DockPanel.SetDock(this.toolBar, Dock.Top);
             this.panel.Children.Add(this.toolBar);
 
             var gridView = new GridView();
-            gridView.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:Global.FileName}"), Width = 60 });
-            gridView.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:Hornung.ResourceToolkit.Key}"), Width = 140 });
-            gridView.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:Hornung.ResourceToolkit.Value}"), Width = 140 });
+            gridView.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:Global.FileName}"), Width = 60, DisplayMemberBinding = new Binding(nameof(Row.File)) });
+            gridView.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:Hornung.ResourceToolkit.Key}"), Width = 140, DisplayMemberBinding = new Binding(nameof(Row.Key)) });
+            gridView.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:Hornung.ResourceToolkit.Value}"), Width = 140, DisplayMemberBinding = new Binding(nameof(Row.Value)) });
 
             this.listView = new ListView {
                 View = gridView,
@@ -111,45 +114,19 @@ namespace Hornung.ResourceToolkit.Gui
             {
                 this.listView.Items.Clear();
 
+                var rows = new List<Row>();
                 foreach (ResourceItem entry in this.UnusedKeys)
                 {
-                    if (!this.ItemMatchesCurrentFilter(entry))
+                    // A key may be gone since the search.
+                    if (this.ItemMatchesCurrentFilter(entry)
+                        && ResourceFileContentRegistry.GetResourceFileContent(entry.FileName).TryGetValue(entry.Key, out object value))
                     {
-                        continue;
+                        rows.Add(new Row(entry.FileName, entry.Key, (value ?? "<<null>>").ToString()));
                     }
-
-                    IResourceFileContent c = ResourceFileContentRegistry.GetResourceFileContent(entry.FileName);
-                    object o;
-
-                    var item = new ListViewItem();
-                    var grid = new Grid();
-                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
-                    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-                    var fileNameBlock = new TextBlock { Text = Path.GetFileName(entry.FileName), ToolTip = entry.FileName };
-                    Grid.SetColumn(fileNameBlock, 0);
-                    grid.Children.Add(fileNameBlock);
-
-                    var keyBlock = new TextBlock { Text = entry.Key };
-                    Grid.SetColumn(keyBlock, 1);
-                    grid.Children.Add(keyBlock);
-
-                    if (c.TryGetValue(entry.Key, out o))
-                    {
-                        var valueBlock = new TextBlock { Text = (o ?? (object)"<<null>>").ToString() };
-                        Grid.SetColumn(valueBlock, 2);
-                        grid.Children.Add(valueBlock);
-                    }
-                    else
-                    {
-                        throw new InvalidOperationException("The key '" + entry.Key + "' in file '" + entry.FileName + "' does not exist although it was reported as unused.");
-                    }
-
-                    item.Content = grid;
-                    item.Tag = entry.FileName;
-
-                    this.listView.Items.Add(item);
+                }
+                foreach (Row row in rows.OrderBy(row => row.File, StringComparer.CurrentCulture).ThenBy(row => row.Key, StringComparer.CurrentCulture))
+                {
+                    this.listView.Items.Add(row);
                 }
             }
             finally
@@ -202,71 +179,9 @@ namespace Hornung.ResourceToolkit.Gui
 
         #endregion
 
-        public void DeleteResources(System.Collections.IEnumerable itemsToDelete)
+        sealed record Row(string FileName, string Key, string Value)
         {
-            try
-            {
-                List<ListViewItem> items = new List<ListViewItem>();
-                foreach (ListViewItem item in itemsToDelete)
-                {
-                    DeleteResourceKey((string)item.Tag, ((Grid)item.Content).Children[1].ToString());
-                    items.Add(item);
-                }
-
-                foreach (var item in items)
-                {
-                    this.listView.Items.Remove(item);
-                }
-            }
-            finally
-            {
-            }
-        }
-
-        protected static void DeleteResourceKey(string fileName, string key)
-        {
-            try
-            {
-                IResourceFileContent content = ResourceFileContentRegistry.GetResourceFileContent(fileName);
-                if (content != null)
-                {
-                    if (content.ContainsKey(key))
-                    {
-                        AddInLog.Log.Debug("ResourceToolkit: Remove key '" + key + "' from resource file '" + fileName + "'");
-                        content.RemoveKey(key);
-                    }
-                    else
-                    {
-                        SD.MessageService.ShowWarningFormatted("${res:Hornung.ResourceToolkit.KeyNotFoundWarning}", key, fileName);
-                    }
-                }
-                else
-                {
-                    SD.MessageService.ShowWarning("ResoureToolkit: Could not get ResourceFileContent for '" + fileName + "' key +'" + key + "'.");
-                }
-            }
-            catch (Exception ex)
-            {
-                SD.MessageService.ShowWarningFormatted("${res:Hornung.ResourceToolkit.ErrorProcessingResourceFile}" + Environment.NewLine + ex.Message, fileName);
-                return;
-            }
-
-            foreach (KeyValuePair<string, IResourceFileContent> entry in ResourceFileContentRegistry.GetLocalizedContents(fileName))
-            {
-                AddInLog.Log.Debug("ResourceToolkit: Looking in localized resource file: '" + entry.Value.FileName + "'");
-                try
-                {
-                    if (entry.Value.ContainsKey(key))
-                    {
-                        AddInLog.Log.Debug("ResourceToolkit:   -> Key found, removing.");
-                        entry.Value.RemoveKey(key);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    SD.MessageService.ShowWarningFormatted("${res:Hornung.ResourceToolkit.ErrorProcessingResourceFile}" + Environment.NewLine + ex.Message, entry.Value.FileName);
-                }
-            }
+            public string File => Path.GetFileName(FileName);
         }
     }
 }

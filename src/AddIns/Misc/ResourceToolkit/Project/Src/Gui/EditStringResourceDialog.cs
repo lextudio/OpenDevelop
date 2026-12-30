@@ -22,7 +22,7 @@ namespace Hornung.ResourceToolkit.Gui
             value = value ?? String.Empty;
 
             this.Title = StringParser.Parse("${res:Hornung.ResourceToolkit.EditStringResourceDialog.Caption}");
-            this.SizeToContent = SizeToContent.WidthAndHeight;
+            this.SizeToContent = SizeToContent.Height;
             this.Width = 380;
             this.ResizeMode = ResizeMode.NoResize;
             this.WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -33,11 +33,7 @@ namespace Hornung.ResourceToolkit.Gui
             stackPanel.Children.Add(keyLabel);
 
             keyTextBox = new TextBox { Margin = new Thickness(0, 0, 0, 8) };
-            if (allowEditKey) {
-                keyTextBox.LostKeyboardFocus += KeyValidating;
-            } else {
-                keyTextBox.IsReadOnly = true;
-            }
+            keyTextBox.IsReadOnly = !allowEditKey;
             keyTextBox.Text = key;
             stackPanel.Children.Add(keyTextBox);
 
@@ -57,8 +53,9 @@ namespace Hornung.ResourceToolkit.Gui
 
             var okButton = new Button {
                 Content = StringParser.Parse("${res:Global.OKButtonText}"),
-                Width = 75,
-                Height = 23,
+                MinWidth = 75,
+                MinHeight = 23,
+                Padding = new Thickness(8, 1, 8, 1),
                 Margin = new Thickness(0, 0, 6, 0),
                 IsDefault = true
             };
@@ -67,8 +64,9 @@ namespace Hornung.ResourceToolkit.Gui
 
             var cancelButton = new Button {
                 Content = StringParser.Parse("${res:Global.CancelButtonText}"),
-                Width = 75,
-                Height = 23,
+                MinWidth = 75,
+                MinHeight = 23,
+                Padding = new Thickness(8, 1, 8, 1),
                 IsCancel = true
             };
             buttonPanel.Children.Add(cancelButton);
@@ -85,19 +83,6 @@ namespace Hornung.ResourceToolkit.Gui
             }
         }
 
-        void KeyValidating(object sender, KeyboardFocusChangedEventArgs e)
-        {
-            if (keyTextBox.Text.Trim().Length == 0) {
-                e.Handled = true;
-                keyTextBox.Focus();
-                SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.KeyIsEmpty}");
-            } else if (this.content.ContainsKey(keyTextBox.Text.Trim())) {
-                e.Handled = true;
-                keyTextBox.Focus();
-                SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey}");
-            }
-        }
-
         void OkButtonClick(object sender, RoutedEventArgs e)
         {
             if (keyTextBox.Text.Trim().Length == 0) {
@@ -105,7 +90,8 @@ namespace Hornung.ResourceToolkit.Gui
                 keyTextBox.Focus();
                 return;
             }
-            if (this.content != null && this.content.ContainsKey(keyTextBox.Text.Trim())) {
+            // A key that cannot be edited is the one whose value is asked for.
+            if (!keyTextBox.IsReadOnly && this.content != null && this.content.ContainsKey(keyTextBox.Text.Trim())) {
                 SD.MessageService.ShowWarning("${res:Hornung.ResourceToolkit.EditStringResourceDialog.DuplicateKey}");
                 keyTextBox.Focus();
                 return;

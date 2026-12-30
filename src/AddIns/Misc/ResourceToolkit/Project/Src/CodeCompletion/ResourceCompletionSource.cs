@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Hornung.ResourceToolkit.Gui;
+using Hornung.ResourceToolkit.Refactoring;
 using Hornung.ResourceToolkit.Resolver;
 using Hornung.ResourceToolkit.ResourceFileContent;
 using ICSharpCode.Core;
@@ -96,8 +97,7 @@ namespace Hornung.ResourceToolkit.CodeCompletion
                 if (dialog.ShowDialog() != true) {
                     return null;
                 }
-                content.Add(dialog.Key, dialog.Value);
-                return insertTextOf(dialog.Key);
+                return ResourceRefactoringService.TryChange(content, () => content.Add(dialog.Key, dialog.Value)) ? insertTextOf(dialog.Key) : null;
             }
         }
     }

@@ -50,7 +50,7 @@ namespace Hornung.ResourceToolkit.Resolver
         {
             SyntaxTree tree;
             if (!CacheEnabled || !cachedSyntaxTrees.TryGetValue(fileName, out tree)) {
-                tree = CSharpSyntaxTree.ParseText(fileContent, new CSharpParseOptions(LanguageVersion.CSharp9), fileName);
+                tree = CSharpSyntaxTree.ParseText(fileContent, new CSharpParseOptions(LanguageVersion.Latest), fileName);
                 if (tree != null && CacheEnabled) {
                     cachedSyntaxTrees.Add(fileName, tree);
                 }

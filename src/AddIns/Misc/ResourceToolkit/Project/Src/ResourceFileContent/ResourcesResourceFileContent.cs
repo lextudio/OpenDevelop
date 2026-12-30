@@ -40,6 +40,9 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		DateTime lastWriteTimeUtc;
 		Dictionary<string, object> data;
 		
+		/// <summary>The entries as they were read, for a derived class that loads them itself.</summary>
+		protected IDictionary<string, object> LoadedData => this.data;
+
 		/// <summary>
 		/// Gets the file name of the resource file this instance represents.
 		/// </summary>
@@ -146,7 +149,13 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		/// </summary>
 		protected void Save()
 		{
-			this.SaveContent();
+			try {
+				this.SaveContent();
+			} catch {
+				// The file does not have the change: read it again before the next use.
+				this.data = null;
+				throw;
+			}
 			this.lastWriteTimeUtc = File.GetLastWriteTimeUtc(this.FileName);
 		}
 		
@@ -219,7 +228,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		/// Adds a new key to the resource file.
 		/// </summary>
 		/// <exception cref="ArgumentException">A key with the same name already exists.</exception>
-		public void Add(string key, object value)
+		public virtual void Add(string key, object value)
 		{
 			this.EnsureLoaded();
 			if (this.data.ContainsKey(key)) {
@@ -233,7 +242,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		/// Modify the value of an existing entry.
 		/// </summary>
 		/// <exception cref="ArgumentException">The specified key does not exist.</exception>
-		public void SetValue(string key, object value)
+		public virtual void SetValue(string key, object value)
 		{
 			this.EnsureLoaded();
 			if (!this.data.ContainsKey(key)) {
@@ -249,7 +258,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		/// <param name="oldName">The old name of the resource key to rename.</param>
 		/// <param name="newName">The new name of the resource key.</param>
 		/// <exception cref="ArgumentException">The specified key does not exist or the new key does already exist.</exception>
-		public void RenameKey(string oldName, string newName)
+		public virtual void RenameKey(string oldName, string newName)
 		{
 			this.EnsureLoaded();
 			if (!this.data.ContainsKey(oldName)) {
@@ -268,7 +277,7 @@ namespace Hornung.ResourceToolkit.ResourceFileContent
 		/// </summary>
 		/// <param name="key">The resource key to remove.</param>
 		/// <exception cref="ArgumentException">The specified key does not exist.</exception>
-		public void RemoveKey(string key)
+		public virtual void RemoveKey(string key)
 		{
 			this.EnsureLoaded();
 			if (!this.data.ContainsKey(key)) {

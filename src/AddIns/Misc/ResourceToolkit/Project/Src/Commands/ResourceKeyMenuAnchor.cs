@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Hornung.ResourceToolkit.Gui;
@@ -40,7 +41,15 @@ namespace Hornung.ResourceToolkit.Commands
                 return Array.Empty<DynamicMenuItem>();
             }
 
-            string editTitle = result.ResourceFileContent.ContainsKey(result.Key)
+            bool exists;
+            try {
+                exists = result.ResourceFileContent.ContainsKey(result.Key);
+            } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Xml.XmlException or InvalidDataException) {
+                AddInLog.Log.Warn("ResourceToolkit: Could not read '" + result.FileName + "': " + ex.Message);
+                return Array.Empty<DynamicMenuItem>();
+            }
+
+            string editTitle = exists
                 ? "${res:Hornung.ResourceToolkit.TextEditorContextMenu.EditResource}"
                 : "${res:Hornung.ResourceToolkit.TextEditorContextMenu.AddResource}";
             return [
@@ -74,11 +83,13 @@ namespace Hornung.ResourceToolkit.Commands
             }
             dialog.Owner = SD.Workbench.MainWindow;
             if (dialog.ShowDialog() == true) {
-                if (svalue == null) {
-                    result.ResourceFileContent.Add(dialog.Key, dialog.Value);
-                } else {
-                    result.ResourceFileContent.SetValue(result.Key, dialog.Value);
-                }
+                ResourceRefactoringService.TryChange(result.ResourceFileContent, () => {
+                    if (svalue == null) {
+                        result.ResourceFileContent.Add(dialog.Key, dialog.Value);
+                    } else {
+                        result.ResourceFileContent.SetValue(result.Key, dialog.Value);
+                    }
+                });
             }
         }
     }

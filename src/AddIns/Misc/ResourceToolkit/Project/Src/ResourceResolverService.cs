@@ -4,6 +4,7 @@ using System.Text;
 using Hornung.ResourceToolkit.Resolver;
 using Hornung.ResourceToolkit.ResourceFileContent;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 
 namespace Hornung.ResourceToolkit
@@ -37,6 +38,18 @@ namespace Hornung.ResourceToolkit
             return null;
         }
 
+        /// <summary>The text of a file, from its editor when it is open. Null when it cannot be read.</summary>
+        public static string TryGetFileText(string fileName)
+        {
+            try {
+                return SD.FileService.GetFileContent(fileName)?.Text;
+            } catch (System.IO.IOException) {
+                return null;
+            } catch (UnauthorizedAccessException) {
+                return null;
+            }
+        }
+
         public static string FormatResourceDescription(IResourceFileContent content, string key)
         {
             StringBuilder sb = new StringBuilder();
@@ -66,7 +79,7 @@ namespace Hornung.ResourceToolkit
                     if (value is string) {
                         sb.Append(value);
                     } else {
-                        sb.AppendFormat(StringParser.Parse("${res:Hornung.ResourceToolkit.ToolTips.TypeMessage}"), value.GetType().ToString());
+                        sb.AppendFormat(StringParser.Parse("${res:Hornung.ResourceToolkit.ToolTips.TypeMessage}"), value is ResXValue other ? other.Type : value.GetType().ToString());
                         sb.Append(' ');
                         sb.Append(value.ToString());
                     }

@@ -17,7 +17,8 @@ namespace Hornung.ResourceToolkit.Commands
     public static class FindMissingResourceKeysHelper
     {
         public static Task RunAsync(SearchScope scope)
-            => SD.MainThread.InvokeAsync(() => ResourceRefactoringService.FindReferencesToMissingKeys(null, scope));
+            => SD.MainThread.InvokeAsync(() => ResourceRefactoringService.ShowReferencesInSearchPad(
+                ResourceRefactoringService.FindReferencesToMissingKeys(null, scope), StringParser.Parse("${res:Hornung.ResourceToolkit.FindMissingResourceKeys}")));
     }
 
     /// <summary>Tools &gt; Resource Toolkit &gt; Find Missing Resource Keys &gt; Whole Solution.</summary>

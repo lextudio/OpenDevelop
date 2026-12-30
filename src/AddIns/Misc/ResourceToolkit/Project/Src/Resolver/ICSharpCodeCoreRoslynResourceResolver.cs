@@ -27,7 +27,7 @@ namespace Hornung.ResourceToolkit.Resolver
                                     if (firstArg == literal) {
                                         string key = literal.Token.ValueText;
                                         var resourceSet = ICSharpCodeCoreResourceResolver.ResolveICSharpCodeCoreResourceSet(key, fileName);
-                                        return new ResourceResolveResult(resourceSet, key);
+                                        return new ResourceResolveResult(resourceSet, key) { KeySpan = RoslynResourceResolver.GetKeySpan(literal) };
                                     }
                                 }
                             }

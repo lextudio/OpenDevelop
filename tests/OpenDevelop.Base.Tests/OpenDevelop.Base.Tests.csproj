@@ -214,6 +214,7 @@
     <ProjectReference Include="..\..\src\AddIns\Misc\Terminal\Project\Terminal.csproj" />
     <ProjectReference Include="..\..\src\AddIns\DisplayBindings\SettingsEditor\Project\SettingsEditor.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\TextTemplating\Project\TextTemplating.csproj" />
+    <ProjectReference Include="..\..\src\AddIns\Misc\ResourceToolkit\Project\ResourceToolkit.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Misc\AndroidSdkManager\Project\AndroidSdkManager.csproj" />
   </ItemGroup>
 

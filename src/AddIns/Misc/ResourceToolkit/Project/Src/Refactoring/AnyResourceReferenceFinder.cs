@@ -5,20 +5,12 @@ namespace Hornung.ResourceToolkit.Refactoring
 {
     public class AnyResourceReferenceFinder : IResourceReferenceFinder
     {
-        public int GetNextPossibleOffset(string fileName, string fileContent, int startOffset)
+        public int GetNextPossibleOffset(string fileName, string fileContent, int previousOffset)
         {
-            if (startOffset < 0) startOffset = 0;
-            int index = fileContent.IndexOf("\"", startOffset, StringComparison.Ordinal);
-            if (index < 0) {
-                string[] patterns = { "GetString", "GetObject", "GetStream", "ApplyResources" };
-                foreach (string pattern in patterns) {
-                    int pIndex = fileContent.IndexOf(pattern, startOffset, StringComparison.Ordinal);
-                    if (pIndex >= 0 && (index < 0 || pIndex < index)) {
-                        index = pIndex;
-                    }
-                }
-            }
-            return index;
+            // A key is a string literal of the code or part of a ${res:...} tag.
+            int literal = fileContent.IndexOf('"', previousOffset + 1);
+            int tag = fileContent.IndexOf(ICSharpCodeCoreResourceResolver.ResourceReferenceToken, previousOffset + 1, StringComparison.Ordinal);
+            return literal < 0 || tag >= 0 && tag < literal ? tag : literal;
         }
 
         public bool IsReferenceToResource(ResourceResolveResult result)

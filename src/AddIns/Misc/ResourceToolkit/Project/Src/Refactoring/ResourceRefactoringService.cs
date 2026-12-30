@@ -32,7 +32,7 @@ namespace Hornung.ResourceToolkit.Refactoring
         public static void FindReferencesAndShowInSearchPad(string resourceFileName, string key, IProgressMonitor monitor)
         {
             var references = FindReferences(resourceFileName, key, monitor);
-            ShowReferencesInSearchPad(references, key);
+            ShowReferencesInSearchPad(references, StringParser.Parse("${res:SharpDevelop.Refactoring.FindReferencesCommand}") + " '" + key + "'");
         }
 
         public static List<Reference> FindReferences(IResourceReferenceFinder finder, IProgressMonitor monitor, SearchScope scope)
@@ -61,35 +61,24 @@ namespace Hornung.ResourceToolkit.Refactoring
                         return null;
                     }
 
-                    string fileContent;
-                    try {
-                        fileContent = File.ReadAllText(fileName);
-                    } catch {
-                        continue;
-                    }
+                    string fileContent = ResourceResolverService.TryGetFileText(fileName);
                     if (String.IsNullOrEmpty(fileContent)) {
                         continue;
                     }
 
                     int pos = -1;
+                    var found = new HashSet<int>();
                     while ((pos = finder.GetNextPossibleOffset(fileName, fileContent, pos)) >= 0) {
-                        ResourceResolveResult rrr = new ResourceResolveResult(null, null);
-
-                        if (rrr != null && rrr.ResourceFileContent != null) {
-                            if (finder.IsReferenceToResource(rrr)) {
-                                if (rrr.Key != null) {
-                                    string keyString = rrr.Key;
-                                    int keyPos = fileContent.IndexOf(keyString, pos, StringComparison.OrdinalIgnoreCase);
-                                    if (keyPos < pos) {
-                                        keyPos = FindStringLiteral(fileName, fileContent, rrr.Key, pos, out keyString);
-                                    }
-                                    if (keyPos >= pos) {
-                                        references.Add(new Reference(fileName, keyPos, keyString.Length, keyString, rrr));
-                                    }
-                                } else {
-                                    references.Add(new Reference(fileName, pos, 0, null, rrr));
-                                }
+                        ResourceResolveResult rrr = ResourceResolverService.Resolve(fileName, fileContent, pos + 1, null);
+                        if (rrr == null || rrr.ResourceFileContent == null || !finder.IsReferenceToResource(rrr)) {
+                            continue;
+                        }
+                        if (rrr.KeySpan is { } span) {
+                            if (found.Add(span.Start)) {
+                                references.Add(new Reference(fileName, span.Start, span.Length, fileContent.Substring(span.Start, span.Length), rrr));
                             }
+                        } else {
+                            references.Add(new Reference(fileName, pos, 0, null, rrr));
                         }
                     }
                 }
@@ -110,25 +99,21 @@ namespace Hornung.ResourceToolkit.Refactoring
         /// (previously always passed a hardcoded null entity, so it never actually displayed anything -
         /// see doc/technotes/csharp-roslyn.md).
         /// </summary>
-        static void ShowReferencesInSearchPad(List<Reference> references, string key)
+        public static void ShowReferencesInSearchPad(List<Reference> references, string title)
         {
             if (references == null)
                 return;
 
             var matches = references.Select(ToSearchResultMatch).Where(m => m != null).ToArray();
-            string title = StringParser.Parse("${res:SharpDevelop.Refactoring.FindReferencesCommand}") + " '" + key + "'";
             SearchResultsHost.Current.ShowSearchResults(title, matches);
             SearchResultsHost.Current.BringToFront();
         }
 
         static SearchResultMatch ToSearchResultMatch(Reference reference)
         {
-            string text;
-            try {
-                text = File.ReadAllText(reference.FileName);
-            } catch {
+            string text = ResourceResolverService.TryGetFileText(reference.FileName);
+            if (text == null)
                 return null;
-            }
             if (reference.Offset < 0 || reference.Offset + reference.Length > text.Length)
                 return null;
 
@@ -252,7 +237,7 @@ namespace Hornung.ResourceToolkit.Refactoring
                 return;
             }
 
-            ShowReferencesInSearchPad(references, rrr.Key);
+            RenameReferences(references, newKey);
 
             foreach (KeyValuePair<string, IResourceFileContent> entry in ResourceFileContentRegistry.GetLocalizedContents(rrr.FileName)) {
                 try {
@@ -264,6 +249,35 @@ namespace Hornung.ResourceToolkit.Refactoring
                     SD.MessageService.ShowWarningFormatted("${res:Hornung.ResourceToolkit.ErrorProcessingResourceFile}" + Environment.NewLine + ex.Message, entry.Value.FileName);
                     if (monitor != null) monitor.ShowingDialog = false;
                 }
+            }
+        }
+
+        static void RenameReferences(List<Reference> references, string newKey)
+        {
+            string literal = RoslynAstCacheService.GenerateKeyLiteral(newKey)[1..^1];
+            foreach (var file in references.GroupBy(reference => reference.FileName)) {
+                string text = ResourceResolverService.TryGetFileText(file.Key);
+                if (text == null) {
+                    continue;
+                }
+                foreach (Reference reference in file.OrderByDescending(reference => reference.Offset)) {
+                    // Between quotes the key is a C# literal, in a ${res:...} tag it is written as it is.
+                    bool isLiteral = reference.Offset > 0 && text[reference.Offset - 1] == '"';
+                    text = text.Remove(reference.Offset, reference.Length).Insert(reference.Offset, isLiteral ? literal : newKey);
+                }
+                EditorFileOperations.OpenAndReplaceText(file.Key, text);
+            }
+        }
+
+        /// <summary>Changes a resource file, and tells the user when that is not possible.</summary>
+        public static bool TryChange(IResourceFileContent content, Action change)
+        {
+            try {
+                change();
+                return true;
+            } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Xml.XmlException or InvalidDataException or ArgumentException) {
+                SD.MessageService.ShowWarningFormatted("${res:Hornung.ResourceToolkit.ErrorProcessingResourceFile}" + Environment.NewLine + ex.Message, content.FileName);
+                return false;
             }
         }
 
@@ -340,14 +354,6 @@ namespace Hornung.ResourceToolkit.Refactoring
         public static bool IsPossibleFile(string name)
         {
             return ResourceResolverService.Resolvers.Any(resolver => resolver.SupportsFile(name));
-        }
-
-        public static int FindStringLiteral(string fileName, string fileContent, string literal, int startOffset, out string code)
-        {
-            code = "\"" + literal + "\"";
-            string unquoted = literal;
-            int index = fileContent.IndexOf(unquoted, startOffset, StringComparison.OrdinalIgnoreCase);
-            return index;
         }
     }
 
