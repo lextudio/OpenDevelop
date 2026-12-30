@@ -626,7 +626,12 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		public override void OpenFile(string fileName, int line)
 		{
 			var opened = SD.FileService.OpenFile(ICSharpCode.Core.FileName.Create(fileName));
-			(opened?.GetService(typeof(ICSharpCode.SharpDevelop.Editor.ITextEditor)) as ICSharpCode.SharpDevelop.Editor.ITextEditor)?.JumpTo(Math.Max(1, line), 1);
+			if (opened?.GetService(typeof(ICSharpCode.SharpDevelop.Editor.ITextEditor)) is not ICSharpCode.SharpDevelop.Editor.ITextEditor editor)
+				return;
+			line = Math.Clamp(line, 1, editor.Document.LineCount);
+			var text = editor.Document.GetText(editor.Document.GetLineByNumber(line));
+			// Where the text of the line begins, or after the indentation of an empty one.
+			editor.JumpTo(line, text.Length - text.TrimStart().Length + 1);
 		}
 	}
 

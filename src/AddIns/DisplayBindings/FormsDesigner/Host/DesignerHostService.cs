@@ -3346,6 +3346,15 @@ sealed partial class DesignerHostService : IDesignerChildService
 				+ "The designer does not write those files, and entries in the code would replace those of every language. Change them in the .resx files.");
 	}
 
+	/// <summary>Which of several assignments to one property decides its value: the last one in InitializeComponent. Without one there, the
+	/// first in the file.</summary>
+	static T? AssignmentThatCounts<T>(IEnumerable<T> assignments) where T : SyntaxNode
+	{
+		var all = assignments.ToList();
+		return all.LastOrDefault(assignment => assignment.Ancestors().Any(node => node is MethodDeclarationSyntax { Identifier.ValueText: "InitializeComponent" }
+			or VbSyntax.MethodBlockSyntax { SubOrFunctionStatement.Identifier.ValueText: "InitializeComponent" })) ?? all.FirstOrDefault();
+	}
+
 	void RewriteProperty(string elementId, string propertyName, object? value, bool isRootComponent = false)
 	{
 		if ((isRootComponent ? GetHost().RootComponent : DesignedComponents.Find(GetHost(), elementId)) is { } component)
@@ -3356,8 +3365,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
 		var style = CellStyleInCode(elementId, propertyName, isRootComponent, root);
 		var target = style == null ? PropertyTarget(elementId, propertyName, isRootComponent) : NormalizeTarget(style);
-		var assignment = root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
-			.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) == target);
+		var assignment = AssignmentThatCounts(root.DescendantNodes().OfType<AssignmentExpressionSyntax>().Where(item => NormalizeTarget(item.Left.ToString()) == target));
 		var expression = SerializeValue(value);
 		if (assignment != null) {
 			file.Text = root.ReplaceNode(assignment.Right, expression.WithTriviaFrom(assignment.Right)).ToFullString();
@@ -3379,8 +3387,7 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var root = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
 		var style = CellStyleInCode(elementId, propertyName, isRootComponent, root);
 		var target = style == null ? PropertyTarget(elementId, propertyName, isRootComponent) : NormalizeTarget(style);
-		var assignment = root.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>()
-			.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) == target);
+		var assignment = AssignmentThatCounts(root.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>().Where(item => NormalizeTarget(item.Left.ToString()) == target));
 		var expression = SerializeValueVisualBasic(value);
 		if (assignment != null) {
 			file.Text = root.ReplaceNode(assignment.Right, expression.WithTriviaFrom(assignment.Right)).ToFullString();
@@ -3906,8 +3913,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var file = CurrentDesignerFile();
 		if (IsVisualBasic) {
 			var vbRoot = (VbSyntax.CompilationUnitSyntax)Vb.VisualBasicSyntaxTree.ParseText(file.Text).GetRoot();
-			var vbAssignment = vbRoot.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>()
-				.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) is "ClientSize" or "Size");
+			var vbAssignment = AssignmentThatCounts(vbRoot.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>()
+				.Where(item => NormalizeTarget(item.Left.ToString()) is "ClientSize" or "Size"));
 			var vbValue = Vb.SyntaxFactory.ParseExpression($"New System.Drawing.Size({width}, {height})");
 			if (vbAssignment != null) {
 				// The selection outline and rendered bitmap are the client area (the window frame
@@ -3927,8 +3934,8 @@ sealed partial class DesignerHostService : IDesignerChildService
 			return;
 		}
 		var root = CSharpSyntaxTree.ParseText(file.Text).GetCompilationUnitRoot();
-		var assignment = root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
-			.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) is "ClientSize" or "Size");
+		var assignment = AssignmentThatCounts(root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+			.Where(item => NormalizeTarget(item.Left.ToString()) is "ClientSize" or "Size"));
 		var value = SyntaxFactory.ParseExpression($"new System.Drawing.Size({width}, {height})");
 		if (assignment != null) {
 			// The selection outline and rendered bitmap are the client area (the window frame
@@ -3998,16 +4005,14 @@ sealed partial class DesignerHostService : IDesignerChildService
 
 	static VbSyntax.CompilationUnitSyntax ReplaceRequiredAssignmentVisualBasic(VbSyntax.CompilationUnitSyntax root, string target, VbSyntax.ExpressionSyntax value)
 	{
-		var assignment = root.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>()
-			.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) == target)
+		var assignment = AssignmentThatCounts(root.DescendantNodes().OfType<VbSyntax.AssignmentStatementSyntax>().Where(item => NormalizeTarget(item.Left.ToString()) == target))
 			?? throw new NotSupportedException("The existing designer source has no assignment for " + target + ".");
 		return root.ReplaceNode(assignment.Right, value.WithTriviaFrom(assignment.Right));
 	}
 
 	static CompilationUnitSyntax ReplaceRequiredAssignment(CompilationUnitSyntax root, string target, ExpressionSyntax value)
 	{
-		var assignment = root.DescendantNodes().OfType<AssignmentExpressionSyntax>()
-			.FirstOrDefault(item => NormalizeTarget(item.Left.ToString()) == target)
+		var assignment = AssignmentThatCounts(root.DescendantNodes().OfType<AssignmentExpressionSyntax>().Where(item => NormalizeTarget(item.Left.ToString()) == target))
 			?? throw new NotSupportedException("The existing designer source has no assignment for " + target + ".");
 		return root.ReplaceNode(assignment.Right, value.WithTriviaFrom(assignment.Right));
 	}
