@@ -674,6 +674,7 @@ public class ExtensibilityRemotingTests
 		Assert.Throws<ArgumentException>(() => { var t = workspaces.QueryProjectByPathAsync(names, "relative.csproj", ct); });
 		// The active project: the one whose file is selected, else the one listing the file, else the one whose folder holds it.
 		Assert.Equal("Q", (await workspaces.GetActiveProjectAsync(new Context(Full("Q.csproj"), null), ct))?.Name);
+		Assert.Equal(new[] { Full("Q.csproj") }, host.LastProjectLookup.Paths); // the files of one project, not of the solution
 		Assert.Equal("P", (await workspaces.GetActiveProjectAsync(new Context(null, Full("a.cs")), ct))?.Name);
 		Assert.NotNull(await workspaces.GetActiveProjectAsync(new Context(Full("new.txt"), null), ct));
 		Assert.Null(await workspaces.GetActiveProjectAsync(new Context(null, null), ct));

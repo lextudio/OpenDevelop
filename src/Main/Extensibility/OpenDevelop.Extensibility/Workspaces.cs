@@ -402,12 +402,23 @@ namespace OpenDevelop.Extensibility.Workspaces
 				?? await context.GetActiveDocumentPathAsync(cancellationToken).ConfigureAwait(false);
 			if (string.IsNullOrEmpty(path))
 				return null;
-			var solution = await GetSolutionAsync(cancellationToken).ConfigureAwait(false);
-			if (solution == null)
-				return null;
-			return solution.Projects.FirstOrDefault(p => SamePath(p.Path, path))
-				?? solution.Projects.FirstOrDefault(p => p.Files.Any(f => SamePath(f.FilePath, path)))
-				?? solution.Projects.Where(p => IsUnder(path, p.Path)).OrderByDescending(p => p.Path.Length).FirstOrDefault();
+			// The files of one project after the other, the nearest folder first: a copy of the whole solution blocks the IDE.
+			var projectPaths = (await QueryProjectsAsync(projects => projects.Select(p => p.Path), cancellationToken).ConfigureAwait(false))
+				.Where(p => !string.IsNullOrEmpty(p) && System.IO.Path.IsPathFullyQualified(p)).ToList();
+			if (projectPaths.Find(p => SamePath(p, path)) is { } selected)
+				return await GetProjectAsync(selected).ConfigureAwait(false);
+			ProjectSnapshot? holder = null;
+			foreach (string projectPath in projectPaths.OrderByDescending(p => IsUnder(path, p) ? p.Length : 0)) {
+				var project = await GetProjectAsync(projectPath).ConfigureAwait(false);
+				if (project?.Files.Any(f => SamePath(f.FilePath, path)) == true)
+					return project;
+				if (holder == null && IsUnder(path, projectPath))
+					holder = project;
+			}
+			return holder;
+
+			async Task<ProjectSnapshot?> GetProjectAsync(string projectPath)
+				=> (await QueryProjectByPathAsync(projects => projects, projectPath, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
 		}
 
 		static void CheckProjectPath(string path)
