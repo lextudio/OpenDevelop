@@ -140,10 +140,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 				return Result([new(RoslynTextSpan.FromBounds(line.Start, content), prefix)], line.Start + prefix.Length);
 			}
 
-			/// <summary>A string that was broken goes on as a second one.</summary>
+			/// <summary>A string that was broken goes on as a second one. Blanks behind the caret are part of it, those before are the indentation.</summary>
 			async Task<TypingResult?> SplitStringAsync(TextLine previous)
 			{
-				int content = Content(line);
+				int content = offset;
 				if (previous.Span.Length == 0 || !previous.ToString().Contains('"') || content == line.End)
 					return null;
 				var whole = document.WithText(text.WithChanges(new RoslynTextChange(RoslynTextSpan.FromBounds(previous.End, content), string.Empty)));

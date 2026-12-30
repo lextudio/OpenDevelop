@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.AddIn;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
@@ -70,6 +71,7 @@ public sealed class TypingAssistanceTests : IDisposable
 	[InlineData("/* One */\n|\nclass A { }\n", null)]
 	// Strings.
 	[InlineData("class A\n{\n    string s = \"one \n    |two\";\n}\n", "class A\n{\n    string s = \"one \" +\n        \"|two\";\n}\n")]
+	[InlineData("class A\n{\n    string s = \"one\n    | two\";\n}\n", "class A\n{\n    string s = \"one\" +\n        \"| two\";\n}\n")]
 	[InlineData("class A\n{\n    string s = $\"one \n    |{1}two\";\n}\n", null)]
 	[InlineData("class A\n{\n    string s = $\"{1} one \n    |two\";\n}\n", "class A\n{\n    string s = $\"{1} one \" +\n        $\"|two\";\n}\n")]
 	[InlineData("class A\n{\n    void M() => F(() => {\n    |\n}\n", "class A\n{\n    void M() => F(() => {\n        |\n    }\n}\n")]
@@ -143,5 +145,31 @@ public sealed class TypingAssistanceTests : IDisposable
 		await completing;
 
 		Assert.Equal(expected, control.Text.Insert(control.CaretOffset, "|"));
+	}
+}
+
+/// <summary>The blanks after a line break belong to the code, but in a string to its value.</summary>
+[Collection(ProcessWideStateCollection.Name)]
+public sealed class EnterInAStringTests : IDisposable
+{
+	public EnterInAStringTests() => AddInTestSupport.InitializeServices();
+
+	public void Dispose() => SD.TearDownForUnitTests();
+
+	[UITheory]
+	[InlineData(false, "    s = \"one\n    |two\";")]
+	[InlineData(true, "    s = \"one\n    |  two\";")]
+	public void EnterKeepsTheBlanksOfAString(bool inString, string expected)
+	{
+		var control = new TextEditor { Text = "    s = \"one  two\";" };
+		control.CaretOffset = control.Text.IndexOf("  two", StringComparison.Ordinal);
+		var type = Assembly.Load("ICSharpCode.AvalonEdit.AddIn").GetType("ICSharpCode.AvalonEdit.AddIn.CodeEditorAdapter+OptionControlledIndentationStrategy", throwOnError: true)!;
+		var strategy = (ICSharpCode.AvalonEdit.Indentation.IIndentationStrategy)Activator.CreateInstance(type, new AvalonEditTextEditorAdapter(control), new DefaultFormattingStrategy())!;
+		type.GetProperty("BreaksString", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(strategy, inString);
+		control.TextArea.IndentationStrategy = strategy;
+
+		control.TextArea.PerformTextInput("\n");
+
+		Assert.Equal(expected, control.Text.Insert(control.CaretOffset, "|").ReplaceLineEndings("\n"));
 	}
 }

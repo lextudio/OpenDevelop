@@ -837,6 +837,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				e.Handled = true;
 				return;
 			}
+			if (e.Text is "\n" or "\r" or "\r\n" && sender is TextArea { IndentationStrategy: CodeEditorAdapter.OptionControlledIndentationStrategy strategy } broken)
+				strategy.BreaksString = GetService(typeof(ITextKindService)) is TextMateTextKinds kinds && kinds.IsString(broken.Selection.IsEmpty ? broken.Caret.Offset : broken.Selection.SurroundingSegment.EndOffset);
 			// don't start new code completion if there is still a completion window open
 			if (CompletionWindow != null)
 				return;

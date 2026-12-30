@@ -23,6 +23,7 @@ using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using ICSharpCode.AvalonEdit.AddIn.Options;
 using ICSharpCode.AvalonEdit.AddIn.Snippets;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Indentation;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
@@ -204,7 +205,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			get { return options; }
 		}
 		
-		sealed class OptionControlledIndentationStrategy : IndentationStrategyAdapter
+		internal sealed class OptionControlledIndentationStrategy : IndentationStrategyAdapter
 		{
 			readonly ITextEditor editor;
 
@@ -213,13 +214,23 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			{
 				this.editor = editor;
 			}
-			
+
+			/// <summary>The line break that is typed now is inside a string: the blanks after it belong to the string.</summary>
+			internal bool BreaksString { get; set; }
+
 			public override void IndentLine(ICSharpCode.AvalonEdit.Document.TextDocument document, ICSharpCode.AvalonEdit.Document.DocumentLine line)
 			{
+				// Taken out first: the caret stands before them, and would stay before an indentation that replaces them.
+				string blanks = document.GetText(TextUtilities.GetWhitespaceAfter(document, line.Offset));
+				document.Remove(line.Offset, blanks.Length);
 				if (CodeEditorOptions.Instance.UseSmartIndentation)
 					base.IndentLine(document, line);
 				else
 					new DefaultIndentationStrategy().IndentLine(document, line);
+				// Behind the caret, which stands after the indentation.
+				if (BreaksString)
+					document.Insert(TextUtilities.GetWhitespaceAfter(document, line.Offset).EndOffset, blanks, AnchorMovementType.BeforeInsertion);
+				BreaksString = false;
 			}
 			
 			// Called only when smart indentation is explicitly requested by the user (Ctrl+I), so it works even when the option is off.

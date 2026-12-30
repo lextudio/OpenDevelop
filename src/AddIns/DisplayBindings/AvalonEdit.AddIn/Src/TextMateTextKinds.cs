@@ -29,6 +29,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		public bool? IsStringOrComment(int offset) => IsStringOrComment(GetScopes(offset));
 
+		public bool IsString(int offset) => IsInString(GetScopes(offset));
+
 		IReadOnlyList<string> GetScopes(int offset)
 		{
 			if (offset < 0 || offset >= document.TextLength)
