@@ -122,6 +122,23 @@ public class ProjectFilePropertiesTests
 		return property.Converter.GetStandardValues(new Context(properties, property))!.Cast<string>().ToArray();
 	}
 
+	/// <summary>The name and the category of a row, which the pad, DevFlow and the tests look for, are the same in every language; what the
+	/// user reads comes from the resources.</summary>
+	[Fact]
+	public void TheTextsOfEveryRowAreTranslated() => With(isCpp: false, (properties, _) => {
+		SD.Services.RemoveService(typeof(IResourceService));
+		SD.Services.AddService(typeof(IResourceService), FileChangeWatcherTests.Answering<IResourceService>.Create((name, arguments) => name == "GetString" ? "key:" + arguments[0] : null));
+		var texts = System.Xml.Linq.XDocument.Load(TranslatedFiles.OfTheIde("StringResources.resx")).Root!.Elements("data").Select(data => "key:" + data.Attribute("name")!.Value).ToHashSet();
+		var rows = properties.GetProperties().Cast<PropertyDescriptor>().ToArray();
+		Assert.Contains(rows, row => row.Name == "FullPath");
+		Assert.Contains(rows, row => row.Name == "Private");
+		Assert.All(rows, row => {
+			Assert.Contains(row.DisplayName, texts);
+			Assert.Contains(row.Description, texts);
+			Assert.Contains(row.Category, ICSharpCode.SharpDevelop.Designer.Presentation.DesignerText.CategoryWords);
+		});
+	});
+
 	[Fact]
 	public void TheRowsOfAFileWriteTheProjectFileAndTakeItBack() => With(isCpp: false, (properties, file) => {
 		string before = File.ReadAllText(file);

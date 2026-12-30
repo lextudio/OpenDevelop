@@ -4530,11 +4530,17 @@ Error while starting:
   <data name="Designer.Category.Events" xml:space="preserve">
     <value>Events</value>
   </data>
+  <data name="Designer.Category.File" xml:space="preserve">
+    <value>File</value>
+  </data>
   <data name="Designer.Category.Focus" xml:space="preserve">
     <value>Focus</value>
   </data>
   <data name="Designer.Category.FolderBrowsing" xml:space="preserve">
     <value>Folder Browsing</value>
+  </data>
+  <data name="Designer.Category.General" xml:space="preserve">
+    <value>General</value>
   </data>
   <data name="Designer.Category.Identity" xml:space="preserve">
     <value>Identity</value>
@@ -4560,8 +4566,89 @@ Error while starting:
   <data name="Designer.Category.Other" xml:space="preserve">
     <value>Other</value>
   </data>
+  <data name="Designer.Category.ProjectItem" xml:space="preserve">
+    <value>Project Item</value>
+  </data>
   <data name="Designer.Category.PropertyChanged" xml:space="preserve">
     <value>Property Changed</value>
+  </data>
+  <data name="Designer.Category.Reference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="ProjectBrowser.Property.Name.Description" xml:space="preserve">
+    <value>The name of the selected item.</value>
+  </data>
+  <data name="ProjectBrowser.Property.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="ProjectBrowser.Property.Type.Description" xml:space="preserve">
+    <value>The kind of node (Solution, Project, Folder or File).</value>
+  </data>
+  <data name="ProjectBrowser.Property.FullPath" xml:space="preserve">
+    <value>Full Path</value>
+  </data>
+  <data name="ProjectBrowser.Property.FullPath.Description" xml:space="preserve">
+    <value>The absolute path on disk.</value>
+  </data>
+  <data name="ProjectBrowser.Property.Extension" xml:space="preserve">
+    <value>Extension</value>
+  </data>
+  <data name="ProjectBrowser.Property.Extension.Description" xml:space="preserve">
+    <value>File extension, if the node is a file.</value>
+  </data>
+  <data name="ProjectBrowser.Property.Size" xml:space="preserve">
+    <value>Size (bytes)</value>
+  </data>
+  <data name="ProjectBrowser.Property.Size.Description" xml:space="preserve">
+    <value>File size in bytes, if the node is a file.</value>
+  </data>
+  <data name="ProjectBrowser.Property.LastModified" xml:space="preserve">
+    <value>Last Modified</value>
+  </data>
+  <data name="ProjectBrowser.Property.LastModified.Description" xml:space="preserve">
+    <value>Last write time of the file or folder.</value>
+  </data>
+  <data name="ProjectBrowser.Property.ReadOnly" xml:space="preserve">
+    <value>Read Only</value>
+  </data>
+  <data name="ProjectBrowser.Property.ReadOnly.Description" xml:space="preserve">
+    <value>Whether the file is marked read-only.</value>
+  </data>
+  <data name="ProjectBrowser.Property.ItemType" xml:space="preserve">
+    <value>Item Type</value>
+  </data>
+  <data name="ProjectBrowser.Property.ItemType.Description" xml:space="preserve">
+    <value>The MSBuild item type.</value>
+  </data>
+  <data name="ProjectBrowser.Property.Include" xml:space="preserve">
+    <value>Include</value>
+  </data>
+  <data name="ProjectBrowser.Property.Include.Description" xml:space="preserve">
+    <value>The evaluated MSBuild Include value.</value>
+  </data>
+  <data name="ProjectBrowser.Property.DependentUpon" xml:space="preserve">
+    <value>Dependent Upon</value>
+  </data>
+  <data name="ProjectBrowser.Property.DependentUpon.Description" xml:space="preserve">
+    <value>The DependentUpon metadata value.</value>
+  </data>
+  <data name="ProjectBrowser.Property.Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="ProjectBrowser.Property.Link.Description" xml:space="preserve">
+    <value>The Link metadata value.</value>
+  </data>
+  <data name="ProjectBrowser.Property.IsLinked" xml:space="preserve">
+    <value>Is Linked</value>
+  </data>
+  <data name="ProjectBrowser.Property.IsLinked.Description" xml:space="preserve">
+    <value>Whether the project item is a linked file.</value>
+  </data>
+  <data name="ProjectBrowser.Property.HintPath" xml:space="preserve">
+    <value>Hint Path</value>
+  </data>
+  <data name="ProjectBrowser.Property.HintPath.Description" xml:space="preserve">
+    <value>The HintPath metadata for an assembly reference.</value>
   </data>
   <data name="Designer.Category.Text" xml:space="preserve">
     <value>Text</value>

@@ -8643,6 +8643,12 @@ Vill du sluta felsöka?</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-event">Händelse</mrk>r</target>
       </segment>
     </unit>
+    <unit id="u-cad7b17435a6" name="Designer.Category.File" its:tool="Claude Opus 5.6" lx:written="52721fc1c69d">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fil</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-d4ecbdb9fc4e" name="Designer.Category.Focus" lx:written="8f737c05a153" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Focus</source>
@@ -8653,6 +8659,12 @@ Vill du sluta felsöka?</target>
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> Browsing</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Mapp</mrk>bläddring</target>
+      </segment>
+    </unit>
+    <unit id="u-ad3829050a3f" name="Designer.Category.General" its:tool="Claude Opus 5.6" lx:written="4cf3a10d54cf">
+      <segment state="translated">
+        <source>General</source>
+        <target>Allmänt</target>
       </segment>
     </unit>
     <unit id="u-523011669515" name="Designer.Category.Identity" lx:written="a8d8187f21c0" its:tool="Claude Opus 5.6">
@@ -8703,10 +8715,172 @@ Vill du sluta felsöka?</target>
         <target>Övrigt</target>
       </segment>
     </unit>
+    <unit id="u-8190ffe449e7" name="Designer.Category.ProjectItem" its:tool="Claude Opus 5.6" lx:written="d8f890d30d66">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>objekt</target>
+      </segment>
+    </unit>
     <unit id="u-57cce92a4eba" name="Designer.Category.PropertyChanged" lx:written="d3e69d527dab" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Property</mrk> Changed</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-property">Egenskap</mrk> ändrad</target>
+      </segment>
+    </unit>
+    <unit id="u-2cf482edcfbb" name="Designer.Category.Reference" its:tool="Claude Opus 5.6" lx:written="c96b7b927ea2">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Reference</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Referens</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-7b11b7204974" name="ProjectBrowser.Property.Name.Description" its:tool="Claude Opus 5.6" lx:written="2fb56d82d8f8">
+      <segment state="translated">
+        <source>The name of the selected <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk>.</source>
+        <target>Namnet på det markerade objektet.</target>
+      </segment>
+    </unit>
+    <unit id="u-227ebeb282bc" name="ProjectBrowser.Property.Type" its:tool="Claude Opus 5.6" lx:written="1b024183cb33">
+      <segment state="translated">
+        <source>Type</source>
+        <target>Typ</target>
+      </segment>
+    </unit>
+    <unit id="u-25ceb64065b3" name="ProjectBrowser.Property.Type.Description" its:tool="Claude Opus 5.6" lx:written="79d94b44912c">
+      <segment state="translated">
+        <source>The kind of node (<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>, <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> or <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>).</source>
+        <target>Typen av nod (lösning, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>, <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk> eller <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>).</target>
+      </segment>
+    </unit>
+    <unit id="u-e373c9b94b4f" name="ProjectBrowser.Property.FullPath" its:tool="Claude Opus 5.6" lx:written="49dc89cabc4a">
+      <segment state="translated">
+        <source>Full <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk></source>
+        <target>Fullständig <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">sökväg</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f43c916bc448" name="ProjectBrowser.Property.FullPath.Description" its:tool="Claude Opus 5.6" lx:written="5ec6526911ac">
+      <segment state="translated">
+        <source>The absolute <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> on disk.</source>
+        <target>Den absoluta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">sökväg</mrk>en på disken.</target>
+      </segment>
+    </unit>
+    <unit id="u-a536ca5ba70f" name="ProjectBrowser.Property.Extension" its:tool="Claude Opus 5.6" lx:written="8baafec7a4c1">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">Extension</mrk></source>
+        <target>Filnamns<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">tillägg</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-61395fe4cd9e" name="ProjectBrowser.Property.Extension.Description" its:tool="Claude Opus 5.6" lx:written="b9fb2d85d985">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk>, if the node is a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fil</mrk>namns<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-extension">tillägg</mrk>et, om noden är en <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-00d420a820eb" name="ProjectBrowser.Property.Size" its:tool="Claude Opus 5.6" lx:written="ef20ebedf099">
+      <segment state="translated">
+        <source>Size (bytes)</source>
+        <target>Storlek (byte)</target>
+      </segment>
+    </unit>
+    <unit id="u-0032db2453ca" name="ProjectBrowser.Property.Size.Description" its:tool="Claude Opus 5.6" lx:written="c40c2060c312">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> size in bytes, if the node is a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fil</mrk>storleken i byte, om noden är en <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-ef5e3ba37ac5" name="ProjectBrowser.Property.LastModified" its:tool="Claude Opus 5.6" lx:written="60f78e1a81f9">
+      <segment state="translated">
+        <source>Last Modified</source>
+        <target>Senast ändrad</target>
+      </segment>
+    </unit>
+    <unit id="u-a686e6954bdc" name="ProjectBrowser.Property.LastModified.Description" its:tool="Claude Opus 5.6" lx:written="4361d43f2caf">
+      <segment state="translated">
+        <source>Last write time of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>.</source>
+        <target>Tidpunkten då <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en eller <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>en senast skrevs.</target>
+      </segment>
+    </unit>
+    <unit id="u-16666b4d1169" name="ProjectBrowser.Property.ReadOnly" its:tool="Claude Opus 5.6" lx:written="2be13f9f6093">
+      <segment state="translated">
+        <source>Read Only</source>
+        <target>Skrivskyddad</target>
+      </segment>
+    </unit>
+    <unit id="u-f14d9ce3732f" name="ProjectBrowser.Property.ReadOnly.Description" its:tool="Claude Opus 5.6" lx:written="39862fc04405">
+      <segment state="translated">
+        <source>Whether the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is marked read-only.</source>
+        <target>Anger om <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en är markerad som skrivskyddad.</target>
+      </segment>
+    </unit>
+    <unit id="u-f4aadc917579" name="ProjectBrowser.Property.ItemType" its:tool="Claude Opus 5.6" lx:written="bf9402aabbfb">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk> Type</source>
+        <target>Objekttyp</target>
+      </segment>
+    </unit>
+    <unit id="u-fd0d00244a9d" name="ProjectBrowser.Property.ItemType.Description" its:tool="Claude Opus 5.6" lx:written="75c467840fda">
+      <segment state="translated">
+        <source>The MSBuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> type.</source>
+        <target>MSBuild-objektets typ.</target>
+      </segment>
+    </unit>
+    <unit id="u-f7f5a62bc44b" name="ProjectBrowser.Property.Include" its:tool="Claude Opus 5.6" lx:written="7285576bdacf">
+      <segment state="translated">
+        <source>Include</source>
+        <target>Include</target>
+      </segment>
+    </unit>
+    <unit id="u-118dd142177e" name="ProjectBrowser.Property.Include.Description" its:tool="Claude Opus 5.6" lx:written="876adbe1f3b8">
+      <segment state="translated">
+        <source>The evaluated MSBuild Include <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>.</source>
+        <target>Det ut<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">värde</mrk>rade Include-värdet från MSBuild.</target>
+      </segment>
+    </unit>
+    <unit id="u-42c333047e9d" name="ProjectBrowser.Property.DependentUpon" its:tool="Claude Opus 5.6" lx:written="68ba4a7bce9d">
+      <segment state="translated">
+        <source>Dependent Upon</source>
+        <target>Beroende av</target>
+      </segment>
+    </unit>
+    <unit id="u-c9fc5c343e34" name="ProjectBrowser.Property.DependentUpon.Description" its:tool="Claude Opus 5.6" lx:written="09a2f77e7bea">
+      <segment state="translated">
+        <source>The DependentUpon metadata <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Värde</mrk>t för metadata DependentUpon.</target>
+      </segment>
+    </unit>
+    <unit id="u-4f0d45d27eff" name="ProjectBrowser.Property.Link" its:tool="Claude Opus 5.6" lx:written="2ad43802cf42">
+      <segment state="translated">
+        <source>Link</source>
+        <target>Länk</target>
+      </segment>
+    </unit>
+    <unit id="u-4cf219f5506b" name="ProjectBrowser.Property.Link.Description" its:tool="Claude Opus 5.6" lx:written="cfd6c074cbc7">
+      <segment state="translated">
+        <source>The Link metadata <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Värde</mrk>t för metadata Link.</target>
+      </segment>
+    </unit>
+    <unit id="u-84250d088c9e" name="ProjectBrowser.Property.IsLinked" its:tool="Claude Opus 5.6" lx:written="bf2fa8f42064">
+      <segment state="translated">
+        <source>Is Linked</source>
+        <target>Är länkad</target>
+      </segment>
+    </unit>
+    <unit id="u-f56d46a300a5" name="ProjectBrowser.Property.IsLinked.Description" its:tool="Claude Opus 5.6" lx:written="b8be956e818e">
+      <segment state="translated">
+        <source>Whether the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> is a linked <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Anger om <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>objektet är en länkad <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-77f5e8c51d7b" name="ProjectBrowser.Property.HintPath" its:tool="Claude Opus 5.6" lx:written="fe21de5920aa">
+      <segment state="translated">
+        <source>Hint <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk></source>
+        <target>Tips<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">sökväg</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-da805ae2cdd6" name="ProjectBrowser.Property.HintPath.Description" its:tool="Claude Opus 5.6" lx:written="996fe31af14d">
+      <segment state="translated">
+        <source>The HintPath metadata for an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk>.</source>
+        <target>Metadata HintPath för en sammansättnings<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">referens</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-4ab641fa1da2" name="Designer.Category.Text" lx:written="71988c4d8e08" its:tool="Claude Opus 5.6">

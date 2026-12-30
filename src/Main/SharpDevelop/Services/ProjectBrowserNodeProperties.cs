@@ -13,6 +13,7 @@ namespace ICSharpCode.SharpDevelop.Services;
 // Browsable property bag shown in the Properties pad for a selected Solution
 // Explorer node. Kept separate from ProjectBrowserNodeContext so the grid
 // shows only meaningful, user-facing fields (not IconUri/State/etc.).
+// The categories are English here: the pad groups by them and translates its headers (DesignerText.CategoryWords).
 internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
 {
     private readonly ProjectBrowserNodeContext _node;
@@ -59,30 +60,25 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         _node.Kind is ProjectBrowserNodeKind.File or ProjectBrowserNodeKind.LinkedFile or ProjectBrowserNodeKind.MissingFile
             && ProjectItem is FileProjectItem { Project: not MSBuildBasedProject { IsBuiltByDotNet: false } } file ? file : null;
 
-    [Category("General")]
-    [DisplayName("Name")]
-    [Description("The name of the selected item.")]
+    [LocalizedProperty("${res:Global.Name}",
+        Description = "${res:ProjectBrowser.Property.Name.Description}", Category = "General")]
     public string Name => _node.Name;
 
-    [Category("General")]
-    [DisplayName("Type")]
-    [Description("The kind of node (Solution, Project, Folder or File).")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.Type}",
+        Description = "${res:ProjectBrowser.Property.Type.Description}", Category = "General")]
     public string Type => _node.Kind.ToString();
 
-    [Category("General")]
-    [DisplayName("Full Path")]
-    [Description("The absolute path on disk.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.FullPath}",
+        Description = "${res:ProjectBrowser.Property.FullPath.Description}", Category = "General")]
     public string FullPath => _node.FullPath;
 
-    [Category("File")]
-    [DisplayName("Extension")]
-    [Description("File extension, if the node is a file.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.Extension}",
+        Description = "${res:ProjectBrowser.Property.Extension.Description}", Category = "File")]
     public string Extension =>
         _node.IsFileLike ? Path.GetExtension(_node.FullPath) : string.Empty;
 
-    [Category("File")]
-    [DisplayName("Size (bytes)")]
-    [Description("File size in bytes, if the node is a file.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.Size}",
+        Description = "${res:ProjectBrowser.Property.Size.Description}", Category = "File")]
     public long Size
     {
         get
@@ -100,9 +96,8 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         }
     }
 
-    [Category("File")]
-    [DisplayName("Last Modified")]
-    [Description("Last write time of the file or folder.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.LastModified}",
+        Description = "${res:ProjectBrowser.Property.LastModified.Description}", Category = "File")]
     public string LastModified
     {
         get
@@ -122,9 +117,8 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         }
     }
 
-    [Category("File")]
-    [DisplayName("Read Only")]
-    [Description("Whether the file is marked read-only.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.ReadOnly}",
+        Description = "${res:ProjectBrowser.Property.ReadOnly.Description}", Category = "File")]
     public bool ReadOnly
     {
         get
@@ -142,9 +136,8 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         }
     }
 
-    [Category("Project Item")]
-    [DisplayName("Item Type")]
-    [Description("The MSBuild item type.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.ItemType}",
+        Description = "${res:ProjectBrowser.Property.ItemType.Description}", Category = "Project Item")]
     public string ItemType => ProjectItem?.ItemType.ItemName ?? string.Empty;
 
     [LocalizedProperty("${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction}",
@@ -240,41 +233,34 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
         }
     }
 
-    [Category("Project Item")]
-    [DisplayName("Include")]
-    [Description("The evaluated MSBuild Include value.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.Include}",
+        Description = "${res:ProjectBrowser.Property.Include.Description}", Category = "Project Item")]
     public string Include => ProjectItem?.Include ?? _node.IncludeHint ?? string.Empty;
 
-    [Category("Project Item")]
-    [DisplayName("Dependent Upon")]
-    [Description("The DependentUpon metadata value.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.DependentUpon}",
+        Description = "${res:ProjectBrowser.Property.DependentUpon.Description}", Category = "Project Item")]
     public string DependentUpon => ProjectItem is FileProjectItem fileItem
         ? fileItem.DependentUpon
         : ProjectItem?.GetEvaluatedMetadata("DependentUpon") ?? string.Empty;
 
-    [Category("Project Item")]
-    [DisplayName("Link")]
-    [Description("The Link metadata value.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.Link}",
+        Description = "${res:ProjectBrowser.Property.Link.Description}", Category = "Project Item")]
     public string Link => ProjectItem?.GetEvaluatedMetadata("Link") ?? string.Empty;
 
-    [Category("Project Item")]
-    [DisplayName("Is Linked")]
-    [Description("Whether the project item is a linked file.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.IsLinked}",
+        Description = "${res:ProjectBrowser.Property.IsLinked.Description}", Category = "Project Item")]
     public bool IsLinked => ProjectItem is FileProjectItem fileItem && fileItem.IsLink;
 
-    [Category("Reference")]
-    [DisplayName("Hint Path")]
-    [Description("The HintPath metadata for an assembly reference.")]
+    [LocalizedProperty("${res:ProjectBrowser.Property.HintPath}",
+        Description = "${res:ProjectBrowser.Property.HintPath.Description}", Category = "Reference")]
     public string HintPath => ProjectItem?.GetEvaluatedMetadata("HintPath") ?? string.Empty;
 
-    [Category("Reference")]
-    [DisplayName("Version")]
-    [Description("The Version metadata, typically for a package reference.")]
+    [LocalizedProperty("${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Version}",
+        Description = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Version.Description}", Category = "Reference")]
     public string Version => ProjectItem?.GetEvaluatedMetadata("Version") ?? string.Empty;
 
-    [Category("Reference")]
-    [DisplayName("Private (Copy Local)")]
-    [Description("The Private metadata controlling whether the reference is copied to the output directory.")]
+    [LocalizedProperty("${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy}",
+        Description = "${res:ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description}", Category = "Reference")]
     public string Private => ProjectItem?.GetEvaluatedMetadata("Private") ?? string.Empty;
 
     private ProjectItem? ResolveProjectItem()

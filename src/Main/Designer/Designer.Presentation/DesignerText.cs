@@ -28,10 +28,10 @@ public static class DesignerText
 	public static string MenuResource(string english) => "Designer.Menu." + string.Concat(english.Where(char.IsAsciiLetter));
 
 	/// <summary>The categories of properties and events that have a translation (<c>Designer.Category.*</c>, the text without its blanks): those
-	/// of Windows Forms and WPF and the ones that the designers add. The names of the properties stay as they are written in code.</summary>
+	/// of Windows Forms and WPF and the ones that the designers and the Projects pad add. The names of the properties stay as they are written in code.</summary>
 	public static readonly IReadOnlyCollection<string> CategoryWords = new HashSet<string>(StringComparer.Ordinal) {
-		"Accessibility", "Action", "Appearance", "Asynchronous", "Behavior", "Binding", "Collection", "Common", "Content", "Data", "Design", "Display", "Drag Drop", "Events", "Focus",
-		"Folder Browsing", "Identity", "Items", "Key", "Layout", "Misc", "Mouse", "Navigation", "Other", "Property Changed", "Text", "Window Style"
+		"Accessibility", "Action", "Appearance", "Asynchronous", "Behavior", "Binding", "Collection", "Common", "Content", "Data", "Design", "Display", "Drag Drop", "Events", "File", "Focus",
+		"Folder Browsing", "General", "Identity", "Items", "Key", "Layout", "Misc", "Mouse", "Navigation", "Other", "Project Item", "Property Changed", "Reference", "Text", "Window Style"
 	};
 
 	/// <summary>A category in the user's language; one of a component's own stays as it is.</summary>
