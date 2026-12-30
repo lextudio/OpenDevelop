@@ -2757,10 +2757,10 @@ sinulla on kirjoitusoikeus kansioon ja <mrk id="m7" type="term" ref="../OpenDeve
         <target>OpenDevelop latasi ratkaisun '<mrk id="m2" translate="no">${SolutionName}</mrk>', mutta se ei sisällä <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>a '<mrk id="m4" translate="no">${ProjectName}</mrk>'.</target>
       </segment>
     </unit>
-    <unit id="u-7acda46860f4" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" lx:written="157dad1ffc6b" its:person="SharpDevelop translators">
+    <unit id="u-7acda46860f4" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.AddProjectToSolution" lx:written="cebb9ec4614d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add '<mrk id="m1" translate="no">${ProjectName}</mrk>' to '<mrk id="m2" translate="no">${SolutionName}</mrk>'.</source>
-        <target>'<mrk id="m2" translate="no">${SolutionName}</mrk>' ei sisällä  '<mrk id="m1" translate="no">${ProjectName}</mrk>'</target>
+        <target>Lisää '<mrk id="m1" translate="no">${ProjectName}</mrk>' ratkaisuun '<mrk id="m2" translate="no">${SolutionName}</mrk>'.</target>
       </segment>
     </unit>
     <unit id="u-e0ad8f2a1fd8" name="ICSharpCode.SharpDevelop.Commands.OpenCombine.SolutionDoesNotContainProject.CreateNewSolution" lx:written="ad28377fd8ea" its:tool="Claude Opus 5.5">
@@ -5256,10 +5256,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Astu sisään</target>
       </segment>
     </unit>
-    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="a72203d6d804" its:person="SharpDevelop translators">
+    <unit id="u-12ba8e6ee748" name="XML.MainMenu.DebugMenu.StepInto.Description" lx:written="83174510849f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step into</source>
-        <target>Ajaa ohjelmaa seuraavaan kohtaan</target>
+        <target>Astu sisään</target>
       </segment>
     </unit>
     <unit id="u-b9b794faf4d5" name="XML.MainMenu.DebugMenu.StepOut" lx:written="4be9243ee23a" its:tool="Claude Opus 5.6">
@@ -5268,10 +5268,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Astu ulos</target>
       </segment>
     </unit>
-    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="e0d249b92c08" its:person="SharpDevelop translators">
+    <unit id="u-7eaf5f8557bb" name="XML.MainMenu.DebugMenu.StepOut.Description" lx:written="4be9243ee23a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step out</source>
-        <target>Ajaa ohjelmaa edelliseen kohtaan</target>
+        <target>Astu ulos</target>
       </segment>
     </unit>
     <unit id="u-c1ec67da28c7" name="XML.MainMenu.DebugMenu.StepOver" lx:written="fa111827ffcf" its:tool="Claude Opus 5.6">
@@ -5280,10 +5280,10 @@ Kokeile SharpDevelop 3.2:ta muuntamiseen tai luo uusi <mrk id="m4" type="term" r
         <target>Astu &amp;yli</target>
       </segment>
     </unit>
-    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="318525c9c28f" its:person="SharpDevelop translators">
+    <unit id="u-2577f597f151" name="XML.MainMenu.DebugMenu.StepOver.Description" lx:written="ba0cf036f3f0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Step over</source>
-        <target>Kiertää koko koodin läpi</target>
+        <target>Astu yli</target>
       </segment>
     </unit>
     <unit id="u-2e31d6a16c8f" name="XML.MainMenu.DebugMenu.Stop" lx:written="6847bb8ba05e" its:tool="Claude Opus 5.6">
@@ -5684,10 +5684,10 @@ Haluatko lopettaa debuggauksen?</target>
         <target>&amp;Aja</target>
       </segment>
     </unit>
-    <unit id="u-98d841b87590" name="XML.MainMenu.RunMenu.Run.Description" lx:written="9fcecf51791b" its:person="SharpDevelop translators">
+    <unit id="u-98d841b87590" name="XML.MainMenu.RunMenu.Run.Description" lx:written="ee313de7754e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run compiled exe (does recompile)</source>
-        <target>Suorita käännös exe ( esikääntäjä )</target>
+        <target>Suorita koostettu exe (koostaa uudelleen)</target>
       </segment>
     </unit>
     <unit id="u-cc9108023b3c" name="XML.MainMenu.SearchMenu" lx:written="d429ccd4ef40" its:person="SharpDevelop translators">
@@ -12914,10 +12914,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Suorita nykyisen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n testit</target>
       </segment>
     </unit>
-    <unit id="u-6df91cb82366" name="ICSharpCode.UnitTesting.RunWithDebugger" lx:written="e6f41d7289d4" its:person="SharpDevelop translators">
+    <unit id="u-6df91cb82366" name="ICSharpCode.UnitTesting.RunWithDebugger" lx:written="6a06c09e8e19" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run with <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk></source>
-        <target>Kattavuusanalyysi Debuggerilla</target>
+        <target>Aja virheenkorjauksen kanssa</target>
       </segment>
     </unit>
     <unit id="u-9a883c31ed6d" name="ICSharpCode.UnitTesting.StatusBarProgressLabel" lx:written="843ca28553c6" its:person="SharpDevelop translators">
@@ -13142,10 +13142,10 @@ End Class</target>
         <target>Tutki testiä virheenkorjaimella</target>
       </segment>
     </unit>
-    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="6c31721568d8" its:tool="Claude Opus 5.6">
+    <unit id="u-6c13c7b858d6" name="Walkthrough.UnitTests.Debug.Text" lx:written="c2f625280deb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with price * percent. In the Unit Tests pad, right-click AddsTheTax and choose Run with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk>. The program stops there, and you can look at price and percent.</source>
-        <target>Aseta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle, jolla on price * percent. Napsauta AddsTheTax-testiä paneelissa "Yksikkötestit" hiiren kakkospainikkeella ja valitse "Kattavuusanalyysi Debuggerilla". Ohjelma pysähtyy siihen, ja voit katsoa price- ja percent-arvoja.</target>
+        <target>Aseta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle, jolla on price * percent. Napsauta AddsTheTax-testiä paneelissa "Yksikkötestit" hiiren kakkospainikkeella ja valitse "Aja virheenkorjauksen kanssa". Ohjelma pysähtyy siihen, ja voit katsoa price- ja percent-arvoja.</target>
       </segment>
     </unit>
     <unit id="u-b3debdf7ed49" name="Walkthrough.UnitTests.Values.Title" lx:written="10ba5c38a675" its:tool="Claude Opus 5.6">

@@ -978,10 +978,10 @@ Vuoi aggiungere il nuovo <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file
         <target>Finestra di output</target>
       </segment>
     </unit>
-    <unit id="u-b774a144591a" name="Dialog.Options.IDEOptions.OutputPanel.WordWrap" lx:written="b1e61f08978c" its:person="SharpDevelop translators">
+    <unit id="u-b774a144591a" name="Dialog.Options.IDEOptions.OutputPanel.WordWrap" lx:written="79f70c5f7510" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Word wrap</source>
-        <target>Giustificato</target>
+        <target>A capo automatico</target>
       </segment>
     </unit>
     <unit id="u-abe959ad470a" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.BuildAndRunGroupBox" lx:written="fe36c9ea7905" its:person="SharpDevelop translators">

@@ -5426,10 +5426,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>&amp;Fișier</target>
       </segment>
     </unit>
-    <unit id="u-560798bf932c" name="XML.MainMenu.FileMenu.ClearRecentFiles" lx:written="87de78ca1a47" its:person="SharpDevelop translators">
+    <unit id="u-560798bf932c" name="XML.MainMenu.FileMenu.ClearRecentFiles" lx:written="33cce65af4be" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Clear recent <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> list</source>
-        <target>Ștergere listă fișiere curente</target>
+        <target>Șterge lista fișierelor recente</target>
       </segment>
     </unit>
     <unit id="u-77c76146f013" name="XML.MainMenu.FileMenu.ClearRecentProjects" lx:written="f1039908452d" its:person="SharpDevelop translators">
@@ -5534,10 +5534,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Tipă&amp;rire</target>
       </segment>
     </unit>
-    <unit id="u-3581718b062d" name="XML.MainMenu.FileMenu.PrintPreview" lx:written="cdaad5514718" its:person="SharpDevelop translators">
+    <unit id="u-3581718b062d" name="XML.MainMenu.FileMenu.PrintPreview" lx:written="401b558f903f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Print &amp;Preview</source>
-        <target>&amp;Vizualizare</target>
+        <target>Pre&amp;vizualizare înaintea imprimării</target>
       </segment>
     </unit>
     <unit id="u-b802a5f61f92" name="XML.MainMenu.FileMenu.RecentFiles" lx:written="04bbf1d9bd0c" its:person="SharpDevelop translators">
@@ -17178,10 +17178,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Folosește Ctrl+clic pentru „Mergi la definiție”</target>
       </segment>
     </unit>
-    <unit id="u-cf0c7290236e" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CurlyBracketCheckBox" lx:written="0ed1c629a35a" its:person="SharpDevelop translators">
+    <unit id="u-cf0c7290236e" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CurlyBracketCheckBox" lx:written="cbe51b25d04c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A&amp;uto insert curly braces</source>
-        <target>A&amp;utoinserare perechi încrucișate</target>
+        <target>A&amp;utoinserare acolade</target>
       </segment>
     </unit>
     <unit id="u-8cdd2c5c48fc" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.CutCopyWholeLine" lx:written="afde0489be86" its:person="SharpDevelop translators">
@@ -18238,10 +18238,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>&amp;Mijloc</target>
       </segment>
     </unit>
-    <unit id="u-b0d014900b9a" name="XML.MainMenu.FormatMenu.CenterMenu" lx:written="68e66124cfde" its:person="SharpDevelop translators">
+    <unit id="u-b0d014900b9a" name="XML.MainMenu.FormatMenu.CenterMenu" lx:written="702d3a6426e9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Center in Form</source>
-        <target>&amp;Centrare în Formă</target>
+        <target>&amp;Centrare în formular</target>
       </segment>
     </unit>
     <unit id="u-2f580bd33da3" name="XML.MainMenu.FormatMenu.CenterMenu.CenterHorizontally" lx:written="0252d3eefad2" its:person="SharpDevelop translators">

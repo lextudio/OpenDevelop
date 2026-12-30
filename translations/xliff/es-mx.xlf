@@ -12892,10 +12892,10 @@ Agregue esta <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">línea</mr
         <target>Mostrar progreso</target>
       </segment>
     </unit>
-    <unit id="u-26f147234c01" name="ICSharpCode.UnitTesting.OptionsPanel.Thread" lx:written="9bb967ba6a37" its:person="SharpDevelop translators">
+    <unit id="u-26f147234c01" name="ICSharpCode.UnitTesting.OptionsPanel.Thread" lx:written="e24690831117" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run tests on separate <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk></source>
-        <target>Ejecutar pruebas en un proceso separado</target>
+        <target>Ejecutar pruebas en un subproceso separado</target>
       </segment>
     </unit>
     <unit id="u-91b70ade445a" name="ICSharpCode.UnitTesting.Pad.Total" lx:written="203a4a0ab62e" its:tool="Claude Opus 5.5">

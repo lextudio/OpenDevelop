@@ -15191,16 +15191,16 @@ Depois marque este passo como concluído.</target>
         <target>Depurar passo a passo nova instância</target>
       </segment>
     </unit>
-    <unit id="u-c2b269bd2f01" name="XML.MainMenu.DebugMenu.Error.Debugging" lx:written="afb2f6eacbfa" its:person="SharpDevelop translators">
+    <unit id="u-c2b269bd2f01" name="XML.MainMenu.DebugMenu.Error.Debugging" lx:written="2861b56e37d8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can not perform action because some <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> is debugged.</source>
-        <target>Impossível efetuar ação porque o mesmo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">processo</mrk> está a ser depurado.</target>
+        <target>Impossível efetuar ação porque um <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">processo</mrk> está a ser depurado.</target>
       </segment>
     </unit>
-    <unit id="u-f67bc6e95cfe" name="XML.MainMenu.DebugMenu.Error.NotDebugging" lx:written="ced28de2f5fb" its:person="SharpDevelop translators">
+    <unit id="u-f67bc6e95cfe" name="XML.MainMenu.DebugMenu.Error.NotDebugging" lx:written="0143f26c1582" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can not perform action because no <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> is debugged.</source>
-        <target>Impossível efetuar ação porque o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">processo</mrk> está a ser depurado.</target>
+        <target>Impossível efetuar ação porque nenhum <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">processo</mrk> está a ser depurado.</target>
       </segment>
     </unit>
     <unit id="u-9ec8a20df2d0" name="XML.MainMenu.DebugMenu.StepIntoSpecific" lx:written="364242f4ba7a" its:tool="Claude Opus 5.5">

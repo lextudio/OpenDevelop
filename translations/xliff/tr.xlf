@@ -1062,10 +1062,10 @@ Yeni dosyayı, <mrk id="m6" translate="no">${CurrentProjectName}</mrk> <mrk id="
         <target>Sadece değiştirilmiş <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>leri derle</target>
       </segment>
     </unit>
-    <unit id="u-f18688713321" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.DoNotBuild" lx:written="4c6ec681eadf" its:person="SharpDevelop translators">
+    <unit id="u-f18688713321" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.DoNotBuild" lx:written="20a6e252b3c5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Do not build</source>
-        <target>Derlenemedi</target>
+        <target>Derleme yapma</target>
       </segment>
     </unit>
     <unit id="u-4832c4f4c452" name="Dialog.Options.IDEOptions.ProjectAndSolutionOptions.WhenRunning.RegularBuild" lx:written="e5fec496bdb9" its:person="SharpDevelop translators">
@@ -5514,16 +5514,16 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
         <target>&amp;Yapıştır</target>
       </segment>
     </unit>
-    <unit id="u-b49623219b27" name="XML.MainMenu.EditMenu.Paste.AsComment" lx:written="4de9b2961d2d" its:person="SharpDevelop translators">
+    <unit id="u-b49623219b27" name="XML.MainMenu.EditMenu.Paste.AsComment" lx:written="fc9959319357" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Paste as <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">comment</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">Yorum</mrk> olarak kopyala</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">Yorum</mrk> olarak yapıştır</target>
       </segment>
     </unit>
-    <unit id="u-bb48dce72ace" name="XML.MainMenu.EditMenu.Paste.AsString" lx:written="b7612d2d872c" its:person="SharpDevelop translators">
+    <unit id="u-bb48dce72ace" name="XML.MainMenu.EditMenu.Paste.AsString" lx:written="cc80aac5cead" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Paste as <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk></source>
-        <target>String olarak kopyala</target>
+        <target>String olarak yapıştır</target>
       </segment>
     </unit>
     <unit id="u-60ce9a8eeab5" name="XML.MainMenu.EditMenu.Paste.Description" lx:written="4ffebd9fb5ed" its:person="SharpDevelop translators">
@@ -15105,10 +15105,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Ekle</target>
       </segment>
     </unit>
-    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="14c99458f100" its:person="SharpDevelop translators">
+    <unit id="u-122498e48122" name="MainWindow.Windows.Debug.SetCurrentStatement" lx:written="159f0c4b77b9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set current statement</source>
-        <target>Geçerli ifadeyi ayarla</target>
+        <target>Geçerli deyimi ayarla</target>
       </segment>
     </unit>
     <unit id="u-887f256d7b28" name="MainWindow.Windows.Debug.ShowNextStatement" lx:written="3c2991057ebf" its:tool="Claude Opus 5.5">
@@ -16749,10 +16749,10 @@ static int Square(int n)
         <target>İstediğiniz yere adımlayın</target>
       </segment>
     </unit>
-    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="72a3721daaf7" its:tool="Claude Opus 5.6">
+    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="70585a275370" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>F11 goes into Square, Shift+F11 comes back out, F10 goes over a call. Right-click a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and choose Run to cursor to go there at once, or Set current statement to continue from there without running the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between.</source>
-        <target>F11 Square içine girer, Shift+F11 geri çıkar, F10 çağrının üzerinden geçer. Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>a sağ tıklayıp hemen oraya gitmek için "İmlece kadar çalıştır", aradaki <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ları çalıştırmadan oradan devam etmek için "Geçerli ifadeyi ayarla" seçeneğini belirleyin.</target>
+        <target>F11 Square içine girer, Shift+F11 geri çıkar, F10 çağrının üzerinden geçer. Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>a sağ tıklayıp hemen oraya gitmek için "İmlece kadar çalıştır", aradaki <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ları çalıştırmadan oradan devam etmek için "Geçerli deyimi ayarla" seçeneğini belirleyin.</target>
       </segment>
     </unit>
     <unit id="u-6a4ce004d9c0" name="Walkthrough.Debugging.Log.Title" lx:written="bb58116394ba" its:tool="Claude Opus 5.6">
