@@ -212,7 +212,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		#endregion
 
 		// A window with a primary (source) and a secondary (designer) view hosts both in a Grid
-		// divided by a GridSplitter — Visual Studio's designer-on-top / XAML-below arrangement.
+		// divided by a bar that can be dragged — Visual Studio's designer-on-top / XAML-below arrangement.
 		// There is no tab layout any more: hiding a view means collapsing its pane, not switching
 		// tabs. Once both panes are visibly parented, both views are initialized without changing
 		// the file's active/save view.
@@ -230,7 +230,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		bool splitSecondCollapsed;     // the second pane is folded against the edge; the bar stays
 		GridLength splitFirstLength = new GridLength(1, GridUnitType.Star);
 		GridLength splitSecondLength = new GridLength(1, GridUnitType.Star);
-		GridSplitter splitSplitter;
+		SplitBarThumb splitSplitter;
 		Button splitCollapseButton;
 		Window splitFloatWindow;       // non-null while the second pane is popped out into its own window
 		int splitFloatIndex = -1;      // the view index living in splitFloatWindow
@@ -587,16 +587,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 
 		/// <summary>
-		/// Resizes the two panes. It lies below the split bar in the lane between them and has to be a child of the grid
-		/// of the panes itself: a GridSplitter resizes the rows or columns of its parent.
+		/// Resizes the two panes. It lies below the split bar in the lane between them.
 		/// </summary>
-		GridSplitter CreateSplitSplitter()
+		SplitBarThumb CreateSplitSplitter()
 		{
-			var splitter = new GridSplitter {
+			var splitter = new SplitBarThumb(splitHost, splitHorizontal) {
 				HorizontalAlignment = HorizontalAlignment.Stretch,
 				VerticalAlignment = VerticalAlignment.Stretch,
-				ResizeDirection = splitHorizontal ? GridResizeDirection.Rows : GridResizeDirection.Columns,
-				ResizeBehavior = GridResizeBehavior.PreviousAndNext,
 				Cursor = splitHorizontal ? Cursors.SizeNS : Cursors.SizeWE,
 				ToolTip = ResourceService.GetString("Workbench.DragToResizeToolTip")
 			};
