@@ -41,7 +41,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				companion.ServerNotification += (method, parameters) => {
 					if (method == "textDocument/publishDiagnostics" && parameters.ValueKind == JsonValueKind.Object
 					    && parameters.TryGetProperty("uri", out var uri) && uri.ValueKind == JsonValueKind.String)
-						ICSharpCode.ILSpy.Util.MessageBus.Send(this, new LanguageDiagnosticsChangedMessageEventArgs(FromUri(uri.GetString()!)));
+						ICSharpCode.ILSpy.Util.MessageBus.Send(this, new LanguageDiagnosticsChangedMessageEventArgs(FromUri(uri.GetString()!), resultsAreReady: true));
 				};
 			}
 			return companions.Where(c => !ReferenceEquals(c.Service, this)).ToArray();

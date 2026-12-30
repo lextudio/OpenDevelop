@@ -45,6 +45,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		// The errors of the last build for which code was changed since, in this file or another.
 		readonly HashSet<SDTask> outdatedErrors = new();
 		static readonly TimeSpan TypingDelay = TimeSpan.FromMilliseconds(450);
+		// A server that publishes the syntax errors first sends the rest right after them.
+		static readonly TimeSpan ResultsDelay = TimeSpan.FromMilliseconds(250);
+		// The waiting request only reads what the service has found on its own; see takenText.
+		bool readsResults;
+		sealed record TakenText(ICSharpCode.SharpDevelop.LanguageServices.ILanguageService Service, string FileName, string Text);
+		// What a service was last given. Written by the requests, off the main thread.
+		volatile TakenText? takenText;
 		// Workspace recheck: 2 s, 4 s, 8 s ... capped at 60 s. Opening a file gets MaxWorkspaceRefreshes attempts
 		// (about 4 minutes in total, enough for a cold NuGet restore); typing restarts the cycle with only
 		// TypingWorkspaceRefreshes, because by then the workspace is normally ready and every pause would
@@ -113,8 +120,16 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		void OnDiagnosticsChanged(object? sender, LanguageDiagnosticsChangedMessageEventArgs e)
 		{
 			void Refresh() {
-				if (!disposed && editor.FileName != null && FileUtility.IsEqualFileName(e.FileName, editor.FileName))
+				if (disposed || editor.FileName == null || !FileUtility.IsEqualFileName(e.FileName, editor.FileName))
+					return;
+				if (!e.ResultsAreReady)
 					OnWorkspaceChanged(sender, new LanguageWorkspaceChangedMessageEventArgs());
+				else if (!timer.IsEnabled || isRecheck || readsResults) {
+					// Otherwise a request with the new text is waiting: its results are still to come.
+					CancelRefresh();
+					Schedule(ResultsDelay);
+					readsResults = true;
+				}
 			}
 			if (timer.Dispatcher.CheckAccess()) Refresh();
 			else _ = timer.Dispatcher.BeginInvoke(new Action(Refresh));
@@ -152,6 +167,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (disposed || editor.FileName == null || IsDecompiledFile(editor.FileName.ToString()) || LargeFileMode.IsOn(editor.Document))
 				return;
 			isRecheck = recheck;
+			readsResults = false;
 			timer.Stop();
 			timer.Interval = delay;
 			timer.Start();
@@ -174,6 +190,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			long generation = Interlocked.Increment(ref refreshGeneration);
 			var fileName = editor.FileName.ToString();
 			var text = editor.Document.Text;
+			bool onlyRead = readsResults;
+			readsResults = false;
 			// Workspace epoch: a result that returns after the workspace (or its trust decision) changed
 			// belongs to the previous workspace and is dropped, whatever service instance produced it.
 			long trustEpoch = WorkspaceTrust.CaptureEpoch();
@@ -190,7 +208,10 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				settled.Forget();
 				var (diagnostics, revision, readiness) = await Task.Run(async () => {
 					var id = new DocumentId(fileName);
-					await service.UpsertDocumentAsync(id, text, cancellation.Token).ConfigureAwait(false);
+					if (!onlyRead || takenText is not { } taken || !ReferenceEquals(taken.Service, service) || taken.FileName != fileName || taken.Text != text) {
+						await service.UpsertDocumentAsync(id, text, cancellation.Token).ConfigureAwait(false);
+						takenText = new TakenText(service, fileName, text);
+					}
 					long revision = service.GetWorkspaceRevision();
 					var found = await service.GetDiagnosticsAsync(id, cancellation.Token).ConfigureAwait(false);
 					return (found, revision, service.GetDocumentReadiness(id));

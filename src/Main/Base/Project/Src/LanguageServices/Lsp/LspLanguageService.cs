@@ -44,6 +44,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         // (GetDiagnosticsAsync), so it must be a concurrent map; the stored arrays are never mutated.
         readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<LanguageDiagnostic>> _diagnosticsByUri =
             new(StringComparer.OrdinalIgnoreCase);
+        // What GetOwnDiagnosticsAsync answered last for a document.
+        readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<LanguageDiagnostic>> _readDiagnosticsByUri =
+            new(StringComparer.OrdinalIgnoreCase);
         readonly System.Collections.Concurrent.ConcurrentDictionary<string, IReadOnlyList<LanguageDiagnostic>> _externalDiagnosticsByUri =
             new(StringComparer.OrdinalIgnoreCase);
         // The server's own diagnostics as it sent them: textDocument/codeAction hands them back, and many servers compute
@@ -239,6 +242,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             _externalDiagnosticsByUri.TryRemove(documentUri, out _);
             _documentVersions.TryRemove(documentUri, out _);
             _pullResultIds.TryRemove(documentUri, out _);
+            _readDiagnosticsByUri.TryRemove(documentUri, out _);
             if (_unavailable || _rpc is null) return;
             await _documentGate.WaitAsync();
             try
@@ -301,7 +305,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             var uri = ToUri(documentId.FileName);
             if (Has("diagnosticProvider") && _openDocuments.ContainsKey(uri))
                 await PullDiagnosticsAsync(uri, cancellationToken).ConfigureAwait(false);
-            var own = _diagnosticsByUri.TryGetValue(uri, out var cached) ? cached : Array.Empty<LanguageDiagnostic>();
+            // "Nothing yet" is an answer too. Written again when a result came in between, so that none goes unnoticed.
+            IReadOnlyList<LanguageDiagnostic> own;
+            do {
+                own = _diagnosticsByUri.TryGetValue(uri, out var cached) ? cached : Array.Empty<LanguageDiagnostic>();
+                _readDiagnosticsByUri[uri] = own;
+            } while (_diagnosticsByUri.TryGetValue(uri, out var now) && !ReferenceEquals(now, own));
             var external = _externalDiagnosticsByUri.TryGetValue(uri, out var extra) ? extra : Array.Empty<LanguageDiagnostic>();
             return own.Concat(external).ToArray();
         }
@@ -1235,7 +1244,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             if (string.IsNullOrEmpty(uri))
                 return;
             StoreDiagnostics(uri, parameters.TryGetProperty("diagnostics", out var diagnostics) ? diagnostics : default);
+            // A server publishes when it is ready, often in two steps (the syntax first): an editor that has asked before that
+            // would keep the older result until the next edit.
+            if (_readDiagnosticsByUri.TryGetValue(uri, out var read) && !AreSame(read, _diagnosticsByUri[uri]))
+                ICSharpCode.ILSpy.Util.MessageBus.Send(this, new LanguageDiagnosticsChangedMessageEventArgs(FromUri(uri), resultsAreReady: true));
         }
+
+        static bool AreSame(IReadOnlyList<LanguageDiagnostic> first, IReadOnlyList<LanguageDiagnostic> second)
+            => first.Count == second.Count && first.Zip(second).All(pair => pair.First.Id == pair.Second.Id && pair.First.Message == pair.Second.Message
+                && pair.First.Severity == pair.Second.Severity && pair.First.IsUnnecessary == pair.Second.IsUnnecessary && pair.First.Span.Equals(pair.Second.Span));
 
         /// <summary>A document's diagnostics, published or pulled: an array of LSP Diagnostic; anything else is none.</summary>
         void StoreDiagnostics(string uri, JsonElement diagnosticsProperty)

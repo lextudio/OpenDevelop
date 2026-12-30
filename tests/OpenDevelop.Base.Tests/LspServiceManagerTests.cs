@@ -59,6 +59,32 @@ public sealed class LspServiceManagerTests
 		Assert.Equal(DiagnosticSeverity.Hidden, diagnostics[0].Severity);
 	}
 
+	// The XAML server publishes the syntax errors first and the rest later: an editor that asked in between must hear of it.
+	[Fact]
+	public async Task DiagnosticsPublishedAfterTheyWereReadAreAnnouncedOnce()
+	{
+		await using var service = new LspLanguageService(new LspServerLaunchSpec("xaml", "unused"), new Uri(Path.GetTempPath()).AbsoluteUri);
+		var file = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "late-" + Guid.NewGuid().ToString("N") + ".xaml"));
+		var announced = new System.Collections.Concurrent.ConcurrentQueue<bool>();
+		using var subscription = ICSharpCode.ILSpy.Util.MessageBus<LanguageDiagnosticsChangedMessageEventArgs>.Subscribe((_, e) => { if (e.FileName == file) announced.Enqueue(e.ResultsAreReady); });
+		void Publish(params string[] messages) => service.PublishDiagnostics(JsonSerializer.SerializeToElement(new {
+			uri = new Uri(file).AbsoluteUri,
+			diagnostics = messages.Select(message => new { range = new { start = new { line = 0, character = 0 }, end = new { line = 0, character = 3 } }, severity = 1, message }).ToArray(),
+		}));
+		Publish("one");
+		Assert.Empty(announced); // nobody has asked
+
+		Assert.Single(await service.GetDiagnosticsAsync(new DocumentId(file), CancellationToken.None));
+		Publish("one");
+		Assert.Empty(announced); // the same again
+
+		Publish();
+		Assert.Empty(await service.GetDiagnosticsAsync(new DocumentId(file), CancellationToken.None));
+		Publish("one", "two");
+		Assert.Equal(new[] { true, true }, announced);
+		Assert.Equal(2, (await service.GetDiagnosticsAsync(new DocumentId(file), CancellationToken.None)).Count);
+	}
+
 	// clangd reports the code its preprocessor leaves out as textDocument/inactiveRegions, after its own analysis and only to
 	// a client that asks for it; the editor gets it as excluded code, over the tokens inside, and is told to ask again.
 	[Fact]
