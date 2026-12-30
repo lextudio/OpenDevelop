@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -7,6 +8,8 @@ using System.Runtime.Versioning;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.Decompiler;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using OpenDevelop.AssemblyProjects;
 using Xunit;
 
@@ -81,6 +84,31 @@ public sealed class ProjectExportTests : IDisposable
 		Assert.Equal(version, (string?)project.Descendants("PackageReference").Single(e => (string?)e.Attribute("Include") == "System.Net.Http.Json").Attribute("Version"));
 		Assert.DoesNotContain(project.Descendants("Reference"), e => (string?)e.Attribute("Include") == "System.Net.Http.Json");
 		Assert.DoesNotContain(project.Descendants("HintPath"), e => e.Value.Contains("Microsoft.NETCore.App"));
+	}
+
+	[Fact]
+	public async Task ANetStandardLibrary_GetsNoCodeThatItsFrameworkCannotCompile()
+	{
+		string packages = Environment.GetEnvironmentVariable("NUGET_PACKAGES") is { Length: > 0 } set ? set
+			: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
+		string standard = Path.Combine(packages, "netstandard.library", "2.0.3", "build", "netstandard2.0", "ref", "netstandard.dll");
+		Assert.SkipUnless(File.Exists(standard), "NETStandard.Library 2.0.3 is not in the package folder.");
+		var compilation = CSharpCompilation.Create("Library",
+			[CSharpSyntaxTree.ParseText("[assembly: System.Runtime.Versioning.TargetFramework(\".NETStandard,Version=v2.0\")]\n#nullable enable\npublic class Holder { public static void Last(string?[] a) { a[a.Length - 1] = a[0]; } }",
+				CSharpParseOptions.Default.WithFeatures([new KeyValuePair<string, string>("nullablePublicOnly", "true")]), cancellationToken: TestContext.Current.CancellationToken)],
+			[MetadataReference.CreateFromFile(standard)], new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
+		string file = Path.Combine(directory, "Library.dll");
+		Assert.True(compilation.Emit(file, cancellationToken: TestContext.Current.CancellationToken).Success);
+
+		var result = await ProjectExport.SaveAsync(file, Path.Combine(directory, "saved"), new DecompilerSettings { ThrowOnAssemblyResolveErrors = false }, ["Decompiled from here"], null, TestContext.Current.CancellationToken);
+		string code = string.Concat(Directory.EnumerateFiles(Path.GetDirectoryName(result.ProjectFile)!, "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText));
+		Assert.DoesNotContain("[^1]", code);
+		Assert.DoesNotContain("module: NullablePublicOnly", code);
+		// What was written compiles again.
+		var again = CSharpCompilation.Create("Again",
+			Directory.EnumerateFiles(Path.GetDirectoryName(result.ProjectFile)!, "*.cs", SearchOption.AllDirectories).Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), cancellationToken: TestContext.Current.CancellationToken)),
+			[MetadataReference.CreateFromFile(standard)], new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
+		Assert.Empty(again.GetDiagnostics(TestContext.Current.CancellationToken).Where(d => d.Severity == DiagnosticSeverity.Error));
 	}
 
 	[Fact]

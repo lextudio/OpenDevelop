@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.Versioning;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -60,6 +61,8 @@ namespace OpenDevelop.AssemblyProjects
 				string? targetFramework = TargetFrameworks.Selected(assemblyFile);
 				var standardFolders = StandardReferences.Folders(assemblyFile, module, targetFramework);
 				var resolver = ModuleFile.ResolverForCode(assemblyFile, module, targetFramework, standardFolders);
+				// A copy: what this target framework cannot compile is switched off for this export only.
+				settings = settings.Clone();
 				var decompiler = new ProjectDecompiler(module, targetFramework ?? module.DetectTargetFrameworkId(), settings, resolver, settings.UseDebugSymbols ? AssemblySymbols.Load(module, pdbFile) : null, header, cancellationToken) {
 					MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4),
 					ProgressIndicator = progress,
@@ -88,9 +91,26 @@ namespace OpenDevelop.AssemblyProjects
 		{
 			protected override CSharpDecompiler CreateDecompiler(DecompilerTypeSystem ts)
 			{
+				// [^1] and [1..] need System.Index and System.Range, which netstandard2.0 and .NET Framework do not have.
+				if (!HasRanges(frameworkId) && ts.MainModule.GetTypeDefinition(new TopLevelTypeName("System", "Index")) == null)
+					Settings.Ranges = false;
 				var decompiler = base.CreateDecompiler(ts);
+				decompiler.AstTransforms.Add(new RemoveCompilerAttributes());
 				decompiler.AstTransforms.Add(new AddHeader(header));
 				return decompiler;
+			}
+
+			static bool HasRanges(string frameworkId)
+			{
+				if (string.IsNullOrEmpty(frameworkId))
+					return true;
+				var name = new FrameworkName(frameworkId);
+				return name.Identifier switch {
+					".NETStandard" => name.Version >= new Version(2, 1),
+					".NETCoreApp" => name.Version.Major >= 3,
+					".NETFramework" => false,
+					_ => true
+				};
 			}
 
 			BamlDecompilerTypeSystem? bamlTypeSystem;
@@ -120,6 +140,22 @@ namespace OpenDevelop.AssemblyProjects
 					item.PartialTypes = [partialType];
 				}
 				return [item];
+			}
+		}
+
+		/// <summary>The attributes the compiler writes for itself and does not let source code name.</summary>
+		sealed class RemoveCompilerAttributes : IAstTransform
+		{
+			public void Run(AstNode rootNode, TransformContext context)
+			{
+				foreach (var section in rootNode.Descendants.OfType<AttributeSection>().ToList()) {
+					foreach (var attribute in section.Attributes.ToList()) {
+						if (attribute.Type is SimpleType { Identifier: "NullablePublicOnly" or "NullablePublicOnlyAttribute" })
+							attribute.Remove();
+					}
+					if (!section.Attributes.Any())
+						section.Remove();
+				}
 			}
 		}
 
