@@ -191,6 +191,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 		/// <summary>Whether the first load has finished and its design is this view's content.</summary>
 		internal bool IsDesignShown => hasLoadedOnce && surfaceControl != null && UserContent == surfaceControl;
 
+		/// <summary>The keys and the menu commands, such as Copy, go to the design without a click on it. A box in it that already has the keyboard keeps it.</summary>
+		public override object? InitiallyFocusedControl => IsDesignShown && !surfaceControl!.IsKeyboardFocusWithin ? surfaceControl : null;
+
 		protected override void LoadInternal(OpenedFile file, Stream stream)
 		{
 			Debug.Assert(file == this.PrimaryFile);

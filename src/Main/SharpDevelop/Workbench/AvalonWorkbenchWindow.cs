@@ -366,7 +366,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 			IViewContent splitView = this.ActiveViewContent;
 			if (splitView != null && this.IsActive)
-				SetFocus(() => splitView.InitiallyFocusedControl as IInputElement);
+				FocusSplitView(viewNumber);
 		}
 
 		public void SelectWindow()
@@ -917,7 +917,25 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// contract the tabs use, just without a tab switch.
 			pane.PreviewMouseDown += delegate { ActivateSplitPane(index); };
 			pane.GotKeyboardFocus += delegate { ActivateSplitPane(index); };
+			// Text typed into a view that is not the current one of the file would neither be saved nor survive the next switch.
+			pane.PreviewKeyDown += delegate { ActivateSplitPane(index); };
+			pane.PreviewTextInput += delegate { ActivateSplitPane(index); };
+			pane.FocusVisualStyle = null;
 			return pane;
+		}
+
+		/// <summary>
+		/// Gives the keyboard to a view of the split, or to its pane when the view names no control for it: it must not
+		/// stay in the other view, which is no longer the current one of the file.
+		/// </summary>
+		void FocusSplitView(int index)
+		{
+			SetFocus(() => {
+				if (ViewContents.ElementAtOrDefault(index)?.InitiallyFocusedControl is IInputElement control)
+					return control;
+				ContentControl pane = index == SplitFirstIndex ? splitTopHost : splitBottomHost;
+				return pane == null || pane.IsKeyboardFocusWithin ? null : pane;
+			});
 		}
 
 		void ActivateSplitPane(int index, bool fromTab = false)
@@ -933,7 +951,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 			// A click on the tab is not one in the pane, so nothing there would take the keyboard and the menu commands.
 			if (fromTab && index < ViewContents.Count)
-				SetFocus(() => ViewContents.ElementAtOrDefault(index)?.InitiallyFocusedControl as IInputElement);
+				FocusSplitView(index);
 			if (splitActiveIndex == index)
 				return;
 			splitActiveIndex = index;
