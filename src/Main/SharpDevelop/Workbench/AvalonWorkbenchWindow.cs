@@ -1060,23 +1060,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			SD.MainThread.VerifyAccess();
 
 			if (!force) {
-				// The first call is still waiting below and closes the window, or says why it cannot.
-				if (finishingEdits)
+				if (!FinishEdits())
 					return false;
-				string error;
-				finishingEdits = true;
-				try {
-					// Before IsDirty is read: a pending edit may be what makes the file dirty.
-					error = PendingEdits.Finish(this.ViewContents);
-				} finally {
-					finishingEdits = false;
-				}
 				if (this.ViewContents.Count == 0)
 					return true; // closed by force while this waited
-				if (error != null) {
-					SD.MessageService.ShowWarning("\"" + Title + "\" stays open, because its last change could not be applied. " + error);
-					return false;
-				}
 			}
 			forceClose = force;
 			var args = new CancelEventArgs();
@@ -1086,55 +1073,92 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			return this.ViewContents.Count == 0;
 		}
 
+		/// <summary>Before IsDirty is read: a pending edit may be what makes the file dirty. False when it could not be applied.</summary>
+		bool FinishEdits()
+		{
+			// The first call is still waiting below and closes the window, or says why it cannot.
+			if (finishingEdits)
+				return false;
+			string error;
+			finishingEdits = true;
+			try {
+				error = PendingEdits.Finish(this.ViewContents);
+			} finally {
+				finishingEdits = false;
+			}
+			if (error == null || this.ViewContents.Count == 0)
+				return true;
+			SD.MessageService.ShowWarning("\"" + Title + "\" stays open, because its last change could not be applied. " + error);
+			return false;
+		}
+
+		/// <summary>The user has said what becomes of the changes, so that <see cref="CloseWindow"/> does not ask.</summary>
+		bool changesSettled;
+
+		/// <summary>
+		/// Asks what becomes of the changes and saves them if the user wants that, but leaves the window open: when several windows are closed together
+		/// the user can still say Cancel for the last one, and then none is closed. False for Cancel.
+		/// </summary>
+		internal bool SettleChanges()
+		{
+			if (changesSettled)
+				return true;
+			return changesSettled = FinishEdits() && (!this.IsDirty || AskToSave());
+		}
+
+		/// <summary>The windows stay open after all: the next closing asks again.</summary>
+		internal void ForgetSettledChanges() => changesSettled = false;
+
 		void OnClosingEvent(object sender, CancelEventArgs e)
 		{
-			if (!e.Cancel && !forceClose && this.IsDirty) {
-				// This prompt bypasses IMessageService (which suppresses dialogs in test mode
-				// centrally), so it needs its own check or an integration-test run hangs here with
-				// nobody to click it. "No" is the safe default: the close still proceeds (Cancel
-				// would block teardown, and reopening a solution later), and nothing is written to
-				// disk, so a test never silently saves over a repository fixture. It also avoids
-				// the Yes branch below, whose "while (vc.IsDirty)" retry loop would spin forever
-				// once its DiscardChanges AskQuestion starts auto-answering No in test mode.
-				MessageBoxResult dr;
-				if (TestMode.IsActive) {
-					string answer = TestDialogAnswers.TryDequeue(TestDialogAnswers.SaveChanges, out var answers) ? answers.FirstOrDefault() : null;
-					dr = string.Equals(answer, "cancel", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Cancel
-						: string.Equals(answer, "save", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Yes : MessageBoxResult.No;
-					LoggingService.Info("OD_TEST_MODE: suppressed \"save changes?\" prompt for " + Title + ", answered " + dr);
-				} else {
-					string name = Title.EndsWith('*') ? Title[..^1] : Title;
-					// Also in the message: the caption of a message box is cut where a long name differs, such as before its language.
-					dr = ((WpfMessageService)SD.MessageService).ShowBox(
-						name + "\n\n" + ResourceService.GetString("MainWindow.SaveChangesMessage"),
-						ResourceService.GetString("MainWindow.SaveChangesMessageHeader") + " " + name + " ?",
-						MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-				}
-				switch (dr) {
-					case MessageBoxResult.Yes:
-						foreach (IViewContent vc in this.ViewContents) {
-							while (vc.IsDirty) {
-								ICSharpCode.SharpDevelop.Commands.SaveFileHelper.Save(vc);
-								if (vc.IsDirty) {
-									if (SD.MessageService.AskQuestion("${res:MainWindow.DiscardChangesMessage}")) {
-										break;
-									}
-								}
-							}
-						}
-						break;
-					case MessageBoxResult.No:
-						break;
-					case MessageBoxResult.Cancel:
-						e.Cancel = true;
-						break;
-				}
-			}
+			if (!e.Cancel && !forceClose && !changesSettled && this.IsDirty)
+				e.Cancel = !AskToSave();
 			if (!e.Cancel) {
 				foreach (IViewContent vc in this.viewContents) {
 					dockLayout.Workbench.StoreMemento(vc);
 				}
 			}
+		}
+
+		/// <summary>Saves the changes when the user wants that. False for Cancel.</summary>
+		bool AskToSave()
+		{
+			// This prompt bypasses IMessageService (which suppresses dialogs in test mode
+			// centrally), so it needs its own check or an integration-test run hangs here with
+			// nobody to click it. "No" is the safe default: the close still proceeds (Cancel
+			// would block teardown, and reopening a solution later), and nothing is written to
+			// disk, so a test never silently saves over a repository fixture. It also avoids
+			// the Yes branch below, whose "while (vc.IsDirty)" retry loop would spin forever
+			// once its DiscardChanges AskQuestion starts auto-answering No in test mode.
+			MessageBoxResult dr;
+			if (TestMode.IsActive) {
+				string answer = TestDialogAnswers.TryDequeue(TestDialogAnswers.SaveChanges, out var answers) ? answers.FirstOrDefault() : null;
+				dr = string.Equals(answer, "cancel", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Cancel
+					: string.Equals(answer, "save", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Yes : MessageBoxResult.No;
+				LoggingService.Info("OD_TEST_MODE: suppressed \"save changes?\" prompt for " + Title + ", answered " + dr);
+			} else {
+				string name = Title.EndsWith('*') ? Title[..^1] : Title;
+				// Also in the message: the caption of a message box is cut where a long name differs, such as before its language.
+				dr = ((WpfMessageService)SD.MessageService).ShowBox(
+					name + "\n\n" + ResourceService.GetString("MainWindow.SaveChangesMessage"),
+					ResourceService.GetString("MainWindow.SaveChangesMessageHeader") + " " + name + " ?",
+					MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+			}
+			switch (dr) {
+				case MessageBoxResult.Yes:
+					foreach (IViewContent vc in this.ViewContents) {
+						while (vc.IsDirty) {
+							ICSharpCode.SharpDevelop.Commands.SaveFileHelper.Save(vc);
+							if (vc.IsDirty) {
+								if (SD.MessageService.AskQuestion("${res:MainWindow.DiscardChangesMessage}")) {
+									break;
+								}
+							}
+						}
+					}
+					break;
+			}
+			return dr != MessageBoxResult.Cancel;
 		}
 
 		void OnClosedEvent(object sender, EventArgs e)

@@ -1027,13 +1027,32 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		public bool CloseAllSolutionViews(bool force)
 		{
 			bool result = true;
-			foreach (IWorkbenchWindow window in ChangedOnesFirst()) {
-				if (window.ActiveViewContent != null && window.ActiveViewContent.CloseWithSolution)
-					result &= window.CloseWindow(force);
-				if (!result && !force)
+			var windows = ChangedOnesFirst().Where(window => window.ActiveViewContent != null && window.ActiveViewContent.CloseWithSolution).ToArray();
+			if (!force && !SettleChanges(windows))
+				return false;
+			foreach (IWorkbenchWindow window in windows) {
+				result &= window.CloseWindow(force);
+				if (!result && !force) {
+					ForgetSettledChanges();
 					return false;
+				}
 			}
 			return result;
+		}
+
+		/// <summary>Asks for each changed document before the first one is closed. After Cancel for one all stay open, with their changes.</summary>
+		bool SettleChanges(IEnumerable<IWorkbenchWindow> windows)
+		{
+			if (windows.OfType<AvalonWorkbenchWindow>().All(window => window.SettleChanges()))
+				return true;
+			ForgetSettledChanges();
+			return false;
+		}
+
+		void ForgetSettledChanges()
+		{
+			foreach (var window in this.WorkbenchWindowCollection.OfType<AvalonWorkbenchWindow>())
+				window.ForgetSettledChanges();
 		}
 
 		/// <summary>The documents in the order in which they are closed: those that ask to be saved come first. When the user answers Cancel
@@ -1188,7 +1207,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					return;
 				}
 				
-				if (!SD.ProjectService.CloseSolution() || !CloseRemainingWindows()) {
+				// For all documents, those of the solution and the others.
+				if (!SettleChanges(ChangedOnesFirst()) || !SD.ProjectService.CloseSolution() || !CloseRemainingWindows()) {
+					ForgetSettledChanges();
 					e.Cancel = true;
 					return;
 				}
