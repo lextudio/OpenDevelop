@@ -1233,6 +1233,19 @@
       "note": "Exercises LibreWinForms image-list editing and undo."
     },
     {
+      "id": "designer-title-bar-click",
+      "batch": 4,
+      "lane": "integration-designer",
+      "kind": "xunit-exe",
+      "project": "tests/OpenDevelop.IntegrationTests/OpenDevelop.IntegrationTests.csproj",
+      "target": "tests/OpenDevelop.IntegrationTests/bin/Debug/net11.0/OpenDevelop.IntegrationTests.dll",
+      "args": ["-method", "OpenDevelop.IntegrationTests.AddInTests.WinFormsDesigner_TitleBarClickSelectsFormAndDoubleClickOpensLoad_LibreWinForms", "-method", "OpenDevelop.IntegrationTests.AddInTests.WpfDesigner_TitleBarClickSelectsWindowAndDoubleClickOpensLoaded_LibreWpf", "-parallel", "none"],
+      "buildArgs": ["-p:BuildIntegrationFixtures=false"],
+      "additionalProjects": [{ "project": "src/Samples/LibreWinFormsSample/LibreWinFormsSample.csproj" }, { "project": "tests/fixtures/WpfDesignerFixture/Libre/sample.csproj" }],
+      "platforms": { "windows-x64": "observe", "windows-arm64": "observe", "macos-arm64": "observe", "linux-x64": "observe", "linux-arm64": "observe" },
+      "note": "Real mouse clicks on the window title bar that the IDE draws around a design: broken from 2026-12-24 until aa2af9a9d4 without a report, because no entry ran them. The rest of AddInTests is not in the plan. Starts as observe."
+    },
+    {
       "id": "winforms-menu-editing",
       "batch": 5,
       "lane": "integration-winforms-menu",
