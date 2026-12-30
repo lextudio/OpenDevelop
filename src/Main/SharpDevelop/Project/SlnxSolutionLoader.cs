@@ -341,7 +341,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				FileName projectFileName = FileName.Create(Path.Combine(solution.Directory, path));
 				string title = projectFileName.GetFileNameWithoutExtension();
 				info = new ProjectLoadInformation(solution, projectFileName, title);
-				info.IdGuid = Guid.NewGuid();
+				info.IdGuid = SlnxConfigurations.ProjectId(path);
 				if (path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase))
 					info.TypeGuid = ProjectTypeGuids.CSharp;
 				else if (path.EndsWith(".vbproj", StringComparison.OrdinalIgnoreCase))

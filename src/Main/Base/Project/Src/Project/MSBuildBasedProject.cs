@@ -574,6 +574,18 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>
+		/// Names the state of the files a restore writes for this project: it stays the same when a restore had nothing to do.
+		/// project.nuget.cache is among them because it alone is written when a missing package was fetched again.
+		/// </summary>
+		public string GetRestoreOutputState()
+		{
+			string directory = GetExtensionsDirectory(), name = Path.GetFileName(this.FileName.ToString());
+			return string.Join("|", new[] { "project.assets.json", "project.nuget.cache", name + ".nuget.g.props", name + ".nuget.g.targets" }
+				.Select(file => new FileInfo(Path.Combine(directory, file)))
+				.Select(file => file.Exists ? file.Length + "," + file.LastWriteTimeUtc.Ticks : "absent"));
+		}
+
 		/// <summary>Where a restore writes its files (obj, unless the project moves it), from an evaluation that is already open.</summary>
 		string GetExtensionsDirectory()
 		{

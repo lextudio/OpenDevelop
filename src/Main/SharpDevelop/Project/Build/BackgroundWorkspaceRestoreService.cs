@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Threading;
 
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.Core;
@@ -33,6 +34,9 @@ namespace ICSharpCode.SharpDevelop.Project
 		CancellationTokenSource restoreCancellation;
 		long generation;
 		volatile Task lastRestore = Task.CompletedTask;
+		// What a restore had written when each project was last evaluated here. Kept beyond one restore: one that is
+		// replaced after writing its files never comes to reload the projects.
+		readonly System.Runtime.CompilerServices.ConditionalWeakTable<IProject, string> evaluatedFrom = new();
 		bool disposed;
 
 		public BackgroundWorkspaceRestoreService()
@@ -83,6 +87,8 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			if (disposed)
 				return;
+			foreach (var msbuildProject in solution.Projects.OfType<MSBuildBasedProject>())
+				evaluatedFrom.GetValue(msbuildProject, _ => msbuildProject.GetRestoreOutputState());
 			if (!WorkspaceTrust.IsAllowed(TrustCapability.ExecuteBuild)) {
 				OutputChannel.WriteResource(OutputChannelName, "Output.Restore.Skipped", "Restore skipped: {0}", WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild));
 				return;
@@ -152,7 +158,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					return;
 				}
 
-				await SD.MainThread.InvokeAsync(() => ReloadProjectsAfterRestore(solution, project, requestGeneration)).ConfigureAwait(false);
+				await ReloadProjectsAfterRestoreAsync(solution, project, requestGeneration).ConfigureAwait(false);
 				OutputChannel.WriteResource(OutputChannelName, "Output.Restore.Completed", "Restore completed: {0}", target);
 			} catch (OperationCanceledException) {
 				// Replaced by a newer solution/trust request or application shutdown.
@@ -166,24 +172,38 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
-		void ReloadProjectsAfterRestore(ISolution solution, IProject requestedProject, long requestGeneration)
+		async Task ReloadProjectsAfterRestoreAsync(ISolution solution, IProject requestedProject, long requestGeneration)
 		{
-			if (!IsCurrent(solution, requestGeneration))
+			var projects = requestedProject != null ? new[] { requestedProject }
+				: await SD.MainThread.InvokeAsync(() => solution.Projects.ToArray()).ConfigureAwait(false);
+			// One project at a time, below the priority of input: a large one takes seconds to evaluate.
+			foreach (var project in projects)
+				await SD.MainThread.InvokeAsync(() => ReloadProjectAfterRestore(solution, project, requestedProject != null, requestGeneration), DispatcherPriority.Background).ConfigureAwait(false);
+		}
+
+		void ReloadProjectAfterRestore(ISolution solution, IProject project, bool requested, long requestGeneration)
+		{
+			// The solution may have changed since the project before this one.
+			if (!IsCurrent(solution, requestGeneration) || !solution.Projects.Contains(project))
 				return;
-			foreach (var project in solution.Projects) {
-				if (requestedProject != null && !ReferenceEquals(project, requestedProject))
-					continue;
-				// ProjectService.ReloadProject swaps a placeholder for the freshly evaluated project, so reloading an
-				// UnloadedProject here would silently undo the user's Unload Project (and its saved state). The user
-				// reloads it explicitly; an Error/Missing placeholder may well become valid after a restore.
-				if (project is UnloadedProject)
-					continue;
-				if (!SD.ProjectService.ReloadProject(project)) {
-					// ReloadProject deliberately returns false when project shape changed (for example
-					// TargetFrameworks changed). The normal watcher will take the full-solution route
-					// for that rare case; a background restore never closes user documents itself.
-					LoggingService.Debug("Background restore did not reload project " + project.FileName);
-				}
+			// ProjectService.ReloadProject swaps a placeholder for the freshly evaluated project, so reloading an
+			// UnloadedProject here would silently undo the user's Unload Project (and its saved state). The user
+			// reloads it explicitly; an Error/Missing placeholder may well become valid after a restore.
+			if (project is UnloadedProject)
+				return;
+			// A restore that wrote nothing for this project leaves its evaluation as it is. Reloading all of them
+			// blocked the window for 9 s in a solution of 84 projects (doc/technotes/fast-mode.md).
+			string restored = (project as MSBuildBasedProject)?.GetRestoreOutputState();
+			if (restored != null) {
+				if (!requested && evaluatedFrom.TryGetValue(project, out string before) && before == restored)
+					return;
+				evaluatedFrom.AddOrUpdate(project, restored);
+			}
+			if (!SD.ProjectService.ReloadProject(project)) {
+				// ReloadProject deliberately returns false when project shape changed (for example
+				// TargetFrameworks changed). The normal watcher will take the full-solution route
+				// for that rare case; a background restore never closes user documents itself.
+				LoggingService.Debug("Background restore did not reload project " + project.FileName);
 			}
 		}
 

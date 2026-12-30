@@ -16,6 +16,14 @@ public class SlnxConfigurationsTests
 	}
 
 	[Fact]
+	public void AProjectHasTheSameIdAtEveryOpen()
+	{
+		Assert.Equal(new System.Guid("4266023a-1992-4155-e6e3-b5a0b849d3ba"), SlnxConfigurations.ProjectId("src/A/A.csproj"));
+		Assert.Equal(SlnxConfigurations.ProjectId("src/A/A.csproj"), SlnxConfigurations.ProjectId(@"src\A\A.csproj"));
+		Assert.NotEqual(SlnxConfigurations.ProjectId("src/A/A.csproj"), SlnxConfigurations.ProjectId("src/B/A.csproj"));
+	}
+
+	[Fact]
 	public void TheDefaultConfigurationsAreLeftOutOfTheFile()
 	{
 		var (root, project) = Parse("""<Solution><Project Path="A.csproj" /></Solution>""");

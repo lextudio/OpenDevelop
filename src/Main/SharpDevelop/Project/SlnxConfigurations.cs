@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Xml.Linq;
 
 namespace ICSharpCode.SharpDevelop.Project
@@ -16,6 +18,13 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>What a file that lists no configurations has; it is left out of the file then.</summary>
 		public static readonly string[] DefaultConfigurations = { "Debug", "Release" };
 		public static readonly string[] DefaultPlatforms = { "Any CPU" };
+
+		/// <summary>
+		/// The id of a project, which the file does not name: made from its path in the solution, so it is the same at every
+		/// open. It is part of what the language service's caches are keyed by; a random one made them miss every time.
+		/// </summary>
+		public static Guid ProjectId(string path)
+			=> new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(path.Replace('\\', '/').ToUpperInvariant())).AsSpan(0, 16));
 
 		/// <summary>The project's configuration for a solution configuration, or null when no rule applies to it.</summary>
 		public static ConfigurationAndPlatform? Map(IReadOnlyCollection<SlnxConfigurationRule> rules, string config, string platform, out bool deploy)

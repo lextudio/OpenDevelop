@@ -572,6 +572,27 @@ layout clip, 90% -> 3-7%); lazy document reads in the host.
 Still open in step 2: making the cache committable (keys still contain absolute paths), and
 covering the multi-target path's `TfmEvaluationCache`, which keeps its timestamp key.
 
+### Second opens that were slower than first ones (2026-12-30)
+
+Measured on Ubuntu 26.04 (arm64 VM, 4 processors, 11 GB), OpenDevelop.Mvp.slnx restored, 84 projects in the language
+service, one run each. "Second" is an open with the caches of the one before.
+
+| | First, before | First, now | Second, before | Second, now |
+|---|---|---|---|---|
+| Projects evaluated | 7.2 s | 7.8 s | 7.6 s | 7.7 s |
+| Roslyn snapshots built | 84.1 s | 85.1 s | 109.5 s | **29.4 s** |
+| Reference cache hits | 0 of 80 | 0 of 80 | 0 of 80 | 77 of 80 |
+| Longest silence of the UI thread | 2.3 s | 0.8 s | 9.6 s | 0.8 s |
+
+- **The reference cache never hit for a `.slnx`.** Such a file names no project ids, so the loader made random ones at
+  each open; `CurrentSolutionConfigurationContents`, which holds them, is part of the cache's key.
+  `SlnxConfigurations.ProjectId` makes the id from the project's path now.
+- **The background restore reloaded every project on the UI thread, also when it had nothing to do.** On a slower Windows
+  machine this froze the window for 200 s in all. `BackgroundWorkspaceRestoreService` now reloads only projects whose
+  restore files changed (`GetRestoreOutputState`: `project.nuget.cache` is among them, because a restore that only fetches a
+  missing package again writes nothing else), one dispatcher turn each.
+- **Test programs were started on the UI thread** (`MtpServerProcess.StartAsync`): up to 1.9 s.
+
 ## The five techniques, and where OpenDevelop stands
 
 | C# Dev Kit 11 | OpenDevelop today (2026-10-08) |

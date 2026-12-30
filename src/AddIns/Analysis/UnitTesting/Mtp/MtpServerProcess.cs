@@ -107,7 +107,9 @@ namespace ICSharpCode.UnitTesting.Mtp
 			process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (output) output.Add(e.Data); };
 
 			try {
-				process.Start();
+				// Not on the caller's thread, which is the UI thread during discovery: starting a program took up to 2 s on
+				// Linux while a large solution opened.
+				await Task.Run(process.Start, CancellationToken.None);
 			} catch {
 				listener.Stop();
 				throw;
