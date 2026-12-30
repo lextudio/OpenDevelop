@@ -1203,10 +1203,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
         <target>&amp;Minimalna szerokość karty:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="ec54bc2708fe" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="c66d03313df8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>Ma&amp;ksymalna szerokość karty (0 oznacza brak limitu):</target>
+        <target>Ma&amp;ks. szerokość karty (0 = bez limitu):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="58889e720a2b" its:tool="Claude Opus 5.5">
@@ -1239,10 +1239,10 @@ Czy chcesz dodać nowy <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">
         <target>&amp;Pokaż pasek <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">narzędzi</mrk></target>
       </segment>
     </unit>
-    <unit id="u-2457a02e2152" name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" lx:written="595bd43bf9a6" its:tool="Claude Opus 5.6">
+    <unit id="u-2457a02e2152" name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" lx:written="865b05ba030a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use blue style (Office 2003-like) for menus and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk>.</source>
-        <target>Używaj niebieskiego stylu (podobnego do Office 2003) w menu i na paskach narzędzi.</target>
+        <target>Używaj niebieskiego stylu (jak w Office 2003) w menu i na paskach narzędzi.</target>
       </segment>
     </unit>
     <unit id="u-2ad3455b74ca" name="Dialog.Options.IDEOptions.SelectStyle.VisualStyleGroupBox" lx:written="4cdc1e9a89c3" its:person="SharpDevelop translators">
@@ -4608,10 +4608,10 @@ Spróbuj je skonwertować za pomocą SharpDevelop 3.2 albo utwórz nowy <mrk id=
         <target>OVR</target>
       </segment>
     </unit>
-    <unit id="u-8ba3a21a4186" name="StatusBarService.CursorStatusBarPanelText" lx:written="de3e996f3eca" its:tool="Claude Opus 5.6">
+    <unit id="u-8ba3a21a4186" name="StatusBarService.CursorStatusBarPanelText" lx:written="837e120af51b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>ln <mrk id="m1" translate="no">${Line}</mrk> col <mrk id="m2" translate="no">${Column}</mrk> ch <mrk id="m3" translate="no">${Character}</mrk></source>
-        <target>wiersz <mrk id="m1" translate="no">${Line}</mrk> kol. <mrk id="m2" translate="no">${Column}</mrk> znak <mrk id="m3" translate="no">${Character}</mrk></target>
+        <target>w. <mrk id="m1" translate="no">${Line}</mrk> kol. <mrk id="m2" translate="no">${Column}</mrk> zn. <mrk id="m3" translate="no">${Character}</mrk></target>
       </segment>
     </unit>
     <unit id="u-55d5c095b0d0" name="StatusBarService.SelectionStatusBarPanelTextMulti" lx:written="2c4fbf8fd775" its:tool="Claude Opus 5.5">
@@ -14446,10 +14446,10 @@ Następnie oznacz ten krok jako wykonany.</target>
         <target>Wstrzymaj w pierwszym <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk>u wykonania.</target>
       </segment>
     </unit>
-    <unit id="u-4b9482b298c8" name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" lx:written="7094b85aa7dd" its:tool="Claude Opus 5.5">
+    <unit id="u-4b9482b298c8" name="Dialog.Options.IDEOptions.Debugging.RunConsoleProgramsInTerminal" lx:written="658cfdfe2856" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">console</mrk> programs in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> window, which takes their input</source>
-        <target>Uruchamiaj programy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">konsol</mrk>owe w oknie <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>, które przyjmuje ich dane wejściowe</target>
+        <target>Uruchamiaj programy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-console">konsol</mrk>owe w oknie <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>, które przyjmuje ich dane</target>
       </segment>
     </unit>
     <unit id="u-1d7c93b5620e" name="Dialog.Options.IDEOptions.Debugging.HotReload" lx:written="63f4f8e38e6b" its:tool="Claude Opus 5.6">

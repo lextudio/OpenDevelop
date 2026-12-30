@@ -1191,10 +1191,10 @@ Deseja adicionar o novo <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file"
         <target>Largura mí&amp;nima do separador:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="63076c463634" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="088384fb536c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>Largura má&amp;xima do separador (0 para sem limite):</target>
+        <target>Largura má&amp;x. do separador (0 = sem limite):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="4d6345a85e9f" its:tool="Claude Opus 5.5">
@@ -1227,10 +1227,10 @@ Deseja adicionar o novo <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file"
         <target>Mos&amp;trar barra de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">ferramenta</mrk>s</target>
       </segment>
     </unit>
-    <unit id="u-2457a02e2152" name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" lx:written="b76eb7b6ce7b" its:tool="Claude Opus 5.6">
+    <unit id="u-2457a02e2152" name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" lx:written="cadd15a1c975" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use blue style (Office 2003-like) for menus and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk>.</source>
-        <target>Utilizar o estilo azul (semelhante ao Office 2003) nos menus e nas <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">barras de ferramentas</mrk>.</target>
+        <target>Utilizar o estilo azul (como no Office 2003) nos menus e <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">barras de ferramentas</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-2ad3455b74ca" name="Dialog.Options.IDEOptions.SelectStyle.VisualStyleGroupBox" lx:written="3b5dab91efb6" its:tool="Claude Opus 5.6">
@@ -5943,10 +5943,10 @@ Deseja parar a depuração?</target>
         <target>Definições das descrições</target>
       </segment>
     </unit>
-    <unit id="u-ba7942eb2f2f" name="Dialog.Options.IDEOptions.CodeCompletion.CommitOnCharacters" lx:written="5d69a3a939af" its:tool="Claude Opus 5.6">
+    <unit id="u-ba7942eb2f2f" name="Dialog.Options.IDEOptions.CodeCompletion.CommitOnCharacters" lx:written="5500031fed25" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert selected code completion entry by typing the following characters:</source>
-        <target>Inserir a entrada de conclusão de código selecionada ao escrever os seguintes carateres:</target>
+        <target>Inserir a entrada de conclusão selecionada ao escrever estes carateres:</target>
       </segment>
     </unit>
     <unit id="u-01bcdd774b07" name="Dialog.Options.IDEOptions.CodeCompletion.CommitOnTabEnterOnly" lx:written="90a7abb3f1f5" its:tool="Claude Opus 5.5">

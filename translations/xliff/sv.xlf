@@ -1191,10 +1191,10 @@ Vill du lägga till den nya <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-f
         <target>M&amp;insta flikbredd:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="16f7a9e9366e" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="a9e566c72838" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>Ma&amp;xbredd för flik (0 för ingen gräns):</target>
+        <target>Ma&amp;x. flikbredd (0 = ingen gräns):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="3964410d5128" its:tool="Claude Opus 5.5">

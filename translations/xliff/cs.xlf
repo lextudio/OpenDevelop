@@ -1200,10 +1200,10 @@ Chcete přidat nový <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">so
         <target>&amp;Minimální šířka karty:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="ef809d38df0c" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="d244de28854d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>Ma&amp;ximální šířka karty (0 = bez omezení):</target>
+        <target>Ma&amp;x. šířka karty (0 = bez omezení):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="2e478120dc70" its:tool="Claude Opus 5.5">

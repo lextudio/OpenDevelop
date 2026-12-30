@@ -1191,10 +1191,10 @@ Hozzáadja az új <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fájl
         <target>Lap &amp;minimális szélessége:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="62053085395e" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="bfb97005a52b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>Lap ma&amp;ximális szélessége (0: nincs korlát):</target>
+        <target>Lap ma&amp;x. szélessége (0 = nincs korlát):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="6dea02e6aa66" its:tool="Claude Opus 5.5">
@@ -1227,10 +1227,10 @@ Hozzáadja az új <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fájl
         <target>&amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>tár megjelenítése</target>
       </segment>
     </unit>
-    <unit id="u-2457a02e2152" name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" lx:written="9fe5d79267fa" its:tool="Claude Opus 5.6">
+    <unit id="u-2457a02e2152" name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" lx:written="78c40fc2f0f5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use blue style (Office 2003-like) for menus and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk>.</source>
-        <target>Kék stílus használata a menükhöz és az <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">eszköztár</mrk>akhoz (az Office 2003-hoz hasonló).</target>
+        <target>Kék stílus a menükhöz és <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">eszköztár</mrk>akhoz (mint az Office 2003-ban).</target>
       </segment>
     </unit>
     <unit id="u-2ad3455b74ca" name="Dialog.Options.IDEOptions.SelectStyle.VisualStyleGroupBox" lx:written="305f320f74b2" its:person="SharpDevelop translators">
@@ -10371,10 +10371,10 @@ Hiba az indításkor:
         <target>Megjelenik itt: <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-efb9bb357a1e" name="Dialog.Options.IDEOptions.Keyboard.Capture.Prompt" lx:written="b46382066642" its:tool="Claude Opus 5.5">
+    <unit id="u-efb9bb357a1e" name="Dialog.Options.IDEOptions.Keyboard.Capture.Prompt" lx:written="5164c2559576" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Press a shortcut... (a second one makes a key sequence, Backspace clears)</source>
-        <target>Nyomjon meg egy billentyűparancsot... (a második billentyűsorozatot hoz létre, a Backspace töröl)</target>
+        <target>Nyomjon meg egy billentyűparancsot... (a második sorozatot alkot, Backspace: törlés)</target>
       </segment>
     </unit>
     <unit id="u-b1156dea1815" name="Dialog.Options.IDEOptions.Keyboard.Add" lx:written="6ab25a7dd116" its:tool="Claude Opus 5.5">
@@ -23027,10 +23027,10 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>Az új <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminál</mrk>ok alapértelmezett parancsértelmezője</target>
       </segment>
     </unit>
-    <unit id="u-2f644437837d" name="Terminal.Options.LoginShell" lx:written="af5436eb57c5" its:tool="Claude Opus 5.6">
+    <unit id="u-2f644437837d" name="Terminal.Options.LoginShell" lx:written="b8c845d7e16b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>(login shell)</source>
-        <target>(bejelentkezési parancsértelmező)</target>
+        <target>(bejelentkezési shell)</target>
       </segment>
     </unit>
     <unit id="u-666cb1378689" name="Terminal.Options.FontFamily" lx:written="46296d7315ab" its:tool="Claude Opus 5.6">

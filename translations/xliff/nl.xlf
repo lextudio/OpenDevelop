@@ -1191,10 +1191,10 @@ Wilt u het nieuwe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">besta
         <target>M&amp;inimale tabbladbreedte:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="7322e6466758" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="d563a4fa4804" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>Ma&amp;ximale tabbladbreedte (0 voor onbeperkt):</target>
+        <target>Ma&amp;x. tabbladbreedte (0 = onbeperkt):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="5ff1e57819d6" its:tool="Claude Opus 5.5">
@@ -17251,10 +17251,10 @@ Markeer deze stap daarna als voltooid.</target>
         <target>Code voorstellen bij de cursor (Alt+\, Tab om te accepteren)</target>
       </segment>
     </unit>
-    <unit id="u-cb6dddb147bc" name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox" lx:written="58ccdc84c9c3" its:tool="Claude Opus 5.5">
+    <unit id="u-cb6dddb147bc" name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox" lx:written="c1d9a05dfbba" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Also suggest when typing pauses (each request uses the agent's quota)</source>
-        <target>Ook voorstellen als het typen pauzeert (elk verzoek gebruikt het quotum van de agent)</target>
+        <target>Ook voorstellen bij een typpauze (elk verzoek gebruikt het quotum van de agent)</target>
       </segment>
     </unit>
     <unit id="u-3f887d539aaa" name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.SourceLabel" lx:written="6aadc33a5404" its:tool="Claude Opus 5.5">

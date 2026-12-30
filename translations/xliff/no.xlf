@@ -1191,10 +1191,10 @@ Vil du legge til den nye <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file
         <target>M&amp;inste fanebredde:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="e47fcf0aa825" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="b072aed71756" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>Ma&amp;ksimal fanebredde (0 for ingen grense):</target>
+        <target>Ma&amp;ks. fanebredde (0 = ingen grense):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="9ebba2e8fe2c" its:tool="Claude Opus 5.5">

@@ -1194,10 +1194,10 @@ Yeni <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>yı <mr
         <target>En az sekme gen&amp;işliği:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="bd03155d6f99" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="93cf77cb4193" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>En &amp;çok sekme genişliği (sınırsız için 0):</target>
+        <target>En &amp;çok sekme genişliği (0 = sınırsız):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="3f69059b1a54" its:tool="Claude Opus 5.5">

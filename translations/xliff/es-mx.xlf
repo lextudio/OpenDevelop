@@ -1203,10 +1203,10 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>Anchura &amp;mínima de las pestañas:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="e22e95443a04" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="9d72c75ae99a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>Anchura má&amp;xima de las pestañas (0 para sin límite):</target>
+        <target>Ancho má&amp;x. de pestaña (0 = sin límite):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="777e9013cb24" its:tool="Claude Opus 5.5">
@@ -6051,10 +6051,10 @@ Error al iniciar:
         <target>Configuración de la información sobre herramientas</target>
       </segment>
     </unit>
-    <unit id="u-ba7942eb2f2f" name="Dialog.Options.IDEOptions.CodeCompletion.CommitOnCharacters" lx:written="29181dc40ab3" its:tool="Claude Opus 5.6">
+    <unit id="u-ba7942eb2f2f" name="Dialog.Options.IDEOptions.CodeCompletion.CommitOnCharacters" lx:written="305079ca8997" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert selected code completion entry by typing the following characters:</source>
-        <target>Insertar la entrada de finalización de código seleccionada al escribir los siguientes caracteres:</target>
+        <target>Insertar la entrada de finalización seleccionada al escribir estos caracteres:</target>
       </segment>
     </unit>
     <unit id="u-01bcdd774b07" name="Dialog.Options.IDEOptions.CodeCompletion.CommitOnTabEnterOnly" lx:written="748bc76a6c40" its:tool="Claude Opus 5.6">
@@ -10497,10 +10497,10 @@ Error al iniciar:
         <target>Aparece en: <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-efb9bb357a1e" name="Dialog.Options.IDEOptions.Keyboard.Capture.Prompt" lx:written="94cd4ba6fafa" its:tool="Claude Opus 5.5">
+    <unit id="u-efb9bb357a1e" name="Dialog.Options.IDEOptions.Keyboard.Capture.Prompt" lx:written="8cbcc0383c8b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Press a shortcut... (a second one makes a key sequence, Backspace clears)</source>
-        <target>Presione un método abreviado... (un segundo crea una secuencia de teclas; Retroceso lo borra)</target>
+        <target>Presione un método abreviado... (el segundo crea una secuencia, Retroceso borra)</target>
       </segment>
     </unit>
     <unit id="u-b1156dea1815" name="Dialog.Options.IDEOptions.Keyboard.Add" lx:written="bc5581f6f2ba" its:tool="Claude Opus 5.5">
@@ -17389,10 +17389,10 @@ Después marque este paso como hecho.</target>
         <target>Sugerir código en el cursor (Alt+\, Tab para aceptar)</target>
       </segment>
     </unit>
-    <unit id="u-cb6dddb147bc" name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox" lx:written="207d5d85e425" its:tool="Claude Opus 5.5">
+    <unit id="u-cb6dddb147bc" name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.AutomaticCheckBox" lx:written="ea425e92e783" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Also suggest when typing pauses (each request uses the agent's quota)</source>
-        <target>Sugerir también cuando se pausa la escritura (cada solicitud consume la cuota del agente)</target>
+        <target>Sugerir también al pausar la escritura (cada solicitud usa la cuota del agente)</target>
       </segment>
     </unit>
     <unit id="u-3f887d539aaa" name="Dialog.Options.IDEOptions.TextEditor.InlineCompletion.SourceLabel" lx:written="d26ba4275fa7" its:tool="Claude Opus 5.5">

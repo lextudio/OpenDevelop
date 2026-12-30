@@ -1191,10 +1191,10 @@ Doriți să adăugați fișierul nou la <mrk id="m5" type="term" ref="../OpenDev
         <target>Lățimea &amp;minimă a filei:</target>
       </segment>
     </unit>
-    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="62ea6b0afa70" its:tool="Claude Opus 5.5">
+    <unit id="u-bbd69ac92c62" name="Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel" lx:written="9a04509d6e3d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Ma&amp;ximum tab width (0 for no limit):</source>
-        <target>Lățimea &amp;maximă a filei (0 pentru fără limită):</target>
+        <target>Lățimea &amp;max. a filei (0 = nelimitat):</target>
       </segment>
     </unit>
     <unit id="u-796a5eff5f19" name="Dialog.Options.IDEOptions.SelectStyle.SortTabListByNameCheckBox" lx:written="19f8fa9f07dd" its:tool="Claude Opus 5.5">
@@ -1227,10 +1227,10 @@ Doriți să adăugați fișierul nou la <mrk id="m5" type="term" ref="../OpenDev
         <target>Afișează bara de ins&amp;trumente</target>
       </segment>
     </unit>
-    <unit id="u-2457a02e2152" name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" lx:written="0ae31ba92fa8" its:tool="Claude Opus 5.5">
+    <unit id="u-2457a02e2152" name="Dialog.Options.IDEOptions.SelectStyle.UseProfessionalStyleCheckBox" lx:written="5092585d2627" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Use blue style (Office 2003-like) for menus and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk>.</source>
-        <target>Folosește stilul albastru (asemănător Office 2003) pentru meniuri și bare de instrumente.</target>
+        <target>Folosește stilul albastru (ca în Office 2003) pentru meniuri și bare de instrumente.</target>
       </segment>
     </unit>
     <unit id="u-2ad3455b74ca" name="Dialog.Options.IDEOptions.SelectStyle.VisualStyleGroupBox" lx:written="0d608d98ebc6" its:person="SharpDevelop translators">
