@@ -89,6 +89,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					Style = Application.Current.TryFindResource(typeof(StatusBar)) as Style;
 			};
 
+			// macOS cuts the corners of a window round; without room at both ends they cut the texts there.
+			if (OperatingSystem.IsMacOS())
+				Padding = new Thickness(14, 0, 14, 0);
+
 			// Minimum widths: the panels stay put while the caret moves, and grow for a language with longer texts.
 			cursorStatusBarPanel.MinWidth = 150;
 			selectionStatusBarPanel.MinWidth = 50;
