@@ -58,8 +58,8 @@ that starts matching (or loading) fails its test until it is removed, so the lis
 
 | | cases | match | differ | XamlDom cannot load |
 |---|---|---|---|---|
-| Load fidelity | 47 | 40 | 6 | 1 |
-| Write-back, XamlDom | 46 (the other one does not load) | 45 | 1 | - |
+| Load fidelity | 47 | 42 | 4 | 1 |
+| Write-back, XamlDom | 46 (the other one does not load) | 46 | 0 | - |
 | Write-back, `XamlWriter` | 47 | **0** | 47 | - |
 
 The "cannot load" cases are listed once, in `XamlCorpus.NotLoadableByXamlDom`; the load comparison checks the
@@ -69,22 +69,16 @@ list against what XamlDom really does, and the round-trip test skips exactly tho
 attribute order, implicit content and default-valued properties are all rewritten. It cannot be used to save
 an edited document.
 
-Remaining load differences, the 6 that load plus the 1 that does not (XamlDom is wrong, Microsoft's loader is the reference).
+Remaining load differences, the 4 that load plus the 1 that does not (XamlDom is wrong, Microsoft's loader is the reference).
 Both hosts give the same result: all 97 tests pass on each (Windows, net10.0-windows, arm64), so every difference below exists
 against Microsoft WPF and not only against LibreWPF:
 
 | Difference | Effect |
 |---|---|
 | A `DataTemplate` with only `DataType` gets no implicit `DataTemplateKey` | The template is stored under a different key than the one WPF derives from `DataType` |
-| Inline text between `Run`/`Italic` is trimmed; whitespace-only runs are dropped | Design view text differs from runtime |
-| `DataTrigger.Binding` is null | A trigger's data condition is lost in the design model. Cause not yet investigated |
 | `MenuItem.Role` differs (`TopLevelHeader` in the reference, `SubmenuHeader` in XamlDom) | The item's role depends on its parent. Probable cause, not verified: the item is given its parent after its subtree is built |
 | `x:Uid` is not applied to the instance (2 snippets) | Minor. Cause not yet investigated |
 | `mc:AlternateContent` is not supported (`Cannot find type mc:AlternateContent`) | Rare |
-
-Write-back difference: the `Storyboard` content of `BeginStoryboard` is written back as an explicit
-`<BeginStoryboard.Storyboard>` property element, so an unedited document would change on save. Cause not yet
-investigated.
 
 Not XamlDom's fault:
 
@@ -101,19 +95,16 @@ Keep XamlDom's document model: nothing in `System.Xaml` replaces its lossless ed
 designer is built on it. Its **XAML semantics** (type resolution, built-in types, key evaluation, implicit keys,
 text handling) are where it falls short of Microsoft's loader, and those are the parts to take from
 `System.Xaml` (`XamlSchemaContext`, `XamlLanguage`, value conversion) one difference at a time, each closed by
-deleting its line from the list. Suggested order: implicit `DataTemplate` keys, inline text, `DataTrigger.Binding`.
+deleting its line from the list. Next: implicit `DataTemplate` keys.
 
 Open items, each with the test that tracks it (the case name in `XamlCorpus`):
 
 | Item | Case | List |
 |---|---|---|
 | Implicit `DataTemplateKey` for a `DataType`-only template | `ControlTemplate and DataTemplate` | `KnownDifferences` |
-| Trimmed inline text between `Run`/`Italic` | `Content property and text` | `KnownDifferences` |
-| `DataTrigger.Binding` is null | `Triggers` | `KnownDifferences` |
 | `MenuItem.Role` | `ToolTip, ContextMenu and Menu` | `KnownDifferences` |
 | `x:Uid` not applied | `x:Name x:Uid x:Key forms`, `Uri and Key as attribute order` | `KnownDifferences` |
 | `mc:AlternateContent` | `Designer attributes` | `NotLoadableByXamlDom` |
-| `BeginStoryboard` content written back as a property element | `Animations and storyboards` | `KnownRoundTripDifferences` |
 
 Fixed during this comparison:
 
@@ -121,6 +112,8 @@ The fixes are commits in the nested `WpfDesigner` repository (`externals/vscode-
 `opendevelop`), picked up through the `vscode-wpf` submodule pointer: `7760bcc` (XAML language primitives), `27dcc3f`
 (merged dictionaries) and `e4bb51a` (`x:Key` markup).
 
+- The white space beside an inline was dropped, and with it the space between two `Run` elements, also on lines of their own.
+  In a whitespace-significant collection it is now one space, as in the program (6.0.1).
 - A `{x:Static ...}` or `{x:Type ...}` `x:Key` was stored as its markup text, so the dictionary key was a string; it is now
   evaluated (`CollectionSupport.GetDictionaryKey`), and the `{}` escape is removed. System resource keys and type keys are
   the same objects as in WPF.

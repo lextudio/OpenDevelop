@@ -21,5 +21,6 @@
     <Compile Include="..\OpenDevelop.XamlDom.Tests.Shared\**\*.cs" LinkBase="Shared" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="..\..\externals\WpfDesigner\WpfDesign.XamlDom\Project\WpfDesign.XamlDom.csproj" />
+    <ProjectReference Include="..\..\externals\WpfDesigner\WpfDesign.Designer\Project\WpfDesign.Designer.csproj" />
   </ItemGroup>
 </Project>

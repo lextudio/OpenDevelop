@@ -99,6 +99,13 @@ public sealed class WpfRichTextTests
 	[InlineData("one <LineBreak/> two", "one|two")]
 	[InlineData("w<Run>or</Run>d", "word")]
 	[InlineData("<TextBlock.Foreground>Red</TextBlock.Foreground> Hello <!-- c --> <Run>World</Run>", "Hello World")]
+	[InlineData("\n  <Run>one</Run>\n  <Run>two</Run>\n", "one two")]
+	[InlineData("<Run>one</Run><Run>two</Run> <Bold>three</Bold>", "onetwo three")]
+	[InlineData("<Run>one</Run>\n<!-- c -->\n<Run>two</Run>", "one two")]
+	[InlineData("<Run>one</Run>\n<LineBreak/>\n<Run>two</Run>", "one|two")]
+	[InlineData("<Bold>\n <Run>one</Run>\n <Run>two</Run>\n</Bold>", "one two")]
+	[InlineData("<Run>one</Run> <Button/> <Button/>", "one ? ?")]
+	[InlineData("<TextBlock.Inlines>\n <Run>one</Run>\n <Run>two</Run>\n</TextBlock.Inlines>", "one two")]
 	public void SpacesBesideInlines_AreThoseOfTheProgram(string content, string expected) => RunSta(() => {
 		var xaml = "<TextBlock xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>" + content + "</TextBlock>";
 		Assert.Equal(expected, TextOf((TextBlock)XamlReader.Parse(xaml)));

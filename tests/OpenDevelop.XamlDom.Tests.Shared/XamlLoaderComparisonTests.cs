@@ -47,7 +47,6 @@ public sealed class XamlLoaderComparisonTests
 	/// that starts to match must be removed from here, so the list only ever shrinks.</summary>
 	static readonly Dictionary<string, string> KnownDifferences = new() {
 		["ControlTemplate and DataTemplate"] = "a DataTemplate with only DataType gets no implicit DataTemplateKey",
-		["Content property and text"] = "inline text between Run/Italic elements is trimmed (whitespace-only Runs are dropped, 'Hello ' becomes 'Hello')",
 		["x:Name x:Uid x:Key forms"] = "x:Uid is not applied to the instance",
 		["Uri and Key as attribute order"] = "x:Uid is not applied to the instance (Image.Source local value also differs)",
 		["ToolTip, ContextMenu and Menu"] = "MenuItem.Role differs: items are attached to their parent after the subtree is built, so Role is computed against the wrong parent",
