@@ -46,6 +46,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Host
 		{
 			System.Diagnostics.Trace.Listeners.Add(new System.Diagnostics.TextWriterTraceListener(Console.Error));
 			System.Diagnostics.Trace.AutoFlush = true;
+			// A search in a large solution fills the queue of the thread pool. With the default, one thread per processor, what the user
+			// types would wait behind it for many seconds on a small machine.
+			ThreadPool.GetMinThreads(out int workers, out int ports);
+			ThreadPool.SetMinThreads(Math.Max(workers, 16), ports);
 			return DesignerChildHost.Run(
 				args,
 				readyMessagePrefix: "ROSLYN-HOST-READY",

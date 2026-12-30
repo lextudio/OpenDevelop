@@ -219,13 +219,60 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 		}
 
 		/// <summary>
-		/// The last batched lens result per document, keyed by both the document version and the
-		/// service's semantic workspace revision. Reference counts can change when another file is
-		/// edited, so a document-only version is insufficient. See <see cref="TryGetBatchedAnchorAsync"/>.
+		/// One whole-document count, running or finished, for one text of the document and one state of the workspace: reference counts
+		/// change when another file is edited, so the document's version alone is not enough.
 		/// </summary>
+		sealed class LensBatch
+		{
+			readonly WeakReference<ILanguageService> service;
+			readonly DocumentId document;
+			readonly long version, workspaceRevision;
+			readonly CancellationTokenSource cancellation = new();
+			int waiting;
+			long completed;
+
+			public readonly Task<(DocumentReadiness Readiness, Dictionary<TextPosition, LensAnchorResult> ByPosition)> Result;
+
+			public LensBatch(ILanguageService languageService, DocumentId document, long version, long workspaceRevision)
+			{
+				service = new(languageService);
+				this.document = document;
+				this.version = version;
+				this.workspaceRevision = workspaceRevision;
+				var token = cancellation.Token;
+				Result = Task.Run(async () => {
+					var batch = await languageService.GetLensDocumentAsync(document, token).ConfigureAwait(false);
+					var byPosition = new Dictionary<TextPosition, LensAnchorResult>();
+					foreach (var entry in batch.Anchors)
+						byPosition[entry.Range.Start] = entry;
+					Volatile.Write(ref completed, Environment.TickCount64);
+					return (batch.Readiness, byPosition);
+				}, token);
+			}
+
+			public bool IsFor(ILanguageService languageService, DocumentId document, long version)
+				=> service.TryGetTarget(out var owner) && ReferenceEquals(owner, languageService) && this.document.Equals(document)
+					&& this.version == version && workspaceRevision == languageService.GetWorkspaceRevision()
+					// Services without revisions say 0: an edit of another file is not seen, so only the rows of one pass share the counts.
+					&& (workspaceRevision != 0 || !Result.IsCompleted || Environment.TickCount64 - Volatile.Read(ref completed) < UnknownRevisionLifetime.TotalMilliseconds);
+
+			// The callers hold lensBatchLock.
+			public void Join() => waiting++;
+
+			/// <summary>Returns whether nobody waits for this count any more although it still runs; it is ended then.</summary>
+			public bool Leave()
+			{
+				if (--waiting > 0 || Result.IsCompleted)
+					return false;
+				cancellation.Cancel();
+				return true;
+			}
+		}
+
 		static readonly object lensBatchLock = new();
-		static readonly Dictionary<string, (WeakReference<ILanguageService> Service, DocumentId Document, long Version, long WorkspaceRevision, DocumentReadiness Readiness, Dictionary<TextPosition, LensAnchorResult> ByPosition)> lensBatchByFile =
-			new(StringComparer.OrdinalIgnoreCase);
+		static readonly Dictionary<string, LensBatch> lensBatchByFile = new(StringComparer.OrdinalIgnoreCase);
+		const int MaxLensBatches = 8;
+		internal static TimeSpan UnknownRevisionLifetime = TimeSpan.FromSeconds(5);
 
 		/// <summary>
 		/// The counts for one anchor, taken from a single whole-document resolution shared by every
@@ -237,48 +284,44 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 		/// warm workspace and others against a cold one, all cached together (openlens.md §13.2).
 		/// One batch means one readiness for the whole set.
 		///
-		/// Returns null when the batch cannot answer for this anchor, and the caller falls back to
+		/// The anchors that ask while the batch runs wait for it: two of them used to start two whole batches side by side. It is
+		/// cancelled when the last of them gives up.
+		///
+		/// The anchor is null when the batch cannot answer for it, and the caller falls back to
 		/// the per-anchor path; the batch is an optimisation of a correct path, not a replacement
 		/// that can strand a row.
 		/// </summary>
-		static async Task<(LensAnchorResult Anchor, DocumentReadiness Readiness)?> TryGetBatchedAnchorAsync(
+		static async Task<(LensAnchorResult? Anchor, DocumentReadiness Readiness)> GetBatchedAnchorAsync(
 			ILanguageService languageService, OpenLensDocumentContext context, OpenLensAnchor anchor, CancellationToken cancellationToken)
 		{
-			var position = anchor.Range.Span.Start;
+			LensBatch? batch;
 			lock (lensBatchLock) {
-				if (lensBatchByFile.TryGetValue(context.FileName, out var cached)
-					&& cached.Service.TryGetTarget(out var owner) && ReferenceEquals(owner, languageService)
-					&& cached.Document.Equals(context.DocumentId)
-					&& cached.Version == anchor.DocumentVersion
-					&& cached.WorkspaceRevision == languageService.GetWorkspaceRevision()
-					&& cached.ByPosition.TryGetValue(position, out var hit))
-					return (hit, cached.Readiness);
+				if (!lensBatchByFile.TryGetValue(context.FileName, out batch) || !batch.IsFor(languageService, context.DocumentId, anchor.DocumentVersion)) {
+					// Lens resolution is viewport-driven, so the working set is the few documents on screen.
+					if (lensBatchByFile.Count >= MaxLensBatches)
+						lensBatchByFile.Clear();
+					batch = new LensBatch(languageService, context.DocumentId, anchor.DocumentVersion, languageService.GetWorkspaceRevision());
+					lensBatchByFile[context.FileName] = batch;
+				}
+				batch.Join();
 			}
-
-			LensDocumentResult batch;
+			bool keep = false;
 			try {
-				batch = await languageService.GetLensDocumentAsync(context.DocumentId, cancellationToken).ConfigureAwait(false);
-			} catch (Exception ex) when (ex is not OperationCanceledException) {
-				LoggingService.Debug("OpenLens: batched lens query failed for '" + context.FileName + "'. " + ex.Message);
-				return null;
-			}
-			if (batch == null || batch.Anchors.Count == 0)
-				return null;
-
-			var byPosition = new Dictionary<TextPosition, LensAnchorResult>();
-			foreach (var entry in batch.Anchors)
-				byPosition[entry.Range.Start] = entry;
-			lock (lensBatchLock) {
-				// Only one document's batch is kept: lens resolution is viewport-driven, so the
-				// working set is whichever document is on screen.
-				lensBatchByFile.Clear();
+				var (readiness, byPosition) = await batch.Result.WaitAsync(cancellationToken).ConfigureAwait(false);
 				// An unresolved batch must be queried again after project loading advances,
 				// even when the editor text/version has not changed.
-				if (batch.Readiness == DocumentReadiness.Ready)
-					lensBatchByFile[context.FileName] = (new(languageService), context.DocumentId, anchor.DocumentVersion,
-						languageService.GetWorkspaceRevision(), batch.Readiness, byPosition);
+				keep = readiness == DocumentReadiness.Ready && byPosition.Count > 0;
+				return (byPosition.TryGetValue(anchor.Range.Span.Start, out var resolved) ? resolved : null, readiness);
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				LoggingService.Debug("OpenLens: batched lens query failed for '" + context.FileName + "'. " + ex.Message);
+				return (null, DocumentReadiness.Unknown);
+			} finally {
+				lock (lensBatchLock) {
+					bool ended = batch.Leave();
+					if ((ended || !keep && batch.Result.IsCompleted) && lensBatchByFile.TryGetValue(context.FileName, out var current) && ReferenceEquals(current, batch))
+						lensBatchByFile.Remove(context.FileName);
+				}
 			}
-			return byPosition.TryGetValue(position, out var resolved) ? (resolved, batch.Readiness) : null;
 		}
 
 		public async Task<OpenLensItem> ResolveAsync(OpenLensDocumentContext context, OpenLensItem item, CancellationToken cancellationToken)
@@ -295,17 +338,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 			if (item.LensId == ReferencesLensId) {
 				// Prefer the whole-document batch: one resolution shared by every anchor, with one
 				// readiness. Falls back to the per-anchor search when the batch cannot answer.
-				var batched = await TryGetBatchedAnchorAsync(languageService, context, anchor, cancellationToken).ConfigureAwait(false);
-				if (batched is { } batch && batch.Anchor.ReferenceCount >= 0) {
-					bool batchPublish = batch.Readiness == DocumentReadiness.Ready;
+				var (batched, readiness) = await GetBatchedAnchorAsync(languageService, context, anchor, cancellationToken).ConfigureAwait(false);
+				// The renderer asks again later; a search for this one anchor would be as incomplete.
+				if (readiness == DocumentReadiness.Loading)
+					return item;
+				if (batched is { ReferenceCount: >= 0 }) {
+					bool batchPublish = readiness == DocumentReadiness.Ready;
 					RecordResolution(new ResolutionRecord(
 						DateTime.UtcNow, context.FileName, item.LensId, offset,
-						batch.Anchor.DisplayName ?? "<batch>", batch.Anchor.ReferenceCount,
-						batch.Readiness == DocumentReadiness.Ready, batchPublish));
+						batched.DisplayName ?? "<batch>", batched.ReferenceCount,
+						batchPublish, batchPublish));
 					if (!batchPublish)
 						return item;
 					return item with {
-						Presentation = new OpenLensPresentation(FormatCount(batch.Anchor.ReferenceCount, "reference", "references")),
+						Presentation = new OpenLensPresentation(FormatReferenceCount(batched.ReferenceCount)),
 						Command = new OpenLensCommand("OpenLens.ShowReferences", anchor),
 						IsResolved = true,
 					};
@@ -329,7 +375,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 					return item;
 				int count = result?.References.Count ?? 0;
 				return item with {
-					Presentation = new OpenLensPresentation(FormatCount(count, "reference", "references")),
+					Presentation = new OpenLensPresentation(FormatReferenceCount(count)),
 					Command = new OpenLensCommand("OpenLens.ShowReferences", anchor),
 					IsResolved = true,
 				};
@@ -366,6 +412,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.OpenLens
 			}
 			return count;
 		}
+
+		/// <summary>"99+ references" as in Visual Studio, where the counting ends too.</summary>
+		static string FormatReferenceCount(int count) => count >= LensAnchorResult.ReferenceCountLimit
+			? $"{LensAnchorResult.ReferenceCountLimit - 1}+ references"
+			: FormatCount(count, "reference", "references");
 
 		static string FormatCount(int count, string singular, string plural) => count == 1 ? $"1 {singular}" : $"{count} {plural}";
 	}

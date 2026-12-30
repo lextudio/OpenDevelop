@@ -32,6 +32,26 @@ public class RoslynDocumentOutlineTests
         Assert.Contains(program.Children, member => member.Name.StartsWith("Main", StringComparison.Ordinal));
     }
 
+    /// <summary>The lens shows the number of places that Find References lists, and ends the search at the limit.</summary>
+    [Theory]
+    [InlineData(3)]
+    [InlineData(99)]
+    [InlineData(150)]
+    public async Task TheLensCountsWhatFindReferencesLists(int uses)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var service = new CSharpVBLanguageService();
+        var id = new DocumentId(Path.Combine(Path.GetTempPath(), "RoslynLens-" + Guid.NewGuid().ToString("N") + ".cs"));
+        // "new Used()" is a use of the class and of its constructor, at one place.
+        var source = "class Used { }\nclass User\n{\n" + string.Concat(Enumerable.Range(0, uses).Select(i => $"    object f{i} = new Used();\n")) + "}\n";
+        await service.UpsertDocumentAsync(id, source, token);
+
+        var lens = Assert.Single((await service.GetLensDocumentAsync(id, token)).Anchors, anchor => anchor.DisplayName == "Used");
+        var found = await service.FindReferencesAsync(id, source.IndexOf("Used", StringComparison.Ordinal), token);
+        Assert.Equal(uses, found!.References.Count);
+        Assert.Equal(Math.Min(uses, LensAnchorResult.ReferenceCountLimit), lens.ReferenceCount);
+    }
+
     /// <summary>A form and its designer file: the designer's part comes first, and its line 2 is another statement in the form's file.</summary>
     [Theory]
     [InlineData(".vb", "' Designer\nPartial Class F\n    Inherits System.Exception\nEnd Class\n",

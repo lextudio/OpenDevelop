@@ -96,12 +96,47 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			buildService = SD.GetService<IBuildService>();
 			if (buildService != null)
 				buildService.BuildFinished += OnBuildFinished;
-			if (projectService.CurrentSolution != null)
+			if (projectService.CurrentSolution != null) {
+				ObserveProjects(projectService.CurrentSolution);
 				QueueSolution(projectService.CurrentSolution);
+			}
 		}
 
-		void OnSolutionOpened(object sender, SolutionOpenedMessageEventArgs e) =>
+		void OnSolutionOpened(object sender, SolutionOpenedMessageEventArgs e)
+		{
+			ObserveProjects(e.Solution);
 			QueueSolution(e.Solution);
+		}
+
+		// Main thread.
+		ISolution observedSolution;
+		bool projectSetChanged;
+
+		void ObserveProjects(ISolution solution)
+		{
+			if (observedSolution != null)
+				observedSolution.Projects.CollectionChanged -= OnProjectSetChanged;
+			observedSolution = solution;
+			if (observedSolution != null)
+				observedSolution.Projects.CollectionChanged += OnProjectSetChanged;
+		}
+
+		/// <summary>
+		/// A project was added, removed, loaded or unloaded. The projects that refer to it now get its source instead of its built
+		/// assembly, or the other way round. Several changes of one operation are one push.
+		/// </summary>
+		void OnProjectSetChanged(IReadOnlyCollection<IProject> removed, IReadOnlyCollection<IProject> added)
+		{
+			if (projectSetChanged)
+				return;
+			projectSetChanged = true;
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				projectSetChanged = false;
+				var projects = observedSolution?.Projects.ToArray();
+				if (projects?.Length > 0 && observedSolution == projectService.CurrentSolution)
+					PushProjects(projects, onlyChanged: true);
+			});
+		}
 
 		// A project re-read in place (its file changed outside the IDE): push just that project,
 		// chained behind any solution push still running so the two cannot interleave.
@@ -235,8 +270,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				var solutionDirectory = projects[0].ParentSolution?.Directory.ToString();
 				var pushed = await Task.Run(async () => {
 					// The signature is taken before the host reads the files, so a later change is never missed.
+					bool withAssemblies = SignsAssemblies();
 					var changed = LanguageServiceProjectSnapshotFactory.FromProjects(projects, solutionDirectory)
-						.Select(snapshot => (Snapshot: snapshot, Key: LanguageServiceProjectSnapshotFactory.SnapshotKey(snapshot), Signature: Signature(snapshot)))
+						.Select(snapshot => (Snapshot: snapshot, Key: LanguageServiceProjectSnapshotFactory.SnapshotKey(snapshot), Signature: Signature(snapshot, withAssemblies)))
 						.Where(item => !onlyChanged || !pushedSignatures.TryGetValue(item.Key, out var known) || known != item.Signature)
 						.ToArray();
 					foreach (var chunk in changed.Chunk(PushChunkSize)) {
@@ -257,12 +293,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
 		/// <summary>
 		/// The snapshot plus the state of the files it names that change without it: a build rewrites the generated files under
-		/// the same paths, and no editor sends the host a Razor file. With a C++ project in the solution also the referenced
-		/// assemblies, one of which may be its output.
+		/// the same paths, and no editor sends the host a Razor file. With <paramref name="withAssemblies"/> also the referenced
+		/// assemblies.
 		/// </summary>
-		string Signature(LanguageServiceProjectSnapshot snapshot) =>
-			Signature(snapshot, projectService.CurrentSolution?.Projects.Any(project => project is MSBuildBasedProject { IsBuiltByDotNet: false }) == true);
-
 		internal static string Signature(LanguageServiceProjectSnapshot snapshot, bool withAssemblies) =>
 			SerializeSnapshot(snapshot) + string.Concat(snapshot.GeneratedFileNames.Concat(snapshot.AnalyzerConfigFileNames)
 				.Concat(snapshot.AdditionalFileNames.Where(LanguageServiceProjectSnapshot.IsRazorFile))
@@ -270,6 +303,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				var file = new FileInfo(path);
 				return "|" + (file.Exists ? file.LastWriteTimeUtc.Ticks + ":" + file.Length : "-");
 			}));
+
+		/// <summary>Whether a referenced assembly may be the output of a project the host does not get, which a build replaces under the same path.</summary>
+		bool SignsAssemblies() =>
+			projectService.CurrentSolution is { } solution && LanguageServiceProjectSnapshotFactory.RefersToBuiltAssemblies(solution);
 
 		void QueueSolution(ISolution solution)
 		{
@@ -405,11 +442,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				chunks.Add(chunk);
 			var refused = false;
 			await Task.Run(async () => {
+				bool withAssemblies = SignsAssemblies();
 				foreach (var chunk in chunks) {
 					if (generation != Volatile.Read(ref solutionGeneration))
 						return;
 					var pushing = System.Diagnostics.Stopwatch.StartNew();
-					var signatures = chunk.Select(Signature).ToArray();
+					var signatures = chunk.Select(snapshot => Signature(snapshot, withAssemblies)).ToArray();
 					if (remote != null) {
 						// The generation check above is not atomic with queueing the load; the epoch check
 						// inside TryLoadProjectsAsync is, so a close that lands in between refuses this chunk.
@@ -481,6 +519,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
 		void OnSolutionClosed(object sender, SolutionClosedMessageEventArgs e)
 		{
+			ObserveProjects(null);
 			Interlocked.Increment(ref solutionGeneration);
 			pushedSignatures.Clear();
 			filesToRead.Clear();
@@ -554,6 +593,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		public void Dispose()
 		{
 			Interlocked.Increment(ref solutionGeneration);
+			ObserveProjects(null);
 			solutionOpenedSubscription?.Dispose();
 			solutionClosedSubscription?.Dispose();
 			projectReloadedSubscription?.Dispose();

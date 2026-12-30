@@ -226,7 +226,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 				: Task.FromResult(new HotReloadDeltaResponse(HotReloadDeltaStatus.Failed, null, "Hot Reload deltas are unavailable in this language service."));
 
 		public Task<LensDocumentResult> RoslynLensDocumentAsync(TextDocumentIdentifier document, CancellationToken cancellationToken) =>
-			service.GetLensDocumentAsync(document.ToDocumentId(), cancellationToken);
+			// Nobody shows a count of a project that is still loading, and a large solution takes minutes to search.
+			service.GetDocumentReadiness(document.ToDocumentId()) == DocumentReadiness.Loading
+				? Task.FromResult(new LensDocumentResult(DocumentReadiness.Loading, Array.Empty<LensAnchorResult>()))
+				: service.GetLensDocumentAsync(document.ToDocumentId(), cancellationToken);
 
 		public async Task<ProtocolResult<IReadOnlyList<NavigationTarget>>> RoslynFindMemberAsync(
 			string typeFullName, string methodName, int? parameterCount, CancellationToken cancellationToken)

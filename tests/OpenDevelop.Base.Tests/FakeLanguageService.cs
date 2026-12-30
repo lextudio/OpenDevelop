@@ -25,13 +25,18 @@ sealed class FakeLanguageService : ILanguageService, ILanguageServiceDocumentLif
         /// <inheritdoc/>
         public LensDocumentResult LensResult { get; set; } = new(DocumentReadiness.Ready, Array.Empty<LensAnchorResult>());
         public int LensCalls { get; private set; }
+        /// <summary>When set, the answer comes with it.</summary>
+        public TaskCompletionSource<LensDocumentResult>? LensAnswer { get; set; }
+        public CancellationToken LensToken { get; private set; }
         public Task<LensDocumentResult> GetLensDocumentAsync(DocumentId documentId, CancellationToken cancellationToken)
         {
             LensCalls++;
-            return Task.FromResult(LensResult);
+            LensToken = cancellationToken;
+            return LensAnswer?.Task ?? Task.FromResult(LensResult);
         }
 
-        public DocumentReadiness GetDocumentReadiness(DocumentId documentId) => DocumentReadiness.Ready;
+        public DocumentReadiness GetDocumentReadiness(DocumentId documentId) => Readiness;
+        public DocumentReadiness Readiness { get; set; } = DocumentReadiness.Ready;
         public long WorkspaceRevision { get; set; }
         public long GetWorkspaceRevision() => WorkspaceRevision;
 

@@ -59,6 +59,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 		/// <summary>The item with its description and the text it really inserts; null when its list is forgotten.</summary>
 		public async Task<CompletionItem?> ResolveCompletionAsync(string resolveId, CancellationToken cancellationToken)
 		{
+			using var interaction = _interactive.Enter();
 			var parts = resolveId.Split(':');
 			if (parts.Length != 2 || !int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int listId)
 				|| !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int index))
@@ -169,6 +170,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
 		public async Task<SignatureHelpResult?> GetSignatureHelpAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
 		{
+			using var interaction = _interactive.Enter();
 			if (await GetOrLoadDocumentAsync(documentId, cancellationToken) is not { } document
 				|| await document.GetSyntaxRootAsync(cancellationToken) is not { } root || offset <= 0 || offset > root.FullSpan.End
 				|| SyntaxFeatures.For(root.Language) is not { } syntax || syntax.FindCall(root, offset) is not { } call
@@ -459,6 +461,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
 		public async Task<IReadOnlyList<TextEdit>> FormatOnTypeAsync(DocumentId documentId, int offset, char typedCharacter, TypingOptions? editor, CancellationToken cancellationToken)
 		{
+			using var interaction = _interactive.Enter();
 			if (await GetOrLoadDocumentAsync(documentId, cancellationToken) is not { } document
 				|| await document.GetSyntaxRootAsync(cancellationToken) is not { } root || offset <= 0 || offset > root.FullSpan.End
 				|| SyntaxFeatures.For(root.Language)?.GetTypedConstruct(root, offset, typedCharacter) is not { } typed)

@@ -59,6 +59,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
 
 		protected override string GetChildDllPath() => hostDllPath;
 
+		/// <summary>No limit while the host computes: the first errors of a large solution take minutes on a slow machine, and a host that
+		/// is ended then is started again, loads everything again, and is ended at the same place, for ever. A host that does nothing is
+		/// still given up after the call's own limit.</summary>
+		protected override TimeSpan BusyLimit => TimeSpan.MaxValue;
+
 		/// <summary>A Keystone Shell product brings its own .NET, and the machine may have none.</summary>
 		protected override string? DotnetHostPath => ICSharpCode.Core.ShellProduct.Current == null ? null : global::OpenDevelop.Extensibility.Remoting.ExtensionProcessHost.DotnetOfRunningRuntime();
 

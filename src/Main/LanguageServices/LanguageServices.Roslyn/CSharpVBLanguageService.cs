@@ -681,6 +681,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// <summary>A letter or a dot asks as Ctrl+Space does; after another typed character Roslyn decides whether a list opens.</summary>
         async Task<CompletionResult> GetCompletionsAsync(DocumentId documentId, int offset, char? typedCharacter, CancellationToken cancellationToken)
         {
+            using var interaction = _interactive.Enter();
             var document = await GetOrLoadDocumentAsync(documentId, cancellationToken);
             if (document is null)
                 return CompletionResult.Empty;
@@ -805,6 +806,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
         public async Task<IReadOnlyList<LanguageDiagnostic>> GetDiagnosticsAsync(DocumentId documentId, CancellationToken cancellationToken)
         {
+            // The errors come first, the counts of the lenses after them.
+            using var interaction = _interactive.Enter();
             var document = await GetOrLoadDocumentAsync(documentId, cancellationToken);
             if (document is null)
                 return Array.Empty<LanguageDiagnostic>();

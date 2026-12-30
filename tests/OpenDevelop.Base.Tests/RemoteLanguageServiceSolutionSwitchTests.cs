@@ -155,6 +155,43 @@ public class RemoteLanguageServiceSolutionSwitchTests
 		Assert.DoesNotContain(fixture.Hosts.Skip(1), host => host.ChangedDocuments().Any());
 	}
 
+	static readonly LensDocumentResult OneCount = new(DocumentReadiness.Ready, new[] {
+		new LensAnchorResult("a", new TextSpan(new TextPosition(3, 5), new TextPosition(3, 8)), "a", null, SymbolOverridability.None, 4, -1, -1) });
+
+	static List<object> LensRequests(Fixture fixture) => fixture.Hosts.SelectMany(host => { lock (host.Calls)
+		return host.Calls.Where(call => call.Method == RoslynProtocolMethods.LensDocument).Select(call => call.Arguments).ToList(); }).ToList();
+
+	[Fact]
+	public async Task TheCountsOfAFileWaitUntilTheSolutionsProjectsAreLoaded()
+	{
+		using var fixture = new Fixture();
+		var token = TestContext.Current.CancellationToken;
+		var service = fixture.Service;
+		var document = new DocumentId(NextDocument.FileName, "net11.0");
+		await service.UpsertDocumentAsync(document, "class Program { }", token);
+		fixture.Hosts.Single().Answer = method => method == RoslynProtocolMethods.LensDocument ? OneCount : null;
+		var projectsQueued = new TaskCompletionSource();
+		service.BeginSolutionLoad(projectsQueued.Task);
+
+		using var closedView = new CancellationTokenSource();
+		var closed = service.GetLensDocumentAsync(document, closedView.Token);
+		var counts = service.GetLensDocumentAsync(document, token);
+		await Task.Delay(200, token);
+		Assert.False(counts.IsCompleted);
+		closedView.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => closed);
+		Assert.Empty(LensRequests(fixture));
+
+		projectsQueued.SetResult();
+		var anchor = Assert.Single((await counts).Anchors);
+		Assert.Equal(new TextPosition(3, 5), anchor.Range.Start);
+		Assert.Equal(4, anchor.ReferenceCount);
+		var request = Assert.Single(LensRequests(fixture));
+		var identifier = Assert.IsType<TextDocumentIdentifier>(request.GetType().GetProperty("document")!.GetValue(request));
+		Assert.Equal(document.FileName, identifier.Uri);
+		Assert.Equal("net11.0", identifier.TargetFramework);
+	}
+
 	static bool AskedForReferences(Fixture fixture) =>
 		fixture.Hosts.Any(host => { lock (host.Calls) return host.Calls.Any(call => call.Method == RoslynProtocolMethods.References); });
 

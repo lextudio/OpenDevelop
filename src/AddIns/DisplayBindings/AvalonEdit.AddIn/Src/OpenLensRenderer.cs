@@ -125,6 +125,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		DateTime unresolvedRetryDue;
 
 		CancellationTokenSource refreshCancellation = new();
+		// For the values being computed; an edit replaces it, because they belong to the text before.
+		CancellationTokenSource resolutionCancellation = new();
 		bool refreshQueued;
 		bool refreshAgain;
 		long documentVersion;
@@ -207,8 +209,20 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				resolvedItems.Remove(key);
 			// A refresh is the signal that a provider may answer now: try waiting items at once.
 			unresolvedBackoff.Reset();
+			// Everything is out of date (an edit, here or in another file): what still runs would hold the slots of the new
+			// values, and in a large solution keep the language service from answering the typing.
+			if (e.ProviderId == null)
+				CancelResolutions();
 
 			ScheduleAnchorRefresh();
+		}
+
+		void CancelResolutions()
+		{
+			var outdated = resolutionCancellation;
+			resolutionCancellation = new CancellationTokenSource();
+			outdated.Cancel();
+			outdated.Dispose();
 		}
 
 		public static OpenLensRenderer Create(TextDocument document, TextView textView, string fileName)
@@ -491,10 +505,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		async Task ResolveAsync(OpenLensItem item)
 		{
-			var cancellationToken = refreshCancellation.Token;
+			var cancellationToken = resolutionCancellation.Token;
 			var throttle = ResolutionThrottle(item.ProviderId);
-			await throttle.WaitAsync(cancellationToken).ConfigureAwait(true);
+			bool entered = false;
 			try {
+				await throttle.WaitAsync(cancellationToken).ConfigureAwait(true);
+				entered = true;
 				if (cancellationToken.IsCancellationRequested) {
 					resolutionsCancelledCount++;
 					return;
@@ -549,7 +565,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			catch (Exception ex) { AddInLog.Log.Warn("OpenLens resolution failed for '" + fileName + "'. " + ex.Message); }
 			finally {
 				resolving.TryRemove((item.AnchorId, item.LensId), out _);
-				throttle.Release();
+				if (entered)
+					throttle.Release();
 			}
 		}
 
@@ -999,6 +1016,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			unresolvedRetryTimer?.Stop();
 			refreshCancellation.Cancel();
 			refreshCancellation.Dispose();
+			resolutionCancellation.Cancel();
+			resolutionCancellation.Dispose();
 			foreach (var throttle in resolutionThrottles.Values)
 				throttle.Dispose();
 		}

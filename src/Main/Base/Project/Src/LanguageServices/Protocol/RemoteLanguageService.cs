@@ -440,6 +440,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Protocol
         }
         public async Task<LensDocumentResult> GetLensDocumentAsync(DocumentId id, CancellationToken token)
         {
+            // Counted while projects are still missing, every number is too low, and the whole file is counted again afterwards.
+            await WaitForSolutionProjectsAsync(token).ConfigureAwait(false);
             Task pending;
             lock (sync) pending = updates;
             await pending.ConfigureAwait(false);

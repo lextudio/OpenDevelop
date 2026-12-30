@@ -50,19 +50,32 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         }
 
         /// <summary>
-        /// The projects the Roslyn host gets: not a C++ project. It would be an empty C# project with the name of its built assembly,
-        /// which hides that assembly from the projects that refer to it (CS1704).
+        /// The projects the Roslyn host gets: not a C++ project, and not one that is unloaded, missing or cannot be read. It would be an
+        /// empty C# project with the name of its built assembly, which hides that assembly from the projects that refer to it (CS1704).
         /// </summary>
         internal static IEnumerable<IProject> Analysed(IEnumerable<IProject> projects)
-            => projects.Where(project => project is not MSBuildBasedProject { IsBuiltByDotNet: false });
+            => projects.Where(project => project is not (MSBuildBasedProject { IsBuiltByDotNet: false } or UnloadedProject or MissingProject or ErrorProject));
 
-        /// <summary>The project references without those to projects the host does not get; their built assemblies stay among the references.</summary>
+        /// <summary>Whether a project of the solution refers to one the host does not get: a build changes what is known of that one.</summary>
+        internal static bool RefersToBuiltAssemblies(ISolution solution)
+        {
+            var analysed = Analysed(solution.Projects).ToList();
+            var files = analysed.Select(project => project.FileName.ToString()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return analysed.SelectMany(project => project.GetItemsOfType(ItemType.ProjectReference))
+                .Any(item => item.FileName?.ToString() is { Length: > 0 } file && !files.Contains(file));
+        }
+
+        /// <summary>
+        /// The project references without those to projects the host does not get (<see cref="Analysed"/>) and to projects outside the solution; their
+        /// built assemblies stay among the references. The host would wait for such a project for ever, and every project that refers to
+        /// it, also indirectly, would count as still loading.
+        /// </summary>
         internal static string[] AnalysedReferences(ISolution? solution, string[] projectReferences)
         {
             if (projectReferences.Length == 0 || solution is null)
                 return projectReferences;
-            var others = solution.Projects.Except(Analysed(solution.Projects)).Select(project => project.FileName.ToString()).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            return others.Count == 0 ? projectReferences : projectReferences.Where(path => !others.Contains(path)).ToArray();
+            var analysed = Analysed(solution.Projects).Select(project => project.FileName.ToString()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return projectReferences.All(analysed.Contains) ? projectReferences : projectReferences.Where(analysed.Contains).ToArray();
         }
 
         /// <summary>
@@ -163,14 +176,15 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
             }
         }
 
-        // The version changes when a snapshot without a new field would be analysed wrongly (v2: OutputType, v3: GeneratedFileNames, v4: CompilerFeatures and Razor, v5: VisualBasicOptions).
+        // The version changes when a snapshot without a new field would be analysed wrongly (v2: OutputType, v3: GeneratedFileNames, v4: CompilerFeatures and Razor, v5: VisualBasicOptions,
+        // v6: no references to projects outside the solution).
         static string? SolutionSnapshotsPath(ISolution solution)
         {
             var solutionFile = solution?.FileName?.ToString();
             if (solutionFile is null)
                 return null;
             var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFileName(solutionFile).ToUpperInvariant())));
-            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v5-" + name + ".json");
+            return Path.Combine(Path.GetDirectoryName(solutionFile)!, ".od", "roslyn-solution-snapshots", "v6-" + name + ".json");
         }
 
         /// <summary>
@@ -518,6 +532,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         static LanguageServiceProjectSnapshot? TryEvaluateForTargetFramework(IProject project, string projectFileName, string language, string targetFramework)
         {
             var fingerprint = project is MSBuildBasedProject fingerprinted ? ReferenceResolutionCache.Fingerprint(fingerprinted) : null;
+            // Which references are projects depends on the solution: a project added to it or removed from it changes the snapshot.
+            if (fingerprint is not null && project.ParentSolution is { } solution)
+                fingerprint += "|" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", Analysed(solution.Projects)
+                    .Select(other => Path.GetRelativePath(solution.Directory.ToString(), other.FileName.ToString())).Order(StringComparer.Ordinal)))));
             var cached = TfmEvaluationCache.TryLoad(projectFileName, targetFramework, fingerprint);
             if (cached is not null)
                 return cached;

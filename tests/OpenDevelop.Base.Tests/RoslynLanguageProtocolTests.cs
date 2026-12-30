@@ -104,6 +104,20 @@ public class RoslynLanguageProtocolTests
         Assert.Empty(result.Anchors);
     }
 
+    [Theory]
+    [InlineData(DocumentReadiness.Loading, 0)]
+    [InlineData(DocumentReadiness.Ready, 1)]
+    [InlineData(DocumentReadiness.Unknown, 1)]
+    public async Task LensDocument_OfALoadingProjectIsNotCounted(DocumentReadiness readiness, int calls)
+    {
+        var service = new FakeLanguageService { Readiness = readiness, LensResult = new LensDocumentResult(readiness, Array.Empty<LensAnchorResult>()) };
+        var result = await new InProcessRoslynLanguageProtocol(service).RoslynLensDocumentAsync(Document, TestContext.Current.CancellationToken);
+
+        Assert.Equal(readiness, result.Readiness);
+        Assert.Empty(result.Anchors);
+        Assert.Equal(calls, service.LensCalls);
+    }
+
     sealed class AlwaysReadyLanguageService : ILanguageService
     {
         public DocumentReadiness GetDocumentReadiness(DocumentId documentId) => DocumentReadiness.Ready;

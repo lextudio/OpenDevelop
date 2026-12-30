@@ -30,6 +30,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
 		public async Task<TypingResult?> CompleteTypingAsync(DocumentId documentId, int offset, char typedCharacter, TypingOptions options, CancellationToken cancellationToken)
 		{
+			using var interaction = _interactive.Enter();
 			if (!CompletedCharacters.Contains(typedCharacter) || await GetOrLoadDocumentAsync(documentId, cancellationToken) is not { } document)
 				return null;
 			var text = await document.GetTextAsync(cancellationToken);

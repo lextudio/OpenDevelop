@@ -105,6 +105,98 @@ public class LanguageOpenLensProvidersTests : IDisposable
 		Assert.Equal(2, languageService.LensCalls);
 	}
 
+	static OpenLensItem BatchItem(string fileName, int line, long version = 0)
+	{
+		var span = new TextSpan(new TextPosition(line, 1), new TextPosition(line, 4));
+		return new OpenLensItem("CSharp", "references", "a" + line, 0, new OpenLensPresentation("references"), null,
+			new OpenLensAnchor("a" + line, new DocumentId(fileName), new OpenLensRange(span), OpenLensAnchorKind.Type, "a" + line, null, version), false);
+	}
+
+	static LensDocumentResult Counts(params int[] counts) => new(DocumentReadiness.Ready, counts.Select((count, i) =>
+		new LensAnchorResult("a" + (i + 1), new TextSpan(new TextPosition(i + 1, 1), new TextPosition(i + 1, 4)), "a", null, SymbolOverridability.None, count, -1, -1)).ToArray());
+
+	async Task WaitForLensCallsAsync(int calls)
+	{
+		for (int i = 0; i < 500 && languageService.LensCalls < calls; i++)
+			await Task.Delay(10, TestContext.Current.CancellationToken);
+		Assert.Equal(calls, languageService.LensCalls);
+	}
+
+	[Fact]
+	public async Task RowsThatAskWhileTheFileIsCountedWaitForThatCount()
+	{
+		var provider = new LanguageOpenLensProvider("CSharp", ".cs");
+		languageService.LensAnswer = new();
+		var first = provider.ResolveAsync(Context("Shared.cs"), BatchItem("Shared.cs", 1), CancellationToken.None);
+		var second = provider.ResolveAsync(Context("Shared.cs"), BatchItem("Shared.cs", 2), CancellationToken.None);
+		await WaitForLensCallsAsync(1);
+		languageService.LensAnswer.SetResult(Counts(1, 2));
+
+		Assert.Equal("1 reference", (await first).Presentation.Title);
+		Assert.Equal("2 references", (await second).Presentation.Title);
+		Assert.Equal(1, languageService.LensCalls);
+	}
+
+	[Fact]
+	public async Task ACountEndsWithTheLastRowThatWaitsForIt()
+	{
+		var provider = new LanguageOpenLensProvider("CSharp", ".cs");
+		languageService.LensAnswer = new();
+		using var closedView = new CancellationTokenSource();
+		using var otherView = new CancellationTokenSource();
+		var closed = provider.ResolveAsync(Context("Ended.cs"), BatchItem("Ended.cs", 1), closedView.Token);
+		var other = provider.ResolveAsync(Context("Ended.cs"), BatchItem("Ended.cs", 1), otherView.Token);
+		await WaitForLensCallsAsync(1);
+
+		closedView.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => closed);
+		Assert.False(languageService.LensToken.IsCancellationRequested);
+		otherView.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => other);
+		Assert.True(languageService.LensToken.IsCancellationRequested);
+
+		// The ended count is not given to the next row.
+		languageService.LensAnswer = null;
+		languageService.LensResult = Counts(3);
+		Assert.Equal("3 references", (await provider.ResolveAsync(Context("Ended.cs"), BatchItem("Ended.cs", 1), CancellationToken.None)).Presentation.Title);
+	}
+
+	[Fact]
+	public async Task CountsOfAServiceWithoutRevisionsAreOnlySharedForAMoment()
+	{
+		var provider = new LanguageOpenLensProvider("CSharp", ".cs");
+		var lifetime = LanguageOpenLensProvider.UnknownRevisionLifetime;
+		async Task<string> Resolve() => (await provider.ResolveAsync(Context("NoRevision.cs"), BatchItem("NoRevision.cs", 1), CancellationToken.None)).Presentation.Title;
+		try {
+			LanguageOpenLensProvider.UnknownRevisionLifetime = TimeSpan.FromMinutes(10);
+			languageService.LensResult = Counts(1);
+			Assert.Equal("1 reference", await Resolve());
+			languageService.LensResult = Counts(2);
+			Assert.Equal("1 reference", await Resolve());
+			LanguageOpenLensProvider.UnknownRevisionLifetime = TimeSpan.Zero;
+			Assert.Equal("2 references", await Resolve());
+
+			// With revisions the counts stay.
+			languageService.WorkspaceRevision = 7;
+			Assert.Equal("2 references", await Resolve());
+			languageService.LensResult = Counts(3);
+			Assert.Equal("2 references", await Resolve());
+		} finally {
+			LanguageOpenLensProvider.UnknownRevisionLifetime = lifetime;
+		}
+	}
+
+	[Theory]
+	[InlineData(99, "99 references")]
+	[InlineData(100, "99+ references")]
+	public async Task TheCountEndsAtTheLimit(int count, string title)
+	{
+		languageService.LensResult = Counts(count);
+		var fileName = "Limit" + count + ".cs";
+		var item = await new LanguageOpenLensProvider("CSharp", ".cs").ResolveAsync(Context(fileName), BatchItem(fileName, 1), CancellationToken.None);
+		Assert.Equal(title, item.Presentation.Title);
+	}
+
 	static DocumentOutlineNode Node(string kind, string name, int line = 1, int column = 1, IReadOnlyList<DocumentOutlineNode>? children = null) =>
 		new(name, kind, new TextSpan(new TextPosition(line, column), new TextPosition(line, column + name.Length)), children ?? Array.Empty<DocumentOutlineNode>());
 

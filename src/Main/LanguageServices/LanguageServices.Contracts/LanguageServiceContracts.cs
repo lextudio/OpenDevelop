@@ -101,7 +101,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         SymbolOverridability Overridability,
         int ReferenceCount,
         int ImplementationCount,
-        int OverrideCount);
+        int OverrideCount)
+    {
+        /// <summary>A <see cref="ReferenceCount"/> of this many stands for "this many or more": the search ends there.</summary>
+        public const int ReferenceCountLimit = 100;
+    }
 
     /// <summary>
     /// Every lens value for one document, from ONE call.

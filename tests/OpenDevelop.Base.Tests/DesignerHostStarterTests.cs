@@ -1,3 +1,5 @@
+using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
+using System.Reflection;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -185,6 +187,32 @@ public class DesignerHostStarterTests
 		await Assert.ThrowsAsync<TimeoutException>(() => call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
 		Assert.Equal(1, starter.Kills);
 		Assert.Equal(computes, client.ChildLog.Contains("still works"));
+	}
+
+	/// <summary>With the limit of the Roslyn host: it is never ended while it computes, and still given up when it does nothing.</summary>
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task The_Roslyn_host_is_only_ended_when_it_does_nothing(bool computes)
+	{
+		using var roslyn = new RoslynHostProcessTransport("ICSharpCode.Roslyn.Host.dll");
+		var limit = (TimeSpan)typeof(RoslynHostProcessTransport).GetProperty("BusyLimit", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(roslyn)!;
+		var answer = new TaskCompletionSource<DesignerEditSet>();
+		var watch = System.Diagnostics.Stopwatch.StartNew();
+		var starter = new InProcessStarter { Worked = () => computes ? watch.Elapsed : TimeSpan.FromSeconds(1), Flush = () => answer.Task };
+		using var client = new Client(starter) { Busy = limit };
+		await client.StartAsync();
+		var call = client.InvokeAsync<DesignerEditSet>("session/flush", new { sessionId = "s", documentId = "d", baseVersion = 1L }, TestContext.Current.CancellationToken, TimeSpan.FromMilliseconds(50));
+		if (!computes) {
+			await Assert.ThrowsAsync<TimeoutException>(() => call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+			Assert.Equal(1, starter.Kills);
+			return;
+		}
+		await Task.Delay(500, TestContext.Current.CancellationToken);
+		Assert.False(call.IsCompleted);
+		answer.SetResult(new DesignerEditSet());
+		Assert.NotNull(await call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+		Assert.Equal(0, starter.Kills);
 	}
 
 	[Theory]

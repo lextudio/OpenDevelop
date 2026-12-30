@@ -29,6 +29,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 {
 	partial class CSharpVBLanguageService
 	{
+		// The counts of a file in a large solution take minutes of computing.
+		readonly InteractiveGate _interactive = new(TimeSpan.FromSeconds(1));
+
 		/// <summary>
 		/// Every lens anchor of a document and its counts, resolved from ONE compilation.
 		///
@@ -51,7 +54,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 			if (document is null)
 				return empty;
 
-			var semanticModel = await document.GetSemanticModelAsync(cancellationToken);
+			var semanticModel = await _interactive.RunInBackgroundAsync(document.GetSemanticModelAsync, cancellationToken);
 			if (semanticModel is null)
 				return empty;
 
@@ -67,7 +70,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 			foreach (var node in Flatten(outline))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				var anchor = await ResolveAnchorAsync(node, semanticModel, solution, cancellationToken);
+				var anchor = await _interactive.RunInBackgroundAsync(token => ResolveAnchorAsync(node, semanticModel, solution, token), cancellationToken);
 				if (anchor != null)
 					anchors.Add(anchor);
 			}
@@ -134,14 +137,64 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 		{
 			try
 			{
-				var found = await FindReferencesInSolutionAsync(symbol, solution, cancellationToken);
-				return found.SelectMany(r => r.Locations).Count(r => r.Location.IsInSource);
+				using var enough = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+				var counter = new ReferenceCounter(LensAnchorResult.ReferenceCountLimit, enough);
+				try
+				{
+					await SymbolFinder.FindReferencesAsync(symbol, solution, counter, documents: null, enough.Token);
+					foreach (var other in await FindSameSymbolsAsync(symbol, solution, enough.Token))
+						await SymbolFinder.FindReferencesAsync(other, solution, counter, documents: null, enough.Token);
+				}
+				catch (OperationCanceledException) when (counter.IsFull && !cancellationToken.IsCancellationRequested)
+				{
+				}
+				return counter.Count;
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
 				System.Diagnostics.Trace.WriteLine("Lens: reference search failed for '" + symbol.Name + "'. " + ex.Message);
 				return -1;
 			}
+		}
+
+		/// <summary>
+		/// Counts as <see cref="FindReferencesAsync"/> lists: each place once. It ends the search at the limit, because one member can
+		/// have uses everywhere: the search for a Dispose method follows every Dispose of the solution, for many minutes in a large one.
+		/// </summary>
+		sealed class ReferenceCounter : IFindReferencesProgress
+		{
+			readonly int limit;
+			readonly CancellationTokenSource enough;
+			readonly HashSet<(string, TextSpan)> places = new();
+
+			public ReferenceCounter(int limit, CancellationTokenSource enough)
+			{
+				this.limit = limit;
+				this.enough = enough;
+			}
+
+			public int Count { get { lock (places) return Math.Min(places.Count, limit); } }
+			public bool IsFull => Count >= limit;
+
+			public void OnReferenceFound(ISymbol symbol, ReferenceLocation location)
+			{
+				if (!location.Location.IsInSource)
+					return;
+				var target = ConvertLocationToNavigationTarget(location.Location);
+				if (string.IsNullOrEmpty(target.FileName))
+					return;
+				lock (places)
+					if (!places.Add((target.FileName, target.Span ?? default)) || places.Count != limit)
+						return;
+				enough.Cancel();
+			}
+
+			public void OnStarted() { }
+			public void OnCompleted() { }
+			public void OnFindInDocumentStarted(Document document) { }
+			public void OnFindInDocumentCompleted(Document document) { }
+			public void OnDefinitionFound(ISymbol symbol) { }
+			public void ReportProgress(int current, int maximum) { }
 		}
 
 		static async Task<int> CountImplementationsAsync(ISymbol symbol, Solution solution, CancellationToken cancellationToken)

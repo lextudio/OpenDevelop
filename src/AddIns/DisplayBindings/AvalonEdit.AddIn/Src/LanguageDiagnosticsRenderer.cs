@@ -55,6 +55,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		const int TypingWorkspaceRefreshes = 2;
 		int workspaceRefreshes;
 		int workspaceRefreshLimit = MaxWorkspaceRefreshes;
+		readonly SettledDiagnostics settled = new();
+		bool isRecheck;
 		CancellationTokenSource? refreshCancellation;
 		long refreshGeneration;
 		bool disposed;
@@ -145,10 +147,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			Schedule(TypingDelay);
 		}
 
-		void Schedule(TimeSpan delay)
+		void Schedule(TimeSpan delay, bool recheck = false)
 		{
 			if (disposed || editor.FileName == null || IsDecompiledFile(editor.FileName.ToString()) || LargeFileMode.IsOn(editor.Document))
 				return;
+			isRecheck = recheck;
 			timer.Stop();
 			timer.Interval = delay;
 			timer.Start();
@@ -177,14 +180,20 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			try {
 				var registry = SD.GetService<LanguageServiceRegistry>();
 				if (registry == null || !registry.TryGetService(editor.FileName, out var service)) {
+					settled.Forget();
 					Clear();
 					ListInErrorList(Array.Empty<LanguageDiagnostic>());
 					return;
 				}
-				var diagnostics = await Task.Run(async () => {
+				if (isRecheck && settled.AreCurrent(service))
+					return;
+				settled.Forget();
+				var (diagnostics, revision, readiness) = await Task.Run(async () => {
 					var id = new DocumentId(fileName);
 					await service.UpsertDocumentAsync(id, text, cancellation.Token).ConfigureAwait(false);
-					return await service.GetDiagnosticsAsync(id, cancellation.Token).ConfigureAwait(false);
+					long revision = service.GetWorkspaceRevision();
+					var found = await service.GetDiagnosticsAsync(id, cancellation.Token).ConfigureAwait(false);
+					return (found, revision, service.GetDocumentReadiness(id));
 				}, cancellation.Token).ConfigureAwait(true);
 				if (trustEpoch != WorkspaceTrust.CaptureEpoch()) {
 					Clear();
@@ -194,6 +203,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (!cancellation.IsCancellationRequested && generation == Interlocked.Read(ref refreshGeneration)
 					&& !disposed && editor.FileName?.ToString() == fileName && editor.Document.Text == text) {
 					Apply(diagnostics);
+					settled.Set(service, revision, readiness);
 					if (textChanged) {
 						textChanged = false;
 						MessageBus.Send(this, new LanguageDocumentTextTakenMessageEventArgs(fileName));
@@ -213,7 +223,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				if (current && editor.FileName?.ToString() == fileName && workspaceRefreshes < workspaceRefreshLimit) {
 					var delay = TimeSpan.FromTicks(Math.Min(MaxWorkspaceRefreshDelay.Ticks, WorkspaceRefreshDelay.Ticks << workspaceRefreshes));
 					workspaceRefreshes++;
-					Schedule(delay);
+					Schedule(delay, recheck: true);
 				}
 			}
 		}

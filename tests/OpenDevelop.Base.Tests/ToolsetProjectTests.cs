@@ -81,12 +81,18 @@ public sealed class ToolsetProjectTests : IDisposable
 	// No MSBuild evaluation: only what the search reads is set.
 	T Add<T>(string name, params IProject[] references) where T : PlainProject
 	{
+		var project = AddAny<T>(name);
+		project.References = references.Select(reference => (ProjectItem)new ProjectReferenceProjectItem(project, reference)).ToList();
+		return project;
+	}
+
+	T AddAny<T>(string name) where T : AbstractProject
+	{
 		var project = (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
 		void Set(string field, object value) => typeof(AbstractProject).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(project, value);
 		Set("parentSolution", solution);
 		Set("syncRoot", new object());
 		Set("fileName", FileName.Create(Path.Combine(Path.GetTempPath(), "Toolset", name, name + ".proj")));
-		project.References = references.Select(reference => (ProjectItem)new ProjectReferenceProjectItem(project, reference)).ToList();
 		projects.Add(project);
 		return project;
 	}
@@ -127,6 +133,28 @@ public sealed class ToolsetProjectTests : IDisposable
 		var cpp = Add<CppProject>("Cpp");
 		Assert.Equal([library, app], LanguageServiceProjectSnapshotFactory.Analysed(solution.Projects));
 		Assert.Equal(references, LanguageServiceProjectSnapshotFactory.AnalysedReferences(solution, [cpp.FileName.ToString(), references[0]]));
+	}
+
+	[Fact]
+	public void TheRoslynHost_DoesNotWaitForAProjectOutsideTheSolution()
+	{
+		string library = Add<PlainProject>("Library").FileName.ToString();
+		Assert.Equal([library], LanguageServiceProjectSnapshotFactory.AnalysedReferences(solution, [Path.Combine(Path.GetTempPath(), "Outside.csproj"), library]));
+	}
+
+	[Fact]
+	public void TheRoslynHost_GetsTheAssemblyOfAnUnloadedProject()
+	{
+		var library = Add<PlainProject>("Library");
+		var app = Add<PlainProject>("App", library);
+		Assert.False(LanguageServiceProjectSnapshotFactory.RefersToBuiltAssemblies(solution));
+
+		var unloaded = AddAny<UnloadedProject>("Unloaded");
+		app.References.Add(new ProjectReferenceProjectItem(app, unloaded));
+		Assert.Equal([library, app], LanguageServiceProjectSnapshotFactory.Analysed(solution.Projects));
+		Assert.Equal([library.FileName.ToString()], LanguageServiceProjectSnapshotFactory.AnalysedReferences(solution, [library.FileName.ToString(), unloaded.FileName.ToString()]));
+		// A build replaces that assembly under the same path.
+		Assert.True(LanguageServiceProjectSnapshotFactory.RefersToBuiltAssemblies(solution));
 	}
 
 	[Fact]
