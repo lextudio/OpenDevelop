@@ -71,7 +71,9 @@
 						Target="{Binding ElementName=minTabWidthTextBox}"
 						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.MinTabWidthLabel}"></Label>
 					<TextBox x:Name="minTabWidthTextBox" Width="60"></TextBox>
-					<Label Padding="16,0,8,0" VerticalAlignment="Center"
+				</StackPanel>
+				<StackPanel Orientation="Horizontal" Margin="2">
+					<Label Padding="0,0,8,0" VerticalAlignment="Center"
 						Target="{Binding ElementName=maxTabWidthTextBox}"
 						Content="{core:Localize Dialog.Options.IDEOptions.SelectStyle.MaxTabWidthLabel}"></Label>
 					<TextBox x:Name="maxTabWidthTextBox" Width="60"></TextBox>

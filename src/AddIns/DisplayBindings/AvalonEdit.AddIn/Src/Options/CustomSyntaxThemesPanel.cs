@@ -25,7 +25,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			edit = Button("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.EditColours}", (s, e) => EditSelected());
 			rename = Button("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Rename}", (s, e) => RenameSelected());
 			delete = Button("${res:Dialog.Options.IDEOptions.TextEditor.CustomSyntaxThemes.Delete}", (s, e) => DeleteSelected());
-			var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+			var buttons = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) }; // a second row in languages with long names
 			buttons.Children.Add(import);
 			buttons.Children.Add(copy);
 			buttons.Children.Add(edit);
@@ -44,7 +44,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 
 		static Button Button(string text, RoutedEventHandler click)
 		{
-			var button = new Button { Content = StringParser.Parse(text), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(10, 2, 10, 2) };
+			var button = new Button { Content = StringParser.Parse(text), Margin = new Thickness(0, 0, 6, 4), Padding = new Thickness(10, 2, 10, 2) };
 			button.Click += click;
 			return button;
 		}
