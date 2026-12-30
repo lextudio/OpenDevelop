@@ -1073,7 +1073,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					&& languageServices.TryGetService(this.FileName, out _);
 				if (quickClassBrowser != null || parseInfo.UnresolvedFile.TopLevelTypeDefinitions.Count > 0 || hasOutlineService) {
 					if (quickClassBrowser == null) {
-						quickClassBrowser = new QuickClassBrowser();
+						quickClassBrowser = new QuickClassBrowser { Editor = () => ActiveTextEditor };
 						quickClassBrowser.JumpAction = (line, col) => ActiveTextEditor.JumpTo(line, col);
 						quickClassBrowser.CancelAction = () => ActiveTextEditor.TextArea.Focus();
 						SetRow(quickClassBrowser, 0);

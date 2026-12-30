@@ -204,10 +204,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					return;
 				var documentId = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(fileName);
 				// Capture editor state on the UI thread before yielding (TextDocument is
-				// owner-thread-bound); null means "no matching open editor", keep the server's
-				// existing buffer.
-				var editor = SD.Workbench.ActiveViewContent?.GetService<ITextEditor>();
-				string text = editor != null && FileName.Equals(editor.FileName, fileName) ? editor.Document.Text : null;
+				// owner-thread-bound); null means that the editor is closed.
+				string text = Editor()?.Document?.Text;
 				if (text != null)
 					await service.UpsertDocumentAsync(documentId, text, System.Threading.CancellationToken.None).ConfigureAwait(false);
 				var outline = await service.GetDocumentOutlineAsync(documentId, System.Threading.CancellationToken.None).ConfigureAwait(false);
@@ -224,9 +222,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					AddClasses(outline);
 					classItems.Sort();
 					classComboBox.ItemsSource = classItems;
-					var caret = SD.Workbench.ActiveViewContent?.GetService<ITextEditor>()?.Caret.Location;
-					if (caret.HasValue)
-						DoSelectItem(caret.Value);
+					if (Editor() is { Document: not null } editor)
+						DoSelectItem(editor.TextArea.Caret.Location);
 				});
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("Navigation bar outline failed for '" + fileName + "': " + ex.Message);
@@ -429,6 +426,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				jumpAction?.Invoke(span.Start.Line, span.Start.Column);
 			}
 		}
+
+		/// <summary>
+		/// The editor this bar stands above. The active view can be another one: the design of the same file, or another file,
+		/// while a rename or a new version on disk changes the text here.
+		/// </summary>
+		public Func<ICSharpCode.AvalonEdit.TextEditor> Editor { get; set; } = () => null;
 
 		/// <summary>
 		/// Action used for jumping to a position inside the current file.
