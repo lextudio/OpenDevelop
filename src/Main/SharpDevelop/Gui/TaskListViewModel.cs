@@ -65,6 +65,7 @@ internal sealed class TaskListViewModel : ToolPaneModel
         IsVisible = true; // Matches the legacy Pad's `defaultPosition = "Bottom"`.
         IsCloseable = true;
         PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
+        PreferredDockSize = 188; // The default of a pad at the bottom; see DockWorkspace.AfterInsertAnchorable.
         LegacyPadClass = typeof(TaskListPad).FullName;
 
         // Build the UI structure EAGERLY so the pad has its toolbar and list visible from

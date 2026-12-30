@@ -27,4 +27,23 @@ public sealed class DockedPadSizeTests
 		DockedPadSize.Set(second, 188);
 		Assert.Equal(new GridLength(280), Size());
 	}
+
+	[UITheory]
+	[InlineData(25, 188)]
+	[InlineData(60, 60)]
+	public void AGroupThatShowsOnlyItsTabs_GetsAHeight(double saved, double expected)
+	{
+		var bottom = new LayoutAnchorablePane(new LayoutAnchorable { Title = "Output" }) { DockHeight = new GridLength(saved) };
+		var left = new LayoutAnchorablePane(new LayoutAnchorable { Title = "Projects" }) { DockWidth = new GridLength(25), DockHeight = new GridLength(25) };
+		var upper = new LayoutPanel(left) { Orientation = Orientation.Horizontal };
+		var stack = new LayoutPanel(upper) { Orientation = Orientation.Vertical };
+		stack.Children.Add(bottom);
+
+		DockedPadSize.RepairFlatGroups(new LayoutRoot { RootPanel = stack });
+
+		Assert.Equal(new GridLength(expected), bottom.DockHeight);
+		Assert.Equal(new GridLength(25), left.DockWidth);
+		Assert.Equal(new GridLength(25), left.DockHeight);
+		Assert.True(upper.DockHeight.IsStar);
+	}
 }

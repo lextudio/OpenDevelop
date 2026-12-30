@@ -29,6 +29,7 @@ internal sealed class BookmarkPadViewModel : BookmarkPadViewModelBase
         IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Bottom, Hidden"`.
         IsCloseable = true;
         PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
+        PreferredDockSize = 188; // The default of a pad at the bottom; see DockWorkspace.AfterInsertAnchorable.
         LegacyPadClass = typeof(BookmarkPad).FullName;
     }
 

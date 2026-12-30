@@ -262,6 +262,7 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
         IsCloseable = true;
         LegacyPadClass = typeof(CompilerMessageView).FullName;
         PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom; // Matches the legacy Pad's `defaultPosition = "Bottom"`.
+        PreferredDockSize = 188; // The default of a pad at the bottom; see DockWorkspace.AfterInsertAnchorable.
         Content = panel;
 
         SD.Services.AddService(typeof(IOutputPad), this);
