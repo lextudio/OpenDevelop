@@ -8715,6 +8715,54 @@ Do you want to stop debugging?</source>
         <target>방사형</target>
       </segment>
     </unit>
+    <unit id="u-9b4fc34606b4" name="Designer.Brush.LinearStops" its:tool="Claude Opus 5.6" lx:written="20e5170c3e3d">
+      <segment state="translated">
+        <source>Linear gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>선형 그라데이션(중지점 <mrk id="m1" translate="no">{0}</mrk>개)</target>
+      </segment>
+    </unit>
+    <unit id="u-4671222813b2" name="Designer.Brush.LinearStops.One" its:tool="Claude Opus 5.6" lx:written="b5fa5507dd77">
+      <segment state="translated">
+        <source>Linear gradient (1 stop)</source>
+        <target>선형 그라데이션(중지점 1개)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac72f6c9af8" name="Designer.Brush.RadialStops" its:tool="Claude Opus 5.6" lx:written="e448b0938e19">
+      <segment state="translated">
+        <source>Radial gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>방사형 그라데이션(중지점 <mrk id="m1" translate="no">{0}</mrk>개)</target>
+      </segment>
+    </unit>
+    <unit id="u-ccbbb915c445" name="Designer.Brush.RadialStops.One" its:tool="Claude Opus 5.6" lx:written="e3f436a635cc">
+      <segment state="translated">
+        <source>Radial gradient (1 stop)</source>
+        <target>방사형 그라데이션(중지점 1개)</target>
+      </segment>
+    </unit>
+    <unit id="u-70f419eadee6" name="Designer.Brush.Drawing" its:tool="Claude Opus 5.6" lx:written="433cb0e8abb2">
+      <segment state="translated">
+        <source>Drawing brush</source>
+        <target>그리기 브러시</target>
+      </segment>
+    </unit>
+    <unit id="u-83d121517790" name="Designer.Brush.Visual" its:tool="Claude Opus 5.6" lx:written="3b8db9ec62b2">
+      <segment state="translated">
+        <source>Visual brush</source>
+        <target>시각적 브러시</target>
+      </segment>
+    </unit>
+    <unit id="u-0cde931a7d1f" name="Designer.SampleData.Show" its:tool="Claude Opus 5.6" lx:written="900954640f28">
+      <segment state="translated">
+        <source>Show sample data</source>
+        <target>샘플 데이터 표시</target>
+      </segment>
+    </unit>
+    <unit id="u-a6bcd6051f0f" name="Designer.SampleData.Show.Description" its:tool="Claude Opus 5.6" lx:written="ef6f8c20bc6f">
+      <segment state="translated">
+        <source>Fills the list with sample <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> only (<mrk id="m3" translate="no">d:ItemsSource</mrk>).</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">디자이너</mrk>에서만 목록을 샘플 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>으로 채웁니다(<mrk id="m3" translate="no">d:ItemsSource</mrk>).</target>
+      </segment>
+    </unit>
     <unit id="u-90ba56b05c86" name="Designer.Brush.Advanced" lx:written="ca1138e57a26" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced</source>

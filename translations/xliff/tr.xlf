@@ -8658,6 +8658,54 @@ Başlatılırken <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">hata<
         <target>Radyal</target>
       </segment>
     </unit>
+    <unit id="u-9b4fc34606b4" name="Designer.Brush.LinearStops" its:tool="Claude Opus 5.6" lx:written="0f6f3d1adbe7">
+      <segment state="translated">
+        <source>Linear gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>Doğrusal gradyan (<mrk id="m1" translate="no">{0}</mrk> durak)</target>
+      </segment>
+    </unit>
+    <unit id="u-4671222813b2" name="Designer.Brush.LinearStops.One" its:tool="Claude Opus 5.6" lx:written="eccb058401e7">
+      <segment state="translated">
+        <source>Linear gradient (1 stop)</source>
+        <target>Doğrusal gradyan (1 durak)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac72f6c9af8" name="Designer.Brush.RadialStops" its:tool="Claude Opus 5.6" lx:written="b806ee93452e">
+      <segment state="translated">
+        <source>Radial gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>Radyal gradyan (<mrk id="m1" translate="no">{0}</mrk> durak)</target>
+      </segment>
+    </unit>
+    <unit id="u-ccbbb915c445" name="Designer.Brush.RadialStops.One" its:tool="Claude Opus 5.6" lx:written="5ebdc5616698">
+      <segment state="translated">
+        <source>Radial gradient (1 stop)</source>
+        <target>Radyal gradyan (1 durak)</target>
+      </segment>
+    </unit>
+    <unit id="u-70f419eadee6" name="Designer.Brush.Drawing" its:tool="Claude Opus 5.6" lx:written="0a6db5919335">
+      <segment state="translated">
+        <source>Drawing brush</source>
+        <target>Çizim fırçası</target>
+      </segment>
+    </unit>
+    <unit id="u-83d121517790" name="Designer.Brush.Visual" its:tool="Claude Opus 5.6" lx:written="27c35c461333">
+      <segment state="translated">
+        <source>Visual brush</source>
+        <target>Görsel fırça</target>
+      </segment>
+    </unit>
+    <unit id="u-0cde931a7d1f" name="Designer.SampleData.Show" its:tool="Claude Opus 5.6" lx:written="2d049f3ea233">
+      <segment state="translated">
+        <source>Show sample data</source>
+        <target>Örnek verileri göster</target>
+      </segment>
+    </unit>
+    <unit id="u-a6bcd6051f0f" name="Designer.SampleData.Show.Description" its:tool="Claude Opus 5.6" lx:written="e2f5337a89e3">
+      <segment state="translated">
+        <source>Fills the list with sample <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> only (<mrk id="m3" translate="no">d:ItemsSource</mrk>).</source>
+        <target>Listeyi yalnızca <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">tasarımcı</mrk>da örnek <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">öğe</mrk>lerle doldurur (<mrk id="m3" translate="no">d:ItemsSource</mrk>).</target>
+      </segment>
+    </unit>
     <unit id="u-90ba56b05c86" name="Designer.Brush.Advanced" lx:written="7f46475b1055" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced</source>

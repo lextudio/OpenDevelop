@@ -3289,7 +3289,7 @@ namespace ICSharpCode.FormsDesigner
 			string IResourceImageProperty.ResourceKey => property.ResourceKey;
 
 			public override Type ComponentType => typeof(RemoteComponentPropertyProxy);
-			public override string DisplayName => String.IsNullOrEmpty(property.DisplayName) ? property.Name : property.DisplayName;
+			public override string DisplayName => DesignerText.Name(property);
 			public override bool IsReadOnly => IsProtocolReadOnly(property);
 			public override Type PropertyType => propertyType;
 			public override bool CanResetValue(object component) => property.ShouldSerialize && !IsReadOnly;

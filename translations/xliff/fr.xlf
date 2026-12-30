@@ -8670,6 +8670,54 @@ Erreur lors du démarrage :
         <target>Radial</target>
       </segment>
     </unit>
+    <unit id="u-9b4fc34606b4" name="Designer.Brush.LinearStops" its:tool="Claude Opus 5.6" lx:written="d8ef5c705423">
+      <segment state="translated">
+        <source>Linear gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>Dégradé linéaire (<mrk id="m1" translate="no">{0}</mrk> points)</target>
+      </segment>
+    </unit>
+    <unit id="u-4671222813b2" name="Designer.Brush.LinearStops.One" its:tool="Claude Opus 5.6" lx:written="6fc85ed2d2b3">
+      <segment state="translated">
+        <source>Linear gradient (1 stop)</source>
+        <target>Dégradé linéaire (1 point)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac72f6c9af8" name="Designer.Brush.RadialStops" its:tool="Claude Opus 5.6" lx:written="d3150f4c8fdd">
+      <segment state="translated">
+        <source>Radial gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>Dégradé radial (<mrk id="m1" translate="no">{0}</mrk> points)</target>
+      </segment>
+    </unit>
+    <unit id="u-ccbbb915c445" name="Designer.Brush.RadialStops.One" its:tool="Claude Opus 5.6" lx:written="72c89850ab76">
+      <segment state="translated">
+        <source>Radial gradient (1 stop)</source>
+        <target>Dégradé radial (1 point)</target>
+      </segment>
+    </unit>
+    <unit id="u-70f419eadee6" name="Designer.Brush.Drawing" its:tool="Claude Opus 5.6" lx:written="b50239a82c49">
+      <segment state="translated">
+        <source>Drawing brush</source>
+        <target>Pinceau de dessin</target>
+      </segment>
+    </unit>
+    <unit id="u-83d121517790" name="Designer.Brush.Visual" its:tool="Claude Opus 5.6" lx:written="499828c14c85">
+      <segment state="translated">
+        <source>Visual brush</source>
+        <target>Pinceau visuel</target>
+      </segment>
+    </unit>
+    <unit id="u-0cde931a7d1f" name="Designer.SampleData.Show" its:tool="Claude Opus 5.6" lx:written="17a2a54b1d1b">
+      <segment state="translated">
+        <source>Show sample data</source>
+        <target>Afficher des exemples de données</target>
+      </segment>
+    </unit>
+    <unit id="u-a6bcd6051f0f" name="Designer.SampleData.Show.Description" its:tool="Claude Opus 5.6" lx:written="4bb8d2be5a59">
+      <segment state="translated">
+        <source>Fills the list with sample <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> only (<mrk id="m3" translate="no">d:ItemsSource</mrk>).</source>
+        <target>Remplit la liste avec des exemples d'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">élément</mrk>s, uniquement dans le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">concepteur</mrk> (<mrk id="m3" translate="no">d:ItemsSource</mrk>).</target>
+      </segment>
+    </unit>
     <unit id="u-90ba56b05c86" name="Designer.Brush.Advanced" lx:written="2c36f81b43d0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced</source>

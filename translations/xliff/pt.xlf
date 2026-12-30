@@ -8397,6 +8397,54 @@ Deseja parar a depuração?</target>
         <target>Radial</target>
       </segment>
     </unit>
+    <unit id="u-9b4fc34606b4" name="Designer.Brush.LinearStops" its:tool="Claude Opus 5.6" lx:written="b97da114e26b">
+      <segment state="translated">
+        <source>Linear gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>Gradiente linear (<mrk id="m1" translate="no">{0}</mrk> pontos)</target>
+      </segment>
+    </unit>
+    <unit id="u-4671222813b2" name="Designer.Brush.LinearStops.One" its:tool="Claude Opus 5.6" lx:written="88f15441e8b3">
+      <segment state="translated">
+        <source>Linear gradient (1 stop)</source>
+        <target>Gradiente linear (1 ponto)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac72f6c9af8" name="Designer.Brush.RadialStops" its:tool="Claude Opus 5.6" lx:written="56c3c3e1f2cf">
+      <segment state="translated">
+        <source>Radial gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>Gradiente radial (<mrk id="m1" translate="no">{0}</mrk> pontos)</target>
+      </segment>
+    </unit>
+    <unit id="u-ccbbb915c445" name="Designer.Brush.RadialStops.One" its:tool="Claude Opus 5.6" lx:written="ef7502b320b0">
+      <segment state="translated">
+        <source>Radial gradient (1 stop)</source>
+        <target>Gradiente radial (1 ponto)</target>
+      </segment>
+    </unit>
+    <unit id="u-70f419eadee6" name="Designer.Brush.Drawing" its:tool="Claude Opus 5.6" lx:written="9ba905f532be">
+      <segment state="translated">
+        <source>Drawing brush</source>
+        <target>Pincel de desenho</target>
+      </segment>
+    </unit>
+    <unit id="u-83d121517790" name="Designer.Brush.Visual" its:tool="Claude Opus 5.6" lx:written="86f9b01b1246">
+      <segment state="translated">
+        <source>Visual brush</source>
+        <target>Pincel visual</target>
+      </segment>
+    </unit>
+    <unit id="u-0cde931a7d1f" name="Designer.SampleData.Show" its:tool="Claude Opus 5.6" lx:written="5416e87d6587">
+      <segment state="translated">
+        <source>Show sample data</source>
+        <target>Mostrar dados de exemplo</target>
+      </segment>
+    </unit>
+    <unit id="u-a6bcd6051f0f" name="Designer.SampleData.Show.Description" its:tool="Claude Opus 5.6" lx:written="e5bb4a2445b9">
+      <segment state="translated">
+        <source>Fills the list with sample <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> only (<mrk id="m3" translate="no">d:ItemsSource</mrk>).</source>
+        <target>Preenche a lista com <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">itens</mrk> de exemplo apenas no designer (<mrk id="m3" translate="no">d:ItemsSource</mrk>).</target>
+      </segment>
+    </unit>
     <unit id="u-90ba56b05c86" name="Designer.Brush.Advanced" lx:written="27964de71ae4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced</source>

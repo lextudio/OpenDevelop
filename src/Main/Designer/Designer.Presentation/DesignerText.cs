@@ -47,18 +47,50 @@ public static class DesignerText
 
 	public static string CountResource(string word, bool one) => "Designer.Count." + char.ToUpperInvariant(word[0]) + word[1..] + (one ? ".One" : "");
 
-	/// <summary>The value of a property in the user's language where it is a text of the design host about a collection or an empty
-	/// transform. The hosts send English; every other value, and what .NET's type converters say, stays as it is.</summary>
+	/// <summary>The value of a property in the user's language where it is a text of the design host about a brush, a collection or an
+	/// empty transform. The hosts send English; every other value, and what .NET's type converters say, stays as it is.</summary>
 	public static string Value(DesignerPropertyInfo property)
 	{
 		if (property.EditorKind == "Transform" && property.Value == "(none)")
 			return ResourceReferenceEntries.NoneEntry;
+		if (property.Brush != null)
+			return BrushValue(property.Brush, property.Value);
 		if (property.Kind != "Collection" || Regex.Match(property.Value ?? "", @"^\((\d+) ([a-z]+?)s?\)$") is not { Success: true } match
 			|| !CountWords.Contains(match.Groups[2].Value))
 			return property.Value;
 		var (count, word) = (match.Groups[1].Value, match.Groups[2].Value);
 		return count == "1" ? Get(CountResource(word, one: true), property.Value) : string.Format(Get(CountResource(word, one: false), "({0} " + word + "s)"), count);
 	}
+
+	/// <summary>The row of a brush: colors and references stay as the document writes them.</summary>
+	static string BrushValue(DesignerBrushInfo brush, string value) => brush.Kind switch {
+		BrushEditModel.NullKind => Get("Designer.Brush.NoBrush", "No brush"),
+		BrushEditModel.ImageKind => Get("Designer.Brush.Image", "Image") + " (" + brush.ImageSource + ")",
+		BrushEditModel.LinearKind when brush.Stops.Count == 1 => Get("Designer.Brush.LinearStops.One", "Linear gradient (1 stop)"),
+		BrushEditModel.LinearKind => string.Format(Get("Designer.Brush.LinearStops", "Linear gradient ({0} stops)"), brush.Stops.Count),
+		BrushEditModel.RadialKind when brush.Stops.Count == 1 => Get("Designer.Brush.RadialStops.One", "Radial gradient (1 stop)"),
+		BrushEditModel.RadialKind => string.Format(Get("Designer.Brush.RadialStops", "Radial gradient ({0} stops)"), brush.Stops.Count),
+		_ => BrushKind(brush.Kind, value)
+	};
+
+	/// <summary>The name of a brush that is shown by its kind alone, or <paramref name="other"/>.</summary>
+	public static string BrushKind(string kind, string other) => kind switch {
+		BrushEditModel.ImageKind => Get("Designer.Brush.Image", "Image"),
+		BrushEditModel.DrawingKind => Get("Designer.Brush.Drawing", "Drawing brush"),
+		BrushEditModel.VisualKind => Get("Designer.Brush.Visual", "Visual brush"),
+		_ => other
+	};
+
+	/// <summary>The name of a property's row. The names that code has stay; the design hosts add two rows with a name of their own.</summary>
+	public static string Name(DesignerPropertyInfo property) => property switch {
+		{ DisplayName: "Formatted Text", EditorKind: "RichText" } => Get("Designer.FormattedText.Title", "Formatted text"),
+		{ DisplayName: "Show Sample Data", Name: "ShowSampleData" } => Get("Designer.SampleData.Show", "Show sample data"),
+		_ => string.IsNullOrEmpty(property.DisplayName) ? property.Name : property.DisplayName
+	};
+
+	public static string Description(DesignerPropertyInfo property) => property is { DisplayName: "Show Sample Data", Name: "ShowSampleData" }
+		? Get("Designer.SampleData.Show.Description", "Fills the list with sample items in the designer only (d:ItemsSource).")
+		: property.Description ?? "";
 
 	/// <summary>The text of a button, with its access key as WPF marks it.</summary>
 	public static string Button(string resource, string english) => Core.Presentation.MenuService.ConvertLabel(Get(resource, english));

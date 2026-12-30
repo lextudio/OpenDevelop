@@ -624,7 +624,7 @@ public sealed class BrushEditorPanel : StackPanel
 			imageStretch.SelectedItem = model.Kind == BrushEditModel.ImageKind || model.IsContentTileBrush ? (model.Stretch.Length == 0 ? "Fill" : model.Stretch) : null;
 			var isImage = model.Kind == BrushEditModel.ImageKind || model.IsContentTileBrush;
 			imageSourceRow.Visibility = model.IsContentTileBrush ? Visibility.Collapsed : Visibility.Visible;
-			imageTab.ToolTip = model.Kind switch { BrushEditModel.DrawingKind => "Drawing", BrushEditModel.VisualKind => "Visual", _ => DesignerText.Get("Designer.Brush.Image", "Image") };
+			imageTab.ToolTip = DesignerText.BrushKind(model.Kind, DesignerText.Get("Designer.Brush.Image", "Image"));
 			tileMode.SelectedItem = isImage ? (model.TileMode.Length == 0 ? "None" : model.TileMode) : null;
 			alignmentX.SelectedItem = isImage ? (model.AlignmentX.Length == 0 ? "Center" : model.AlignmentX) : null;
 			alignmentY.SelectedItem = isImage ? (model.AlignmentY.Length == 0 ? "Center" : model.AlignmentY) : null;

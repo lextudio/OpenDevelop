@@ -8397,6 +8397,54 @@ Wilt u de foutopsporing stoppen?</target>
         <target>Radiaal</target>
       </segment>
     </unit>
+    <unit id="u-9b4fc34606b4" name="Designer.Brush.LinearStops" its:tool="Claude Opus 5.6" lx:written="59c5b32cb49f">
+      <segment state="translated">
+        <source>Linear gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>Lineaire kleurovergang (<mrk id="m1" translate="no">{0}</mrk> stops)</target>
+      </segment>
+    </unit>
+    <unit id="u-4671222813b2" name="Designer.Brush.LinearStops.One" its:tool="Claude Opus 5.6" lx:written="089e0fb4aedf">
+      <segment state="translated">
+        <source>Linear gradient (1 stop)</source>
+        <target>Lineaire kleurovergang (1 stop)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac72f6c9af8" name="Designer.Brush.RadialStops" its:tool="Claude Opus 5.6" lx:written="90b18954a234">
+      <segment state="translated">
+        <source>Radial gradient (<mrk id="m1" translate="no">{0}</mrk> stops)</source>
+        <target>Radiale kleurovergang (<mrk id="m1" translate="no">{0}</mrk> stops)</target>
+      </segment>
+    </unit>
+    <unit id="u-ccbbb915c445" name="Designer.Brush.RadialStops.One" its:tool="Claude Opus 5.6" lx:written="605bcc5d6360">
+      <segment state="translated">
+        <source>Radial gradient (1 stop)</source>
+        <target>Radiale kleurovergang (1 stop)</target>
+      </segment>
+    </unit>
+    <unit id="u-70f419eadee6" name="Designer.Brush.Drawing" its:tool="Claude Opus 5.6" lx:written="fe338a74e527">
+      <segment state="translated">
+        <source>Drawing brush</source>
+        <target>Tekeningpenseel</target>
+      </segment>
+    </unit>
+    <unit id="u-83d121517790" name="Designer.Brush.Visual" its:tool="Claude Opus 5.6" lx:written="cce27ab57845">
+      <segment state="translated">
+        <source>Visual brush</source>
+        <target>Visueel penseel</target>
+      </segment>
+    </unit>
+    <unit id="u-0cde931a7d1f" name="Designer.SampleData.Show" its:tool="Claude Opus 5.6" lx:written="99d7b9cceb24">
+      <segment state="translated">
+        <source>Show sample data</source>
+        <target>Voorbeeldgegevens weergeven</target>
+      </segment>
+    </unit>
+    <unit id="u-a6bcd6051f0f" name="Designer.SampleData.Show.Description" its:tool="Claude Opus 5.6" lx:written="7d167d05534e">
+      <segment state="translated">
+        <source>Fills the list with sample <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> only (<mrk id="m3" translate="no">d:ItemsSource</mrk>).</source>
+        <target>Vult de lijst alleen in de ontwerper met voorbeeld<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk>s (<mrk id="m3" translate="no">d:ItemsSource</mrk>).</target>
+      </segment>
+    </unit>
     <unit id="u-90ba56b05c86" name="Designer.Brush.Advanced" lx:written="e5ccc2e3a15b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced</source>

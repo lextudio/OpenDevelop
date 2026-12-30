@@ -485,7 +485,7 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 			var layoutPart = LayoutPartOf(property);
 			var attributes = new System.Collections.Generic.List<Attribute> {
 				new CategoryAttribute(textProperties.Contains(property.Name) ? "Text" : layoutPart != null ? "Layout" : string.IsNullOrEmpty(property.Category) ? "Misc" : property.Category),
-				new DescriptionAttribute(property.Description ?? ""),
+				new DescriptionAttribute(DesignerText.Description(property)),
 				new ReadOnlyAttribute(IsProtocolReadOnly(property))
 			};
 			if (TextPartOf(property.Name) is { } textPart)
@@ -573,7 +573,7 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 		System.Collections.Generic.IReadOnlyList<string> IBrushProperty.ColorResourceKeys => property.ColorResourceKeys;
 
 		public override Type ComponentType => typeof(WpfSurfaceElementPropertyAdapter);
-		public override string DisplayName => string.IsNullOrEmpty(property.DisplayName) ? property.Name : property.DisplayName;
+		public override string DisplayName => DesignerText.Name(property);
 		public override bool IsReadOnly => IsProtocolReadOnly(property);
 		public override Type PropertyType => propertyType;
 		// These have no text to type, but their editors set them, and what is set can be taken away.

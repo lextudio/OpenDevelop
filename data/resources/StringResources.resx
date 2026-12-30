@@ -4407,6 +4407,30 @@ Error while starting:
   <data name="Designer.Brush.Radial" xml:space="preserve">
     <value>Radial</value>
   </data>
+  <data name="Designer.Brush.LinearStops" xml:space="preserve">
+    <value>Linear gradient ({0} stops)</value>
+  </data>
+  <data name="Designer.Brush.LinearStops.One" xml:space="preserve">
+    <value>Linear gradient (1 stop)</value>
+  </data>
+  <data name="Designer.Brush.RadialStops" xml:space="preserve">
+    <value>Radial gradient ({0} stops)</value>
+  </data>
+  <data name="Designer.Brush.RadialStops.One" xml:space="preserve">
+    <value>Radial gradient (1 stop)</value>
+  </data>
+  <data name="Designer.Brush.Drawing" xml:space="preserve">
+    <value>Drawing brush</value>
+  </data>
+  <data name="Designer.Brush.Visual" xml:space="preserve">
+    <value>Visual brush</value>
+  </data>
+  <data name="Designer.SampleData.Show" xml:space="preserve">
+    <value>Show sample data</value>
+  </data>
+  <data name="Designer.SampleData.Show.Description" xml:space="preserve">
+    <value>Fills the list with sample items in the designer only (d:ItemsSource).</value>
+  </data>
   <data name="Designer.Brush.Advanced" xml:space="preserve">
     <value>Advanced</value>
   </data>

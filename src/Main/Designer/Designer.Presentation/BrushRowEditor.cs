@@ -36,7 +36,7 @@ public sealed class BrushRowEditor : Button
 			BrushEditModel.NullKind => DesignerText.Get("Designer.Brush.NoBrush", "No brush"),
 			BrushEditModel.SolidKind or BrushEditModel.LinearKind or BrushEditModel.RadialKind => "",
 			BrushEditModel.ResourceKind or BrushEditModel.SystemKind or BrushEditModel.ColorResourceKind => model.ResourceKey,
-			_ => model.Kind
+			_ => DesignerText.BrushKind(model.Kind, model.Kind)
 		};
 		var content = new DockPanel { MinHeight = 14 };
 		if (!string.IsNullOrEmpty(text)) {
