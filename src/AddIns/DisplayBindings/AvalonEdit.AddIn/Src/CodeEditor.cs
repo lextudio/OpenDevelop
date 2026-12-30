@@ -441,7 +441,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			codeEditorView.TextArea.TextEntered += TextAreaTextEntered;
 			codeEditorView.TextArea.Caret.PositionChanged += TextAreaCaretPositionChanged;
 			codeEditorView.TextArea.SelectionChanged += TextAreaSelectionChanged;
-			codeEditorView.TextArea.GotKeyboardFocus += (sender, _) => ShowInsertMode((TextArea)sender);
+			codeEditorView.TextArea.GotKeyboardFocus += (sender, _) => {
+				// The status bar still shows the document that had the focus before.
+				ShowInsertMode((TextArea)sender);
+				if (document != null && !document.IsInUpdate) {
+					ShowCaretPosition();
+					HandleSelectionChanged();
+				}
+			};
 			CommandManager.AddPreviewExecutedHandler(codeEditorView.TextArea, ToggleOverstrike);
 			codeEditorView.TextArea.DefaultInputHandler.CommandBindings.Add(
 				new CommandBinding(CustomCommands.CtrlSpaceCompletion, OnCodeCompletion));
@@ -689,6 +696,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			}
 			
 			NavigationService.Log(this.BuildNavPoint());
+			ShowCaretPosition();
+		}
+
+		void ShowCaretPosition()
+		{
 			var document = this.Document;
 			int lineOffset = document.GetLineByNumber(this.Line).Offset;
 			int chOffset = this.Column;
