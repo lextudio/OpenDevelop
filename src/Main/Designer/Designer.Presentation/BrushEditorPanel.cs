@@ -380,11 +380,11 @@ public sealed class BrushEditorPanel : StackPanel
 		}
 		var chips = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
 		DockPanel.SetDock(hex, Dock.Right);
+		hex.VerticalAlignment = VerticalAlignment.Top;
 		chips.Children.Add(hex);
-		chips.Children.Add(currentChip);
-		chips.Children.Add(initialChip);
-		chips.Children.Add(eyedropperToggle);
-		eyedropperToggle.HorizontalAlignment = HorizontalAlignment.Left;
+		// Where the text of the button does not fit beside the chips, the button goes below them.
+		currentChip.Margin = initialChip.Margin = new Thickness(0, 0, 0, 2);
+		chips.Children.Add(new WrapPanel { Children = { currentChip, initialChip, eyedropperToggle } });
 		currentChip.ToolTip = DesignerText.Get("Designer.Brush.CurrentColor", "Current color");
 		initialChip.Background = new SolidColorBrush(initialColor);
 		initialChip.ToolTip = DesignerText.Get("Designer.Brush.InitialColor", "Restore the initial color");
