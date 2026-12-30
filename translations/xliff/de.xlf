@@ -19200,10 +19200,10 @@ Markieren Sie diesen Schritt dann als erledigt.</target>
         <target>Quellcode</target>
       </segment>
     </unit>
-    <unit id="u-4796585c5dce" name="Gui.ProjectBrowser.OpenWith.Bindings.TextEditor" lx:written="aa87518410fb" its:person="SharpDevelop translators">
+    <unit id="u-4796585c5dce" name="Gui.ProjectBrowser.OpenWith.Bindings.TextEditor" lx:written="d8f4ea728eac" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text editor</mrk></source>
-        <target>Text-Editor</target>
+        <target>Texteditor</target>
       </segment>
     </unit>
     <unit id="u-dfb53595ae62" name="Gui.ProjectBrowser.OpenWith.Bindings.TextEditorWithEncoding" lx:written="db00cae19ab6" its:person="SharpDevelop translators">
