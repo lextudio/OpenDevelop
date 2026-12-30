@@ -5,6 +5,8 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Threading;
+using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Workbench;
 using ICSharpCode.Translations;
 using Xunit;
 
@@ -87,6 +89,25 @@ public sealed class CellTextEditingChildTests
 			Assert.True(grid.CommitEdit(DataGridEditingUnit.Cell, true));
 			Assert.Equal("你好", rows[0].Translation);
 
+			// A save writes the text and leaves the cell open, with the caret where it was.
+			cell = Select(grid, 0);
+			Assert.True(grid.BeginEdit());
+			box = Box(grid, cell);
+			box.Text = "saved text";
+			box.CaretIndex = 5;
+			Assert.Null(PendingEdits.Finish([new GridView(grid)]));
+			Assert.Equal("saved text", rows[0].Translation);
+			Assert.Same(box, Box(grid, cell));
+			Assert.Equal(("saved text", 5), (box.Text, box.CaretIndex));
+			box.Text = "saved again";
+			box.CaretIndex = 3;
+			CellTextEditing.Write(grid);
+			Assert.Equal("saved again", rows[0].Translation);
+			Assert.Same(box, Box(grid, cell));
+			Assert.Equal(3, box.CaretIndex);
+			LeaveBox(grid);
+			Assert.True(grid.CommitEdit(DataGridEditingUnit.Cell, true));
+
 			// A row that cannot be translated keeps its text.
 			cell = Select(grid, 1);
 			Type(cell, "x");
@@ -95,9 +116,19 @@ public sealed class CellTextEditingChildTests
 			LeaveBox(grid);
 			Press(window, cell, Key.Back);
 			Assert.Equal("old text", Box(grid, cell).Text);
+
+			// Another table still ends the edit of the row.
+			PendingEdits.SetKeepsCellOpen(grid, false);
+			Assert.Null(PendingEdits.Finish([new GridView(grid)]));
+			Assert.False(cell.IsEditing);
 		} finally {
 			window.RootVisual = null;
 		}
+	}
+
+	sealed class GridView(DataGrid grid) : AbstractViewContent
+	{
+		public override object Control => grid;
 	}
 
 	static DataGridCell Select(DataGrid grid, int row)

@@ -56,15 +56,24 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		internal static bool HasTypedText(IEnumerable<IViewContent> views)
 			=> views.Any(view => FocusedElements(view).Any(element => TextBinding(element) is { IsDirty: true }));
 
+		/// <summary>On a <see cref="DataGrid"/> whose rows take the text of a cell at once: the cell stays open when its text is
+		/// written before a save, and the typing goes on. Other tables end the edit of the row.</summary>
+		public static readonly DependencyProperty KeepsCellOpenProperty =
+			DependencyProperty.RegisterAttached("KeepsCellOpen", typeof(bool), typeof(PendingEdits), new PropertyMetadata(false));
+		public static bool GetKeepsCellOpen(DataGrid grid) => (bool)grid.GetValue(KeepsCellOpenProperty);
+		public static void SetKeepsCellOpen(DataGrid grid, bool value) => grid.SetValue(KeepsCellOpenProperty, value);
+
 		static void CommitTypedText(IEnumerable<IViewContent> views)
 		{
 			foreach (var element in views.SelectMany(FocusedElements).Distinct().ToArray()) {
-				if (TextBinding(element) is { IsDirty: true } binding)
+				var binding = TextBinding(element);
+				if (binding is { IsDirty: true })
 					binding.UpdateSource();
 				// Also for a table whose rows take the values of their cells only when the edit of the row ends.
 				for (var parent = element; parent != null; parent = ParentOf(parent)) {
-					if (parent is DataGridCell { IsEditing: true })
-						(ItemsControl.ItemsControlFromItemContainer(RowOf(parent)) as DataGrid)?.CommitEdit(DataGridEditingUnit.Row, true);
+					if (parent is DataGridCell { IsEditing: true } && ItemsControl.ItemsControlFromItemContainer(RowOf(parent)) is DataGrid grid
+					    && !(binding != null && GetKeepsCellOpen(grid)))
+						grid.CommitEdit(DataGridEditingUnit.Row, true);
 				}
 			}
 		}

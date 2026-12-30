@@ -141,6 +141,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 		// What is typed is written a moment later, or when the box loses the focus. Neither may be too late.
 		model.CommitBox = () => box.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
 		model.CommitCell = () => grid.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true);
+		model.WriteCell = () => CellTextEditing.Write(grid);
 		var terms = (FrameworkElement)root.FindName("TermsPanel");
 		// In a small window the terms give way before the list.
 		((FrameworkElement)terms.Parent).SizeChanged += (_, e) => terms.Width = Math.Clamp(e.NewSize.Width - 600, 200, 330);
@@ -198,7 +199,7 @@ public sealed class TranslationProjectView : AbstractViewContent
 
 	public override void Save(OpenedFile file, Stream stream)
 	{
-		model.CommitEdits();
+		model.WriteEdits();
 		var part = PartOf(file);
 		if (part == terms) {
 			if (termsChanged && termbase != null) part.Text = termbase.ToText();
@@ -611,10 +612,17 @@ public sealed class ProjectTranslatorModel : TranslatorEditorModel
 	public AsyncCommand SkipToNext { get; }
 
 	/// <summary>Write what is being typed in the box of the selected entry, and in a cell of the list.</summary>
-	internal Action CommitBox = () => { }, CommitCell = () => { };
+	internal Action CommitBox = () => { }, CommitCell = () => { }, WriteCell = () => { };
 	internal void CommitEdits()
 	{
 		CommitCell();
+		CommitBox();
+	}
+
+	/// <summary>The same for a save, after which the typing in the cell goes on.</summary>
+	internal void WriteEdits()
+	{
+		WriteCell();
 		CommitBox();
 	}
 

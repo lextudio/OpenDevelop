@@ -6,6 +6,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using ICSharpCode.SharpDevelop.Workbench;
 
 namespace ICSharpCode.Translations;
 
@@ -17,6 +18,7 @@ static class CellTextEditing
 {
 	public static void Attach(DataGrid grid)
 	{
+		PendingEdits.SetKeepsCellOpen(grid, true);
 		grid.PreparingCellForEdit += (_, e) => {
 			if (Find(e.EditingElement) is { } box) Prepare(box, e.EditingEventArgs);
 		};
@@ -37,6 +39,16 @@ static class CellTextEditing
 			if (e.Key == Key.ImeProcessed && CanBegin(grid, e.OriginalSource) && grid.BeginEdit(e))
 				grid.Dispatcher.Invoke(() => { }, DispatcherPriority.Background); // the box meets the input method at this priority
 		};
+	}
+
+	/// <summary>Writes the text of the cell that is being edited, for a save. The box stays, with its caret; an edit without a box ends.</summary>
+	public static void Write(DataGrid grid)
+	{
+		var content = grid.CurrentCell is { IsValid: true, Column: { } column, Item: { } item } ? column.GetCellContent(item) : null;
+		if (content?.Parent is DataGridCell { IsEditing: true } && Find(content) is { } box)
+			BindingOperations.GetBindingExpression(box, TextBox.TextProperty)?.UpdateSource();
+		else
+			grid.CommitEdit(DataGridEditingUnit.Row, true);
 	}
 
 	/// <summary>The keyboard is on a cell of a column with an editing template, not in a control inside a cell.</summary>
