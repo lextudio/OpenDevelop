@@ -105,6 +105,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			refreshMode();
 		}
 
+		/// <summary>Without a document there is no caret, no selection and no insert mode to tell of.</summary>
+		internal void ClearDocumentPanels()
+		{
+			refreshCaret = refreshSelection = refreshMode = null;
+			statusBar.CursorStatusBarPanel.Content = null;
+			statusBar.SelectionStatusBarPanel.Content = null;
+			statusBar.ModeStatusBarPanel.Content = null;
+		}
+
 		/// <summary>The message and action label last set on the left-most pane, as shown (for diagnostics and integration tests).</summary>
 		internal (string Message, string ActionText) CurrentMessageAndAction { get; private set; }
 

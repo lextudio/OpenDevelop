@@ -169,6 +169,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			workbench.ActiveViewContentChanged += delegate {
 				Debug.WriteLine("ActiveViewContentChanged to " + workbench.ActiveViewContent);
 				LoggingService.Debug("ActiveViewContentChanged to " + workbench.ActiveViewContent);
+				if (workbench.ActiveViewContent == null && SD.StatusBar is StatusBarService statusBar)
+					statusBar.ClearDocumentPanels();
 			};
 			workbench.ActiveWorkbenchWindowChanged += delegate {
 				Debug.WriteLine("ActiveWorkbenchWindowChanged to " + workbench.ActiveWorkbenchWindow);
