@@ -117,6 +117,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		catch (Exception exception) { AddInLog.Log.Warn($"Designer {descriptor.Id}: no code-behind provider: {exception.Message}"); }
 		mapper = new HostControlMapper(descriptor.Title);
 		outline.IconMapper = mapper;
+		outline.NameSelector = ContributedDesignerPropertyAdapter.NameOf;
 		tools = new DesignerToolboxScope(this, mapper);
 		tools.ItemInvoked += (_, item) => _ = AddAsync(item);
 		selection = new DesignerSelectionController(node => Adapter(node),

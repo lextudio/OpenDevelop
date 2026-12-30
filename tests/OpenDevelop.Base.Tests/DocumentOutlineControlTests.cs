@@ -28,6 +28,25 @@ public class DocumentOutlineControlTests
 		return outline;
 	}
 
+	/// <summary>A GTK control without an id is "$root1_2" in its host. In the outline of a source file "$x" is a real name.</summary>
+	[Xunit.UIFactAttribute]
+	public void A_row_shows_the_name_that_the_designer_gives()
+	{
+		var root = new DesignerElementNode { Id = "window", Name = "window", Type = "GtkWindow" };
+		root.Children.Add(new DesignerElementNode { Id = "$root1_2", Name = "$root1_2", Type = "GtkButton" });
+		string[] Labels(DocumentOutlineControl outline)
+		{
+			outline.SetRoot(root);
+			return outline.Snapshot().Nodes.Select(node => node.Label).ToArray();
+		}
+
+		Assert.Equal(["window", "$root1_2"], Labels(new DocumentOutlineControl { IconSelector = _ => null }));
+		Assert.Equal(["window", "[Button]"], Labels(new DocumentOutlineControl {
+			IconSelector = _ => null,
+			NameSelector = ICSharpCode.SharpDevelop.Designer.Surface.ContributedDesignerPropertyAdapter.NameOf
+		}));
+	}
+
 	[Xunit.UIFactAttribute]
 	public void A_row_can_be_selected_by_element_name_when_ids_are_tree_paths()
 	{

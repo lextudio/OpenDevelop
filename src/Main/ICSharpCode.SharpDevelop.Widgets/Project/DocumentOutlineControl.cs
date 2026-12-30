@@ -119,6 +119,10 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		/// Null for a designer whose outline is fed by an IconSelector of its own.</summary>
 		public IDesignerControlMapper IconMapper { get; set; }
 
+		/// <summary>An element's name for the user, empty for one without a name. For a host that names such elements itself,
+		/// by their place; when not set, the row shows the node's own name.</summary>
+		public Func<DesignerElementNode, string>? NameSelector { get; set; }
+
 		/// <summary>Resolves a row's glyph: the IconSelector when one is set (a designer with real
 		/// icons of its own), otherwise the shared concept table through <see cref="IconMapper"/>.
 		/// </summary>
@@ -505,7 +509,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 					VerticalAlignment = VerticalAlignment.Center
 				});
 			}
-			header.Children.Add(new TextBlock { Text = GetDisplayText(node), VerticalAlignment = VerticalAlignment.Center });
+			header.Children.Add(new TextBlock { Text = RowText(node), VerticalAlignment = VerticalAlignment.Center });
 			// The in-process WPF Outline's eye and lock toggles, offered only where the backend
 			// publishes the flags.
 			if (node.IsDesignTimeHidden is { } hidden)
@@ -557,10 +561,14 @@ namespace ICSharpCode.SharpDevelop.Widgets
 
 		/// <summary>A row's text as Visual Studio shows it: the element's name, or its bare type in
 		/// brackets ("[Button]") when it has none.</summary>
-		public static string GetDisplayText(DesignerElementNode node)
+		public static string GetDisplayText(DesignerElementNode node) => TextFor(node.Name, node);
+
+		string RowText(DesignerElementNode node) => TextFor(NameSelector == null ? node.Name : NameSelector(node), node);
+
+		static string TextFor(string? name, DesignerElementNode node)
 		{
-			if (!string.IsNullOrEmpty(node.Name))
-				return node.Name;
+			if (!string.IsNullOrEmpty(name))
+				return name;
 			var type = DesignerTypeIcons.GetElementTypeName(node.Type);
 			return "[" + (type.Length > 0 ? type : node.Type) + "]";
 		}
@@ -576,14 +584,14 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			return null;
 		}
 
-		static void CollectSnapshotNodes(TreeViewItem item, List<DocumentOutlineSnapshotNode> nodes, int depth)
+		void CollectSnapshotNodes(TreeViewItem item, List<DocumentOutlineSnapshotNode> nodes, int depth)
 		{
 			if (item.Tag is DesignerElementNode node) {
 				nodes.Add(new DocumentOutlineSnapshotNode {
 					Id = node.Id,
 					Name = node.Name,
 					Type = node.Type,
-					Label = GetDisplayText(node),
+					Label = RowText(node),
 					Depth = depth
 				});
 			}
