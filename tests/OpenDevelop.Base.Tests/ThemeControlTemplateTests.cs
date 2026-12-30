@@ -67,6 +67,15 @@ public sealed class ThemeControlTemplateTests
 	public void ACheckedToggleButtonIsReadableInTheDarkTheme()
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ToggleButton_Child", ("LIBREWPF_THEME", "Dark"));
 
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void AToolBarShowsItsArrowOnlyWhenItHidesItems(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ToolBarArrow_Child", ("LIBREWPF_THEME", theme));
+
+	[Fact]
+	public void BoxesHaveOneVisibleOutlineInTheDarkTheme()
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.BoxOutline_Child", ("LIBREWPF_THEME", "Dark"));
+
 	[Fact]
 	public void EveryLightKeyHasADarkCounterpart()
 	{
@@ -276,16 +285,64 @@ public sealed class ThemeControlTemplateChildTests
 		var border = Assert.IsType<Border>(toggle.Template.FindName("Bd", toggle));
 		Assert.Same(theme["ToolBarCheckedBackground"], border.Background);
 		Assert.Same(theme["ToolBarCheckedBorder"], border.BorderBrush);
-		double text = Luminance(toggle.Foreground), fill = Luminance(border.Background);
-		Assert.True((Math.Max(text, fill) + 0.05) / (Math.Min(text, fill) + 0.05) >= 4.5, "The contrast is too low.");
+		Assert.True(Contrast(toggle.Foreground, border.Background) >= 4.5, "The contrast is too low.");
+	}
 
-		// The relative luminance of WCAG.
+	/// <summary>The contrast of WCAG.</summary>
+	static double Contrast(System.Windows.Media.Brush one, System.Windows.Media.Brush other)
+	{
+		double a = Luminance(one), b = Luminance(other);
+		return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+
 		static double Luminance(System.Windows.Media.Brush brush)
 		{
 			var color = Assert.IsType<System.Windows.Media.SolidColorBrush>(brush).Color;
 			static double Part(byte value) => value / 255.0 is var part && part <= 0.03928 ? part / 12.92 : Math.Pow((part + 0.055) / 1.055, 2.4);
 			return 0.2126 * Part(color.R) + 0.7152 * Part(color.G) + 0.0722 * Part(color.B);
 		}
+	}
+
+	[UIFact]
+	public void ToolBarArrow_Child()
+	{
+		ResourceDictionary theme = Load(ChildTheme());
+		var bar = new ToolBar { Resources = theme, Style = StyleFor(theme, typeof(ToolBar)) };
+		for (int i = 0; i < 6; i++)
+			bar.Items.Add(new Button { Content = i, Width = 40 });
+		foreach (var (width, hides) in new[] { (600.0, false), (120.0, true), (600.0, false) }) {
+			bar.Measure(new Size(width, 40));
+			bar.Arrange(new Rect(0, 0, width, 40));
+			bar.UpdateLayout();
+			Assert.Equal(hides, bar.HasOverflowItems);
+			var arrow = Assert.IsAssignableFrom<UIElement>(bar.Template.FindName("OverflowButton", bar));
+			Assert.Equal(hides ? Visibility.Visible : Visibility.Hidden, arrow.Visibility);
+		}
+	}
+
+	[UIFact]
+	public void BoxOutline_Child()
+	{
+		ResourceDictionary theme = Load(ChildTheme());
+		var inBar = new TextBox { Text = "in a tool bar" };
+		var bar = new ToolBar { Items = { inBar }, Style = StyleFor(theme, typeof(ToolBar)) };
+		var boxes = new Control[] { new TextBox(), new PasswordBox(), new ComboBox(), new CheckBox(), inBar };
+		var panel = new StackPanel { Resources = theme };
+		foreach (var box in boxes.Take(4))
+			panel.Children.Add(box);
+		panel.Children.Add(bar);
+		panel.Measure(new Size(400, 400));
+		panel.Arrange(new Rect(0, 0, 400, 400));
+		panel.UpdateLayout();
+
+		foreach (var box in boxes) {
+			Assert.Same(theme["InputBorder"], box.BorderBrush);
+			Assert.Equal(new Thickness(1), box.BorderThickness);
+			Assert.True(box.ActualHeight > 0, box.GetType().Name + " is not shown.");
+			foreach (var background in new[] { "WindowBackground", "ToolWindowBackground", "ControlBackground" })
+				Assert.True(Contrast(box.BorderBrush, (System.Windows.Media.Brush)theme[background]) >= 3, box.GetType().Name + " on " + background);
+			Assert.True(Contrast(box.BorderBrush, box.Background) >= 3, box.GetType().Name + " on its own background");
+		}
+		Assert.InRange(inBar.ActualHeight, 18, 26);
 	}
 
 	[UIFact]
