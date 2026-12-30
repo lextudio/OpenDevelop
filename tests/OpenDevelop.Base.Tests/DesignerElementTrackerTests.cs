@@ -78,4 +78,17 @@ public class DesignerElementTrackerTests
 		tracker.Update(Panel(Node("0", "Border", "part"), Node("1", "Border", "part")), idsMoved: true);
 		Assert.Null(tracker.Resolve(part));
 	}
+
+	[Theory]
+	[InlineData("<P><B X='1'/><B X='2'/></P>", true)]
+	[InlineData("<P><B X='5' Y='3'/><B X='2'/></P>", true)]
+	[InlineData("<P>\n  <B X='1'>Text</B>\n  <B X='2'/>\n</P>", true)]
+	[InlineData("<P><B X='2'/><B X='1'/></P>", false)]
+	[InlineData("<P><B X='1'/><C X='2'/></P>", false)]
+	[InlineData("<P><B X='1'><B X='2'/></B></P>", false)]
+	[InlineData("<P><B X='1'/></P>", false)]
+	[InlineData("<P><B X='1'/><B X='2'/><B/></P>", false)]
+	[InlineData("<P><B X='1'/><B X='2'/>", false)]
+	public void A_typed_text_keeps_the_places_when_only_one_element_changed(string typed, bool expected)
+		=> Assert.Equal(expected, DesignerElementTracker.KeepsPlaces("<P><B X='1'/><B X='2'/></P>", typed));
 }

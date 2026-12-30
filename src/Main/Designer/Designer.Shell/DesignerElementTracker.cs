@@ -1,3 +1,6 @@
+using System.Xml;
+using System.Xml.Linq;
+
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Shell;
@@ -46,6 +49,24 @@ public sealed class DesignerElementTracker
 		var matches = nodes.Values.Where(node => NameOf(node) == reference.Name && node.Type == reference.Type).Take(2).ToArray();
 		return matches.Length == 1 ? matches[0].Id : null;
 	}
+
+	/// <summary>Whether every element of one XML text is at the same place in another one: the tree has the same shape, and at most
+	/// one element has other attributes or another text. Two elements that changed places would be two such elements.</summary>
+	public static bool KeepsPlaces(string before, string after)
+	{
+		try {
+			var old = XDocument.Parse(before).Descendants().ToArray();
+			var now = XDocument.Parse(after).Descendants().ToArray();
+			return old.Length == now.Length
+				&& old.Zip(now).All(pair => pair.First.Name == pair.Second.Name && pair.First.Ancestors().Count() == pair.Second.Ancestors().Count())
+				&& old.Zip(now).Count(pair => ContentOf(pair.First) != ContentOf(pair.Second)) <= 1;
+		} catch (XmlException) {
+			return false;
+		}
+	}
+
+	static string ContentOf(XElement element)
+		=> string.Join("\n", element.Attributes().Select(attribute => attribute.ToString()).Concat(element.Nodes().OfType<XText>().Select(text => text.Value.Trim())));
 
 	static string? NameOf(DesignerElementNode node) => string.IsNullOrEmpty(node.Name) ? null : node.Name;
 

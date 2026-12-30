@@ -613,7 +613,7 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 			        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			        Width="420" Height="260" Title="Source pane">
 			  <Canvas x:Name="board">
-			    <Button x:Name="first" Canvas.Left="20" Canvas.Top="20" Width="100" Height="32" Content="First" />
+			    <Button Canvas.Left="20" Canvas.Top="20" Width="100" Height="32" Content="First" />
 			  </Canvas>
 			</Window>
 			""");
@@ -659,6 +659,14 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 			await AssertLeftInPropertiesPadAsync("60");
 			Assert.True((await app.InvokeAsync("od.wpf-designer.redo")).GetProperty("success").GetBoolean());
 			await AssertLeftInPropertiesPadAsync("61");
+
+			// The same for an edit in the Properties pad, at once and for an element without a name: the text has both changes.
+			await ShowSourceAsync("Canvas.Top=\"20\"", "Canvas.Top=\"33\"");
+			var edited = await app.InvokeAsync("od.wpf-designer.properties-pad.edit", "Width", "123");
+			Assert.True(edited.GetProperty("success").GetBoolean(), edited.ToString());
+			Assert.True((await app.InvokeAsync("od.file.save", xamlPath)).GetProperty("success").GetBoolean());
+			var button = System.Xml.Linq.XDocument.Load(xamlPath).Descendants().Single(e => e.Name.LocalName == "Button");
+			Assert.Equal(("33", "123"), ((string?)button.Attribute("Canvas.Top"), (string?)button.Attribute("Width")));
 
 			// Typed back to the text the designer was first loaded with, which is not what it shows now.
 			await ShowSourceAsync("Canvas.Left=\"61\"", "Canvas.Left=\"20\"");

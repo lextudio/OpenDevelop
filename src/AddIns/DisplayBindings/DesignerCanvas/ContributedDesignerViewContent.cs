@@ -805,19 +805,25 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		return EditAsync(async target => SelectionNow(chosen) is { Length: > 0 } ids ? await target.DeleteElementsAsync(state.Version, ids) : null, movesElements: true);
 	}
 
+	void MakeCurrentView()
+	{
+		if (designedFile.CurrentView is { } current && current != this && WorkbenchWindow is { } window)
+			window.SwitchView(window.ViewContents.IndexOf(this));
+	}
+
 	/// <summary>Makes this the view that saves the file. In a split document the source pane may have been activated last;
 	/// it would then save its own text and drop the designer's edit without a word. False when the edit cannot go ahead:
 	/// the source had changes, which the designer has only now taken over, or the window cannot activate this view.</summary>
 	bool TakeOverFile()
 	{
-		if (loading) {
-			// The load is behind this edit in the queue.
+		if (loading || loadedText == null) {
+			// The load is behind this edit in the queue, or it has failed and the host may still have the design before it.
 			diagnostic.Text = "The designer has taken over changes from the source. Please repeat the edit.";
 			return false;
 		}
 		if (designedFile.CurrentView is not { } current || current == this) return true;
 		var generation = loadGeneration;
-		if (WorkbenchWindow is { } window) window.SwitchView(window.ViewContents.IndexOf(this));
+		MakeCurrentView();
 		if (designedFile.CurrentView == this && generation == loadGeneration) return true;
 		diagnostic.Text = designedFile.CurrentView == this
 			? "The designer has taken over changes from the source. Please repeat the edit."
@@ -840,6 +846,15 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		if (edit && operations.PendingEdits == 0) failedEdit = null;
 		var requested = selectionRevision;
+		if (edit && takeOver && !disposed && host != null) {
+			// Before the edit is queued: what was typed in the source is loaded first, and the edit is made in the new text.
+			try {
+				MakeCurrentView();
+			} catch (Exception exception) {
+				// The edit tries it again in its turn and reports the reason.
+				AddInLog.Log.Warn($"Designer {descriptor.Id}: activating the design before an edit failed: {exception.Message}");
+			}
+		}
 		return operations.Run(async () => {
 			if (disposed || host is not { } target) return false;
 			if (edit && takeOver && !TakeOverFile()) { failedEdit ??= diagnostic.Text; return false; }
@@ -1493,16 +1508,19 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		var text = reader.ReadToEnd();
 		if ((loading || host != null && host.IsAlive && state.Accepted) && string.Equals(text, loadedText, StringComparison.Ordinal))
 			return;
+		var keepsPlaces = !loading && loadedText != null && missingTextError == null && state.Accepted && DesignerElementTracker.KeepsPlaces(documentText, text);
 		loadedText = documentText = text;
 		missingTextError = null;
 		loading = true;
 		if (host == null) canvas.SetLoading(true, "Starting the design host of the " + descriptor.Title + "…");
-		_ = LoadAsync(++loadGeneration, text, data.ToArray());
+		_ = LoadAsync(++loadGeneration, text, data.ToArray(), keepsPlaces);
 	}
 
 	/// <summary>Starts the host for the first text, and hands it the text. An error replaces the design as one in
 	/// <see cref="LoadInternal"/> does.</summary>
-	async Task LoadAsync(int generation, string text, byte[] data)
+	/// <param name="keepsPlaces">The elements have the ids that they have in the design shown now: an edit that waits for this load
+	/// finds an element without a name again.</param>
+	async Task LoadAsync(int generation, string text, byte[] data, bool keepsPlaces)
 	{
 		bool Stale() => disposed || generation != loadGeneration;
 		try {
@@ -1531,7 +1549,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 				if (Stale()) return false;
 				// In this turn: an edit that waits for the next one must find the load finished.
 				loading = false;
-				Rebuild(idsMoved: true);
+				Rebuild(idsMoved: !keepsPlaces);
 				commands.Invalidate();
 				_ = RefreshVerbsAsync();
 				return true;

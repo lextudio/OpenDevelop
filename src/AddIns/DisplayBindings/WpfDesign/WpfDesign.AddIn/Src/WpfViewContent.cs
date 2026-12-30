@@ -237,9 +237,12 @@ namespace ICSharpCode.WpfDesign.AddIn
 			if (inFlightSourceText != null && String.Equals(sourceText, inFlightSourceText, StringComparison.Ordinal))
 				return;
 
+			var keepsPlaces = false;
 			if (hasLoadedOnce && sourceError == null && missingTextError == null && lastKnownGoodXaml != null
-				&& (wasChangedInDesigner ? lastKnownGoodXaml : lastLoadedSourceText) is { } shownSource)
+				&& (wasChangedInDesigner ? lastKnownGoodXaml : lastLoadedSourceText) is { } shownSource) {
 				completeDesign = (shownSource, lastKnownGoodXaml, shownErrors);
+				keepsPlaces = DesignerElementTracker.KeepsPlaces(shownSource, sourceText);
+			}
 			ForgetSourceError();
 			wasChangedInDesigner = false;
 			undoStack.Clear();
@@ -283,7 +286,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 
 			inFlightSourceText = sourceText;
 			inFlightTextSent = false;
-			_ = LoadDesignerAsync(myGeneration, sourceText, backend);
+			_ = LoadDesignerAsync(myGeneration, sourceText, backend, keepsPlaces);
 		}
 
 		System.Text.Encoding FileEncoding => loaded?.Encoding ?? SD.FileService.DefaultFileEncoding;
@@ -414,7 +417,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 		/// by <paramref name="generation"/> in case a newer load (or Dispose) superseded this one
 		/// while the round-trip was in flight.
 		/// </summary>
-		async System.Threading.Tasks.Task LoadDesignerAsync(long generation, string sourceText, WpfSurfaceHostBackend selectedBackend)
+		/// <param name="keepsPlaces">The elements have the ids that they have in the design shown now: an edit that waits for this
+		/// load finds an element without a name again.</param>
+		async System.Threading.Tasks.Task LoadDesignerAsync(long generation, string sourceText, WpfSurfaceHostBackend selectedBackend, bool keepsPlaces)
 		{
 			try
 			{
@@ -450,6 +455,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.RenameRequestedByUser += OnRenameRequested;
 					surfaceControl.DocumentCommitted = OnDocumentCommittedAsync;
 					surfaceControl.PrepareEdit = TakeOverFile;
+					surfaceControl.ActivateForEdit = ActivateForEdit;
 					surfaceControl.CreateEventMethod = CreateEventMethod;
 					surfaceControl.PrepareCodeRename = PrepareCodeRenameAsync;
 					surfaceControl.RenamedInCode += OnRenamedInCode;
@@ -501,7 +507,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					// WpfSurfaceDesignerControl.Show's remarks) - resuming here without
 					// ConfigureAwait(false) means this is still the dispatcher thread, so calling
 					// Show() directly, synchronously, right here is correct and safe.
-					control.Show(state, idsMoved: true);
+					control.Show(state, idsMoved: !keepsPlaces);
 					if (!state.Accepted)
 						throw new WpfDesignerLoadException(state.Error);
 					hasLoadedOnce = true;
@@ -1172,14 +1178,31 @@ namespace ICSharpCode.WpfDesign.AddIn
 			});
 		}
 
+		void MakeCurrentView()
+		{
+			if (PrimaryFile.CurrentView is { } current && current != this && WorkbenchWindow is { } window)
+				window.SwitchView(window.ViewContents.IndexOf(this));
+		}
+
+		/// <summary>Loads what was typed in the source before an edit is queued, so that the edit is made in the new text. In its turn
+		/// the load would be behind it, and the edit would be lost.</summary>
+		void ActivateForEdit()
+		{
+			try {
+				MakeCurrentView();
+			} catch (Exception exception) {
+				// The edit tries it again in its turn and reports the reason.
+				AddInLog.Log.Warn("WPF designer: activating the design before an edit failed: " + exception.Message);
+			}
+		}
+
 		/// <summary>Makes this the view that saves the file, before an edit. In a split document the source pane may have been
 		/// activated last; it would then save its own text and drop the edit without a word. Returns null, or why the edit must
 		/// not be made: the source had changes, which are being loaded, or the window cannot activate this view.</summary>
 		string? TakeOverFile()
 		{
 			var generation = loadGeneration;
-			if (PrimaryFile.CurrentView is { } current && current != this && WorkbenchWindow is { } window)
-				window.SwitchView(window.ViewContents.IndexOf(this));
+			MakeCurrentView();
 			string? refusal = null;
 			if (PrimaryFile.CurrentView is { } active && active != this)
 				refusal = "The source view is the active one. Activate the designer before editing in it.";
@@ -1187,6 +1210,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 				refusal = "The designer has taken over changes from the source. Please repeat the edit.";
 			else if (sourceError != null)
 				refusal = SourceErrorText;
+			else if (lastLoadedSourceText == null)
+				// The load that this edit waited for has failed; the host may still have the design before it.
+				refusal = ResourceService.GetString("WpfDesign.Status.OperationRejected");
 			if (refusal != null)
 				SD.StatusBar.SetMessage(refusal);
 			editGeneration = loadGeneration;

@@ -503,6 +503,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			Func<DesignerSessionState, IReadOnlyList<string>?>? select = null, Action? beforeShow = null, Action? shown = null, bool commit = true)
 		{
 			var requested = selectionRevision;
+			ActivateForEdit?.Invoke();
 			return RunInTurnAsync(async () => {
 				if (state == null)
 					return null;
@@ -976,6 +977,9 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// <summary>Asked on the dispatcher thread before every edit: makes the designer the view that saves the file and
 		/// returns null, or returns why the edit must not be made now.</summary>
 		internal Func<string?>? PrepareEdit { get; set; }
+
+		/// <summary>Called when an edit is asked for, before it takes its place in the queue: what the view loads now comes first.</summary>
+		internal Action? ActivateForEdit { get; set; }
 
 		/// <summary>Asked before an event is bound: finds or creates its method in the code, or throws with the reason why
 		/// there can be none.</summary>
