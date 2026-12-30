@@ -72,11 +72,18 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			if (registry == null || !registry.TryGetService(editor.FileName, out var service))
 				return;
 
+			// In a large solution the search takes a minute or more.
+			var cancellation = new CancellationTokenSource();
+			using var progress = SD.StatusBar.CreateCancellableProgressMonitor(cancellation);
+			progress.TaskName = StringParser.Parse("${res:SharpDevelop.Refactoring.FindReferences}");
+			progress.Progress = double.NaN;
 			SymbolReferencesResult result;
 			try {
 				var id = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(fileName);
 				await service.UpsertDocumentAsync(id, editor.Document.Text, CancellationToken.None);
-				result = await service.FindReferencesAsync(id, editor.Caret.Offset, CancellationToken.None);
+				result = await service.FindReferencesAsync(id, editor.Caret.Offset, cancellation.Token);
+			} catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
+				return;
 			} catch (Exception ex) {
 				SD.MessageService.ShowException(ex, "Error finding references.");
 				return;

@@ -913,7 +913,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					return;
 				await languageService.UpsertDocumentAsync(documentId, document.Text, CancellationToken.None);
 				int offset = document.GetOffset(anchor.Range.Span.Start.Line, anchor.Range.Span.Start.Column);
-				var result = await languageService.FindReferencesAsync(documentId, offset, CancellationToken.None);
+				// In a large solution the search takes a minute or more.
+				var cancellation = new CancellationTokenSource();
+				using var progress = SD.StatusBar.CreateCancellableProgressMonitor(cancellation);
+				progress.TaskName = StringParser.Parse("${res:SharpDevelop.Refactoring.FindReferences}");
+				progress.Progress = double.NaN;
+				var result = await languageService.FindReferencesAsync(documentId, offset, cancellation.Token);
 				if (result == null)
 					return;
 
@@ -927,6 +932,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 					SearchResultsHost.Current.BringToFront();
 				});
 				popup.IsOpen = true;
+			} catch (OperationCanceledException) {
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("OpenLens: find references failed. " + ex.Message);
 			}
