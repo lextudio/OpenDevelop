@@ -34,7 +34,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		static readonly ConditionalWeakTable<Window, object> known = new();
 		static bool connected;
 
-		/// <summary>From now on every window has them, dialogs and those of add-ins included.</summary>
+		/// <summary>From now on every window has them, dialogs and those of add-ins included. The first can come before there is an Application.</summary>
 		public static void Connect()
 		{
 			if (connected)
@@ -50,7 +50,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.SizeChangedEvent, new SizeChangedEventHandler((sender, _) => {
 				if (sender is Window window && !known.TryGetValue(window, out object _) && Apply(window)) {
 					known.Add(window, window.GetType());
-					window.Icon ??= Application.Current.MainWindow?.Icon;
+					window.Icon ??= Application.Current?.MainWindow?.Icon;
 					FillUntilFirstPicture(window);
 					RemoveMinimize(window);
 				}
@@ -91,11 +91,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		// A dialog shown without an owner has none for Windows either, but WPF has disabled the other windows before it shows it.
 		static void RemoveMinimize(Window window)
 		{
-			if (window == Application.Current.MainWindow)
+			if (window == Application.Current?.MainWindow)
 				return;
 			var handle = new WindowInteropHelper(window).Handle;
 			bool isDialog = GetWindow(handle, Owner) != IntPtr.Zero
-				|| Application.Current.MainWindow is { } main && new WindowInteropHelper(main).Handle is var mainHandle && mainHandle != IntPtr.Zero && !IsWindowEnabled(mainHandle);
+				|| Application.Current?.MainWindow is { } main && new WindowInteropHelper(main).Handle is var mainHandle && mainHandle != IntPtr.Zero && !IsWindowEnabled(mainHandle);
 			if (isDialog)
 				SetWindowLong(handle, Style, GetWindowLong(handle, Style) & ~MinimizeBox);
 		}
