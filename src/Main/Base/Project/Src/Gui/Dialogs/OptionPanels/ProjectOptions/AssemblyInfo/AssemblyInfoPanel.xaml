@@ -13,7 +13,7 @@
 				<Style TargetType="{x:Type Label}">
 					<Setter Property="VerticalAlignment" Value="Center"/>
 				</Style>
-				<Style TargetType="{x:Type TextBox}">
+				<Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
 					<Setter Property="Height" Value="20"/>
 					<Setter Property="Margin" Value="4"/>
 					<Setter Property="VerticalAlignment" Value="Center"/>

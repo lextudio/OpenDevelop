@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading;
@@ -46,10 +47,22 @@ namespace ICSharpCode.SharpDevelop.Gui
 		
 		public OptionPanel()
 		{
-			this.Resources.Add(typeof(CheckBox), GlobalStyles.WordWrapCheckBoxStyle);
+			this.Resources.Add(typeof(CheckBox), WordWrapCheckBoxStyle());
 			this.Resources.Add(typeof(RadioButton), GlobalStyles.WordWrapCheckBoxStyle);
 		}
 		
+		/// <summary>The style replaces the one of the theme for the whole page, so it has to be based on it.</summary>
+		static Style WordWrapCheckBoxStyle()
+		{
+			var wrap = GlobalStyles.WordWrapCheckBoxStyle;
+			if (wrap == null || !(Application.Current?.TryFindResource(typeof(CheckBox)) is Style theme))
+				return wrap;
+			var style = new Style(typeof(CheckBox), theme);
+			foreach (var setter in wrap.Setters.OfType<Setter>())
+				style.Setters.Add(new Setter(setter.Property, setter.Value));
+			return style;
+		}
+
 		public virtual object Owner { get; set; }
 		
 		readonly List<OptionBinding> bindings = new List<OptionBinding>();

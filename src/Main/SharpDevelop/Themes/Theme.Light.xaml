@@ -48,6 +48,8 @@
     <SolidColorBrush x:Key="{ComponentResourceKey {x:Type core:DropDownButton}, ActiveBackground}" Color="#FFC9DEF5" />
     <SolidColorBrush x:Key="{ComponentResourceKey {x:Type core:SplitButton}, PressedBackground}" Color="#FF99C9EF" />
     <SolidColorBrush x:Key="Border" Color="#FFC0C0C0" />
+    <!-- The outline of a box that takes input: in this theme that of everything else. -->
+    <SolidColorBrush x:Key="InputBorder" Color="#FFC0C0C0" />
     <SolidColorBrush x:Key="Foreground" Color="#FF000000" />
     <SolidColorBrush x:Key="MutedForeground" Color="#FF6E6E6E" />
     <!-- The text of a problem -->
@@ -1147,7 +1149,7 @@
     <Style TargetType="{x:Type ComboBox}">
         <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
         <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="6,3,5,3" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
@@ -1567,7 +1569,7 @@
 
     <Style TargetType="{x:Type CheckBox}">
         <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
         <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Template">

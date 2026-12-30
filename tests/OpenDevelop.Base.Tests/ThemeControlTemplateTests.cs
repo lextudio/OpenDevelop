@@ -72,6 +72,11 @@ public sealed class ThemeControlTemplateTests
 	public void AToolBarShowsItsArrowOnlyWhenItHidesItems(string theme)
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.ToolBarArrow_Child", ("LIBREWPF_THEME", theme));
 
+	[Theory]
+	[MemberData(nameof(Themes))]
+	public void TheCheckBoxesOfAnOptionPageAreThoseOfTheTheme(string theme)
+		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.OptionPage_Child", ("LIBREWPF_THEME", theme));
+
 	[Fact]
 	public void BoxesHaveOneVisibleOutlineInTheDarkTheme()
 		=> WpfTestChild.Run("-method", "*ThemeControlTemplateChildTests.BoxOutline_Child", ("LIBREWPF_THEME", "Dark"));
@@ -317,6 +322,24 @@ public sealed class ThemeControlTemplateChildTests
 			var arrow = Assert.IsAssignableFrom<UIElement>(bar.Template.FindName("OverflowButton", bar));
 			Assert.Equal(hides ? Visibility.Visible : Visibility.Hidden, arrow.Visibility);
 		}
+	}
+
+	[UIFact]
+	public void OptionPage_Child()
+	{
+		ResourceDictionary theme = Load(ChildTheme());
+		var application = Application.Current ?? new Application();
+		application.Resources.MergedDictionaries.Add(theme);
+		var box = new CheckBox { Content = "A long text that does not fit into the width of the page" };
+		var page = new ICSharpCode.SharpDevelop.Gui.OptionPanel { Content = box };
+		page.Measure(new Size(150, 400));
+		page.Arrange(new Rect(0, 0, 150, 400));
+		page.UpdateLayout();
+
+		var outline = Assert.IsType<Border>(box.Template.FindName("checkBoxBorder", box));
+		Assert.Same(theme["InputBorder"], outline.BorderBrush);
+		Assert.Same(theme["ControlBackground"], outline.Background);
+		Assert.True(box.ActualHeight > 30, "The text is not wrapped: " + box.ActualHeight);
 	}
 
 	[UIFact]

@@ -64,7 +64,7 @@
 										<Grid>
 											<CheckBox IsChecked="{Binding BoolValue, Mode=TwoWay}">
 												<CheckBox.Style>
-													<Style TargetType="CheckBox">
+													<Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
 														<Setter Property="Visibility" Value="Collapsed"/>
 														<Style.Triggers>
 															<DataTrigger Binding="{Binding KindText}" Value="Bool">
@@ -76,7 +76,7 @@
 											</CheckBox>
 											<ComboBox ItemsSource="{Binding EnumValues}" Text="{Binding Value, Mode=TwoWay}" IsEditable="True" Width="180">
 												<ComboBox.Style>
-													<Style TargetType="ComboBox">
+													<Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
 														<Setter Property="Visibility" Value="Collapsed"/>
 														<Style.Triggers>
 															<DataTrigger Binding="{Binding KindText}" Value="Enum">
@@ -88,7 +88,7 @@
 											</ComboBox>
 											<TextBox Text="{Binding Value, Mode=TwoWay}" Width="180">
 												<TextBox.Style>
-													<Style TargetType="TextBox">
+													<Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
 														<Setter Property="Visibility" Value="Collapsed"/>
 														<Style.Triggers>
 															<DataTrigger Binding="{Binding KindText}" Value="Integer">
