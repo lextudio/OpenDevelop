@@ -1,11 +1,73 @@
 #nullable enable
 using System;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace ICSharpCode.FormsDesigner.Services
 {
+	/// <summary>What an edit did in the code of the design besides its change in the code of the user. Undo in the code editor takes both back.</summary>
+	interface IDesignCodeStep
+	{
+		/// <summary>The text without the change, also when it was changed otherwise since; null when that is not possible.</summary>
+		string? Revert(string text);
+		string? Apply(string text);
+	}
+
+	/// <summary>The line that an edit added to connect an event with its new handler, such as "button1.Click += button1_Click;".</summary>
+	/// <param name="Previous">The line above it.</param>
+	sealed record HandlerLine(string Line, string Previous) : IDesignCodeStep
+	{
+		static bool IsHookup(string line) => Regex.IsMatch(line, @"^(?:[\w.@]+ \+= .+;|AddHandler .+)$", RegexOptions.CultureInvariant);
+
+		/// <summary>The line that <paramref name="after"/> has more than <paramref name="before"/>, perhaps with the comment above the lines
+		/// of its control. Null when the texts differ in something else.</summary>
+		public static HandlerLine? Find(string before, string after)
+		{
+			var old = before.Split('\n').Select(line => line.Trim()).ToArray();
+			var now = after.Split('\n').Select(line => line.Trim()).ToArray();
+			var added = now.Length - old.Length;
+			if (added <= 0)
+				return null;
+			var start = 0;
+			while (start < old.Length && old[start] == now[start])
+				start++;
+			if (start == 0 || !old.AsSpan(start).SequenceEqual(now.AsSpan(start + added)))
+				return null;
+			var code = Enumerable.Range(start, added).Where(index => !now[index].StartsWith("//") && !now[index].StartsWith('\'')).ToArray();
+			return code.Length == 1 && IsHookup(now[code[0]]) ? new HandlerLine(now[code[0]], now[code[0] - 1]) : null;
+		}
+
+		public string? Revert(string text)
+			=> Place(text, Line) is var (start, end) ? text.Remove(start, end - start) : null;
+
+		public string? Apply(string text)
+		{
+			if (Place(text, Line) != null || Place(text, Previous) is not var (start, end) || end == text.Length)
+				return null;
+			var above = text[start..end];
+			return text.Insert(end, above[..^above.TrimStart().Length] + Line + (above.EndsWith("\r\n") ? "\r\n" : "\n"));
+		}
+
+		/// <summary>From the start of the line to that of the next one; null when the text has it not at all or more than once.</summary>
+		static (int Start, int End)? Place(string text, string line)
+		{
+			(int, int)? found = null;
+			for (int start = 0, end; start < text.Length; start = end) {
+				end = text.IndexOf('\n', start) + 1;
+				if (end == 0)
+					end = text.Length;
+				if (!text.AsSpan(start, end - start).Trim().SequenceEqual(line))
+					continue;
+				if (found != null)
+					return null;
+				found = (start, end);
+			}
+			return found;
+		}
+	}
+
 	/// <summary>The new name that an edit of the design gave to a control, in the code of the design.</summary>
-	sealed record ControlRename(string OldName, string NewName)
+	sealed record ControlRename(string OldName, string NewName) : IDesignCodeStep
 	{
 		static readonly Regex Word = new(@"\w+", RegexOptions.CultureInvariant);
 

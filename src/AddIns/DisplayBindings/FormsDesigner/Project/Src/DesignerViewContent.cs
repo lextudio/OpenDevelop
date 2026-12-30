@@ -843,11 +843,11 @@ namespace ICSharpCode.FormsDesigner
 			// SaveInternal writes Form1.Designer.cs and a .resx only when they are dirty: an undo/redo
 			// that changed them must say so, as ApplyRemoteSourceEdits does for host edits. Without it a
 			// save after undo kept the undone text on disk unless something else happened to dirty it.
-			var rename = FindRename(file => documents.SourceTexts.GetValueOrDefault(file));
+			var step = FindStep(file => documents.SourceTexts.GetValueOrDefault(file));
 			foreach (var source in SourceFiles)
 				if (documents.SourceTexts.TryGetValue(source.Key, out var text)
 					&& !String.Equals(source.Value.Text, text, StringComparison.Ordinal))
-					EditSource(source.Key, text, rename);
+					EditSource(source.Key, text, step);
 			foreach (var resource in Files.Where(file => !sourceCodeStorage.ContainsFile(file)))
 				if (documents.ResourceBytes.TryGetValue(resource, out var bytes)) {
 					var changed = !resourceStore.Contains(resource) || resourceStore.WouldRestoreChange(resource, bytes);
@@ -2664,20 +2664,20 @@ namespace ICSharpCode.FormsDesigner
 
 		void ApplyRemoteSourceEdits(DesignerEditSet edits)
 		{
-			var rename = FindRename(file => edits.Files.Where(IsSource).FirstOrDefault(edit => EditedSource(edit).Key == file)?.Text);
+			var step = FindStep(file => edits.Files.Where(IsSource).FirstOrDefault(edit => EditedSource(edit).Key == file)?.Text);
 			foreach (var edit in edits.Files.Where(IsSource)) {
 				var source = EditedSource(edit);
 				if (!String.Equals(source.Value.Text, edit.Text, StringComparison.Ordinal)) {
 					// Marks each affected OpenedFile dirty: a host edit can modify both Form1.Designer.cs and the
 					// primary Form1.cs (for example when an Events-row double-click creates its handler), and
 					// Ctrl+S / Save All must persist every changed source file, not only the designer document.
-					EditSource(source.Key, edit.Text, rename);
+					EditSource(source.Key, edit.Text, step);
 				}
 			}
 		}
 
-		/// <param name="rename">The control that the same edit renames in the code of the design: Undo in the code editor takes both back.</param>
-		void EditSource(OpenedFile file, string text, ControlRename rename)
+		/// <param name="step">What the same edit does in the code of the design: Undo in the code editor takes both back.</param>
+		void EditSource(OpenedFile file, string text, IDesignCodeStep step)
 		{
 			sourceCodeStorage.Edit(file, text);
 			// No editor shows Form1.Designer.cs, so nothing else tells the language service of a control that was added or
@@ -2693,16 +2693,16 @@ namespace ICSharpCode.FormsDesigner
 				return;
 			using (editor.Document.OpenUndoGroup()) {
 				EditorFileOperations.ReplaceText(editor, text);
-				if (rename != null && file != DesignerCodeFile && editor.Document is ICSharpCode.AvalonEdit.Document.TextDocument document)
-					document.UndoStack.Push(new RenameInDesign(this, rename));
+				if (step != null && file != DesignerCodeFile && editor.Document is ICSharpCode.AvalonEdit.Document.TextDocument document)
+					document.UndoStack.Push(new StepInDesign(this, step));
 			}
 		}
 
-		/// <summary>The other half of a step in the code editor: the code of the design, which has the renamed control itself.</summary>
-		sealed class RenameInDesign(FormsDesignerViewContent designer, ControlRename rename) : ICSharpCode.AvalonEdit.Document.IUndoableOperation
+		/// <summary>The other half of a step in the code editor: the code of the design, which has the renamed control or the line of the new handler.</summary>
+		sealed class StepInDesign(FormsDesignerViewContent designer, IDesignCodeStep step) : ICSharpCode.AvalonEdit.Document.IUndoableOperation
 		{
-			public void Undo() => designer.EditDesignerCode(rename.Revert);
-			public void Redo() => designer.EditDesignerCode(rename.Apply);
+			public void Undo() => designer.EditDesignerCode(step.Revert);
+			public void Redo() => designer.EditDesignerCode(step.Apply);
 		}
 
 		void EditDesignerCode(Func<string, string> change)
@@ -2722,12 +2722,12 @@ namespace ICSharpCode.FormsDesigner
 				}
 		}
 
-		/// <summary>The rename that the new documents of an edit or a step make in the code of the design.</summary>
-		ControlRename FindRename(Func<OpenedFile, string> newText)
+		/// <summary>The rename or the new handler that the new documents of an edit or a step make in the code of the design.</summary>
+		IDesignCodeStep FindStep(Func<OpenedFile, string> newText)
 		{
 			foreach (var source in SourceFiles)
 				if (source.Key == DesignerCodeFile)
-					return newText(source.Key) is { } text ? ControlRename.Find(source.Value.Text, text) : null;
+					return newText(source.Key) is not { } text ? null : (IDesignCodeStep)ControlRename.Find(source.Value.Text, text) ?? HandlerLine.Find(source.Value.Text, text);
 			return null;
 		}
 
