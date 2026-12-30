@@ -111,7 +111,8 @@ namespace ICSharpCode.SharpDevelop.Project
 		
 		public override ProjectItem CreateProjectItem(IProjectItemBackendStore item)
 		{
-			return new UnknownProjectItem(Project, item);
+			// Also of a project without .NET, such as a Node project: only file items lead from an open file to its project.
+			return Project.AvailableFileItemTypes.Contains(item.ItemType) ? new FileProjectItem(Project, item) : new UnknownProjectItem(Project, item);
 		}
 		
 		public override IEnumerable<CompilerVersion> GetAvailableCompilerVersions()

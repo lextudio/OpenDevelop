@@ -41,6 +41,39 @@ public class ProjectFilePropertiesTests
 			test((ICustomTypeDescriptor)Make("Properties", node, project), file);
 		}, properties);
 
+	/// <summary>A Node project, for example: an editor's file is found in it, which makes it the current project.</summary>
+	[Fact]
+	public void TheFilesOfAProjectWithoutALanguageOfItsOwnAreFound()
+		=> WithProject(isCpp: false, (loaded, file) => {
+			var behavior = new DefaultProjectBehavior(loaded);
+			var items = loaded.Items.Select(item => (item.ItemType.ItemName, behavior.CreateProjectItem(new Element(item)).GetType())).ToArray();
+			Assert.Contains(("None", typeof(FileProjectItem)), items);
+			Assert.Contains(("AvailableItemName", typeof(UnknownProjectItem)), items);
+		}, "");
+
+	sealed class Element(ProjectItem item) : IProjectItemBackendStore
+	{
+		public IProject Project => item.Project;
+		public string UnevaluatedInclude { get => item.Include; set { } }
+		public string EvaluatedInclude { get => item.Include; set { } }
+		public ItemType ItemType { get => item.ItemType; set { } }
+		public string GetEvaluatedMetadata(string name) => "";
+		public string GetMetadata(string name) => "";
+		public bool HasMetadata(string name) => false;
+		public void RemoveMetadata(string name) { }
+		public void SetEvaluatedMetadata(string name, string value) { }
+		public void SetMetadata(string name, string value) { }
+		public IEnumerable<string> MetadataNames => new string[0];
+	}
+
+	[Theory]
+	[InlineData("App", "Sln", null, "App - IDE")]
+	[InlineData(null, "Sln", null, "Sln - IDE")]
+	[InlineData(null, null, "/home/me/site", "site - IDE")]
+	[InlineData(null, null, null, "IDE")]
+	public void TheTitleNamesWhatIsOpen(string? project, string? solution, string? folder, string title)
+		=> Assert.Equal(title, Assembly.Load("OpenDevelop").GetType("ICSharpCode.SharpDevelop.Workbench.WpfWorkbench", throwOnError: true)!.GetMethod("GetTitle")!.Invoke(null, new object?[] { project, solution, folder, "IDE" }));
+
 	sealed class ShellPropertyService(string directory) : PropertyServiceImpl
 	{
 		public override DirectoryName ConfigDirectory => DirectoryName.Create(directory);

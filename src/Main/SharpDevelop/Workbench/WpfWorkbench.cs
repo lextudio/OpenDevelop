@@ -435,7 +435,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			UpdateMenu();
 			
 			AddHandler(Hyperlink.RequestNavigateEvent, new RequestNavigateEventHandler(OnRequestNavigate));
-			MessageBus<ActiveProjectChangedMessageEventArgs>.Subscribers += SetProjectTitle;
+			MessageBus<ActiveProjectChangedMessageEventArgs>.Subscribers += (_, args) => SetTitle(args.NewProject);
+			MessageBus<SolutionOpenedMessageEventArgs>.Subscribers += (_, _) => SetTitle(SD.ProjectService.CurrentProject);
+			MessageBus<SolutionClosedMessageEventArgs>.Subscribers += (_, _) => SetTitle(SD.ProjectService.CurrentProject);
+			FolderWorkspace.Changed += (_, _) => SetTitle(SD.ProjectService.CurrentProject);
 			// Opening a solution surfaces the Projects pad (doc/technotes/ilspy.md, 2026-08-09):
 			// the tree the user just asked to inspect lives there, and nothing else in the shell
 			// moves focus to it. BringPadToFront routes through AvalonDockLayout.ActivatePad's
@@ -530,20 +533,16 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 		
-		void SetProjectTitle(object sender, ActiveProjectChangedMessageEventArgs e)
-		{
-			SetProjectTitle(e.NewProject);
-		}
-		
 		static string ProductTitle => ShellProduct.Current?.Name ?? ResourceService.GetString("MainWindow.DialogName");
 
-		void SetProjectTitle(IProject project)
+		void SetTitle(IProject project)
+			=> Title = GetTitle(project?.Name, SD.ProjectService.CurrentSolution?.Name, FolderWorkspace.Root, ProductTitle);
+
+		/// <summary>The title of the main window: the current project, else the open solution or folder, before the product.</summary>
+		public static string GetTitle(string project, string solution, string folder, string product)
 		{
-			if (project != null) {
-				Title = project.Name + " - " + ProductTitle;
-			} else {
-				Title = ProductTitle;
-			}
+			string open = project ?? solution ?? (folder == null ? null : Path.GetFileName(folder));
+			return string.IsNullOrEmpty(open) ? product : open + " - " + product;
 		}
 		
 		void CheckRemovedOrReplacedFile(object sender, FileEventArgs e)
@@ -720,7 +719,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void OnLanguageChanged(object sender, EventArgs e)
 		{
 			MenuService.UpdateText(mainMenu.Items);
-			SetProjectTitle(SD.ProjectService.CurrentProject);
+			SetTitle(SD.ProjectService.CurrentProject);
 			UpdateFlowDirection();
 		}
 		
