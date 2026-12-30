@@ -20,7 +20,7 @@ public sealed class SessionOverlay : Grid
     readonly TextBlock reason = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), MaxWidth = 340 };
     readonly TextBlock elapsed = new() { Margin = new Thickness(0, 8, 0, 0), Opacity = 0.7 };
     readonly Button retry = new() { Content = "Retry", Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(0, 0, 6, 0) };
-    readonly Button cancel = new() { Content = "Cancel", Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+    readonly Button cancel = new() { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
     readonly Button fallback = new() { Padding = new Thickness(10, 2, 10, 2) };
     readonly StackPanel buttons = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
 

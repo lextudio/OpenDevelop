@@ -227,14 +227,14 @@ public sealed class CollectionItemsDialog : Window
 			commands.Children.Add(Command("Add Text", () => Select(model.Add("Column " + (model.Entries.Count + 1), list.SelectedIndex, "Text"))));
 			commands.Children.Add(Command("Add CheckBox", () => Select(model.Add("Column " + (model.Entries.Count + 1), list.SelectedIndex, "CheckBox"))));
 			commands.Children.Add(Command("Add ComboBox", () => Select(model.Add("Column " + (model.Entries.Count + 1), list.SelectedIndex, "ComboBox"))));
-		} else commands.Children.Add(Command("Add", () => Select(model.Add("Item " + (model.Entries.Count + 1), list.SelectedIndex))));
-		commands.Children.Add(Command("Remove", () => { var index = list.SelectedIndex; if (model.Remove(index)) Select(Math.Min(index, model.Entries.Count - 1)); }));
-		commands.Children.Add(Command("Move Up", () => { var index = list.SelectedIndex; if (model.MoveUp(index)) Select(index - 1); }));
-		commands.Children.Add(Command("Move Down", () => { var index = list.SelectedIndex; if (model.MoveDown(index)) Select(index + 1); }));
+		} else commands.Children.Add(Command(DesignerText.Button("Global.AddButtonText", "Add"), () => Select(model.Add("Item " + (model.Entries.Count + 1), list.SelectedIndex))));
+		commands.Children.Add(Command(DesignerText.Button("Global.RemoveButtonText", "Remove"), () => { var index = list.SelectedIndex; if (model.Remove(index)) Select(Math.Min(index, model.Entries.Count - 1)); }));
+		commands.Children.Add(Command(DesignerText.Button("Global.MoveUp", "Move Up"), () => { var index = list.SelectedIndex; if (model.MoveUp(index)) Select(index - 1); }));
+		commands.Children.Add(Command(DesignerText.Button("Global.MoveDown", "Move Down"), () => { var index = list.SelectedIndex; if (model.MoveDown(index)) Select(index + 1); }));
 
-		var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 6, 0) };
+		var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 6, 0) };
 		ok.Click += (_, _) => DialogResult = true;
-		var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 75 };
+		var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 75 };
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
 		footer.Children.Add(ok);
 		footer.Children.Add(cancel);

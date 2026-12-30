@@ -168,14 +168,14 @@ namespace ICSharpCode.FormsDesigner
 			root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(3, GridUnitType.Star) });
 			root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 			var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-			var ok = new Button { Content = "OK", Width = 88, IsDefault = true, Margin = new Thickness(4) };
+			var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), Width = 88, IsDefault = true, Margin = new Thickness(4) };
 			ok.Click += (_, _) => { Save(); DialogResult = true; };
-			var cancel = new Button { Content = "Cancel", Width = 88, IsCancel = true, Margin = new Thickness(4) };
+			var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), Width = 88, IsCancel = true, Margin = new Thickness(4) };
 			buttons.Children.Add(ok); buttons.Children.Add(cancel); Grid.SetRow(buttons, 5); root.Children.Add(buttons);
 			var directoryButtons = new StackPanel { Orientation = Orientation.Horizontal };
 			var addDirectory = new Button { Content = "Add directory...", Margin = new Thickness(0, 0, 6, 6) };
 			addDirectory.Click += (_, _) => AddDirectory();
-			var removeDirectory = new Button { Content = "Remove", Margin = new Thickness(0, 0, 0, 6) };
+			var removeDirectory = new Button { Content = DesignerText.Button("Global.RemoveButtonText", "Remove"), Margin = new Thickness(0, 0, 0, 6) };
 			removeDirectory.Click += (_, _) => { if (directories.SelectedItem is string path) { directoryPaths.Remove(path); selected.RemoveWhere(key => key.StartsWith(path + "\n", StringComparison.OrdinalIgnoreCase)); Refresh(); } };
 			directoryButtons.Children.Add(addDirectory); directoryButtons.Children.Add(removeDirectory);
 			var directoryLabel = new TextBlock { Text = "Custom component directories", Margin = new Thickness(0, 0, 0, 4) };

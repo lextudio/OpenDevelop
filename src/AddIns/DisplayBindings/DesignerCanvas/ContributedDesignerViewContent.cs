@@ -1113,8 +1113,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			Text = input.Default, AcceptsReturn = true, AcceptsTab = true, FontFamily = new FontFamily("Menlo, Consolas, monospace"),
 			HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, TextWrapping = TextWrapping.NoWrap,
 		};
-		var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 6, 6, 0) };
-		var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 80, Margin = new Thickness(0, 6, 0, 0) };
+		var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 6, 6, 0) };
+		var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 80, Margin = new Thickness(0, 6, 0, 0) };
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
 		buttons.Children.Add(ok);
 		buttons.Children.Add(cancel);

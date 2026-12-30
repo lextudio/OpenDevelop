@@ -11,6 +11,7 @@ using System.Windows.Input;
 
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
@@ -91,7 +92,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		FrameworkElement CreateBindingTab()
 		{
 			bindButton.Content = ResourceService.GetString("WpfDesign.SuggestedActions.Bind");
-			removeButton.Content = ResourceService.GetString("Global.RemoveButtonText");
+			removeButton.Content = DesignerText.Button("Global.RemoveButtonText", "Remove");
 			bindingTarget.SelectionChanged += (_, _) => ShowBinding();
 			bindingText.TextChanged += (_, _) => bindButton.IsEnabled = bindingPath.IsMatch(bindingText.Text.Trim());
 			bindingText.KeyDown += (_, e) => {

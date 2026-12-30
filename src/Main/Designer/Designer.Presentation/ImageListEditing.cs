@@ -325,9 +325,9 @@ public sealed class ImageListEditorDialog : Window
 		}
 		var commands = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
 		commands.Children.Add(Command("Add...", AddFiles));
-		commands.Children.Add(Command("Remove", () => { var index = list.SelectedIndex; if (model.Remove(index)) Refresh(Math.Min(index, model.Entries.Count - 1)); }));
-		commands.Children.Add(Command("Move Up", () => { var index = list.SelectedIndex; if (model.MoveUp(index)) Refresh(index - 1); }));
-		commands.Children.Add(Command("Move Down", () => { var index = list.SelectedIndex; if (model.MoveDown(index)) Refresh(index + 1); }));
+		commands.Children.Add(Command(DesignerText.Button("Global.RemoveButtonText", "Remove"), () => { var index = list.SelectedIndex; if (model.Remove(index)) Refresh(Math.Min(index, model.Entries.Count - 1)); }));
+		commands.Children.Add(Command(DesignerText.Button("Global.MoveUp", "Move Up"), () => { var index = list.SelectedIndex; if (model.MoveUp(index)) Refresh(index - 1); }));
+		commands.Children.Add(Command(DesignerText.Button("Global.MoveDown", "Move Down"), () => { var index = list.SelectedIndex; if (model.MoveDown(index)) Refresh(index + 1); }));
 		commands.Children.Add(new TextBlock { Text = "Image size", Margin = new Thickness(0, 12, 0, 2), Opacity = 0.7 });
 		var width = new TextBox { Text = model.Width.ToString(CultureInfo.InvariantCulture), Width = 84, ToolTip = "Width (1–256 pixels)" };
 		var height = new TextBox { Text = model.Height.ToString(CultureInfo.InvariantCulture), Width = 84, Margin = new Thickness(0, 2, 0, 0), ToolTip = "Height (1–256 pixels)" };
@@ -337,7 +337,7 @@ public sealed class ImageListEditorDialog : Window
 		var depth = new ComboBox { Width = 112, ItemsSource = new[] { "Depth4Bit", "Depth8Bit", "Depth16Bit", "Depth24Bit", "Depth32Bit" }, SelectedItem = model.ColorDepth };
 		commands.Children.Add(depth);
 
-		var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 6, 0) };
+		var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 6, 0) };
 		ok.Click += (_, _) => {
 			if (!Int32.TryParse(width.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedWidth)
 				|| !Int32.TryParse(height.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedHeight)
@@ -349,7 +349,7 @@ public sealed class ImageListEditorDialog : Window
 			}
 			DialogResult = true;
 		};
-		var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 75 };
+		var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 75 };
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
 		footer.Children.Add(ok);
 		footer.Children.Add(cancel);

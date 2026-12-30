@@ -222,9 +222,9 @@ public sealed class BrushEditorDialog : Window
 		void ShowPreview() => preview.Background = model.ToPreviewBrush() ?? Brushes.Transparent;
 		editor.Edited += (_, _) => ShowPreview();
 		ShowPreview();
-		var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 6, 0) };
+		var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 6, 0) };
 		ok.Click += (_, _) => DialogResult = true;
-		var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 75 };
+		var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 75 };
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
 		footer.Children.Add(ok);
 		footer.Children.Add(cancel);

@@ -166,11 +166,11 @@ public sealed class TreeItemsDialog : Window
 		var commands = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
 		commands.Children.Add(Command("Add Sibling", () => Select(model.AddSibling(Selected))));
 		commands.Children.Add(Command("Add Child", () => { if (Selected != null) Select(model.AddChild(Selected)); }));
-		commands.Children.Add(Command("Remove", () => { var selected = Selected; if (model.Remove(selected)) Refresh(); }));
-		commands.Children.Add(Command("Move Up", () => { if (model.Move(Selected, -1)) Refresh(); }));
-		commands.Children.Add(Command("Move Down", () => { if (model.Move(Selected, 1)) Refresh(); }));
-		var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 6, 0) }; ok.Click += (_, _) => DialogResult = true;
-		var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 75 };
+		commands.Children.Add(Command(DesignerText.Button("Global.RemoveButtonText", "Remove"), () => { var selected = Selected; if (model.Remove(selected)) Refresh(); }));
+		commands.Children.Add(Command(DesignerText.Button("Global.MoveUp", "Move Up"), () => { if (model.Move(Selected, -1)) Refresh(); }));
+		commands.Children.Add(Command(DesignerText.Button("Global.MoveDown", "Move Down"), () => { if (model.Move(Selected, 1)) Refresh(); }));
+		var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 75, Margin = new Thickness(0, 0, 6, 0) }; ok.Click += (_, _) => DialogResult = true;
+		var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 75 };
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) }; footer.Children.Add(ok); footer.Children.Add(cancel);
 		var body = new DockPanel(); DockPanel.SetDock(commands, Dock.Right); body.Children.Add(commands);
 		var left = new DockPanel(); DockPanel.SetDock(text, Dock.Bottom); left.Children.Add(text); left.Children.Add(list); body.Children.Add(left);

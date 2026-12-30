@@ -26,9 +26,9 @@ sealed class TableLayoutTracksDialog : Window
 		model = new TableLayoutTracksEditModel(source);
 		var root = new DockPanel();
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
-		var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
+		var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
 		ok.Click += (_, _) => Accept();
-		buttons.Children.Add(ok); buttons.Children.Add(new Button { Content = "Cancel", IsCancel = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) });
+		buttons.Children.Add(ok); buttons.Children.Add(new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) });
 		DockPanel.SetDock(buttons, Dock.Bottom); root.Children.Add(buttons);
 		var axis = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 8, 8, 0) };
 		rowButton.Checked += (_, _) => SwitchAxis(true);

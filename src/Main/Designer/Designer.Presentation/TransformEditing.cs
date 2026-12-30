@@ -239,8 +239,8 @@ public sealed class TransformEditorDialog : Window
 		var left = new StackPanel();
 		left.Children.Add(list);
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
-		var add = new Button { Content = "Add", Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 0) };
-		var remove = new Button { Content = "Remove", Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 0) };
+		var add = new Button { Content = DesignerText.Button("Global.AddButtonText", "Add"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 0) };
+		var remove = new Button { Content = DesignerText.Button("Global.RemoveButtonText", "Remove"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 4, 0) };
 		var up = new Button { Content = "▲", Padding = new Thickness(6, 2, 6, 2), Margin = new Thickness(0, 0, 4, 0), ToolTip = "Apply earlier" };
 		var down = new Button { Content = "▼", Padding = new Thickness(6, 2, 6, 2), ToolTip = "Apply later" };
 		foreach (UIElement element in new UIElement[] { addType, add, remove, up, down })
@@ -251,8 +251,8 @@ public sealed class TransformEditorDialog : Window
 		body.Children.Add(fields);
 		root.Children.Add(body);
 		var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-		var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 70, Margin = new Thickness(0, 0, 6, 0) };
-		var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 70 };
+		var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 70, Margin = new Thickness(0, 0, 6, 0) };
+		var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 70 };
 		footer.Children.Add(ok);
 		footer.Children.Add(cancel);
 		root.Children.Add(footer);

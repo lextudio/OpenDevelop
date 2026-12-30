@@ -7,6 +7,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 
 namespace ICSharpCode.FormsDesigner.Services;
 
@@ -42,7 +43,7 @@ public sealed class FormsRichTextEditor : ITypeEditor
 		toolbar.Items.Add(CommandButton("U", "Underline", EditingCommands.ToggleUnderline, editor));
 		DockPanel.SetDock(toolbar, Dock.Top); root.Children.Add(toolbar);
 		var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
-		var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
+		var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
 		ok.Click += (_, _) => {
 			try {
 				using var output = new MemoryStream(); editor.SelectAll(); editor.Selection.Save(output, DataFormats.Rtf);
@@ -52,7 +53,7 @@ public sealed class FormsRichTextEditor : ITypeEditor
 				MessageBox.Show(dialog, ex.Message, "Formatted text", MessageBoxButton.OK, MessageBoxImage.Warning);
 			}
 		};
-		buttons.Children.Add(ok); buttons.Children.Add(new Button { Content = "Cancel", IsCancel = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) });
+		buttons.Children.Add(ok); buttons.Children.Add(new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) });
 		DockPanel.SetDock(buttons, Dock.Bottom); root.Children.Add(buttons); root.Children.Add(editor); dialog.Content = root; dialog.ShowDialog();
 	}
 

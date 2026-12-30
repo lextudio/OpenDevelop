@@ -12,6 +12,7 @@ using ICSharpCode.SharpDevelop.Designer.Remote;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using ICSharpCode.SharpDevelop.Designer.Presentation;
 
 namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 {
@@ -42,8 +43,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			toolbar.Items.Add(Button("S", () => ToggleDecoration(editor, TextDecorationLocation.Strikethrough)));
 			DockPanel.SetDock(toolbar, Dock.Top); root.Children.Add(toolbar);
 			var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8) };
-			var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
-			var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
+			var ok = new Button { Content = DesignerText.Button("Global.OKButtonText", "OK"), IsDefault = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
+			var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
 			ok.Click += async (_, _) => {
 				if (!TryExtract(editor, out var runs)) {
 					MessageBox.Show(dialog, "Only direct text runs with supported formatting can be saved.", "Formatted text", MessageBoxButton.OK, MessageBoxImage.Warning);
