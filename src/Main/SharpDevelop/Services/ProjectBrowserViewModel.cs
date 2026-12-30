@@ -593,7 +593,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
         var fileName = FileName.Create(filePath);
         var viewContent = SD.FileService.GetOpenFile(fileName);
         if (viewContent == null) {
-            if (PictureFiles.HasNoEditor(fileName))
+            // One click starts no other program.
+            if (OtherProgramFiles.Contains(fileName))
                 return;
             // A Delete or F2 after the click must still go to the node, not into the document: do not switch to the
             // view here, and see below for what the docking layout does on its own.

@@ -29,4 +29,19 @@ public sealed class PictureFilesTests : IDisposable
 
 		Assert.Equal(expected, PictureFiles.HasNoEditor(FileName.Create(path)));
 	}
+
+	[Theory]
+	[InlineData("ShellExecute", false, true)]
+	[InlineData("5f0c1d6e", true, true)]
+	[InlineData("AutoDetect", false, false)]
+	[InlineData(null, false, false)]
+	public void AFileOfAnotherProgram_IsOneThatItsDefaultStartsAProgramFor(string? binding, bool ownProgram, bool expected)
+	{
+		SD.InitializeForUnitTests();
+		IDisplayBinding opens = ownProgram ? new ExternalProcessDisplayBinding() : FileChangeWatcherTests.Answering<IDisplayBinding>.Create((_, _) => null);
+		SD.Services.AddService(typeof(IDisplayBindingService), FileChangeWatcherTests.Answering<IDisplayBindingService>.Create((name, _) =>
+			name == "GetDefaultCodonPerFileName" && binding != null ? new DisplayBindingDescriptor(opens) { Id = binding } : null));
+
+		Assert.Equal(expected, OtherProgramFiles.Contains(FileName.Create("/p/Program.cs")));
+	}
 }

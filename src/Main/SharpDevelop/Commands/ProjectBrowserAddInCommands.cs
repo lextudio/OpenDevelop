@@ -439,7 +439,6 @@ internal sealed class OpenWithProjectBrowserCommand : ProjectBrowserCommandBase
             ShellPlacements.ProjectBrowserContextMenuSolutionItemNode.WithPriority(1020),
         ],
         ItemId = "OpenWith",
-        EnabledWhen = ActivationConstraint.ClientContext(ShellContextKey.IsWindows, "^true$"),
     };
 
     protected override void Run(ProjectBrowserNodeContext? node) => Controller.OpenWith(node);

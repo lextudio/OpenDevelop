@@ -16,8 +16,6 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
-using System;
-using System.Diagnostics;
 using System.IO;
 
 using ICSharpCode.Core;
@@ -25,7 +23,7 @@ using ICSharpCode.Core;
 namespace ICSharpCode.SharpDevelop.Workbench
 {
 	/// <summary>
-	/// Opens files with the default Windows application for them.
+	/// Opens files with the application that the system has for them.
 	/// </summary>
 	sealed class ShellExecuteDisplayBinding : IDisplayBinding
 	{
@@ -39,13 +37,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (file.IsDirty) {
 				// TODO: warn user that the file must be saved
 			}
-			try {
-				Process.Start(new ProcessStartInfo(file.FileName) {
-				              	WorkingDirectory = Path.GetDirectoryName(file.FileName)
-				              });
-			} catch (Exception ex) {
-				SD.MessageService.ShowError(ex.Message);
-			}
+			ShellOpener.OpenOrTell(opener => opener.OpenFile(file.FileName));
 			return null;
 		}
 		

@@ -185,6 +185,9 @@ namespace ICSharpCode.SharpDevelop.Project
 							&& !(restoredWindow.TryGetTarget(out var restored) && restored == active);
 						NavigationService.SuspendLogging();
 						foreach (string file in filesToOpen) {
+							// The default for the file may have changed since it was open here.
+							if (OtherProgramFiles.Contains(FileName.Create(file)))
+								continue;
 							var viewContent = SD.FileService.OpenFile(FileName.Create(file), switchToOpenedView: !keepActive);
 							if (pinnedFiles.Contains(file) && viewContent != null && viewContent.WorkbenchWindow != null)
 								viewContent.WorkbenchWindow.IsPinned = true;

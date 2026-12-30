@@ -3,7 +3,7 @@
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:core="http://icsharpcode.net/sharpdevelop/core" xmlns:widgets="http://icsharpcode.net/sharpdevelop/widgets"
 	x:Class="ICSharpCode.SharpDevelop.Workbench.AddOpenWithEntryDialog"
 	Title="{core:Localize Gui.ProjectBrowser.OpenWith.AddProgram.DialogTitle}"
-	Width="520" SizeToContent="Height" ResizeMode="NoResize"
+	Width="520" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
 	Style="{x:Static core:GlobalStyles.DialogWindowStyle}">
 	<Grid Margin="12">
 		<Grid.ColumnDefinitions>
