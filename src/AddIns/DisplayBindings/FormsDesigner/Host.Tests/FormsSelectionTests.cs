@@ -71,6 +71,10 @@ public sealed class FormsSelectionTests
 		var all = FormsSelection.All(opened.Components);
 		Assert.Equal(["button1", "timer1"], all);
 
+		// Nothing at all, as after a click beside the form.
+		var none = await client.SetSelectionAsync(1, [], timeout.Token);
+		Assert.True(none.Accepted, none.Error);
+		Assert.Equal(3, none.Components.Count);
 		Assert.True((await client.SetSelectionAsync(1, all, timeout.Token)).Accepted);
 		var state = await client.DeleteElementsAsync(1, all, timeout.Token);
 		Assert.True(state.Accepted, state.Error);

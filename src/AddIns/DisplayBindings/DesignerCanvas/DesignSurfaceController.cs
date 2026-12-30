@@ -52,6 +52,7 @@ public sealed class DesignSurfaceController : IDisposable
 		Surface = surface ?? throw new ArgumentNullException(nameof(surface));
 		dispatcher = surface.Dispatcher;
 		surface.SurfacePointerPressed += OnSurfacePointerPressed;
+		surface.EmptyCanvasPressed += OnEmptyCanvasPressed;
 		surface.ContextMenuPressed += OnSurfaceContextMenuPressed;
 		// What a drag picks up: the element under the pointer, but never the design root - dragging
 		// the page itself means nothing, so a drag there draws a selection marquee instead. So does a drag on
@@ -387,8 +388,12 @@ public sealed class DesignSurfaceController : IDisposable
 
 	#region Selection
 
-	/// <summary>Whether a plain click on empty canvas clears the selection. Off by default (the
-	/// WinUI designers keep it, selecting from the outline instead).</summary>
+	/// <summary>Announced also when the canvas shows no selection: a designer may have selected something that is not on it, such as a
+	/// component in the tray.</summary>
+	void OnEmptyCanvasPressed(object? sender, EventArgs e) => ClearSelectionInternal();
+
+	/// <summary>Whether a plain click inside the design on no element clears the selection. Off by default (the
+	/// WinUI designers keep it, selecting from the outline instead). A click beside the design always clears it.</summary>
 	public bool ClearsSelectionOnEmptyClick { get; set; }
 
 	/// <summary>The primary (single) selection's element name, kept in sync with the surface.</summary>
@@ -1036,6 +1041,7 @@ public sealed class DesignSurfaceController : IDisposable
 			return;
 		disposed = true;
 		Surface.SurfacePointerPressed -= OnSurfacePointerPressed;
+		Surface.EmptyCanvasPressed -= OnEmptyCanvasPressed;
 		Surface.ContextMenuPressed -= OnSurfaceContextMenuPressed;
 		Surface.MarqueeSelectionCommitted -= OnMarqueeSelectionCommitted;
 		Surface.SurfaceElementDragStarted -= OnSurfaceElementDragStarted;

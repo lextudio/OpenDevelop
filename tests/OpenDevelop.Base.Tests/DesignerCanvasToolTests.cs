@@ -21,6 +21,10 @@ public sealed class DesignerCanvasToolTests
 		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_click_on_the_drawn_title_bar_selects_the_window");
 
 	[Fact]
+	public void A_click_beside_the_design_clears_the_selection()
+		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_click_beside_the_design_clears_the_selection");
+
+	[Fact]
 	public void A_chosen_control_is_drawn_or_clicked()
 		=> WpfTestChild.Run("-method", "*DesignerCanvasToolChildTests.A_chosen_control_is_drawn_or_clicked");
 }
@@ -100,6 +104,55 @@ public sealed class DesignerCanvasToolChildTests
 		// Beside the window there is still nothing.
 		controller.SelectForContextMenu(new System.Numerics.Vector2(700, onBar.Y));
 		Assert.Empty(controller.SelectedNames);
+	}
+
+	[UIFact]
+	public void A_click_beside_the_design_clears_the_selection()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by DesignerCanvasToolTests in a fresh process.");
+		object? tool = null;
+		var surface = new DesignSurface { ChosenTool = () => tool };
+		using var controller = new DesignSurfaceController(surface);
+		var root = new DesignerElementNode { Id = "form", Name = "form", Width = 300, Height = 200, IsDesignable = true, IsVisible = true };
+		root.Children.Add(new() { Id = "one", Name = "one", X = 20, Y = 30, Width = 80, Height = 25, IsDesignable = true, IsVisible = true });
+		controller.ApplySnapshot(new DesignerSessionState { Accepted = true, Version = 1, Tree = root });
+		var glyph = new System.Windows.Controls.Border { Width = 16, Height = 16, Background = System.Windows.Media.Brushes.Red };
+		System.Windows.Controls.Canvas.SetLeft(glyph, 700);
+		System.Windows.Controls.Canvas.SetTop(glyph, 400);
+		surface.ExtensionLayer.Children.Add(glyph);
+		surface.Measure(new Size(800, 600));
+		surface.Arrange(new Rect(0, 0, 800, 600));
+		surface.UpdateLayout();
+		surface.SetRender(new DesignerRenderFrame { Width = 300, Height = 200, Dpi = 1, Data = DesignerFrameCodec.EncodeDeflateBase64(new byte[300 * 200 * 4]) });
+		controller.SetViewport(1, 0, 0);
+		surface.UpdateLayout();
+		var changes = 0;
+		controller.SelectionChanged += (_, _) => changes++;
+
+		// With the element that the mouse really hits there.
+		void Press(Point point, bool ctrl = false) => typeof(DesignSurface)
+			.GetMethod("PressOutsideDesign", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+			.Invoke(surface, [System.Windows.Media.VisualTreeHelper.HitTest(surface, point)?.VisualHit, point, ctrl]);
+		var beside = new Point(600, 500);
+		var inside = surface.ToDesignPoint(beside);
+		Assert.True(inside.X > 310 && inside.Y > 210, inside.ToString());
+
+		controller.RestoreSelection(["one"]);
+		Press(beside, ctrl: true);
+		Press(glyph.TranslatePoint(new Point(8, 8), surface));
+		tool = "Button";
+		Press(beside);
+		Assert.Equal(["one"], controller.SelectedNames);
+		Assert.Equal(0, changes);
+
+		tool = null;
+		Press(beside);
+		Assert.Empty(controller.SelectedNames);
+		Assert.Equal(1, changes);
+		// The designer may still have a component of the tray selected, which the canvas does not know.
+		Press(beside);
+		Assert.Equal(2, changes);
 	}
 
 	[UIFact]

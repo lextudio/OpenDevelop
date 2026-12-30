@@ -2619,7 +2619,16 @@ namespace ICSharpCode.FormsDesigner
 		{
 			statusNote.Clear();
 			var component = RefreshPropertyPadFromSelection();
-			if (component == null) return;
+			if (component == null) {
+				if (remoteControl?.SelectedComponentNames.Length == 0) {
+					// Nothing is selected any more, as after a click beside the form. The host closes its menus.
+					shellSelection.Select(Array.Empty<string>());
+					outline.ClearSelection();
+					System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+					SyncRemoteSelection(Array.Empty<string>());
+				}
+				return;
+			}
 			shellSelection.Select(remoteControl.SelectedComponentNames);
 			// Design surface -> Document Outline: mirror the selection without re-triggering
 			// the outline->surface path (same element, no-op anyway).

@@ -387,6 +387,9 @@ public class DesignSurface : DesignerCanvas
 	/// </summary>
 	public event EventHandler<(Vector2 Point, bool Ctrl)> SurfacePointerPressed;
 
+	/// <summary>The left button went down on the empty canvas beside the design, without Ctrl.</summary>
+	public event EventHandler? EmptyCanvasPressed;
+
 	/// <summary>Resolves the named element under a surface-local point (pick semantics).</summary>
 	public Func<Vector2, string> ElementResolver { get; set; }
 
@@ -1789,6 +1792,31 @@ public class DesignSurface : DesignerCanvas
 		return false;
 	}
 
+	/// <summary>Whether a press that is no design interaction is on the empty canvas beside the design: not on a scrollbar, nor on
+	/// what lies in <see cref="ExtensionLayer"/>.</summary>
+	bool IsBesideDesign(object originalSource, Point position)
+	{
+		var place = TranslatePoint(position, scroller);
+		if (!HasRender || place.X < 0 || place.Y < 0 || place.X >= scroller.ViewportWidth || place.Y >= scroller.ViewportHeight)
+			return false;
+		for (var source = originalSource as DependencyObject; source != null; source = ParentOf(source))
+		{
+			if (ReferenceEquals(source, scroller))
+				return true;
+			if (source is System.Windows.Controls.Primitives.ScrollBar || ReferenceEquals(source, ExtensionLayer) || ReferenceEquals(source, viewportCanvas))
+				return false;
+		}
+		return false;
+	}
+
+	/// <summary>A press outside the design. On the empty canvas it clears the selection, unless the press belongs to something else:
+	/// Ctrl adds to the selection, Space moves the canvas, and a tool chosen in the Toolbox waits for its place.</summary>
+	void PressOutsideDesign(object originalSource, Point position, bool ctrl)
+	{
+		if (!ctrl && !spacePanning && !middlePanning && IsBesideDesign(originalSource, position) && ChosenTool?.Invoke() == null)
+			EmptyCanvasPressed?.Invoke(this, EventArgs.Empty);
+	}
+
 	/// <summary>The parent, also of a text: a press in a RichTextBox comes from a Run or the FlowDocument, which are no visuals.</summary>
 	static DependencyObject? ParentOf(DependencyObject element)
 		=> element is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element);
@@ -2122,8 +2150,13 @@ public class DesignSurface : DesignerCanvas
 		// page-resize gesture below during the very same routed input event.
 		CancelPageResize();
 		var position = e.GetPosition(this);
-		if (IsOverToolbar(position) || !IsDesignInteraction(e.OriginalSource, e.GetPosition(this)))
+		if (IsOverToolbar(position))
 			return;
+		if (!IsDesignInteraction(e.OriginalSource, position))
+		{
+			PressOutsideDesign(e.OriginalSource, position, Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+			return;
+		}
 		// PreviewMouseLeftButtonDown is raised before PreviewMouseDown, and this handler marks the
 		// press handled, so PreviewMouseDown - where OnMouseDown would take focus - never runs for a
 		// design press. Without taking it here the canvas can be dragged and rubber-banded while the
