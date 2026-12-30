@@ -12,6 +12,7 @@
     <PackageReference Include="xunit.v3" />
     <Compile Include="..\Project\Src\Services\LayoutOperations.cs" Link="LayoutOperations.cs" />
     <Compile Include="..\Host\HandEdit.cs" Link="HandEdit.cs" />
+    <Compile Include="..\..\..\..\Main\Designer\Designer.Presentation\DesignerSnapshotHitTester.cs" Link="DesignerSnapshotHitTester.cs" />
     <Compile Include="..\Project\Src\Services\CopiedCode.cs" Link="CopiedCode.cs" />
     <Compile Include="..\Project\Src\Services\ResxValueEditor.cs" Link="ResxValueEditor.cs" />
     <Compile Include="..\Project\Src\Services\ResxImageResourceEditor.cs" Link="ResxImageResourceEditor.cs" />

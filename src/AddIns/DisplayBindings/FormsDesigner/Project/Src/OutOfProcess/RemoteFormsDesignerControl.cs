@@ -482,49 +482,12 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		}
 
 		/// <summary>
-		/// The session state as the canvas wants it: the host's flat component list (whose
-		/// SurfaceX/SurfaceY are already in the rendered frame's space) turned into an element tree
-		/// with absolute bounds, keyed by component name. The host's own Tree carries parent-relative
-		/// Location values, which the canvas cannot place. Tray-only components (no parent) have no
-		/// place on the surface and are left out; the frame is passed on only when it is new.
+		/// The session state as the canvas wants it: with the element tree of <see cref="FormsCanvasTree"/>. The frame is passed on only
+		/// when it is new.
 		/// </summary>
 		DesignerSessionState CanvasSnapshot(DesignerSessionState session)
 		{
-			var components = session.Components ?? new List<DesignerComponentInfo>();
-			var root = components.FirstOrDefault(item => item.Name == session.Tree?.Name)
-				?? components.FirstOrDefault(item => String.IsNullOrEmpty(item.Parent) && item.IsControl && !item.IsTrayComponent);
-			var children = components.Where(item => !String.IsNullOrEmpty(item.Parent))
-				.GroupBy(item => item.Parent, StringComparer.Ordinal)
-				.ToDictionary(group => group.Key, group => group.ToList(), StringComparer.Ordinal);
-			var paths = new Dictionary<string, string>(StringComparer.Ordinal);
-			DesignerElementNode Build(DesignerComponentInfo component, string path, int depth, string layoutMode)
-			{
-				paths[component.Name] = path;
-				var node = new DesignerElementNode {
-					Id = component.Name,
-					Name = component.Name,
-					Type = component.Type,
-					X = component.SurfaceX,
-					Y = component.SurfaceY,
-					Width = component.Width,
-					Height = component.Height,
-					Path = path,
-					IsDesignable = true,
-					IsVisible = component.IsVisible,
-					LayoutMode = layoutMode
-				};
-				// TabIndex is all the tab-order badges read; the root has no badge.
-				if (depth > 0 && component.Properties.FirstOrDefault(item => item.Name == "TabIndex") is { } tabIndex)
-					node.Properties.Add(new DesignerPropertyInfo { Name = "TabIndex", Value = tabIndex.Value });
-				if (depth < 64 && children.TryGetValue(component.Name, out var list)) {
-					for (var index = 0; index < list.Count; index++)
-						node.Children.Add(Build(list[index], path.Length == 0 ? index.ToString(System.Globalization.CultureInfo.InvariantCulture)
-							: path + "," + index.ToString(System.Globalization.CultureInfo.InvariantCulture), depth + 1,
-							DesignerLayoutMode.InferFromContainerType(component.Type)));
-				}
-				return node;
-			}
-			var tree = root == null ? null : Build(root, "", 0, DesignerLayoutMode.Unknown);
+			var (tree, paths) = FormsCanvasTree.Build(session);
 			pathByName = paths;
 			DesignerRenderFrame frame = null;
 			if (session.Render != null && (!String.IsNullOrEmpty(session.Render.Data) || !String.IsNullOrEmpty(session.Render.PngBase64))
