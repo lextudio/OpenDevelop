@@ -58,6 +58,9 @@ namespace Debugger.AddIn.Android
 			string projectDirectory = Project.Directory.ToString();
 			string temporary = Path.Combine(Path.GetTempPath(), "opendevelop-android-" + Guid.NewGuid().ToString("N"));
 			try {
+				// The restore after opening the solution would replace the project.assets.json that this build restores for its runtime identifier.
+				if (SD.GetService<IWorkspaceRestoreService>() is { } restore)
+					await restore.WaitForRestoreAsync(default).ConfigureAwait(false);
 				var sdk = DotNetSdkService.ResolveSdkForProject(Project)?.Sdk;
 				string dotnet = sdk?.DotnetExecutablePath;
 				if (string.IsNullOrEmpty(dotnet) || !File.Exists(dotnet)) dotnet = "dotnet";

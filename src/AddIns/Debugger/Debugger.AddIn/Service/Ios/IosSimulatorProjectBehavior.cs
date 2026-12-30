@@ -226,6 +226,9 @@ namespace Debugger.AddIn.Ios
 		/// <param name="injection">An MSBuild file to import after the project, or null.</param>
 		async Task BuildAsync(string targetFramework, string runtimeIdentifier, string configuration, string injection, CancellationToken cancellationToken)
 		{
+			// The restore after opening the solution would replace the project.assets.json that this build restores for its runtime identifier.
+			if (SD.GetService<IWorkspaceRestoreService>() is { } restore)
+				await restore.WaitForRestoreAsync(cancellationToken).ConfigureAwait(false);
 			var sdk = DotNetSdkService.ResolveSdkForProject(Project)?.Sdk;
 			var dotnet = sdk?.DotnetExecutablePath;
 			if (string.IsNullOrEmpty(dotnet) || !File.Exists(dotnet))
