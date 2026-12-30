@@ -1348,18 +1348,24 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		var physicalKey = e.Key == Key.System ? e.SystemKey : e.Key;
 		if (!e.Handled && physicalKey == Key.F5) {
 			if (e.KeyboardDevice.Modifiers == ModifierKeys.None) {
-				new ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand().Run();
+#pragma warning disable OD0001 // The IDE's own menu command.
+				// F5 is Continue while something is debugged, and Run when nothing is.
+				if (SD.Debugger.IsDebugging || ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current != null
+				    || ICSharpCode.SharpDevelop.Project.Commands.Execute.KeyMayStart)
+#pragma warning restore OD0001
+					new ICSharpCode.SharpDevelop.Project.Commands.ContinueDebuggingCommand().Run();
 				e.Handled = true;
 				return;
 			}
 			if (e.KeyboardDevice.Modifiers == ModifierKeys.Control) {
 #pragma warning disable OD0001 // The IDE's own menu command.
-				new ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithoutDebugger().Run();
+				if (ICSharpCode.SharpDevelop.Project.Commands.Execute.KeyMayStart)
+					new ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithoutDebugger().Run();
 #pragma warning restore OD0001
 				e.Handled = true;
 				return;
 			}
-			if (e.KeyboardDevice.Modifiers == ModifierKeys.Shift && SD.Debugger.IsDebugging) {
+			if (e.KeyboardDevice.Modifiers == ModifierKeys.Shift && (SD.Debugger.IsDebugging || ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current != null)) {
 				new ICSharpCode.SharpDevelop.Project.Commands.StopDebuggingCommand().Run();
 				e.Handled = true;
 				return;

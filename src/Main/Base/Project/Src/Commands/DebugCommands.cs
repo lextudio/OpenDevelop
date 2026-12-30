@@ -47,6 +47,13 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			VisibleWhen = ShellExtension.DebuggerSupports("Start") & ShellExtension.StartButtonsVisible,
 		};
 
+		/// <summary>
+		/// For the window's own key handler: a key starts no program when the menu would not, because one is debugged already or a build runs
+		/// that no designer started.
+		/// </summary>
+		internal static bool KeyMayStart => !SD.Debugger.IsDebugging && ExternalDebugSessions.Current == null
+			&& (!SD.BuildService.IsBuilding || StartAfterDesignerBuild.Instance.IsBuilding);
+
 		protected bool withDebugger = true;
 		protected bool withHotReload;
 
@@ -63,6 +70,9 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				FileRunners.Start(file, withDebugger);
 				return;
 			}
+			// The menu is disabled then, but F5 also comes from the window's own key handler.
+			if (SD.ProjectService.CurrentSolution == null)
+				return;
 			if (StartAfterDesignerBuild.Instance.Keep(SD.ProjectService.CurrentSolution, () => Run(context)))
 				return;
 			Build build = new BuildBeforeExecute();
