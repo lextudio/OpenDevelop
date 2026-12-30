@@ -319,6 +319,19 @@ namespace ICSharpCode.SharpDevelop.Startup
 			app.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(async () => {
 				try {
 					await splash.PrepareTextAsync();
+				} catch (Exception ex) {
+					LoggingService.Warn("The text of the splash could not be prepared", ex);
+				}
+				// The start sets the UI language of this thread, and a culture set after an await is lost when the async method
+				// ends: mouse and key events would then read the texts of WPF in the language of the system. So the start is an
+				// operation of its own.
+				_ = app.Dispatcher.BeginInvoke(new Action(Start));
+			}));
+			app.Run(splash);
+
+			void Start()
+			{
+				try {
 					ICSharpCode.Core.StartupProgress.Report("Starting OpenDevelop core…");
 					SharpDevelopHost host = new SharpDevelopHost(AppDomain.CurrentDomain, startup);
 					if (fileList.Length > 0 && LoadFilesInPreviousInstance(fileList)) {
@@ -369,8 +382,7 @@ namespace ICSharpCode.SharpDevelop.Startup
 						WaitForIdle(2);
 					}
 				}
-			}));
-			app.Run(splash);
+			}
 		}
 
 		/// <summary>Full path with any trailing separator removed, for comparing directories.</summary>
