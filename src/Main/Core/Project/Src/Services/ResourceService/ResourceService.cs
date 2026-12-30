@@ -124,9 +124,8 @@ namespace ICSharpCode.Core
 			{
 				// ResourceManager should automatically use satellite assemblies, but it doesn't work
 				// and we have to do it manually.
-				string fileName = Path.GetFileNameWithoutExtension(assembly.Location) + ".resources.dll";
-				fileName = Path.Combine(Path.Combine(Path.GetDirectoryName(assembly.Location), language), fileName);
-				if (File.Exists(fileName)) {
+				string fileName = FindSatellite(assembly.Location, language, File.Exists);
+				if (fileName != null) {
 					LoggingService.Info("Loging resources " + baseResourceName + " loading from satellite " + language);
 					// Name the satellite's own resource (base.<language>), as the main-assembly case above does, so
 					// the lookup finds it whatever the calling thread's UI culture is.
@@ -288,6 +287,23 @@ namespace ICSharpCode.Core
 			// must therefore fall back to this file after its culture candidates fail;
 			// otherwise all localized XAML values become empty in an English process.
 			return Load(resourceDirectory + Path.DirectorySeparatorChar + name + ".resources");
+		}
+
+		/// <summary>The satellite assembly for a language code of the settings, or null. Its folder has the code as it is, or as
+		/// .NET spells it (pt-BR for pt-br), which is another folder on a case-sensitive file system.</summary>
+		public static string FindSatellite(string assemblyPath, string language, Func<string, bool> exists)
+		{
+			string directory = Path.GetDirectoryName(assemblyPath);
+			string fileName = Path.GetFileNameWithoutExtension(assemblyPath) + ".resources.dll";
+			string path = Path.Combine(directory, language, fileName);
+			if (exists(path))
+				return path;
+			try {
+				path = Path.Combine(directory, System.Globalization.CultureInfo.GetCultureInfo(language).Name, fileName);
+			} catch (System.Globalization.CultureNotFoundException) {
+				return null;
+			}
+			return exists(path) ? path : null;
 		}
 
 		internal static IEnumerable<string> GetLanguageFallbacks(string language)

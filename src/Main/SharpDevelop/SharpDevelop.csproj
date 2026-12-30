@@ -291,11 +291,16 @@
   </Target>
   <!-- The translated StringResources files, written from the XLIFF files of translations/OpenDevelop.transproj. Naming each file
        StringResources.<culture>.resx is what makes MSBuild build a satellite assembly (de/OpenDevelop.resources.dll) that
-       ResourceService.TrySatellite looks for; without one the IDE stays in English. -->
+       ResourceService.TrySatellite looks for; without one the IDE stays in English. Its folder is spelled as .NET does (pt-BR for
+       pt-br), as those of the packages are: a case-sensitive file system would have two folders for one language. -->
   <Target Name="AddOpenDevelopCultureResources" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveProjectReferences;GenerateOpenDevelopCultureFiles">
     <ItemGroup>
       <_OpenDevelopCultureResource Include="$(OpenDevelopCultureRoot)data/resources/StringResources.*.resx" />
       <_OpenDevelopCultureResource Include="..\..\..\data\resources\StringResources.*.resx" Condition="'@(_OpenDevelopCultureResource)' == ''" />
+      <_OpenDevelopCultureResource>
+        <WithCulture>true</WithCulture>
+        <Culture>$([System.Globalization.CultureInfo]::GetCultureInfo($([System.IO.Path]::GetExtension('%(_OpenDevelopCultureResource.Filename)').TrimStart('.'))).Name)</Culture>
+      </_OpenDevelopCultureResource>
       <EmbeddedResource Include="@(_OpenDevelopCultureResource)" Link="Resources\%(Filename)%(Extension)" />
     </ItemGroup>
   </Target>

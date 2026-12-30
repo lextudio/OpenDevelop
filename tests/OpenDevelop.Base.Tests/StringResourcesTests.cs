@@ -53,4 +53,18 @@ public sealed class StringResourcesTests
 			Directory.Delete(root, recursive: true);
 		}
 	}
+
+	// The settings keep pt-br; the folder of the build is pt-BR. Compared as a case-sensitive file system does.
+	[Theory]
+	[InlineData("pt-br", "pt-BR", "pt-BR")]
+	[InlineData("pt-br", "pt-br", "pt-br")]
+	[InlineData("de", "de", "de")]
+	[InlineData("pt-br", "pt", null)]
+	[InlineData("not a culture!", "de", null)]
+	public void Satellite_IsFoundUnderTheCodeOrTheSpellingOfDotNet(string language, string folder, string? expected)
+	{
+		string root = Path.Combine(Path.GetTempPath(), "app"), only = Path.Combine(root, folder, "App.resources.dll");
+		Assert.Equal(expected == null ? null : Path.Combine(root, expected, "App.resources.dll"),
+			ResourceServiceImpl.FindSatellite(Path.Combine(root, "App.dll"), language, path => path == only));
+	}
 }
