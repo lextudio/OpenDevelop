@@ -75,9 +75,19 @@ public class ColumnBreakpointTests
 	[InlineData("Run(() => { «Fir|st();» Second(); });", false)]
 	[InlineData("Run(() => { First(); «Sec|ond();» });", false)]
 	[InlineData("items.Select(i => «i.|Name»", false)]
+	[InlineData("var f = x => «x |+ 1»;", false)]
+	[InlineData("«var |f = x => x + 1;»", true)]
+	[InlineData("var f = x => x + 1; «f(|2);»", false)]
+	[InlineData("button.Click += (s, e) => «Ha|ndle(e, 1)»;", false)]
+	[InlineData("next = x => «Oth|er(x)»", false)]
+	[InlineData("var f = x => y => «x |+ y»;", false)]
+	[InlineData("var f = () => { «Fir|st();» Second(); };", false)]
 	// Not run later than the statement: an arm of a switch, the body of a member, a tuple
 	[InlineData("«Use(x switch { 1 => \"o|ne\", _ => \"more\" });»", true)]
 	[InlineData("«public int Sum() => a |+ b;»", true)]
+	[InlineData("«public int Sum(int c = 1) => a |+ c;»", true)]
+	[InlineData("«var more = a >= b |== c;»", true)]
+	[InlineData("«var s = x switch { 1 => \"o|ne\", _ => \"more\" };»", true)]
 	[InlineData("«})|;»", true)]
 	public void LineText_FindsTheBodyOfALambda(string line, bool expectedFirst)
 	{
