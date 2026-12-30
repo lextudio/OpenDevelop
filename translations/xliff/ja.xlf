@@ -2658,10 +2658,10 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>プログラム(&amp;P):</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="a753f0906ad7" its:tool="Claude Opus 5.5">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="719143570670" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>には Windows の既定のアプリケーションを使用する</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>には既定のアプリケーションを使用する</target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="324fc05a2cd0" its:tool="Claude Opus 5.5">

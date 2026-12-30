@@ -2604,10 +2604,10 @@ Możesz też przechowywać ustawienie w <mrk id="m16" type="term" ref="../OpenDe
         <target>&amp;Program:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="9484541b27ae" its:tool="Claude Opus 5.5">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="e52f1d05848b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Użyj domyślnej a<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>acji Windows dla tego pliku</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Użyj domyślnej a<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk>acji dla tego pliku</target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="690eacf86c99" its:person="SharpDevelop translators">

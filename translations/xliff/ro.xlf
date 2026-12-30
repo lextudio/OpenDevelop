@@ -2463,10 +2463,10 @@ Puteți, de asemenea, alege să stocați setarea în fișierul <mrk id="m15" tra
         <target>&amp;Program:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="ee77314c0eef" its:tool="Claude Opus 5.5">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="6f5daf360b08" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Folosește aplicația implicită Windows pentru acest fișier</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Folosește aplicația implicită pentru acest fișier</target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="b4bcab6e660d" its:tool="Claude Opus 5.5">

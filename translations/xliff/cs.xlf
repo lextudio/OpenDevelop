@@ -2676,10 +2676,10 @@ Specifické pro <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-platform">pl
         <target>&amp;Program:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="499ae5187cb3" its:tool="Claude Opus 5.6">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="d78f3ec0c769" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Použít pro tento <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> výchozí aplikaci systému Windows</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Použít pro tento <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> výchozí aplikaci</target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="bedc0c9f5ba9" its:tool="Claude Opus 5.6">

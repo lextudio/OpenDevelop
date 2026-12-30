@@ -2584,10 +2584,10 @@ También puede escoger almacenar el parámetro de configuración en el <mrk id="
         <target>&amp;Programa:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="b252d87b57b0" its:person="SharpDevelop translators">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="9d08aaf77241" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Usar la aplicación predeterminada de Windows para este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk></target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Usar la aplicación predeterminada para este <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk></target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="f1baa8edccdb" its:person="SharpDevelop translators">

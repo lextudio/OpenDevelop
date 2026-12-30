@@ -2625,10 +2625,10 @@ Puoi anche scegliere di memorizzare le <mrk id="m14" type="term" ref="../OpenDev
         <target>&amp;Programma:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="f7f3bb9bfd36" its:person="SharpDevelop translators">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="2a435be748ed" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Usa l'applicazione predefinita di Windows per questo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Usa l'applicazione predefinita per questo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="d35e2119dfdf" its:person="SharpDevelop translators">

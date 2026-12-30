@@ -2463,10 +2463,10 @@ U kunt de <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-setting">instellin
         <target>&amp;Programma:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="555b18191467" its:tool="Claude Opus 5.6">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="054ec0d646cf" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>De standaardtoepassing van Windows voor dit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> gebruiken</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>De standaardtoepassing voor dit <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk> gebruiken</target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="f0a4c846aa51" its:tool="Claude Opus 5.6">

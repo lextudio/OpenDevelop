@@ -2628,9 +2628,9 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>程式(&amp;P):</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="47a61793451d" its:tool="AI (model unknown)">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="47a61793451d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
         <target>使用預設程式開啟此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk></target>
       </segment>
     </unit>

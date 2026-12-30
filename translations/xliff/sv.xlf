@@ -2463,10 +2463,10 @@ Du kan också välja att lagra <mrk id="m14" type="term" ref="../OpenDevelop.tbx
         <target>&amp;Program:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="422597f1ff05" its:tool="Claude Opus 5.6">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="40b09d9887f1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Använd Windows standardprogram för den här <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Använd standardprogrammet för den här <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en</target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="a105d36bf1ad" its:person="SharpDevelop translators">

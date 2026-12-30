@@ -2621,10 +2621,10 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>Программа:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="1964d6924bf8" its:person="SharpDevelop translators">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="c55307de3035" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Использовать для этого <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>а стандартное приложение Windows</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Использовать для этого <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>а приложение по умолчанию</target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="921af35f4b67" its:person="SharpDevelop translators">

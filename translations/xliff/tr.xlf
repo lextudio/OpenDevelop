@@ -2604,10 +2604,10 @@ Ayrıca bir <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-setting">ayar</m
         <target>Program:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="792b83e188ec" its:person="SharpDevelop translators">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="632c41a84b48" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Bu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk> için varsayılan Windows uygulamasını kullan</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Bu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk> için varsayılan uygulamayı kullan</target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="90774961f06d" its:tool="Claude Opus 5.6">

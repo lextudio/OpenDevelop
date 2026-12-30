@@ -2608,10 +2608,10 @@ Sie können die Einstellungen auch in einer <mrk id="m15" translate="no">.user</
         <target>&amp;Programm:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="ce19c71eb61b" its:person="SharpDevelop translators">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="ffdcb6f126c6" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Verwende die mit der <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Datei</mrk> verknüpfte Windows-Anwendung</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Verwende die Standardanwendung für diese <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Datei</mrk></target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="8b02dfb38e28" its:person="SharpDevelop translators">

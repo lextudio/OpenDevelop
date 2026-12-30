@@ -2463,10 +2463,10 @@ Voit myös tallentaa asetuksen <mrk id="m15" translate="no">.user</mrk>-<mrk id=
         <target>&amp;Ohjelma:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="4d0423687f99" its:tool="Claude Opus 5.6">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="f5cbe860c073" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Käytä tälle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>lle Windowsin oletussovellusta</target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Käytä tälle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>lle oletussovellusta</target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="092afe60902c" its:tool="Claude Opus 5.6">

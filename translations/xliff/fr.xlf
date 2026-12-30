@@ -2624,10 +2624,10 @@ Vous pouvez aussi choisir de stocker la configuration dans le <mrk id="m16" type
         <target>&amp;Programme:</target>
       </segment>
     </unit>
-    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="214ce11cfbb4" its:person="SharpDevelop translators">
+    <unit id="u-23524d3c3e0a" name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" lx:written="5a39c801b292" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Use the default Windows application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>Utiliser l'application Windows par défaut pour ce <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk></target>
+        <source>Use the default application for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
+        <target>Utiliser l'application par défaut pour ce <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk></target>
       </segment>
     </unit>
     <unit id="u-19e7a3d248d2" name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" lx:written="1444a8b0ae5f" its:person="SharpDevelop translators">

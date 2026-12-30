@@ -1374,7 +1374,7 @@ You can also choose to store the setting in the .user-file instead of the projec
     <value>&amp;Program:</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.DefaultWindowsApplication" xml:space="preserve">
-    <value>Use the default Windows application for this file</value>
+    <value>Use the default application for this file</value>
   </data>
   <data name="Gui.ProjectBrowser.OpenWith.Bindings.ResourceEditor" xml:space="preserve">
     <value>Resource editor</value>
