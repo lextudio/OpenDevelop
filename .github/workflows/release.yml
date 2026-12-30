@@ -25,7 +25,10 @@ name: Release
 #                      on a user's machine. Only a file that passed is uploaded.
 #   package-windows -> builds the one Windows payload, on x64
 #   verify-windows  -> two rows in parallel on native runners, x64 and ARM64 (ARM64 is not emulated)
+#   translations    -> packs the terms of OpenDevelop (OpenDevelop.Translations) for the add-ins of other repositories
 #   draft           -> only after every platform passed
+#   publish-translations -> after the draft, pushes that package to GitHub Packages, in the place of the one an earlier run of
+#                      the same tag pushed
 #
 # The Windows 7z and the Linux tar.xz replace the ZIPs those releases shipped. Both payloads carry the same dependency
 # closure at the application root and inside every out-of-process child host, so a ZIP stored 63% of its bytes more
@@ -405,12 +408,45 @@ jobs:
           # return, this job must also install the x86 (and on ARM64 the x64) .NET runtime they debug (dotnet-install.ps1).
           ./build/windows/verify-packaged-app.ps1 -PayloadRoot $payload.DirectoryName -Targets ('${{ matrix.targets }}' -split ',') -SkipDebugJourneys
 
+  # The terms of OpenDevelop in all its languages. The translation projects of add-ins in other repositories take them over, with a
+  # reference to the version of the release they are built for (doc/technotes/addin-sdk.md).
+  translations:
+    name: Package the translations
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Pack OpenDevelop.Translations
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The version is that of the release; a rehearsal without a tag has none.
+          version="${OD_RELEASE_TAG#v}"
+          version="${version:-0.0.0-rehearsal}"
+          # As for the distributions: no GitVersion integration.
+          unset GITHUB_ACTIONS
+          dotnet pack translations/OpenDevelop.transproj -c Release -o "$RUNNER_TEMP/translations" -p:Version="$version"
+          files="$(unzip -Z1 "$RUNNER_TEMP/translations/OpenDevelop.Translations.$version.nupkg")"
+          grep -qx 'translations/OpenDevelop.tbx' <<< "$files" || { echo '::error::The package has no terms.'; exit 1; }
+          if grep -q '\.xlf$' <<< "$files"; then echo '::error::The package has the texts too; it is for the terms only.'; exit 1; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-translations
+          path: ${{ runner.temp }}/translations/*.nupkg
+          if-no-files-found: error
+
   draft:
     name: Draft the GitHub Release
-    needs: [prepare, verify-windows, macos, linux]
+    needs: [prepare, translations, verify-windows, macos, linux]
     # A manual dispatch is a rehearsal and drafts nothing. A skipped macos job (the release leaves macOS out) is fine; a
     # failed or cancelled one is not, and !cancelled() keeps the skipped dependency from skipping this job.
-    if: ${{ !cancelled() && github.event_name == 'push' && needs.verify-windows.result == 'success' && needs.linux.result == 'success' && (needs.macos.result == 'success' || (needs.macos.result == 'skipped' && contains(needs.prepare.outputs.skipped, 'macos-arm64'))) }}
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.translations.result == 'success' && needs.verify-windows.result == 'success' && needs.linux.result == 'success' && (needs.macos.result == 'success' || (needs.macos.result == 'skipped' && contains(needs.prepare.outputs.skipped, 'macos-arm64'))) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -480,3 +516,30 @@ jobs:
             echo "- Review it, then publish: \`gh release edit $GITHUB_REF_NAME --draft=false\`"
             echo "- https://github.com/$GITHUB_REPOSITORY/releases"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Not before the draft: a run that fails must not replace the package of an earlier one. Once the release is public, "Check the tag"
+  # refuses the tag, so the package of a public release stays. nuget.org gets it signed, by hand.
+  publish-translations:
+    name: Publish the translations to GitHub Packages
+    needs: [prepare, draft]
+    # As for the draft: a macos job that was skipped on purpose must not skip this one.
+    if: ${{ !cancelled() && needs.draft.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-translations
+          path: ${{ runner.temp }}/translations
+      - name: Push it in the place of the same version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          bash .github/ci/replace-package.sh "$RUNNER_TEMP/translations/OpenDevelop.Translations.$version.nupkg" OpenDevelop.Translations "$version"

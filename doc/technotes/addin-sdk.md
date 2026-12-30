@@ -285,6 +285,8 @@ IDE opens in the Translator, and take the languages from its build:
 - The build of the add-in restores and builds the translation project, and copies the files it wrote. Culture folders in the sources
   are not used then. A project without any translation for the add-in gives a warning.
 - `OpenDevelopTranslationRoot` is needed only when `TranslationRoot` is not the folder above the translation project's.
+- `OpenDevelop.Translations` has the version of the release. `release.yml` packs it and pushes it to GitHub Packages once the draft is
+  there (from 6.1 on; 6.0.0 was packed by hand); a new run of the same tag replaces it. The signed package for nuget.org is made from it by hand.
 - `tests/OpenDevelop.AddinSdk.Tests/Translations` covers it. `doc/technotes/translations.md` describes the files.
 
 ### Out-of-process design hosts and the designer protocol (2026-12-07)
