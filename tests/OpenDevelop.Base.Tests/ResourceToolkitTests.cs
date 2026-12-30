@@ -140,13 +140,15 @@ public sealed class ResourceToolkitTests : IDisposable
 		OpenProject((ItemType.Compile, "Properties/Resources.Designer.cs"), (ItemType.EmbeddedResource, "Properties/Resources.resx"));
 
 		var result = Resolve("class A { string B() => Properties.Resources.ResourceManager.GetString(\"He|llo\"); }", "Sub/Main.cs");
-		Assert.Equal(resources, result?.FileName);
+		Assert.Equal(Path.GetFullPath(resources), result?.FileName);
 	}
 
 	[Fact]
 	public void A_Change_Leaves_The_Rest_Of_The_File_As_It_Is()
 	{
 		string path = Write("Strings.resx", Resources);
+		// Those of this source file, which a checkout on Windows can change.
+		string newLine = Resources.Contains("\r\n") ? "\r\n" : "\n";
 		var content = new ResXResourceFileContent(path);
 
 		content.SetValue("Hello", "Good morning");
@@ -158,7 +160,7 @@ public sealed class ResourceToolkitTests : IDisposable
 		content.Add("New", "a < b");
 		string added = File.ReadAllText(path);
 		Assert.Contains("<value>a &lt; b</value>", added);
-		Assert.Equal(Resources, added.Replace("  <data name=\"New\" xml:space=\"preserve\">\n    <value>a &lt; b</value>\n  </data>\n", ""));
+		Assert.Equal(Resources, added.Replace("  <data name=\"New\" xml:space=\"preserve\">\n    <value>a &lt; b</value>\n  </data>\n".Replace("\n", newLine), ""));
 		content.RemoveKey("New");
 		Assert.Equal(Resources, File.ReadAllText(path));
 	}
