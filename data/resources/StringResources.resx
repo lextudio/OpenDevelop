@@ -762,6 +762,10 @@ Do you want to add the new file to the project ${CurrentProjectName}?</value>
   <data name="Dialog.Options.IDEOptions.TaskListOptions.TokenListLabel" xml:space="preserve">
     <value>&amp;Token list</value>
   </data>
+  <data name="Dialog.Options.ResetToDefaults" xml:space="preserve">
+    <value>Reset to defaults</value>
+    <comment>Button above a settings page: puts the default values back into the fields; they are saved with OK</comment>
+  </data>
   <data name="Dialog.Options.IDEOptions.TextEditor.CodeCompletion.PanelName" xml:space="preserve">
     <value>Code Completion</value>
     <comment>Title of the code completion option panel</comment>

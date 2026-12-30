@@ -1420,6 +1420,9 @@ namespace OpenDevelop.Extensibility.Build
 		/// <summary>A setting as the IDE's options page reads it from the manifest.</summary>
 		public sealed record SettingDescription(string Id, string Kind, string DisplayName, string Default, int? Minimum = null, int? Maximum = null, SettingChoice[]? Choices = null)
 		{
+			/// <summary>The default an external setting declares, which "Reset to defaults" puts back; null for none.</summary>
+			public string? DeclaredDefault { get; init; }
+
 			/// <summary>The setting's description, shown under it; null for none.</summary>
 			public string? Description { get; init; }
 
@@ -1776,6 +1779,18 @@ namespace OpenDevelop.Extensibility.Build
 			};
 		}
 
+		// The declared default in the form the provider reports values in; null for none. Each setting class formats its own
+		// values, in a member that only it and the extensibility assembly see.
+		static string? DeclaredDefaultText(Settings.ExternalSetting setting)
+		{
+			Type type = setting.GetType();
+			if (type.GetProperty("HasDefaultValue")?.GetValue(setting) is not true)
+				return null;
+			MethodInfo format = type.GetMethod("FormatValue", BindingFlags.Instance | BindingFlags.NonPublic)
+				?? throw new InvalidOperationException(type.FullName + " formats no values.");
+			return (string?)format.Invoke(setting, new[] { type.GetProperty("DefaultValue")!.GetValue(setting) });
+		}
+
 		// An external setting as the settings page describes a setting of its kind; the value comes from the provider, so the
 		// default only fills a value the provider could not give.
 		static SettingDescription DescribeExternalSetting(Settings.ExternalSetting setting)
@@ -1819,6 +1834,7 @@ namespace OpenDevelop.Extensibility.Build
 				_ => description,
 			};
 			return description with {
+				DeclaredDefault = DeclaredDefaultText(setting),
 				Description = setting.Description is { Length: > 0 } text ? Localized(text) : null,
 				SearchKeywords = setting.SearchKeywords is { Length: > 0 } keywords ? keywords.Where(k => !string.IsNullOrWhiteSpace(k)).Select(Localized).ToArray() : null,
 				Tags = setting.Tags is { Length: > 0 } tags ? tags.Select(t => (string)t).Where(t => t.Length > 0).ToArray() : null,

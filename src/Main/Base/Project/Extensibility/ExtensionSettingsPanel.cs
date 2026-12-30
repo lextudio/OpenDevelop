@@ -54,6 +54,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			/// <summary>The feature flag whose state decides between <see cref="Default"/> and <see cref="AlternateDefault"/>; null for none.</summary>
 			public string AlternateDefaultFlag { get; init; }
 
+			/// <summary>The default an external setting declares, which <see cref="ResetToDefaults"/> puts back; null for none.</summary>
+			public string DeclaredDefault { get; init; }
+
 			/// <summary>The default, as stored text, while <see cref="AlternateDefaultFlag"/> is on.</summary>
 			public string AlternateDefault { get; init; }
 
@@ -641,6 +644,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					rules.Add((setting, Rule(setting.VisibleWhen), Rule(setting.EnabledWhen)));
 			}
 			ApplyRules();
+			if (settings.Any(s => s.DeclaredDefault != null)) {
+				AddPageButton(ICSharpCode.Core.StringParser.Parse("${res:Dialog.Options.ResetToDefaults}"), () => {
+					ResetToDefaults();
+					return Task.CompletedTask;
+				});
+			}
 		}
 
 		// The category headings' buttons are keyed apart from any setting id.
@@ -1096,7 +1105,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		{
 			if (click == null)
 				throw new ArgumentNullException(nameof(click));
-			var button = new Button { Content = text, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 0, 4), HorizontalAlignment = HorizontalAlignment.Left };
+			var button = new Button { Content = text, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 4), HorizontalAlignment = HorizontalAlignment.Left };
 			button.Click += async (_, _) => {
 				button.IsEnabled = false;
 				try {
@@ -1207,30 +1216,43 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		void LoadValues()
 		{
+			foreach (var (setting, editor) in editors.Values)
+				ShowValue(setting, editor, Effective(setting, read(setting.Id)));
+		}
+
+		/// <summary>Puts each declared default into its editor, to be stored like any other edit. A setting without one, and
+		/// one that cannot be changed now, stays as it is.</summary>
+		public void ResetToDefaults()
+		{
 			foreach (var (setting, editor) in editors.Values) {
-				string value = Effective(setting, read(setting.Id));
-				if (editor is CheckBox box)
-					box.IsChecked = value == "True";
-				else if (editor is PasswordBox secret)
-					secret.Password = value;
-				else if (editor is DataGrid table)
-					FillTable(setting, table, value);
-				else if (editor is ListBox list) {
-					var selected = new HashSet<string>(Items(value) ?? Array.Empty<string>(), StringComparer.Ordinal);
-					// Selecting an entry adds it and clearing one removes it, so each follows its own flag.
-					foreach (ListBoxItem item in list.Items) {
-						item.IsSelected = selected.Contains((string)item.Tag);
-						item.IsEnabled = item.IsSelected ? setting.AllowRemovals != false : setting.AllowAdditions != false;
-					}
-				} else if (editor is ComboBox combo)
-					combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value);
-				else if (setting.Kind == StringArrayKind) {
-					loadedItems[setting.Id] = Items(value) ?? Array.Empty<string>();
-					((TextBox)editor).Text = string.Join(Environment.NewLine, loadedItems[setting.Id]);
-				}
-				else
-					((TextBox)editor).Text = value;
+				if (setting.DeclaredDefault != null && !(availability.TryGetValue(setting.Id, out var reported) && !reported.Enabled))
+					ShowValue(setting, editor, Effective(setting, setting.DeclaredDefault));
 			}
+		}
+
+		void ShowValue(SettingDescription setting, Control editor, string value)
+		{
+			if (editor is CheckBox box)
+				box.IsChecked = value == "True";
+			else if (editor is PasswordBox secret)
+				secret.Password = value;
+			else if (editor is DataGrid table)
+				FillTable(setting, table, value);
+			else if (editor is ListBox list) {
+				var selected = new HashSet<string>(Items(value) ?? Array.Empty<string>(), StringComparer.Ordinal);
+				// Selecting an entry adds it and clearing one removes it, so each follows its own flag.
+				foreach (ListBoxItem item in list.Items) {
+					item.IsSelected = selected.Contains((string)item.Tag);
+					item.IsEnabled = item.IsSelected ? setting.AllowRemovals != false : setting.AllowAdditions != false;
+				}
+			} else if (editor is ComboBox combo)
+				combo.SelectedItem = combo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == value);
+			else if (setting.Kind == StringArrayKind) {
+				loadedItems[setting.Id] = Items(value) ?? Array.Empty<string>();
+				((TextBox)editor).Text = string.Join(Environment.NewLine, loadedItems[setting.Id]);
+			}
+			else
+				((TextBox)editor).Text = value;
 		}
 
 		// The stored text when it is valid for the kind, else the default: what Settings() reads.

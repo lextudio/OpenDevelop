@@ -222,6 +222,22 @@ namespace OpenDevelop.Extensibility.Settings
 			/// <summary>Checks a value before it is stored; error messages refuse it. Null accepts every valid value.</summary>
 			public ValidateValueDelegate? ValidateValue { get; set; }
 
+			/// <summary>The value the setting has until the user changes it. Assigning it, at any value, declares a default: the
+			/// options page then offers "Reset to defaults", which puts it into the editor; it is stored, like any edit, when the
+			/// page is confirmed. The value is read once, when the extension is built, so it must not depend on the machine.</summary>
+			public T DefaultValue {
+				get => defaultValue;
+				set {
+					defaultValue = value;
+					HasDefaultValue = true;
+				}
+			}
+			T defaultValue = default!;
+
+			/// <summary>True once <see cref="DefaultValue"/> was assigned; a setting without a default is left as it is by
+			/// "Reset to defaults".</summary>
+			public bool HasDefaultValue { get; private set; }
+
 			private protected abstract string FormatValue(T value);
 
 			/// <summary>The value of invariant text, or null with the reason it is not one.</summary>

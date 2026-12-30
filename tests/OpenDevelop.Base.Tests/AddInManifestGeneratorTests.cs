@@ -1219,7 +1219,7 @@ public class AddInManifestGeneratorTests
 	public void Manifest_DependsOnTheContractVersion_ThatTheIdeDeclares()
 	{
 		XElement dependency = Assert.Single(Generate().Element("Manifest")!.Elements("Dependency"));
-		Assert.Equal((ExtensibilityContract.AddInIdentity, "1.2-1.2147483647"), ((string?)dependency.Attribute("addin"), (string?)dependency.Attribute("version")));
+		Assert.Equal((ExtensibilityContract.AddInIdentity, "1.3-1.2147483647"), ((string?)dependency.Attribute("addin"), (string?)dependency.Attribute("version")));
 
 		// The IDE's own manifest declares the same contract version.
 		string root = AppContext.BaseDirectory;
@@ -1232,14 +1232,19 @@ public class AddInManifestGeneratorTests
 		// The add-in manager's own check: same major, at least the minor built against.
 		var properties = new ICSharpCode.Core.Properties();
 		properties.Set("addin", ExtensibilityContract.AddInIdentity);
-		properties.Set("version", "1.2-1.2147483647");
+		properties.Set("version", "1.3-1.2147483647");
 		var reference = ICSharpCode.Core.AddInReference.Create(properties, root);
 		bool Runs(string ide) => reference.Check(new System.Collections.Generic.Dictionary<string, Version> { [ExtensibilityContract.AddInIdentity] = Version.Parse(ide) }, out _);
-		Assert.False(Runs("1.1"));
-		Assert.True(Runs("1.2"));
+		Assert.False(Runs("1.2"));
+		Assert.True(Runs("1.3"));
 		Assert.True(Runs("1.9"));
 		Assert.False(Runs("2.0"));
-		Assert.EndsWith("(>= 1.2 && < 2.0)", new ICSharpCode.AddInManager2.Model.AddInDependency(reference).ToString());
+		Assert.EndsWith("(>= 1.3 && < 2.0)", new ICSharpCode.AddInManager2.Model.AddInDependency(reference).ToString());
+
+		// An extension built against the version before still loads.
+		properties.Set("version", "1.2-1.2147483647");
+		Assert.True(ICSharpCode.Core.AddInReference.Create(properties, root)
+			.Check(new System.Collections.Generic.Dictionary<string, Version> { [ExtensibilityContract.AddInIdentity] = ExtensibilityContract.Version }, out _));
 	}
 
 	[Fact]

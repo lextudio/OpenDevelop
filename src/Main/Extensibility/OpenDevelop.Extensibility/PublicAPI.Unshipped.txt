@@ -1163,6 +1163,9 @@ OpenDevelop.Extensibility.Settings.ExternalSetting.Order.set -> void
 OpenDevelop.Extensibility.Settings.ExternalSetting.SearchKeywords.get -> string![]!
 OpenDevelop.Extensibility.Settings.ExternalSetting.SearchKeywords.set -> void
 OpenDevelop.Extensibility.Settings.ExternalSetting.Setting<T>
+OpenDevelop.Extensibility.Settings.ExternalSetting.Setting<T>.DefaultValue.get -> T
+OpenDevelop.Extensibility.Settings.ExternalSetting.Setting<T>.DefaultValue.set -> void
+OpenDevelop.Extensibility.Settings.ExternalSetting.Setting<T>.HasDefaultValue.get -> bool
 OpenDevelop.Extensibility.Settings.ExternalSetting.Setting<T>.GetValue.get -> OpenDevelop.Extensibility.Settings.ExternalSetting.Setting<T>.GetValueDelegate?
 OpenDevelop.Extensibility.Settings.ExternalSetting.Setting<T>.GetValue.set -> void
 OpenDevelop.Extensibility.Settings.ExternalSetting.Setting<T>.GetValueDelegate
