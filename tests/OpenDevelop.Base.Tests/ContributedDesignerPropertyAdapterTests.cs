@@ -83,6 +83,16 @@ public sealed class ContributedDesignerPropertyAdapterTests
 		Assert.Equal(shown, goneTo);
 	}
 
+	[Theory]
+	[InlineData("ok", "ok", "ok")]
+	[InlineData("ok", null, "ok")]
+	[InlineData("$root1_2", "$root1_2", "")]
+	[InlineData("#0", null, "")]
+	[InlineData("#0", "", "")]
+	public void AnElementWithoutANameShowsNone(string id, string? name, string shown)
+		=> Assert.Equal(shown, new ContributedDesignerPropertyAdapter(new() { Id = id, Name = name, Type = "Button" },
+			(_, _) => answer.Task, (_, _) => answer.Task, null).GetComponentName());
+
 	[Fact]
 	public void ADoubleClickWithoutADefaultEventBindsNothing()
 	{

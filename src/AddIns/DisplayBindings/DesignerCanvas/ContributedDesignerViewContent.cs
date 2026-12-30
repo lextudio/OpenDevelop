@@ -760,7 +760,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	async void RequestRename()
 	{
 		if (selected == null) return;
-		var (element, oldName) = (elements.Take(selected.Id), selected.Name ?? selected.Id);
+		var (element, oldName) = (elements.Take(selected.Id), ContributedDesignerPropertyAdapter.NameOf(selected));
 		var newName = SD.MessageService.ShowInputBox("${res:SharpDevelop.Refactoring.Rename}", "${res:Designer.Rename.NewName}", oldName)?.Trim();
 		if (string.IsNullOrEmpty(newName) || string.Equals(newName, oldName, StringComparison.Ordinal)) return;
 		if (!await RenameAsync(element, newName, (target, id) => target.RenameAsync(state.Version, id, newName)) && !disposed)

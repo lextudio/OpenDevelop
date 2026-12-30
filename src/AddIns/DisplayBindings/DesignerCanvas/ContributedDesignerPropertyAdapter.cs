@@ -126,7 +126,16 @@ public sealed class ContributedDesignerPropertyAdapter : ICustomTypeDescriptor, 
 	public EventDescriptorCollection GetEvents(Attribute[]? attributes) => GetEvents();
 	public AttributeCollection GetAttributes() => AttributeCollection.Empty;
 	public string GetClassName() => node.Type;
-	public string GetComponentName() => node.Name ?? node.Id;
+	public string GetComponentName() => NameOf(node);
+
+	/// <summary>The element's name for the user: empty for an element without one, which its host names by its place ("$root1_2" in
+	/// GTK, "#0" in MewUI).</summary>
+	internal static string NameOf(DesignerElementNode node)
+	{
+		var name = string.IsNullOrEmpty(node.Name) ? node.Id : node.Name;
+		return name.StartsWith('$') || name.StartsWith('#') ? "" : name;
+	}
+
 	public TypeConverter? GetConverter() => null;
 	public EventDescriptor? GetDefaultEvent() => node.Events.FirstOrDefault(e => e.IsDefault) is { } item ? new RemoteEventDescriptor(item) : null;
 	public PropertyDescriptor? GetDefaultProperty() => null;
