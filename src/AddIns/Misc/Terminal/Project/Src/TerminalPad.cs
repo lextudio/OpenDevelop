@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Threading;
 
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Extensibility;
@@ -28,7 +29,12 @@ namespace OpenDevelop.Terminal
 			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
 			TerminalPaneModel model = TerminalPaneModel.Instance;
 			// The window is never empty; whoever showed it for a terminal of its own has started that one by now.
-			model.EnsureSession();
+			if (TerminalWorkspace.StartDirectory != null)
+				model.EnsureSession();
+			else
+				// With the IDE's own start: the window comes back with the layout, before the solution named on the command line
+				// or the last one is opened. That begins once the main window is drawn, and the shell belongs into its folder.
+				_ = model.Control.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, model.EnsureSession);
 			return new WpfControlWrapper(model.Control) { InitiallyFocusedControl = model.Control };
 		}
 	}

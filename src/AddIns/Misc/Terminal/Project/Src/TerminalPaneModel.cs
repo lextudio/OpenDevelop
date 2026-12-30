@@ -231,7 +231,7 @@ namespace OpenDevelop.Terminal
 
 		async Task<TerminalPane> StartPaneAsync(TerminalGroup group, string shell, int columns, int rows, string workingDirectory = null, TerminalPane splitFrom = null, TerminalSplitOrientation orientation = TerminalSplitOrientation.Horizontal, IReadOnlyList<string> arguments = null, IReadOnlyDictionary<string, string> environment = null, string title = null, string sessionKey = null, ITerminalProcessStarter starter = null, bool focus = true, Action<string> outputReceived = null)
 		{
-			string cwd = !string.IsNullOrEmpty(workingDirectory) && Directory.Exists(workingDirectory) ? workingDirectory : TerminalWorkspace.SolutionDirectories.FirstOrDefault();
+			string cwd = !string.IsNullOrEmpty(workingDirectory) && Directory.Exists(workingDirectory) ? workingDirectory : TerminalWorkspace.StartDirectory;
 			if (string.IsNullOrEmpty(cwd) || !Directory.Exists(cwd))
 				cwd = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 			TerminalSession session;

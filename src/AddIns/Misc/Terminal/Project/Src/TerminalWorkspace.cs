@@ -6,6 +6,8 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.SharpDevelop;
+using IProjectService = ICSharpCode.SharpDevelop.Project.IProjectService;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Documents;
 using OpenDevelop.Extensibility.Shell;
@@ -25,6 +27,17 @@ namespace OpenDevelop.Terminal
 
 		/// <summary>The solution's directory first, then each project's; empty without a solution.</summary>
 		public static IReadOnlyList<string> SolutionDirectories => solutionDirectories;
+
+		/// <summary>Where a new terminal starts: the directory of the solution, also while it is still loading. Null without one.</summary>
+		public static string StartDirectory {
+			get {
+				if (solutionDirectories.FirstOrDefault() is { } directory)
+					return directory;
+				var projects = SD.GetService<IProjectService>();
+				string path = (projects?.LoadingSolution ?? projects?.CurrentSolution?.FileName)?.ToString();
+				return path == null || Directory.Exists(path) ? path : Path.GetDirectoryName(path);
+			}
+		}
 
 		/// <summary>Called once at startup.</summary>
 		public static async Task InitializeAsync(OpenDevelopExtensibility value, CancellationToken cancellationToken)
