@@ -13976,6 +13976,108 @@ Esc отменяет правку.</target>
         <target>Изменить <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">изображени</mrk>я</target>
       </segment>
     </unit>
+    <unit id="u-a559bea2afae" name="Designer.Count.Item" its:tool="Claude Opus 5.6" lx:written="30f0742d06f6">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>)</source>
+        <target>(<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">элемент</mrk>ов: <mrk id="m1" translate="no">{0}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-84479fecfb37" name="Designer.Count.Item.One" its:tool="Claude Opus 5.6" lx:written="71b584c7cf98">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk>)</source>
+        <target>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">элемент</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-eacedf7340f2" name="Designer.Count.Column" its:tool="Claude Opus 5.6" lx:written="7c7cc8bd1504">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-column">columns</mrk>)</source>
+        <target>(<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-column">столбц</mrk>ов: <mrk id="m1" translate="no">{0}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-43ebe5bc9d89" name="Designer.Count.Column.One" its:tool="Claude Opus 5.6" lx:written="f7dca2ad9311">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk>)</source>
+        <target>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">столбец</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-126391d52917" name="Designer.Count.Image" its:tool="Claude Opus 5.6" lx:written="7cd9dcfdb5db">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk>)</source>
+        <target>(<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">изображени</mrk>й: <mrk id="m1" translate="no">{0}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-236605ae07d1" name="Designer.Count.Image.One" its:tool="Claude Opus 5.6" lx:written="c3942769fc55">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk>)</source>
+        <target>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">изображение</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-f1b2bba00ae8" name="Designer.Count.Page" its:tool="Claude Opus 5.6" lx:written="9b12da751403">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk>)</source>
+        <target>(вкладок: <mrk id="m1" translate="no">{0}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-7d02a4e8ba26" name="Designer.Count.Page.One" its:tool="Claude Opus 5.6" lx:written="8da8657e8ce1">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>)</source>
+        <target>(1 вкладка)</target>
+      </segment>
+    </unit>
+    <unit id="u-ab2c022aa44a" name="Designer.Count.Node" its:tool="Claude Opus 5.6" lx:written="3cdd51bc6e01">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> nodes)</source>
+        <target>(узлов: <mrk id="m1" translate="no">{0}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-4393f6323484" name="Designer.Count.Node.One" its:tool="Claude Opus 5.6" lx:written="f1830e6cd3a1">
+      <segment state="translated">
+        <source>(1 node)</source>
+        <target>(1 узел)</target>
+      </segment>
+    </unit>
+    <unit id="u-c68916400c80" name="Designer.Count.Line" its:tool="Claude Opus 5.6" lx:written="db1b2e6afb76">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>)</source>
+        <target>(<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>к: <mrk id="m1" translate="no">{0}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-5e2466d0cab7" name="Designer.Count.Line.One" its:tool="Claude Opus 5.6" lx:written="a88e5061fb8a">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>)</source>
+        <target>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">строка</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-69b8cb3476df" name="Designer.Count.Binding" its:tool="Claude Opus 5.6" lx:written="ba5eec1a5006">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> bindings)</source>
+        <target>(привязок: <mrk id="m1" translate="no">{0}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-e1e9c5d36040" name="Designer.Count.Binding.One" its:tool="Claude Opus 5.6" lx:written="5ec5de976828">
+      <segment state="translated">
+        <source>(1 binding)</source>
+        <target>(1 привязка)</target>
+      </segment>
+    </unit>
+    <unit id="u-76d2b0dff6dc" name="Designer.Count.Run" its:tool="Claude Opus 5.6" lx:written="8fa6cec3282d">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> runs)</source>
+        <target>(фрагментов: <mrk id="m1" translate="no">{0}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-9b73a70a1b33" name="Designer.Count.Run.One" its:tool="Claude Opus 5.6" lx:written="36e780b72b7b">
+      <segment state="translated">
+        <source>(1 run)</source>
+        <target>(1 фрагмент)</target>
+      </segment>
+    </unit>
+    <unit id="u-396aadcc4266" name="Designer.Status.Building" its:tool="Claude Opus 5.6" lx:written="65c0fe9a9c42">
+      <segment state="translated">
+        <source>Building <mrk id="m1" translate="no">{0}</mrk> for the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>…</source>
+        <target>Сборка <mrk id="m1" translate="no">{0}</mrk> для <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">конструктор</mrk>а…</target>
+      </segment>
+    </unit>
     <unit id="u-1387184a5d6e" name="Designer.Edit.FormattedText" its:tool="Claude Opus 5.6" lx:written="19d595532871">
       <segment state="translated">
         <source>Edit formatted text</source>

@@ -592,7 +592,7 @@ sealed class WpfSurfacePropertyDescriptor : PropertyDescriptor, IItemsCollection
 			var pending = owner.PendingValue(property.Name);
 			if (pending == null && property.IsNull)
 				return null;
-			var text = pending ?? property.Value;
+			var text = pending ?? DesignerText.Value(property);
 			if (propertyType == typeof(string))
 				return text;
 			try

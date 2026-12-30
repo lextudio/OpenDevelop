@@ -13972,6 +13972,108 @@ Maj+Entrée insère un saut de ligne,
         <target>Modifier les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk>s</target>
       </segment>
     </unit>
+    <unit id="u-a559bea2afae" name="Designer.Count.Item" its:tool="Claude Opus 5.6" lx:written="0e0d58a78836">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>)</source>
+        <target>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">élément</mrk>s)</target>
+      </segment>
+    </unit>
+    <unit id="u-84479fecfb37" name="Designer.Count.Item.One" its:tool="Claude Opus 5.6" lx:written="ce14ffeaab12">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk>)</source>
+        <target>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">élément</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-eacedf7340f2" name="Designer.Count.Column" its:tool="Claude Opus 5.6" lx:written="ec2fe3ea4cea">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-column">columns</mrk>)</source>
+        <target>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-column">colonne</mrk>s)</target>
+      </segment>
+    </unit>
+    <unit id="u-43ebe5bc9d89" name="Designer.Count.Column.One" its:tool="Claude Opus 5.6" lx:written="0545cded4e46">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">column</mrk>)</source>
+        <target>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">colonne</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-126391d52917" name="Designer.Count.Image" its:tool="Claude Opus 5.6" lx:written="04fef24b274c">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk>)</source>
+        <target>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk>s)</target>
+      </segment>
+    </unit>
+    <unit id="u-236605ae07d1" name="Designer.Count.Image.One" its:tool="Claude Opus 5.6" lx:written="0cf6e3909cc9">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk>)</source>
+        <target>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-f1b2bba00ae8" name="Designer.Count.Page" its:tool="Claude Opus 5.6" lx:written="ffb882c92957">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk>)</source>
+        <target>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>s)</target>
+      </segment>
+    </unit>
+    <unit id="u-7d02a4e8ba26" name="Designer.Count.Page.One" its:tool="Claude Opus 5.6" lx:written="bd4ef7eae432">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>)</source>
+        <target>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-ab2c022aa44a" name="Designer.Count.Node" its:tool="Claude Opus 5.6" lx:written="8ddd15f1f434">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> nodes)</source>
+        <target>(<mrk id="m1" translate="no">{0}</mrk> nœuds)</target>
+      </segment>
+    </unit>
+    <unit id="u-4393f6323484" name="Designer.Count.Node.One" its:tool="Claude Opus 5.6" lx:written="8509d288c428">
+      <segment state="translated">
+        <source>(1 node)</source>
+        <target>(1 nœud)</target>
+      </segment>
+    </unit>
+    <unit id="u-c68916400c80" name="Designer.Count.Line" its:tool="Claude Opus 5.6" lx:written="e8c08e80c1af">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk>)</source>
+        <target>(<mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">ligne</mrk>s)</target>
+      </segment>
+    </unit>
+    <unit id="u-5e2466d0cab7" name="Designer.Count.Line.One" its:tool="Claude Opus 5.6" lx:written="0da5ecfe89fe">
+      <segment state="translated">
+        <source>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>)</source>
+        <target>(1 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">ligne</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-69b8cb3476df" name="Designer.Count.Binding" its:tool="Claude Opus 5.6" lx:written="fcf27d8d6429">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> bindings)</source>
+        <target>(<mrk id="m1" translate="no">{0}</mrk> liaisons)</target>
+      </segment>
+    </unit>
+    <unit id="u-e1e9c5d36040" name="Designer.Count.Binding.One" its:tool="Claude Opus 5.6" lx:written="9f40d8e7fcf3">
+      <segment state="translated">
+        <source>(1 binding)</source>
+        <target>(1 liaison)</target>
+      </segment>
+    </unit>
+    <unit id="u-76d2b0dff6dc" name="Designer.Count.Run" its:tool="Claude Opus 5.6" lx:written="d7fee12db8e4">
+      <segment state="translated">
+        <source>(<mrk id="m1" translate="no">{0}</mrk> runs)</source>
+        <target>(<mrk id="m1" translate="no">{0}</mrk> segments)</target>
+      </segment>
+    </unit>
+    <unit id="u-9b73a70a1b33" name="Designer.Count.Run.One" its:tool="Claude Opus 5.6" lx:written="aa8e40ad5c11">
+      <segment state="translated">
+        <source>(1 run)</source>
+        <target>(1 segment)</target>
+      </segment>
+    </unit>
+    <unit id="u-396aadcc4266" name="Designer.Status.Building" its:tool="Claude Opus 5.6" lx:written="67bba40ed023">
+      <segment state="translated">
+        <source>Building <mrk id="m1" translate="no">{0}</mrk> for the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>…</source>
+        <target>Génération de <mrk id="m1" translate="no">{0}</mrk> pour le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-designer">concepteur</mrk>…</target>
+      </segment>
+    </unit>
     <unit id="u-1387184a5d6e" name="Designer.Edit.FormattedText" its:tool="Claude Opus 5.6" lx:written="55dcb0958af6">
       <segment state="translated">
         <source>Edit formatted text</source>

@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.LanguageServices.Xaml;
 
 namespace ICSharpCode.SharpDevelop.Project
@@ -79,7 +80,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				// unusable rather than starting a real build behind the caller's back.
 				if (BuildOptions.BuildOnExecute == BuildDetection.DoNotBuild)
 					return new DesignerBuildResult(false, current.HasOutput, current.HasOutput ? null : "Designer build skipped (BuildOnExecute=DoNotBuild) and no prior output exists.");
-				report?.Invoke("Building " + project.Name + " for the designer…");
+				report?.Invoke(string.Format(ResourceText.Get("Designer.Status.Building", "Building {0} for the designer…"), project.Name));
 				var options = new BuildOptions(BuildTarget.Build);
 				// Uno's resource injector is deliberately isolated in an MSBuild task host. On macOS
 				// that host can be unavailable even though the selected SDK can compile and emit the

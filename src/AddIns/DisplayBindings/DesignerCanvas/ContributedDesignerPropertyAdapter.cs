@@ -282,7 +282,7 @@ sealed class ContributedDesignerPropertyDescriptor : PropertyDescriptor, IItemsC
 	public override object? GetValue(object? component)
 	{
 		if (info.IsNull && (type == typeof(string) || IsNullable)) return null;
-		var text = info.Value ?? "";
+		var text = DesignerText.Value(info) ?? "";
 		if (type == typeof(bool)) return text.Equals("true", StringComparison.OrdinalIgnoreCase) || text == "1" || text.Equals("yes", StringComparison.OrdinalIgnoreCase);
 		if (type == typeof(double?)) return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : 0d;
 		if (type == typeof(long)) return long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var l) ? l : 0L;

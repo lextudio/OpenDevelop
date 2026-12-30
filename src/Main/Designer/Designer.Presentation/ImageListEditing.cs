@@ -282,7 +282,7 @@ public static class ImageListEditing
 			var model = new ImageListEditModel(property.Images, property.ImageSize, property.ColorDepth);
 			var accepted = TestEdit != null
 				? TestEdit(model)
-				: new ImageListEditorDialog(model, descriptor.DisplayName) { Owner = owner }.ShowDialog() == true;
+				: new ImageListEditorDialog(model) { Owner = owner }.ShowDialog() == true;
 			if (accepted && model.IsChanged)
 				await host.SetImageListAsync(descriptor.Name, model.ToEntries(), model.Width + "," + model.Height, model.ColorDepth);
 		} catch (Exception exception) {
@@ -306,10 +306,10 @@ public sealed class ImageListEditorDialog : Window
 	readonly TextBox key = new() { Margin = new Thickness(0, 6, 0, 0) };
 	bool syncing;
 
-	public ImageListEditorDialog(ImageListEditModel model, string propertyName)
+	public ImageListEditorDialog(ImageListEditModel model)
 	{
 		this.model = model;
-		Title = DesignerText.EditTitle(propertyName);
+		Title = DesignerText.Get("Designer.Edit.Images", "Edit images");
 		Width = 420;
 		Height = 420;
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;

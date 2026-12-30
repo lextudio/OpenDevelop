@@ -1299,7 +1299,7 @@ namespace ICSharpCode.FormsDesigner
 				canvas.ShowUnavailable(OpenAvalonVersion.UpdateMessage(newerVersion));
 				return;
 			}
-			canvas.SetLoading(true, "Starting " + FormsDesignerHostClient.GetBackendName(backend) + " design host…");
+			canvas.SetLoading(true, String.Format(DesignerText.Get("Designer.Host.Starting", "Starting {0} design host…"), FormsDesignerHostClient.GetBackendName(backend)));
 
 			var oldClient = remoteClient;
 			remoteClient = null;
@@ -3296,7 +3296,7 @@ namespace ICSharpCode.FormsDesigner
 			public override object GetValue(object component)
 			{
 				if (isNull) return null;
-				if (propertyType == typeof(string)) return value;
+				if (propertyType == typeof(string)) return property.Kind == "Collection" ? DesignerText.Value(property) : value;
 				return Convert.ChangeType(value, propertyType, System.Globalization.CultureInfo.InvariantCulture);
 			}
 			public override void ResetValue(object component)

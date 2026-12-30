@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
 
@@ -37,6 +39,26 @@ public static class DesignerText
 		=> CategoryWords.Contains(english) ? Get(CategoryResource(english), english) : english;
 
 	public static string CategoryResource(string english) => "Designer.Category." + english.Replace(" ", "");
+
+	/// <summary>What a design host counts in the value of a collection, as in "(3 items)" (<c>Designer.Count.*</c>).</summary>
+	public static readonly IReadOnlyCollection<string> CountWords = new HashSet<string>(StringComparer.Ordinal) {
+		"item", "column", "image", "page", "node", "line", "binding", "run"
+	};
+
+	public static string CountResource(string word, bool one) => "Designer.Count." + char.ToUpperInvariant(word[0]) + word[1..] + (one ? ".One" : "");
+
+	/// <summary>The value of a property in the user's language where it is a text of the design host about a collection or an empty
+	/// transform. The hosts send English; every other value, and what .NET's type converters say, stays as it is.</summary>
+	public static string Value(DesignerPropertyInfo property)
+	{
+		if (property.EditorKind == "Transform" && property.Value == "(none)")
+			return ResourceReferenceEntries.NoneEntry;
+		if (property.Kind != "Collection" || Regex.Match(property.Value ?? "", @"^\((\d+) ([a-z]+?)s?\)$") is not { Success: true } match
+			|| !CountWords.Contains(match.Groups[2].Value))
+			return property.Value;
+		var (count, word) = (match.Groups[1].Value, match.Groups[2].Value);
+		return count == "1" ? Get(CountResource(word, one: true), property.Value) : string.Format(Get(CountResource(word, one: false), "({0} " + word + "s)"), count);
+	}
 
 	/// <summary>The text of a button, with its access key as WPF marks it.</summary>
 	public static string Button(string resource, string english) => Core.Presentation.MenuService.ConvertLabel(Get(resource, english));

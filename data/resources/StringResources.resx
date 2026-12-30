@@ -7004,6 +7004,57 @@ Esc to cancel editing.</value>
   <data name="Designer.Edit.Images" xml:space="preserve">
     <value>Edit images</value>
   </data>
+  <data name="Designer.Count.Item" xml:space="preserve">
+    <value>({0} items)</value>
+  </data>
+  <data name="Designer.Count.Item.One" xml:space="preserve">
+    <value>(1 item)</value>
+  </data>
+  <data name="Designer.Count.Column" xml:space="preserve">
+    <value>({0} columns)</value>
+  </data>
+  <data name="Designer.Count.Column.One" xml:space="preserve">
+    <value>(1 column)</value>
+  </data>
+  <data name="Designer.Count.Image" xml:space="preserve">
+    <value>({0} images)</value>
+  </data>
+  <data name="Designer.Count.Image.One" xml:space="preserve">
+    <value>(1 image)</value>
+  </data>
+  <data name="Designer.Count.Page" xml:space="preserve">
+    <value>({0} pages)</value>
+  </data>
+  <data name="Designer.Count.Page.One" xml:space="preserve">
+    <value>(1 page)</value>
+  </data>
+  <data name="Designer.Count.Node" xml:space="preserve">
+    <value>({0} nodes)</value>
+  </data>
+  <data name="Designer.Count.Node.One" xml:space="preserve">
+    <value>(1 node)</value>
+  </data>
+  <data name="Designer.Count.Line" xml:space="preserve">
+    <value>({0} lines)</value>
+  </data>
+  <data name="Designer.Count.Line.One" xml:space="preserve">
+    <value>(1 line)</value>
+  </data>
+  <data name="Designer.Count.Binding" xml:space="preserve">
+    <value>({0} bindings)</value>
+  </data>
+  <data name="Designer.Count.Binding.One" xml:space="preserve">
+    <value>(1 binding)</value>
+  </data>
+  <data name="Designer.Count.Run" xml:space="preserve">
+    <value>({0} runs)</value>
+  </data>
+  <data name="Designer.Count.Run.One" xml:space="preserve">
+    <value>(1 run)</value>
+  </data>
+  <data name="Designer.Status.Building" xml:space="preserve">
+    <value>Building {0} for the designer…</value>
+  </data>
   <data name="Designer.Edit.FormattedText" xml:space="preserve">
     <value>Edit formatted text</value>
   </data>
