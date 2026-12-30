@@ -224,6 +224,7 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 
 	ChatSessionBrowserViewModel? viewModel;
 	IDisposable? solutionEvents;
+	int solutionEventCount;
 	IDisposable? languageEvents;
 
 	public override ToolWindowConfiguration ToolWindowConfiguration => new("%OpenDevelop.Chat.Chat%") {
@@ -253,10 +254,12 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 		viewModel = model;
 		solutionEvents ??= await Extensibility.Workspaces().SubscribeAsync(this, cancellationToken);
 		languageEvents ??= await Extensibility.Shell().SubscribeUILanguageChangedAsync(() => _ = RelocalizeAsync(), cancellationToken);
-		model.InitializeWorkspace(
-			await GetWorkspaceDirectoryAsync(cancellationToken),
-			await settings.ReadEffectiveValueAsync(ProviderSetting, cancellationToken),
-			await settings.ReadEffectiveValueAsync(AllProjectsSetting, cancellationToken));
+		string provider = await settings.ReadEffectiveValueAsync(ProviderSetting, cancellationToken);
+		bool allProjects = await settings.ReadEffectiveValueAsync(AllProjectsSetting, cancellationToken);
+		int events = Volatile.Read(ref solutionEventCount);
+		string directory = await GetWorkspaceDirectoryAsync(cancellationToken);
+		// A solution opened or closed while the IDE answered: the event knows better than the answer.
+		model.InitializeWorkspace(events == Volatile.Read(ref solutionEventCount) ? directory : model.WorkspaceDirectory, provider, allProjects);
 		var models = new Dictionary<string, string>(StringComparer.Ordinal);
 		var efforts = new Dictionary<string, string>(StringComparer.Ordinal);
 		var fast = new List<string>();
@@ -358,9 +361,13 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 	// The event says which solution: asking for it would make the IDE collect every file of it on its UI thread.
 	async Task FollowSolutionAsync(string? solutionPath, CancellationToken cancellationToken)
 	{
+		int own = Interlocked.Increment(ref solutionEventCount);
 		if (viewModel is not { } model)
 			return;
-		model.WorkspaceDirectory = await GetWorkspaceDirectoryAsync(solutionPath, cancellationToken);
+		string directory = await GetWorkspaceDirectoryAsync(solutionPath, cancellationToken);
+		if (own != Volatile.Read(ref solutionEventCount))
+			return;
+		model.WorkspaceDirectory = directory;
 		_ = model.RefreshAsync();
 	}
 
