@@ -141,11 +141,15 @@ internal sealed class SharpDevelopProjectTreeProvider : ProjectTreeProviderBase
         }
         else if (_project is not null)
         {
-            foreach (var item in _project.Items.CreateSnapshot())
+            var items = _project.Items.CreateSnapshot();
+            var centralVersions = ProjectDisplayItems.GetCentralVersions(items.Where(item => item.ItemType.ItemName == "PackageVersion")
+                .Select(item => (item.Include, item.GetEvaluatedMetadata("Version"))));
+            foreach (var item in items)
             {
                 if (item.ItemType.ItemName == "PackageReference")
                 {
-                    AddDependencyItem(dependencies, item.ItemType.ItemName, item.Include, ResolveAbsolutePath(item, projectDir), GetProjectItemMetadata(item));
+                    AddDependencyItem(dependencies, item.ItemType.ItemName, item.Include, ResolveAbsolutePath(item, projectDir),
+                        ProjectDisplayItems.WithVersion(item.Include, GetProjectItemMetadata(item), centralVersions).ToImmutableDictionary(StringComparer.Ordinal));
                     projectItemsByInclude[item.Include] = item;
                 }
                 else if (IsRefItem(item.ItemType.ItemName))

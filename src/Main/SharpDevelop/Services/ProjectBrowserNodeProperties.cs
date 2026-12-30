@@ -286,9 +286,9 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
             }
             return _node.Kind switch
             {
-                // The project does not say it, as with Directory.Packages.props: the caption is "PackageId (resolved version)".
-                ProjectBrowserNodeKind.PackageReference when _node.Name.Length > _node.PackageId.Length
-                    => _node.Name.Substring(_node.PackageId.Length).Trim(' ', '(', ')'),
+                // Not in the item with Directory.Packages.props, but in the caption: "PackageId (version)", where a version can be a range such as [1.0,2.0).
+                ProjectBrowserNodeKind.PackageReference when _node.Name.Length > _node.PackageId.Length + 3
+                    => _node.Name.Substring(_node.PackageId.Length + 2, _node.Name.Length - _node.PackageId.Length - 3),
                 ProjectBrowserNodeKind.Reference when item is ReferenceProjectItem reference => reference.Version?.ToString() ?? string.Empty,
                 _ => string.Empty,
             };

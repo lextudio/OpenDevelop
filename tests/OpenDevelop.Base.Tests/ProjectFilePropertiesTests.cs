@@ -149,6 +149,53 @@ public class ProjectFilePropertiesTests
 		Assert.Equal((itemType, include, version, isPrivate), (Value("ItemType"), Value("Include").Replace('\\', '/'), Value("Version"), Value("Private")));
 	}, References);
 
+	/// <summary>From the evaluated project to the row: the caption of the node in the Projects pad has the version, and the Properties pad shows it.</summary>
+	[Theory]
+	[InlineData("Central.Package", "2.1.0-beta")]
+	[InlineData("central.range", "[1.0,2.0)")]
+	[InlineData("Overridden", "3.0.0")]
+	[InlineData("Own", "4.0.0")]
+	[InlineData("None", "")]
+	public void AVersionOfDirectoryPackagesPropsIsShown(string id, string version) => WithProject(isCpp: false, (project, file) => {
+		const BindingFlags all = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+		System.Type Shell(string name) => Assembly.Load("OpenDevelop").GetType("ICSharpCode.SharpDevelop.Services." + name, throwOnError: true)!;
+		File.WriteAllText(Path.Combine(Path.GetDirectoryName(file)!, "Directory.Packages.props"), """
+			<Project>
+			  <ItemGroup>
+			    <PackageVersion Include="Central.Package" Version="2.1.0-beta" />
+			    <PackageVersion Include="Central.Range" Version="[1.0,2.0)" />
+			    <PackageVersion Include="Overridden" Version="2.0.0" />
+			  </ItemGroup>
+			</Project>
+			""");
+		project.PerformUpdateOnProjectFile(() => { }); // evaluates it again
+
+		// A project with an Sdk goes through the evaluated items, any other through the items of the project.
+		var items = (IEnumerable<EvaluatedProjectItem>)Shell("ProjectDisplayItems").GetMethod("GetEvaluatedDependencyItems", all)!.Invoke(null, [project])!;
+		Assert.Equal(version, items.Single(item => item.EvaluatedInclude == id).GetMetadata("Version"));
+
+		var provider = System.Activator.CreateInstance(Shell("SharpDevelopProjectTreeProvider"), project, false)!;
+		var tree = (Microsoft.VisualStudio.ProjectSystem.IProjectTree)provider.GetType().GetMethod("BuildTree")!.Invoke(provider, null)!;
+		IEnumerable<Microsoft.VisualStudio.ProjectSystem.IProjectTree> All(Microsoft.VisualStudio.ProjectSystem.IProjectTree node) => node.Children.SelectMany(All).Prepend(node);
+		var package = Assert.Single(All(tree), node => node.Flags.Contains(Microsoft.VisualStudio.ProjectSystem.ProjectTreeFlags.Common.PackageReference) && node.Caption.Split(' ')[0] == id);
+		Assert.Equal(version == "" ? id : id + " (" + version + ")", package.Caption);
+
+		var model = Shell("ProjectBrowserTreeBuilder").GetMethod("ConvertProjectTreeNode", all)!.Invoke(null, [package, file, false])!;
+		var node = model.GetType().GetMethod("ToContext", all)!.Invoke(model, null)!;
+		var properties = (ICustomTypeDescriptor)Shell("ProjectBrowserNodeProperties").GetConstructors(all).Single(c => c.GetParameters().Length == 2).Invoke([node, project]);
+		Assert.Equal((id, version), (properties.GetProperties()["Include"]!.GetValue(properties), properties.GetProperties()["Version"]!.GetValue(properties)));
+	}, """
+		  <Import Project="Directory.Packages.props" Condition="Exists('Directory.Packages.props')" />
+		  <ItemGroup>
+		    <PackageReference Include="Central.Package" />
+		    <PackageReference Include="central.range" />
+		    <PackageReference Include="Overridden" VersionOverride="3.0.0" />
+		    <PackageReference Include="Own" Version="4.0.0" />
+		    <PackageReference Include="None" />
+		  </ItemGroup>
+
+		""");
+
 	[Theory]
 	[InlineData("File", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]
 	[InlineData("SolutionItem", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]

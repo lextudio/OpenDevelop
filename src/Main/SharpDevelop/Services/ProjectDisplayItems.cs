@@ -171,9 +171,28 @@ namespace ICSharpCode.SharpDevelop.Services
 
 		internal static IReadOnlyList<EvaluatedProjectItem> GetEvaluatedDependencyItems(MSBuildBasedProject project)
 		{
-			return project.GetEvaluatedProjectItems()
+			var items = project.GetEvaluatedProjectItems();
+			var centralVersions = GetCentralVersions(items.Where(item => item.ItemType == "PackageVersion").Select(item => (item.EvaluatedInclude, item.GetMetadata("Version"))));
+			return items
 				.Where(item => IsReferenceItemName(item.ItemType))
+				.Select(item => item.ItemType == "PackageReference"
+					? new EvaluatedProjectItem(item.ItemType, item.EvaluatedInclude, WithVersion(item.EvaluatedInclude, item.Metadata, centralVersions))
+					: item)
 				.ToArray();
+		}
+
+		/// <summary>The versions of the PackageVersion items, which stand in Directory.Packages.props.</summary>
+		internal static IReadOnlyDictionary<string, string> GetCentralVersions(IEnumerable<(string Id, string Version)> packageVersions)
+			=> packageVersions.GroupBy(item => item.Id, StringComparer.OrdinalIgnoreCase)
+				.ToDictionary(group => group.Key, group => group.Last().Version, StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>The metadata of a PackageReference with its Version, which with central versions is not its own.</summary>
+		internal static IReadOnlyDictionary<string, string> WithVersion(string id, IReadOnlyDictionary<string, string> metadata, IReadOnlyDictionary<string, string> centralVersions)
+		{
+			var version = metadata.GetValueOrDefault("VersionOverride");
+			if (string.IsNullOrEmpty(version) && string.IsNullOrEmpty(metadata.GetValueOrDefault("Version")))
+				version = centralVersions.GetValueOrDefault(id);
+			return string.IsNullOrEmpty(version) ? metadata : new Dictionary<string, string>(metadata, MSBuildInternals.PropertyNameComparer) { ["Version"] = version };
 		}
 		
 		private static ProjectDisplayItem? CreateEvaluatedDisplayItem(string projectDirectory, string projectFile, EvaluatedProjectItem item, IReadOnlyList<IProjectFileNestingProvider> nestingProviders)
