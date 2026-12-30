@@ -592,6 +592,12 @@ service, one run each. "Second" is an open with the caches of the one before.
   restore files changed (`GetRestoreOutputState`: `project.nuget.cache` is among them, because a restore that only fetches a
   missing package again writes nothing else), one dispatcher turn each.
 - **Test programs were started on the UI thread** (`MtpServerProcess.StartAsync`): up to 1.9 s.
+- **The tree looked up each folder among its siblings by flags first, then by name** (`SharpDevelopProjectTreeProvider`),
+  with some 4000 icon folders in ICSharpCode.Core.Presentation. By name first, the projects show 10.2 s after the open
+  command instead of 20.8 s; the mark `project-tree-built` tells how long the tree and `git status` took (2.0 and 0.2 s).
+- With the three WpfDesigner projects resolved again (their `global.json` named an SDK version that was gone) the cache has
+  80 hits of 80, and the snapshots are built after 20.9 s. What is left: 4.8 s between `projects-pre-evaluated` and
+  `projects-evaluated`, and 9 s of loading the cached projects in the Roslyn host.
 
 ## The five techniques, and where OpenDevelop stands
 

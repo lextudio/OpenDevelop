@@ -763,9 +763,12 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                 // MSBuildBasedProject.GetEvaluatedProjectItems() all lock the project), and the node
                 // models create their images lazily when bound. Walking 471 projects on the UI thread
                 // froze it for ~11 s after opening dotnet/aspire.
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                long gitTime = 0;
                 var roots = await Task.Run(() => {
                     if (solution != null)
                         ProjectBrowserTreeBuilder.RefreshGitStatus(gitStatusRoots);
+                    gitTime = watch.ElapsedMilliseconds;
                     if (refreshVersion != Volatile.Read(ref treeRefreshVersion) || disposed)
                         return null; // superseded while waiting for Git
                     bool showUnloaded = solution == null
@@ -776,6 +779,9 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
                     // The projects to read stand below the solution or folder, each as a root of its own, by name.
                     return ReadOnlyProjects.Items.OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).Select(ProjectBrowserTreeBuilder.BuildReadOnlyTree).Prepend(root).Where(node => node != null).ToArray();
                 });
+
+                if (IsLoading) // the pad is empty until now, as after opening a solution
+                    PerfTimeline.Mark(PerfTimeline.SolutionOpen, "project-tree-built", "git " + gitTime + "ms, all " + watch.ElapsedMilliseconds + "ms");
 
                 // LibreWPF does not install a SynchronizationContext that guarantees an await
                 // continuation returns to the WPF dispatcher: publish explicitly on it.

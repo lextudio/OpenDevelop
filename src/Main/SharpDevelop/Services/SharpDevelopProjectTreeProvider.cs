@@ -560,8 +560,9 @@ internal sealed class SharpDevelopProjectTreeProvider : ProjectTreeProviderBase
 
     private static MutableProjectTree GetOrAddFolder(MutableProjectTree parent, string name, string fullPath, bool isGhost)
     {
+        // The name first: IsFolder compares sets, and a folder can have thousands of children, each looked up among the others.
         var existing = parent.MutableChildren.FirstOrDefault(child =>
-            child.IsFolder && string.Equals(child.Caption, name, StringComparison.OrdinalIgnoreCase));
+            string.Equals(child.Caption, name, StringComparison.OrdinalIgnoreCase) && child.IsFolder);
         if (existing is not null)
         {
             if (!isGhost)
@@ -587,7 +588,7 @@ internal sealed class SharpDevelopProjectTreeProvider : ProjectTreeProviderBase
     private static MutableProjectTree GetOrAddFile(MutableProjectTree parent, string name, string fullPath, bool isLinked, bool isMissing, bool isGhost, bool isProjectItem)
     {
         var existing = parent.MutableChildren.FirstOrDefault(child =>
-            !child.IsFolder && string.Equals(child.Caption, name, StringComparison.OrdinalIgnoreCase));
+            string.Equals(child.Caption, name, StringComparison.OrdinalIgnoreCase) && !child.IsFolder);
         if (existing is not null)
         {
             return existing;
