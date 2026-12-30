@@ -32,11 +32,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			if (Store.Find(name) is not { } layout)
 				return false;
-			Layout.ApplyLayout(Store.GetPath(layout));
+			Layout.ApplyLayout(Store.GetPath(layout), keepWalkthroughs: true);
 			return true;
 		}
 
-		public static void ApplyDocumentsOnly() => Layout.ApplyLayout(Path.Combine(LayoutConfiguration.DataLayoutPath, "DocumentsOnly.xml"));
+		public static void ApplyDocumentsOnly() => Layout.ApplyLayout(Path.Combine(LayoutConfiguration.DataLayoutPath, "DocumentsOnly.xml"), keepWalkthroughs: false);
 
 		public static void Reset() => Layout.ResetLayout();
 	}

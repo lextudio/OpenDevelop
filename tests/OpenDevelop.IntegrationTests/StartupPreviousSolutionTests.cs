@@ -32,6 +32,29 @@ public class StartupPreviousSolutionTests
         }
     }
 
+    /// <summary>The start page closes only when a solution is open, so one that fails to load leaves it.</summary>
+    [Fact]
+    public async Task ASolutionThatFailsToLoad_LeavesTheStartPageOpen()
+    {
+        string work = Directory.CreateTempSubdirectory("od-it-broken-").FullName;
+        try
+        {
+            string broken = Path.Combine(work, "Broken.slnx");
+            File.WriteAllText(broken, "this is not a solution file");
+
+            using var ide = await IsolatedIde.StartAsync(Directory.CreateDirectory(Path.Combine(work, "config")).FullName, StartupTests.WithStartPage);
+            await StartupTests.WaitForStartPageAsync(ide);
+            await ide.InvokeAsync("od.open-solution-begin", broken);
+            // Longer than the page needs to close itself.
+            await Task.Delay(TimeSpan.FromSeconds(6));
+            await StartupTests.WaitForStartPageAsync(ide);
+        }
+        finally
+        {
+            try { Directory.Delete(work, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
     [Fact]
     public async Task AValidPreviousSolution_IsOpened()
     {

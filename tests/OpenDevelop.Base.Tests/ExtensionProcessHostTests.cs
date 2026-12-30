@@ -818,6 +818,10 @@ public class ExtensionProcessHostTests
 			await process.InvokeDataContextCommandAsync(content.Id, root, "NewSolution", null, ct);
 			for (int i = 0; i < 200 && host.SolutionSink == null; i++)
 				await Task.Delay(25, ct);
+			// A load can fail: the page stays until the solution is open.
+			host.SolutionSink!(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Opening, second, null);
+			await Task.Delay(500, ct);
+			Assert.Equal(2, host.Calls.Count);
 			host.SolutionSink!(OpenDevelop.Extensibility.Workspaces.SolutionEventKind.Opened, second, null);
 			for (int i = 0; i < 200 && host.Calls.Count < 3; i++)
 				await Task.Delay(25, ct);

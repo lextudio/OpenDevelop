@@ -141,7 +141,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// Arranges the pads exactly as the file says; one it does not name is hidden. Documents stay open. It becomes the
 		/// arrangement of the current layout.
 		/// </summary>
-		void ApplyLayout(string fileName);
+		/// <param name="keepWalkthroughs">Leaves the Walkthroughs pad open while the user reads it.</param>
+		void ApplyLayout(string fileName, bool keepWalkthroughs);
 
 		/// <summary>Gives the current layout the arrangement the IDE ships, with only the pads that are open in a new installation.</summary>
 		void ResetLayout();

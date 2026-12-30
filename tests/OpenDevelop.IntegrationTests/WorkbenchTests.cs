@@ -1566,6 +1566,7 @@ public sealed class WorkbenchTests
             await _app.InvokeAsync("od.workbench.switch-layout", "Default");
             Assert.Equal(arranged.Order(), (await Visible()).Order());
 
+            await _app.InvokeAsync("od.show-pad", "ICSharpCode.SharpDevelop.Workbench.WalkthroughPad");
             await _app.InvokeAsync("od.layout.saved", "apply-documents-only");
             Assert.Empty(await Visible());
 
@@ -3105,20 +3106,20 @@ public sealed class StartupTests
         });
     }
 
-    // As in Visual Studio, the page closes when a solution starts to load, not when it has loaded.
+    // A solution that is still loading may fail, so the page closes only when it is open.
     [Fact]
-    public async Task StartPage_ClosesWhenASolutionStartsToLoad()
+    public async Task StartPage_StaysWhileASolutionLoads_AndClosesWhenItIsOpen()
     {
         await RunAsync(WithStartPage, async (ide, _) =>
         {
             await WaitForStartPageAsync(ide);
-            await ide.InvokeAsync("od.test.solution-publish-delay", "20000");
+            await ide.InvokeAsync("od.test.solution-publish-delay", "10000");
             Task<System.Text.Json.JsonElement> opening = ide.InvokeAsync("od.open-solution", StartupPreviousSolutionTests.FixtureSolution());
-            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await ReadStartPageAsync(ide)).GetProperty("success").GetBoolean(),
-                TimeSpan.FromSeconds(15)), "The Start Page stayed open while the solution loaded.");
-            var status = await ide.InvokeAsync("od.solution.status");
-            Assert.Equal(System.Text.Json.JsonValueKind.Null, status.GetProperty("path").ValueKind);
+            await Task.Delay(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            Assert.True((await ReadStartPageAsync(ide)).GetProperty("success").GetBoolean(), "The Start Page closed before the solution was open.");
             await opening;
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await ReadStartPageAsync(ide)).GetProperty("success").GetBoolean(),
+                TimeSpan.FromSeconds(15)), "The Start Page stayed open after the solution had loaded.");
         });
     }
 

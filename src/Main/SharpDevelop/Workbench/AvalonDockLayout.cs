@@ -388,9 +388,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		ToolPaneModel FrontWalkthroughs() => dockWorkspace.ToolPanes.FirstOrDefault(pane => pane.IsVisible && pane.LegacyPadClass == typeof(WalkthroughPad).FullName
 			&& dockWorkspace.FindAnchorable(pane) is { IsHidden: false, IsSelected: true });
 
-		void LoadLayoutKeepingWalkthroughs(Action load)
+		void ReplaceLayout(Action load, bool keepWalkthroughs)
 		{
-			ToolPaneModel walkthroughs = FrontWalkthroughs();
+			ToolPaneModel walkthroughs = keepWalkthroughs ? FrontWalkthroughs() : null;
 			LoadLayouts(load);
 			if (walkthroughs != null && dockingManager.IsLoaded) {
 				dockWorkspace.ReopenToolPanes([walkthroughs]);
@@ -401,11 +401,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		public void SaveLayout(string fileName) => dockWorkspace.SaveLayout(fileName);
 
-		public void ApplyLayout(string fileName)
-			=> LoadLayoutKeepingWalkthroughs(() => dockWorkspace.RestoreLayout(fileName, _ => false));
+		public void ApplyLayout(string fileName, bool keepWalkthroughs)
+			=> ReplaceLayout(() => dockWorkspace.RestoreLayout(fileName, _ => false), keepWalkthroughs);
 
 		public void ResetLayout()
-			=> LoadLayoutKeepingWalkthroughs(() => dockWorkspace.RestoreLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, dockWorkspace.IsVisibleByDefault));
+			=> ReplaceLayout(() => dockWorkspace.RestoreLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, dockWorkspace.IsVisibleByDefault), keepWalkthroughs: true);
 
 		public void LoadConfiguration() => LoadLayouts(TryLoadConfiguration);
 
