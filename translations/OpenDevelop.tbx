@@ -151,6 +151,16 @@
             <term>assembly</term>
             <termNote type="administrativeStatus">preferredTerm-admn-sts</termNote>
           </termSec>
+          <termSec>
+            <term>assemblys</term>
+            <termNote type="termType">variant</termNote>
+            <termNote type="administrativeStatus">admittedTerm-admn-sts</termNote>
+            <note>The plural; masculine: un assembly, les assemblys. Compared with Microsoft's documentation: https://learn.microsoft.com/fr-fr/dotnet/standard/assembly/</note>
+          </termSec>
+          <termSec>
+            <term>assemblies</term>
+            <termNote type="administrativeStatus">deprecatedTerm-admn-sts</termNote>
+          </termSec>
         </langSec>
         <langSec xml:lang="hu">
           <termSec>

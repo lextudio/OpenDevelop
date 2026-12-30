@@ -1784,10 +1784,10 @@ Voulez-vous ajouter le nouveau <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
         <target>Types <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">référence</mrk> Nullable</target>
       </segment>
     </unit>
-    <unit id="u-76e18ebe71a3" name="Dialog.Options.Decompiler.ApplyWindowsRuntimeProjections" its:tool="Claude Opus 5.5" lx:written="ea121f0a5ee8">
+    <unit id="u-76e18ebe71a3" name="Dialog.Options.Decompiler.ApplyWindowsRuntimeProjections" its:tool="Claude Opus 5.6" lx:written="22ff57b211ae">
       <segment state="translated">
         <source>Apply Windows Runtime projections on loaded assemblies</source>
-        <target>Appliquer les projections Windows Runtime aux assemblies chargées</target>
+        <target>Appliquer les projections Windows Runtime aux assemblys chargés</target>
       </segment>
     </unit>
     <unit id="u-07ae00a4ec9f" name="Dialog.Options.Decompiler.AutoLoadAssemblyReferences" its:tool="Claude Opus 5.5" lx:written="caac2b757e70">
@@ -3876,10 +3876,10 @@ a été modifié hors d'OpenDevelop. Voulez-vous le recharger ?</target>
         <target>Alias</target>
       </segment>
     </unit>
-    <unit id="u-c6a02607d61e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases.Description" lx:written="0f8079b7f207" its:person="SharpDevelop translators">
+    <unit id="u-c6a02607d61e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Aliases.Description" lx:written="3febfc5de907" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>A comma delimited list of aliases. Use aliases if you need to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> assemblies with conflicting <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-namespace">namespace</mrk> names, e.g. different <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">versions</mrk> of the same <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>.</source>
-        <target>Une liste d'alias délimitée par une virgule. Utilisez les alias si vous avez besoin de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">référence</mrk>r les assemblies comportant des conflits de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">classe</mrk>s et d'<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-namespace">espace de nom</mrk>, par exemple des <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>s différentes du même <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>.</target>
+        <target>Une liste d'alias délimitée par une virgule. Utilisez les alias si vous avez besoin de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">référence</mrk>r les <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-assembly">assemblys</mrk> comportant des conflits de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">classe</mrk>s et d'<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-namespace">espace de nom</mrk>, par exemple des <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>s différentes du même assembly.</target>
       </segment>
     </unit>
     <unit id="u-50d2614d015a" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Culture" lx:written="51d7a2ae4335" its:person="SharpDevelop translators">
@@ -3915,10 +3915,10 @@ a été modifié hors d'OpenDevelop. Voulez-vous le recharger ?</target>
         <target>Copie locale</target>
       </segment>
     </unit>
-    <unit id="u-3d5f40bf48c7" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" lx:written="f088c33097e0" its:tool="Claude Opus 5.6">
+    <unit id="u-3d5f40bf48c7" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.LocalCopy.Description" lx:written="73a67b0ecb56" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>If true the referenced <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> is copied to the output <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk></source>
-        <target>Si Vrai, l'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> référencée est copiée dans le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">chemin</mrk> de sortie</target>
+        <target>Si Vrai, l'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> référencé est copié dans le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">chemin</mrk> de sortie</target>
       </segment>
     </unit>
     <unit id="u-483fc82a8efc" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectReference.Name" lx:written="f15d8c935d6e" its:person="SharpDevelop translators">
@@ -4187,7 +4187,7 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
     <unit id="u-41c1fe28edf9" name="ILSpy.Toolbar.SortAssemblies" lx:written="77a754eeb275" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Sort <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> list by name</source>
-        <target>Trier la liste des <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>s par nom</target>
+        <target>Trier la liste des <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assemblys</mrk> par nom</target>
       </segment>
     </unit>
     <unit id="u-53683357d211" name="ILSpy.Toolbar.CollapseTreeNodes" lx:written="7a1a0d9432e8" its:tool="Claude Opus 5.5">
@@ -4223,13 +4223,13 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
     <unit id="u-fcc3f7c823a9" name="ILSpy.Toolbar.SelectAssemblyList" lx:written="63be06fdf8a0" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Select <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> list</source>
-        <target>Sélectionner la liste d'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>s</target>
+        <target>Sélectionner la liste d'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assemblys</mrk></target>
       </segment>
     </unit>
     <unit id="u-c486d9bb7b25" name="ILSpy.Toolbar.ManageAssemblyLists" lx:written="56d184ef6044" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Manage <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk> lists</source>
-        <target>Gérer les listes d'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>s</target>
+        <target>Gérer les listes d'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assemblys</mrk></target>
       </segment>
     </unit>
     <unit id="u-1d451f905b63" name="ILSpy.Toolbar.SelectLanguage" lx:written="1c09c86d69b2" its:tool="Claude Opus 5.5">
@@ -12534,10 +12534,10 @@ N'approuvez le <mrk id="m12" type="term" ref="../OpenDevelop.tbx#c-folder">dossi
         <target>Rechercher dans Microsoft Docs...</target>
       </segment>
     </unit>
-    <unit id="u-d642545cae44" name="ILSpy.SearchInAssembly" lx:written="d5f4fe5407a0" its:tool="Claude Opus 5.6">
+    <unit id="u-d642545cae44" name="ILSpy.SearchInAssembly" lx:written="2fb82eccc854" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Scope search to this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></source>
-        <target>Limiter la recherche à cette <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></target>
+        <target>Limiter la recherche à cet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk></target>
       </segment>
     </unit>
     <unit id="u-3a39609ceab7" name="ILSpy.SearchInNamespace" lx:written="8f1011b37d27" its:tool="Claude Opus 5.6">
