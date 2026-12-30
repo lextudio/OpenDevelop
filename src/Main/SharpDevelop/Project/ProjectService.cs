@@ -145,7 +145,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				throw new ArgumentNullException("fileName");
 			
 			IProject currentProject = this.CurrentProject;
-			if (currentProject != null && currentProject.IsFileInProject(fileName))
+			if (currentProject != null && !currentProject.IsDisposed && currentProject.IsFileInProject(fileName))
 				return currentProject;
 			
 			ISolution solution = this.CurrentSolution;

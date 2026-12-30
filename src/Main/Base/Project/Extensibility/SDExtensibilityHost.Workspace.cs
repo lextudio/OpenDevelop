@@ -284,13 +284,16 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			var referencing = solution.Projects.Where(p => p != project && IsLoaded(p) && p.Items.OfType<ProjectReferenceProjectItem>().Any(r => FileUtility.IsEqualFileName(ReferencedPath(r), oldPath))).ToArray();
 			SD.FileService.GetOpenFile(project.FileName)?.WorkbenchWindow?.CloseWindow(force: true);
 			ISolutionFolder folder = project.ParentFolder;
+			bool isCurrent = ReferenceEquals(SD.ProjectService.CurrentProject, project);
 			// Out of the solution first: the project must not be loaded from a path that is about to disappear, and adding
 			// it back is what writes the new path into the solution file.
 			folder.Items.Remove(project);
 			try {
 				File.Move(oldPath, newPath);
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-				folder.AddExistingProject(FileName.Create(oldPath));
+				IProject restored = folder.AddExistingProject(FileName.Create(oldPath));
+				if (isCurrent)
+					SD.ProjectService.CurrentProject = restored;
 				throw;
 			}
 			if (File.Exists(oldPath + ".user"))
@@ -298,6 +301,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			IProject renamed = folder.AddExistingProject(FileName.Create(newPath));
 			renamed.ConfigurationMapping.CopyFrom(project.ConfigurationMapping);
 			renamed.ActiveConfiguration = renamed.ConfigurationMapping.GetProjectConfiguration(solution.ActiveConfiguration);
+			// The old one is disposed: the next save would ask it for its files.
+			if (isCurrent)
+				SD.ProjectService.CurrentProject = renamed;
 			foreach (IProject other in referencing) {
 				foreach (var reference in other.Items.OfType<ProjectReferenceProjectItem>().Where(r => FileUtility.IsEqualFileName(ReferencedPath(r), oldPath)).ToArray()) {
 					reference.Include = FileUtility.GetRelativePath(other.Directory, newPath);
