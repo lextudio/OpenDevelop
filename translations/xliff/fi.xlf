@@ -14135,10 +14135,10 @@ kun valitset OK.</target>
         <target>Luo testi<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="8790f3fad119" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="79d5da96e939" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>Valitse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk> &gt; Uusi &gt; Ratkaisu. Valitse ikkunassa "xUnit Test Project" ja <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">kiel</mrk>eksi C# tai Visual Basic ja paina "Seuraava". Anna nimi, aseta xUnit-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">versio</mrk>ksi v3 ja luo ratkaisu. Vanhempaa v2:ta ei voi suorittaa OpenDevelopissa.</target>
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter the name <mrk id="m5" translate="no">Shop.Tests</mrk>, set the xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>Valitse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Tiedosto</mrk> &gt; Uusi &gt; Ratkaisu. Valitse ikkunassa "xUnit Test Project" ja <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">kiel</mrk>eksi C# tai Visual Basic ja paina "Seuraava". Anna nimeksi <mrk id="m5" translate="no">Shop.Tests</mrk>, aseta xUnit-<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">versio</mrk>ksi v3 ja luo ratkaisu. Vanhempaa v2:ta ei voi suorittaa OpenDevelopissa.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="5788fd7e932f" its:tool="Claude Opus 5.6">
@@ -15081,10 +15081,10 @@ Then mark this step as done.</source>
 Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="b2e9791d0339" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="2b43b427f2c0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
-        <target>Paina F5. Ensimmäinen koonti lataa TypeScript-kääntäjän npm:llä, joten se kestää kauemmin. Ohjelma tulostaa sanan apple.</target>
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target>Paina F5. Ensimmäinen koonti lataa TypeScript-kääntäjän npm:llä, joten se kestää kauemmin. Ohjelma tulostaa sanan apple Tuloste-paneeliin.</target>
       </segment>
     </unit>
     <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="1372f556b299" its:tool="Claude Opus 5.6">

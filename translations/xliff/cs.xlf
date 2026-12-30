@@ -14609,10 +14609,10 @@ po stisknutí tlačítka OK.</target>
         <target>Vytvořte testovací <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="cb07eb4abb88" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="065109160ffb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> testů xUnit“ (xUnit Test Project) s <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>em C# nebo Visual Basic a stiskněte „Další“. Zadejte název, nastavte <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>i xUnit na v3 a vytvořte <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>. Starší v2 v OpenDevelopu spustit nelze.</target>
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter the name <mrk id="m5" translate="no">Shop.Tests</mrk>, set the xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>Vyberte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> &gt; Nový &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Řešení</mrk>. V okně vyberte „<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> testů xUnit“ (xUnit Test Project) s <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">jazyk</mrk>em C# nebo Visual Basic a stiskněte „Další“. Zadejte název <mrk id="m5" translate="no">Shop.Tests</mrk>, nastavte <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>i xUnit na v3 a vytvořte <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">řešení</mrk>. Starší v2 v OpenDevelopu spustit nelze.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="e1c1b480c73f" its:tool="Claude Opus 5.6">
@@ -15555,10 +15555,10 @@ Then mark this step as done.</source>
 Potom tento krok označte jako hotový.</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="50a45ec5b8f1" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="955102847069" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
-        <target>Stiskněte F5. První sestavení stáhne kompilátor TypeScriptu pomocí npm, takže trvá déle. Program vypíše apple.</target>
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target>Stiskněte F5. První sestavení stáhne kompilátor TypeScriptu pomocí npm, takže trvá déle. Program vypíše apple v panelu „Výstup“.</target>
       </segment>
     </unit>
     <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="39128a175dad" its:tool="Claude Opus 5.6">

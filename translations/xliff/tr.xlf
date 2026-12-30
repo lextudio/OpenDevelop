@@ -14483,10 +14483,10 @@ birlikte uygulanır.</target>
         <target>Bir test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>si oluşturun</target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="db0d6427ee39" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="42690f4b3996" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede C# veya Visual Basic <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>iyle "xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>si" (xUnit Test Project) seçeneğini belirleyin ve "İleri" düğmesine basın. Bir ad girin, xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">sürüm</mrk>ünü v3 olarak ayarlayın ve <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun. Daha eski olan v2, OpenDevelop'ta çalışmaz.</target>
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter the name <mrk id="m5" translate="no">Shop.Tests</mrk>, set the xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> &gt; Yeni &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>" komutunu seçin. Pencerede C# veya Visual Basic <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>iyle "xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>si" (xUnit Test Project) seçeneğini belirleyin ve "İleri" düğmesine basın. Ad olarak <mrk id="m5" translate="no">Shop.Tests</mrk> girin, xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">sürüm</mrk>ünü v3 olarak ayarlayın ve <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü oluşturun. Daha eski olan v2, OpenDevelop'ta çalışmaz.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="99039fcd2561" its:tool="Claude Opus 5.6">
@@ -15432,10 +15432,10 @@ Then mark this step as done.</source>
 Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="16eb708c369e" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="2d142fb2b7a5" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
-        <target>F5 tuşuna basın. İlk derleme TypeScript derleyicisini npm ile indirdiği için daha uzun sürer. Program apple yazdırır.</target>
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target>F5 tuşuna basın. İlk derleme TypeScript derleyicisini npm ile indirdiği için daha uzun sürer. Program "Çıktı" paneline apple yazdırır.</target>
       </segment>
     </unit>
     <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="61b39908d70e" its:tool="Claude Opus 5.6">

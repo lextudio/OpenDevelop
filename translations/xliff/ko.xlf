@@ -14561,10 +14561,10 @@ when you choose OK.</source>
         <target>테스트 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 만들기</target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="599c6d285b25" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="8d38572ab348" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> &gt; 새로 만들기 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>"을 선택합니다. 창에서 "xUnit 테스트 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>"(xUnit Test Project)와 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> C# 또는 Visual Basic을 선택하고 "다음"을 누릅니다. 이름을 입력하고 xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">버전</mrk>을 v3으로 설정한 다음 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 만듭니다. 이전 버전인 v2는 OpenDevelop에서 실행할 수 없습니다.</target>
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter the name <mrk id="m5" translate="no">Shop.Tests</mrk>, set the xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>"<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> &gt; 새로 만들기 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>"을 선택합니다. 창에서 "xUnit 테스트 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>"(xUnit Test Project)와 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> C# 또는 Visual Basic을 선택하고 "다음"을 누릅니다. 이름으로 <mrk id="m5" translate="no">Shop.Tests</mrk>를 입력하고 xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">버전</mrk>을 v3으로 설정한 다음 <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 만듭니다. 이전 버전인 v2는 OpenDevelop에서 실행할 수 없습니다.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="7bddd9a3124f" its:tool="Claude Opus 5.6">
@@ -15510,10 +15510,10 @@ Then mark this step as done.</source>
 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="080eaae64097" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="b54987df1c44" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
-        <target>F5 키를 누릅니다. 첫 빌드에서는 npm으로 TypeScript 컴파일러를 다운로드하므로 시간이 더 걸립니다. 프로그램이 apple을 출력합니다.</target>
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target>F5 키를 누릅니다. 첫 빌드에서는 npm으로 TypeScript 컴파일러를 다운로드하므로 시간이 더 걸립니다. 프로그램이 "출력" 패널에 apple을 출력합니다.</target>
       </segment>
     </unit>
     <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="a65c4b58f9ff" its:tool="Claude Opus 5.6">

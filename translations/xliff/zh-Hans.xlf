@@ -14615,10 +14615,10 @@ when you choose OK.</source>
         <target>创建测试<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk></target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="2635d965179b" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="62a05ca00061" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择“xUnit 测试<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>”（xUnit Test Project），<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>设为 C# 或 Visual Basic，按“下一步”。输入名称，把 xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>设为 v3，然后创建<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。较旧的 v2 不能在 OpenDevelop 中运行。</target>
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter the name <mrk id="m5" translate="no">Shop.Tests</mrk>, set the xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>选择“<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> &gt; 新建 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>”。在窗口中选择“xUnit 测试<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>”（xUnit Test Project），<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>设为 C# 或 Visual Basic，按“下一步”。输入名称 <mrk id="m5" translate="no">Shop.Tests</mrk>，把 xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>设为 v3，然后创建<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。较旧的 v2 不能在 OpenDevelop 中运行。</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="584e04f1ac5f" its:tool="Claude Opus 5.6">
@@ -15564,10 +15564,10 @@ Then mark this step as done.</source>
 然后把这一步标记为已完成。</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="c61f35d7be7d" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="7d9a16953920" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
-        <target>按 F5。第一次生成时会用 npm 下载 TypeScript 编译器，所以需要更长时间。程序输出 apple。</target>
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target>按 F5。第一次生成时会用 npm 下载 TypeScript 编译器，所以需要更长时间。程序在“输出”面板中输出 apple。</target>
       </segment>
     </unit>
     <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="c84ae4960db6" its:tool="Claude Opus 5.6">

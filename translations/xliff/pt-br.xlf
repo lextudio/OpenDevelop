@@ -14495,10 +14495,10 @@ quando você escolhe OK.</target>
         <target>Criar um <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk> de teste</target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="ac53f12e4373" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="65296f94073e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>Escolha "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Arquivo</mrk> &gt; Novo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solução</mrk>". Na janela, escolha "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk> de Teste xUnit" (xUnit Test Project) com a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">linguagem</mrk> C# ou Visual Basic e pressione "Avançar". Digite um nome, defina a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">versão</mrk> do xUnit como v3 e crie a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solução</mrk>. A v2, mais antiga, não funciona no OpenDevelop.</target>
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter the name <mrk id="m5" translate="no">Shop.Tests</mrk>, set the xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>Escolha "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Arquivo</mrk> &gt; Novo &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solução</mrk>". Na janela, escolha "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projeto</mrk> de Teste xUnit" (xUnit Test Project) com a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">linguagem</mrk> C# ou Visual Basic e pressione "Avançar". Digite o nome <mrk id="m5" translate="no">Shop.Tests</mrk>, defina a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">versão</mrk> do xUnit como v3 e crie a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solução</mrk>. A v2, mais antiga, não funciona no OpenDevelop.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="c59442273efc" its:tool="Claude Opus 5.6">
@@ -15444,10 +15444,10 @@ Then mark this step as done.</source>
 Depois marque esta etapa como concluída.</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="c99dda338349" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="6c5019f57a5e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
-        <target>Pressione F5. A primeira compilação baixa o compilador do TypeScript com o npm, por isso demora mais. O programa mostra apple.</target>
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target>Pressione F5. A primeira compilação baixa o compilador do TypeScript com o npm, por isso demora mais. O programa mostra apple no painel "Saída".</target>
       </segment>
     </unit>
     <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="31cb5744396e" its:tool="Claude Opus 5.6">

@@ -14583,10 +14583,10 @@ when you choose OK.</source>
         <target>テスト <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を作成する</target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="b34ef736618c" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="8df656f70fcc" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 新規作成 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>」を選びます。ウィンドウで「xUnit テスト <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」(xUnit Test Project)と<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk> C# または Visual Basic を選び、「次へ」を押します。名前を入力し、xUnit の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>を v3 に設定して<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。古い v2 は OpenDevelop では実行できません。</target>
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter the name <mrk id="m5" translate="no">Shop.Tests</mrk>, set the xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> &gt; 新規作成 &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>」を選びます。ウィンドウで「xUnit テスト <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」(xUnit Test Project)と<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk> C# または Visual Basic を選び、「次へ」を押します。名前に <mrk id="m5" translate="no">Shop.Tests</mrk> と入力し、xUnit の<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">バージョン</mrk>を v3 に設定して<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。古い v2 は OpenDevelop では実行できません。</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="2699a476a280" its:tool="Claude Opus 5.6">
@@ -15532,10 +15532,10 @@ Then mark this step as done.</source>
 その後、このステップを完了にしてください。</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="cfe36611f5c9" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="224ef93b3e98" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
-        <target>F5 キーを押します。最初のビルドでは npm で TypeScript コンパイラをダウンロードするため、時間がかかります。プログラムは apple と出力します。</target>
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target>F5 キーを押します。最初のビルドでは npm で TypeScript コンパイラをダウンロードするため、時間がかかります。プログラムは「出力」パッドに apple と出力します。</target>
       </segment>
     </unit>
     <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="c4b8fde99bea" its:tool="Claude Opus 5.6">

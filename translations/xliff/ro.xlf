@@ -14135,10 +14135,10 @@ când alegeți OK.</target>
         <target>Creați un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> de test</target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="9d5d6f1de217" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="b0b1cc672384" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>Alegeți „Fișier &gt; Nou &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluție</mrk>”. În fereastră, alegeți „xUnit Test Project” cu <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul C# sau Visual Basic și apăsați „Înainte”. Introduceți un nume, setați <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">versiune</mrk>a xUnit la v3 și creați <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția. Versiunea mai veche, v2, nu poate rula în OpenDevelop.</target>
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter the name <mrk id="m5" translate="no">Shop.Tests</mrk>, set the xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>Alegeți „Fișier &gt; Nou &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Soluție</mrk>”. În fereastră, alegeți „xUnit Test Project” cu <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul C# sau Visual Basic și apăsați „Înainte”. Introduceți numele <mrk id="m5" translate="no">Shop.Tests</mrk>, setați <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">versiune</mrk>a xUnit la v3 și creați <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția. Versiunea mai veche, v2, nu poate rula în OpenDevelop.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="d7e7e4e30a5d" its:tool="Claude Opus 5.6">
@@ -15081,10 +15081,10 @@ Then mark this step as done.</source>
 Apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="d68f940b74a3" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="361b1d1a75a8" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
-        <target>Apăsați F5. Prima compilare descarcă compilatorul TypeScript cu npm, așa că durează mai mult. Programul afișează apple.</target>
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target>Apăsați F5. Prima compilare descarcă compilatorul TypeScript cu npm, așa că durează mai mult. Programul afișează apple în panoul „Ieșire”.</target>
       </segment>
     </unit>
     <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="025d7b819800" its:tool="Claude Opus 5.6">

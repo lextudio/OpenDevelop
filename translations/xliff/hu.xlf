@@ -14135,10 +14135,10 @@ amikor az OK gombot választja.</target>
         <target>Teszt<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> létrehozása</target>
       </segment>
     </unit>
-    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="7a188dd5b02a" its:tool="Claude Opus 5.6">
+    <unit id="u-f58a6eb9d15a" name="Walkthrough.UnitTests.Create.Text" lx:written="a9581299b2ab" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter a name, set the xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
-        <target>Válassza a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fájl</mrk> &gt; Új &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Megoldás</mrk> parancsot. Az ablakban válassza az „xUnit Test Project” sablont C# vagy Visual Basic <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">nyelv</mrk>vel, és nyomja meg a „Tovább” gombot. Adjon meg egy nevet, állítsa az xUnit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-version">verzió</mrk>ját v3-ra, és hozza létre a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>t. A régebbi v2 nem futtatható az OpenDevelopban.</target>
+        <source>Choose <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> &gt; New &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk>. In the window, choose xUnit Test <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> with the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> C# or Visual Basic and press Next. Enter the name <mrk id="m5" translate="no">Shop.Tests</mrk>, set the xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> to v3 and create the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. The older v2 cannot run in OpenDevelop.</source>
+        <target>Válassza a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Fájl</mrk> &gt; Új &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">Megoldás</mrk> parancsot. Az ablakban válassza az „xUnit Test Project” sablont C# vagy Visual Basic <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-language">nyelv</mrk>vel, és nyomja meg a „Tovább” gombot. Adja meg a <mrk id="m5" translate="no">Shop.Tests</mrk> nevet, állítsa az xUnit <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-version">verzió</mrk>ját v3-ra, és hozza létre a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>t. A régebbi v2 nem futtatható az OpenDevelopban.</target>
       </segment>
     </unit>
     <unit id="u-34cc5bf55013" name="Walkthrough.UnitTests.Write.Title" lx:written="f40021b2a21e" its:tool="Claude Opus 5.6">
@@ -15081,10 +15081,10 @@ Then mark this step as done.</source>
 Ezután jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="1d84ea9c1bf8" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="4fa0b6beba4e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.</source>
-        <target>Nyomja le az F5 billentyűt. Az első összeállítás az npm segítségével letölti a TypeScript-fordítót, ezért tovább tart. A program ezt írja ki: apple.</target>
+        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target>Nyomja le az F5 billentyűt. Az első összeállítás az npm segítségével letölti a TypeScript-fordítót, ezért tovább tart. A program ezt írja ki a „Kimenet” panelen: apple.</target>
       </segment>
     </unit>
     <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="07a5cf439235" its:tool="Claude Opus 5.6">

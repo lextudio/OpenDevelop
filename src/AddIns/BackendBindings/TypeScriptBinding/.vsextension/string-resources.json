@@ -5,6 +5,6 @@
   "Walkthrough.Node.Write.Text": "Open index.ts in the folder src and replace its text with these lines:\n\nconst words = [\"pear\", \"apple\", \"fig\"];\n\nfunction longest(list: string[]): string {\n    return list.reduce((a, b) => (b.length > a.length ? b : a));\n}\n\nconsole.log(longest(words));\n\nCompletion of names and error marks come from the TypeScript language server, which you install once. Save the file, open the Terminal pad, run this line, and restart OpenDevelop:\n\nnpm install -g typescript\n\nWithout the server, the editor only colors the text. Then leave out the next step.",
   "Walkthrough.Node.Type.Title": "Let the compiler find a mistake",
   "Walkthrough.Node.Type.Text": "Add the number 7 to the list words. The editor marks a mistake where words is given to longest, because the function takes only texts. Remove the number again.\n\nThen mark this step as done.",
-  "Walkthrough.Node.Run.Text": "Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple.",
+  "Walkthrough.Node.Run.Text": "Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.",
   "Walkthrough.Node.Breakpoint.Text": "Click in the margin to the left of the line with return to set a breakpoint, and press F5. The program stops there, and the Local variables pad (View > Debug > Local variables) shows list. F5 continues."
 }
