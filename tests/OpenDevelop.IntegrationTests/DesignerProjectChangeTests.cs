@@ -62,24 +62,25 @@ public sealed class DesignerProjectChangeTests(OpenDevelopAppFixture app)
 		var projectPath = Path.Combine(directory, "WinFormsSample.csproj");
 		var microsoft = await File.ReadAllTextAsync(projectPath);
 		var openAvalon = microsoft.Replace("Microsoft.NET.Sdk", "OpenAvalon.Sdk")
-			.Replace("<UseMicrosoftDesktopRuntime>true</UseMicrosoftDesktopRuntime>", "");
+			.Replace("<UseMicrosoftDesktopRuntime>true</UseMicrosoftDesktopRuntime>", "")
+			.Replace("</Project>", $"<ItemGroup><None Include=\"{app.WinFormsSampleSolutionPath}\" Link=\"OnlyOpenAvalon.txt\" /></ItemGroup></Project>");
 		await OpenAsync(Path.Combine(directory, "WinFormsSample.slnx"), Path.Combine(directory, "Form1.cs"));
 		await WaitForDesignAsync("od.forms-designer.status", RuntimeCell.WinFormsBackendName(RuntimeCell.MicrosoftWinForms), available: OperatingSystem.IsWindows());
 
 		await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(projectPath, openAvalon);
 		await WaitForDesignAsync("od.forms-designer.status", RuntimeCell.WinFormsBackendName(RuntimeCell.LibreWinForms), available: true);
-		await WaitForBootstrapNodeAsync(shown: true);
+		await WaitForLinkedNodeAsync(shown: true);
 		await CheckEventAsync(Path.Combine(directory, "Form1.cs"));
 		await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(projectPath, microsoft);
 		await WaitForDesignAsync("od.forms-designer.status", RuntimeCell.WinFormsBackendName(RuntimeCell.MicrosoftWinForms), available: OperatingSystem.IsWindows());
-		await WaitForBootstrapNodeAsync(shown: false);
+		await WaitForLinkedNodeAsync(shown: false);
 
-		// The file is one of OpenAvalon.Sdk.
-		async Task WaitForBootstrapNodeAsync(bool shown)
+		// The Projects pad follows, too: only one of the two project files has this link.
+		async Task WaitForLinkedNodeAsync(bool shown)
 		{
 			JsonElement node = default;
 			Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
-				node = await app.InvokeAsync("od.project-browser.node", "LinkedFile", "OpenAvalon.WinForms.Bootstrap.cs");
+				node = await app.InvokeAsync("od.project-browser.node", "LinkedFile", "OnlyOpenAvalon.txt");
 				return node.GetProperty("found").GetBoolean() == shown;
 			}, TimeSpan.FromSeconds(20)), node.ToString());
 		}
