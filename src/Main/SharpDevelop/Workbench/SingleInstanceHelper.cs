@@ -97,8 +97,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		static void Take(Window mainWindow, string[] files, Func<string[], Task> open)
 		{
-			if (mainWindow.WindowState == System.Windows.WindowState.Minimized)
-				SystemCommands.RestoreWindow(mainWindow);
+			if (mainWindow.WindowState == System.Windows.WindowState.Minimized) {
+				// RestoreWindow only posts a message to Windows, and the window would be activated before it is restored.
+				if (OperatingSystem.IsWindows())
+					ShowWindow(new System.Windows.Interop.WindowInteropHelper(mainWindow).Handle, Restore);
+				else
+					SystemCommands.RestoreWindow(mainWindow);
+			}
 			mainWindow.Activate();
 			open(files).FireAndForget();
 		}
@@ -106,5 +111,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		[DllImport("user32.dll")]
 		[return: MarshalAs(UnmanagedType.Bool)]
 		static extern bool AllowSetForegroundWindow(int processId);
+
+		const int Restore = 9; // SW_RESTORE: a window that was maximized is maximized again
+
+		[DllImport("user32.dll")]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		static extern bool ShowWindow(IntPtr window, int command);
 	}
 }

@@ -32,10 +32,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		const int MinimizeBox = 0x20000; // WS_MINIMIZEBOX
 
 		static readonly ConditionalWeakTable<Window, object> known = new();
+		static bool connected;
 
 		/// <summary>From now on every window has them, dialogs and those of add-ins included.</summary>
 		public static void Connect()
 		{
+			if (connected)
+				return;
+			connected = true;
 			if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) {
 				ConnectPortable();
 				return;
@@ -80,8 +84,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			WindowTitleBar.SetBackground(window, BackgroundOf(window) is SolidColorBrush { Color: { A: 255 } own } ? own : Find("WindowBackground"));
 			WindowTitleBar.SetForeground(window, Find("Foreground"));
 
-			static Color? Find(string key)
-				=> Application.Current.TryFindResource(key) is SolidColorBrush { Color: { A: 255 } color } ? color : null;
+			Color? Find(string key)
+				=> window.TryFindResource(key) is SolidColorBrush { Color: { A: 255 } color } ? color : null;
 		}
 
 		// A dialog shown without an owner has none for Windows either, but WPF has disabled the other windows before it shows it.
@@ -111,8 +115,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			bool themed = !SystemParameters.HighContrast;
 			Set(handle, UseImmersiveDarkMode, themed && IdeThemeService.CurrentTheme == IdeThemeService.Dark ? 1u : 0u);
 			uint background = ColorOf(BackgroundOf(window));
-			Set(handle, CaptionColor, !themed ? DefaultColor : background != DefaultColor ? background : ColorOf("WindowBackground"));
-			Set(handle, TextColor, themed ? ColorOf("Foreground") : DefaultColor);
+			Set(handle, CaptionColor, !themed ? DefaultColor : background != DefaultColor ? background : ColorOf(window.TryFindResource("WindowBackground")));
+			Set(handle, TextColor, themed ? ColorOf(window.TryFindResource("Foreground")) : DefaultColor);
 			return true;
 		}
 
@@ -162,8 +166,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			DeleteObject(brush);
 			return true;
 		}
-
-		static uint ColorOf(string key) => ColorOf(Application.Current.TryFindResource(key));
 
 		static uint ColorOf(object brush)
 			=> brush is SolidColorBrush { Color: { A: 255 } color } ? (uint)(color.R | color.G << 8 | color.B << 16) : DefaultColor;

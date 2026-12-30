@@ -4,6 +4,7 @@
 	xmlns:core="http://icsharpcode.net/sharpdevelop/core" xmlns:widgets="http://icsharpcode.net/sharpdevelop/widgets"
 	x:Class="ICSharpCode.SharpDevelop.Workbench.ChooseWindowDialog"
 	Title="{core:Localize Dialog.ChooseWindow.Title}"
+	Icon="pack://application:,,,/Resources/opendevelop.ico"
 	Width="480" Height="300" MinWidth="360" MinHeight="220"
 	WindowStartupLocation="CenterScreen"
 	Style="{x:Static core:GlobalStyles.DialogWindowStyle}">
@@ -16,8 +17,8 @@
 		<TextBlock x:Name="questionText" Margin="0,0,0,8" TextWrapping="Wrap" />
 		<ListBox x:Name="windowList" Grid.Row="1" MouseDoubleClick="OnDoubleClick" />
 		<widgets:UniformGridWithSpacing Grid.Row="2" Columns="2" HorizontalAlignment="Right" Margin="0,12,0,0">
-			<Button IsDefault="True" Style="{x:Static core:GlobalStyles.ButtonStyle}" Content="{core:Localize Global.OKButtonText}" Click="OnOk" />
-			<Button IsCancel="True" Style="{x:Static core:GlobalStyles.ButtonStyle}" Content="{core:Localize Global.CancelButtonText}" />
+			<Button IsDefault="True" Style="{DynamicResource {x:Static core:GlobalStyles.ButtonStyleKey}}" Content="{core:Localize Global.OKButtonText}" Click="OnOk" />
+			<Button IsCancel="True" Style="{DynamicResource {x:Static core:GlobalStyles.ButtonStyleKey}}" Content="{core:Localize Global.CancelButtonText}" />
 		</widgets:UniformGridWithSpacing>
 	</Grid>
 </Window>

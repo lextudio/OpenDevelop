@@ -16,6 +16,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			// The workbench has not put its theme into the application yet.
 			IdeThemeService.AddMissingTheme(Resources);
+			WindowsTitleBar.Connect();
 			InitializeComponent();
 			var names = string.Join(", ", files.Take(3).Select(Path.GetFileName)) + (files.Count > 3 ? ", …" : "");
 			questionText.Text = string.Format(ResourceService.GetString("Dialog.ChooseWindow.Question"), names);
