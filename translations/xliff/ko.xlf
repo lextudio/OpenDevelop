@@ -2664,16 +2664,16 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>기본 값으로 설정</target>
       </segment>
     </unit>
-    <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="33be35cbddc6" its:person="SharpDevelop translators">
+    <unit id="u-5f8860f6fe5c" name="ICSharpCode.CodeCoverage.CodeCovered" lx:written="5688332af19b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Code Covered</source>
-        <target>시험된 코드</target>
+        <target>테스트된 코드</target>
       </segment>
     </unit>
-    <unit id="u-15c2978ab640" name="ICSharpCode.CodeCoverage.CodeNotCovered" lx:written="ea5622cba116" its:person="SharpDevelop translators">
+    <unit id="u-15c2978ab640" name="ICSharpCode.CodeCoverage.CodeNotCovered" lx:written="f0fa660bf6d1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Code Not Covered</source>
-        <target>시험되지 않은 코드</target>
+        <target>테스트되지 않은 코드</target>
       </segment>
     </unit>
     <unit id="u-cb49f18905a4" name="ICSharpCode.CodeCoverage.CodePartCovered" lx:written="1ccc0bd54dbe" its:tool="Claude Opus 5.5">
@@ -5680,10 +5680,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>다시 실행(&amp;R)</target>
       </segment>
     </unit>
-    <unit id="u-7999746c61e7" name="XML.MainMenu.EditMenu.Redo.Description" lx:written="4809cfa246bb" its:person="SharpDevelop translators">
+    <unit id="u-7999746c61e7" name="XML.MainMenu.EditMenu.Redo.Description" lx:written="7aa6662416cd" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Redo last undo action</source>
-        <target>마지막으로 무른 행동을 다시 실행합니다.</target>
+        <target>마지막으로 실행 취소한 작업을 다시 실행합니다.</target>
       </segment>
     </unit>
     <unit id="u-c2009ccf25b0" name="XML.MainMenu.EditMenu.SelectAll" lx:written="ff88dcba7e90" its:person="SharpDevelop translators">
@@ -5695,16 +5695,16 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>모두 선택(&amp;A)</target>
       </segment>
     </unit>
-    <unit id="u-a931e853417c" name="XML.MainMenu.EditMenu.Undo" lx:written="0d2dd4ae4e17" its:person="SharpDevelop translators">
+    <unit id="u-a931e853417c" name="XML.MainMenu.EditMenu.Undo" lx:written="eda4868f2ed6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Undo</source>
-        <target>실행 무름(&amp;U)</target>
+        <target>실행 취소(&amp;U)</target>
       </segment>
     </unit>
-    <unit id="u-1e434a54c8b0" name="XML.MainMenu.EditMenu.Undo.Description" lx:written="a845e075361b" its:person="SharpDevelop translators">
+    <unit id="u-1e434a54c8b0" name="XML.MainMenu.EditMenu.Undo.Description" lx:written="be4e332932f3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Undo last action</source>
-        <target>마지막 행동을 무릅니다.</target>
+        <target>마지막 작업을 실행 취소합니다.</target>
       </segment>
     </unit>
     <unit id="u-e209e1b1cbac" name="XML.MainMenu.EditMenu.WordCount" lx:written="4e2770bee939" its:person="SharpDevelop translators">
@@ -13325,10 +13325,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>단위 테스트</target>
       </segment>
     </unit>
-    <unit id="u-9ea8eeef59fe" name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" lx:written="9194ce3e5bdf" its:person="SharpDevelop translators">
+    <unit id="u-9ea8eeef59fe" name="ICSharpCode.UnitTesting.AllTestsTreeNode.Text" lx:written="67cd10f3108b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>All Tests</source>
-        <target>모든 시험</target>
+        <target>모든 테스트</target>
       </segment>
     </unit>
     <unit id="u-bd5e9c43efc4" name="ICSharpCode.UnitTesting.OptionsPanel.CreateXmlOutputFile" lx:written="b41506603d6c" its:tool="Claude Opus 5.5">
@@ -13337,10 +13337,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>XML 출력 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 만들기</target>
       </segment>
     </unit>
-    <unit id="u-2fac12cfc951" name="ICSharpCode.UnitTesting.OptionsPanel.LabelEachTest" lx:written="bea71f2d8788" its:person="SharpDevelop translators">
+    <unit id="u-2fac12cfc951" name="ICSharpCode.UnitTesting.OptionsPanel.LabelEachTest" lx:written="35b1ce5bf82c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Label each test</source>
-        <target>각 시험에 이름 붙이기</target>
+        <target>각 테스트에 이름 붙이기</target>
       </segment>
     </unit>
     <unit id="u-b771b6ae39a7" name="ICSharpCode.UnitTesting.OptionsPanel.ShadowCopy" lx:written="1116b72b16e4" its:person="SharpDevelop translators">
@@ -13361,10 +13361,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>진행 보이기</target>
       </segment>
     </unit>
-    <unit id="u-26f147234c01" name="ICSharpCode.UnitTesting.OptionsPanel.Thread" lx:written="c26c342e5dbb" its:person="SharpDevelop translators">
+    <unit id="u-26f147234c01" name="ICSharpCode.UnitTesting.OptionsPanel.Thread" lx:written="63409b8225a8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run tests on separate <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk></source>
-        <target>시험을 각자 다른 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">스레드</mrk>로 실행</target>
+        <target>별도의 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">스레드</mrk>에서 테스트 실행</target>
       </segment>
     </unit>
     <unit id="u-91b70ade445a" name="ICSharpCode.UnitTesting.Pad.Total" lx:written="157ce866fbf0" its:tool="Claude Opus 5.5">
@@ -13427,40 +13427,40 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>정의로 가기(&amp;G)</target>
       </segment>
     </unit>
-    <unit id="u-d15d7f45a2bd" name="NUnitPad.NUnitPadContent.RunAllTests" lx:written="5ed0058e48ab" its:person="SharpDevelop translators">
+    <unit id="u-d15d7f45a2bd" name="NUnitPad.NUnitPadContent.RunAllTests" lx:written="3575e4fcc127" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run all tests</source>
-        <target>모든 시험 시행</target>
+        <target>모든 테스트 실행</target>
       </segment>
     </unit>
-    <unit id="u-c16249470ead" name="NUnitPad.NUnitPadContent.RunItem" lx:written="9684c7d47739" its:person="SharpDevelop translators">
+    <unit id="u-c16249470ead" name="NUnitPad.NUnitPadContent.RunItem" lx:written="9a0031d42fb6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run tests</source>
-        <target>시험 실행</target>
+        <target>테스트 실행</target>
       </segment>
     </unit>
-    <unit id="u-f2df7ddd9577" name="NUnitPad.NUnitPadContent.RunTestsContextMenuLabel" lx:written="9684c7d47739" its:person="SharpDevelop translators">
+    <unit id="u-f2df7ddd9577" name="NUnitPad.NUnitPadContent.RunTestsContextMenuLabel" lx:written="9a0031d42fb6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run tests</source>
-        <target>시험 실행</target>
+        <target>테스트 실행</target>
       </segment>
     </unit>
-    <unit id="u-865df4fa1708" name="NUnitPad.NUnitPadContent.StopTests" lx:written="d2a8bc84127d" its:person="SharpDevelop translators">
+    <unit id="u-865df4fa1708" name="NUnitPad.NUnitPadContent.StopTests" lx:written="7d903b45ef3c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop tests</source>
-        <target>시험 중단</target>
+        <target>테스트 중지</target>
       </segment>
     </unit>
-    <unit id="u-c58ab4e917fc" name="NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage" lx:written="82f3def9a2b6" its:person="SharpDevelop translators">
+    <unit id="u-c58ab4e917fc" name="NUnitPad.NUnitPadContent.TestTreeView.TestFailedMessage" lx:written="e3be9b9de00f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Test case '<mrk id="m1" translate="no">${TestCase}</mrk>' failed.</source>
-        <target>'<mrk id="m1" translate="no">${TestCase}</mrk>' 시험이 실패했습니다.</target>
+        <target>'<mrk id="m1" translate="no">${TestCase}</mrk>' 테스트가 실패했습니다.</target>
       </segment>
     </unit>
-    <unit id="u-ddd58b641c23" name="NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage" lx:written="bbe0b2af62f5" its:person="SharpDevelop translators">
+    <unit id="u-ddd58b641c23" name="NUnitPad.NUnitPadContent.TestTreeView.TestNotExecutedMessage" lx:written="5aab632639a8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Test case '<mrk id="m1" translate="no">${TestCase}</mrk>' was not executed.</source>
-        <target>'<mrk id="m1" translate="no">${TestCase}</mrk>' 시험이 실행되지 않았습니다.</target>
+        <target>'<mrk id="m1" translate="no">${TestCase}</mrk>' 테스트가 실행되지 않았습니다.</target>
       </segment>
     </unit>
     <unit id="u-090c38a50317" name="Output.UnitTesting.Running" lx:written="0d3f9bf3568d" its:tool="Claude Opus 5.5">
@@ -13583,16 +13583,16 @@ End Class</target>
         <target>테스트 실행하기</target>
       </segment>
     </unit>
-    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="e29aa41285fc" its:tool="Claude Opus 5.6">
+    <unit id="u-b9abbe1f44d6" name="Walkthrough.UnitTests.Run.Text" lx:written="5daf6d98fc38" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Choose Analysis &gt; Test &gt; Run all tests, or use this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. OpenDevelop builds the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and runs the tests. The Unit Tests pad shows a green circle for each test that passed.</source>
-        <target>"분석 &gt; 테스트 &gt; 모든 시험 시행"을 선택하거나 이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">단추</mrk>를 사용합니다. OpenDevelop이 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 빌드하고 테스트를 실행합니다. "단위 테스트" 패널에는 통과한 테스트마다 녹색 원이 표시됩니다.</target>
+        <target>"분석 &gt; 테스트 &gt; 모든 테스트 실행"을 선택하거나 이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">단추</mrk>를 사용합니다. OpenDevelop이 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 빌드하고 테스트를 실행합니다. "단위 테스트" 패널에는 통과한 테스트마다 녹색 원이 표시됩니다.</target>
       </segment>
     </unit>
-    <unit id="u-bf0cf4ffbe10" name="Walkthrough.UnitTests.Run.Button" lx:written="5ed0058e48ab" its:tool="Claude Opus 5.6">
+    <unit id="u-bf0cf4ffbe10" name="Walkthrough.UnitTests.Run.Button" lx:written="3575e4fcc127" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Run all tests</source>
-        <target>모든 시험 시행</target>
+        <target>모든 테스트 실행</target>
       </segment>
     </unit>
     <unit id="u-0126db1b5356" name="Walkthrough.UnitTests.Fail.Title" lx:written="5f1feb9ec9cf" its:tool="Claude Opus 5.6">

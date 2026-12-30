@@ -349,10 +349,10 @@ Opcionalmente, você pode especificar um <mrk id="m3" type="term" ref="../OpenDe
         <target>Chamadas:</target>
       </segment>
     </unit>
-    <unit id="u-c4e92989b4c5" name="AddIns.Profiler.ProfilingView.ClearQueryHistoryText" lx:written="f97924f3a99d" its:person="SharpDevelop translators">
+    <unit id="u-c4e92989b4c5" name="AddIns.Profiler.ProfilingView.ClearQueryHistoryText" lx:written="96eb38c0ac32" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Clear query history</source>
-        <target>Limpa historico de consulta</target>
+        <target>Limpar histórico de consultas</target>
       </segment>
     </unit>
     <unit id="u-d1e6d7d1d375" name="AddIns.Profiler.ProfilingView.ContextMenu.CopySelectedData" lx:written="b430cea4bad7" its:person="SharpDevelop translators">
@@ -421,10 +421,10 @@ Opcionalmente, você pode especificar um <mrk id="m3" type="term" ref="../OpenDe
         <target>Visão Geral</target>
       </segment>
     </unit>
-    <unit id="u-613a7030e546" name="AddIns.Profiler.ProfilingView.QueryHistoryText" lx:written="729f293a61b7" its:person="SharpDevelop translators">
+    <unit id="u-613a7030e546" name="AddIns.Profiler.ProfilingView.QueryHistoryText" lx:written="858472ae8813" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Query History</source>
-        <target>Historico de Consulta</target>
+        <target>Histórico de consultas</target>
       </segment>
     </unit>
     <unit id="u-5b727cfd06bf" name="AddIns.Profiler.ProfilingView.SearchLabelText" lx:written="2211bec684c3" its:person="SharpDevelop translators">
@@ -3596,10 +3596,10 @@ Talvez você queira atualizá-la para poder usar novos recursos de <mrk id="m3" 
         <target><mrk id="m1" translate="no">${Count}</mrk> Mensagem</target>
       </segment>
     </unit>
-    <unit id="u-cc438bfbec59" name="MainWindow.CompilerMessages.BuildFinished" lx:written="330e245a6007" its:person="SharpDevelop translators">
+    <unit id="u-cc438bfbec59" name="MainWindow.CompilerMessages.BuildFinished" lx:written="e38406598072" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build finished successfully.</source>
-        <target>Montador finalizou com sucesso.</target>
+        <target>Compilação concluída com êxito.</target>
       </segment>
     </unit>
     <unit id="u-d75770533268" name="MainWindow.CompilerMessages.ProjectsNotBuilt" lx:written="e0b7ccda030a" its:tool="Claude Opus 5.6">
@@ -3608,10 +3608,10 @@ Talvez você queira atualizá-la para poder usar novos recursos de <mrk id="m3" 
         <target>Não compilado porque não pôde ser carregado: <mrk id="m1" translate="no">${Names}</mrk>.</target>
       </segment>
     </unit>
-    <unit id="u-61ffb2e511c6" name="MainWindow.CompilerMessages.BuildStarted" lx:written="4c6539db66f0" its:person="SharpDevelop translators">
+    <unit id="u-61ffb2e511c6" name="MainWindow.CompilerMessages.BuildStarted" lx:written="01be7160ad99" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Build started.</source>
-        <target>Montador iniciado.</target>
+        <target>Compilação iniciada.</target>
       </segment>
     </unit>
     <unit id="u-9ba3ba686fa5" name="MainWindow.CompilerMessages.BuildVerb" lx:written="182c663683bd" its:person="SharpDevelop translators">
@@ -4627,10 +4627,10 @@ Tente usar o SharpDevelop 3.2 para a conversão ou crie um novo <mrk id="m4" typ
         <target>OVR</target>
       </segment>
     </unit>
-    <unit id="u-8ba3a21a4186" name="StatusBarService.CursorStatusBarPanelText" lx:written="12d85e8ea1dd" its:person="SharpDevelop translators">
+    <unit id="u-8ba3a21a4186" name="StatusBarService.CursorStatusBarPanelText" lx:written="c324d0e5301c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>ln <mrk id="m1" translate="no">${Line}</mrk> col <mrk id="m2" translate="no">${Column}</mrk> ch <mrk id="m3" translate="no">${Character}</mrk></source>
-        <target>lin <mrk id="m1" translate="no">${Line}</mrk> col <mrk id="m2" translate="no">${Column}</mrk> ch<mrk id="m3" translate="no">${Character}</mrk></target>
+        <target>lin <mrk id="m1" translate="no">${Line}</mrk> col <mrk id="m2" translate="no">${Column}</mrk> ch <mrk id="m3" translate="no">${Character}</mrk></target>
       </segment>
     </unit>
     <unit id="u-55d5c095b0d0" name="StatusBarService.SelectionStatusBarPanelTextMulti" lx:written="088b8a93e2e5" its:tool="Claude Opus 5.5">

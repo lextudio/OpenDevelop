@@ -1534,10 +1534,10 @@ Wollen Sie die neue <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">Dat
         <target>Debug-&amp;Information:</target>
       </segment>
     </unit>
-    <unit id="u-154b07404f1d" name="Dialog.ProjectOptions.Build.DLLBaseAddress" lx:written="c0e5be1bc2fb" its:person="SharpDevelop translators">
+    <unit id="u-154b07404f1d" name="Dialog.ProjectOptions.Build.DLLBaseAddress" lx:written="cc28893147ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>DLL Base Address:</source>
-        <target>DLL Basisaddresse:</target>
+        <target>DLL-Basisadresse:</target>
       </segment>
     </unit>
     <unit id="u-041cf66746ac" name="Dialog.ProjectOptions.Build.ErrorsAndWarnings" lx:written="f22a8ca2f2c1" its:person="SharpDevelop translators">
@@ -18706,10 +18706,10 @@ Markieren Sie diesen Schritt dann als erledigt.</target>
         <target>&amp;Mitte</target>
       </segment>
     </unit>
-    <unit id="u-b0d014900b9a" name="XML.MainMenu.FormatMenu.CenterMenu" lx:written="0fa748c11987" its:person="SharpDevelop translators">
+    <unit id="u-b0d014900b9a" name="XML.MainMenu.FormatMenu.CenterMenu" lx:written="4e807343baed" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Center in Form</source>
-        <target>Im Fenster &amp;Zentrieren</target>
+        <target>Im Formular &amp;zentrieren</target>
       </segment>
     </unit>
     <unit id="u-2f580bd33da3" name="XML.MainMenu.FormatMenu.CenterMenu.CenterHorizontally" lx:written="f33f391db18e" its:person="SharpDevelop translators">

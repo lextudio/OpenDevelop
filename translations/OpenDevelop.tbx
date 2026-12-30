@@ -6101,7 +6101,7 @@
         </langSec>
         <langSec xml:lang="fi">
           <termSec>
-            <term>nimiavaruus</term>
+            <term>nimitila</term>
             <termNote type="administrativeStatus">preferredTerm-admn-sts</termNote>
           </termSec>
           <termSec>
@@ -6110,7 +6110,7 @@
             <termNote type="administrativeStatus">admittedTerm-admn-sts</termNote>
           </termSec>
           <termSec>
-            <term>nimitila</term>
+            <term>nimiavaruus</term>
             <termNote type="termType">variant</termNote>
             <termNote type="administrativeStatus">admittedTerm-admn-sts</termNote>
           </termSec>

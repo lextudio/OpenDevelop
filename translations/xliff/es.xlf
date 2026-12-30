@@ -2155,10 +2155,10 @@ También puede escoger almacenar el parámetro de configuración en el <mrk id="
         <target>Guardar en <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> <mrk id="m1" translate="no">.user</mrk></target>
       </segment>
     </unit>
-    <unit id="u-3dcdfaff3576" name="Dialog.Refactoring.ExtractInterface.AddInterfaceToClass" lx:written="a8e8678fe894" its:person="SharpDevelop translators">
+    <unit id="u-3dcdfaff3576" name="Dialog.Refactoring.ExtractInterface.AddInterfaceToClass" lx:written="5dd0acf36d44" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Add Interface to <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Class</mrk></source>
-        <target>Agregar Interfase a la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">Clase</mrk></target>
+        <target>Agregar interfaz a la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">clase</mrk></target>
       </segment>
     </unit>
     <unit id="u-dd8b01c9ee0b" name="Dialog.Refactoring.ExtractInterface.IncludeComments" lx:written="96d27d919a69" its:person="SharpDevelop translators">
@@ -2167,10 +2167,10 @@ También puede escoger almacenar el parámetro de configuración en el <mrk id="
         <target>Incluir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-comment">Comentario</mrk>s</target>
       </segment>
     </unit>
-    <unit id="u-3420e87b9c25" name="Dialog.Refactoring.ExtractInterface.InterfaceName" lx:written="13fed8af8745" its:person="SharpDevelop translators">
+    <unit id="u-3420e87b9c25" name="Dialog.Refactoring.ExtractInterface.InterfaceName" lx:written="627493d86ac2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Interface Name</source>
-        <target>Nombre de Interfase</target>
+        <target>Nombre de la interfaz</target>
       </segment>
     </unit>
     <unit id="u-42bade5272cd" name="Dialog.Refactoring.ExtractInterface.NewFileName" lx:written="dfe77075b099" its:person="SharpDevelop translators">
@@ -4345,10 +4345,10 @@ Quizás quiera actualizarla para poder usar nuevas características del <mrk id=
         <target>Tipo de declaración</target>
       </segment>
     </unit>
-    <unit id="u-cb3e5fc17c9d" name="SharpDevelop.Refactoring.ExtractInterfaceCommand" lx:written="21a9261a9dcb" its:person="SharpDevelop translators">
+    <unit id="u-cb3e5fc17c9d" name="SharpDevelop.Refactoring.ExtractInterfaceCommand" lx:written="9f926cf9be5e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Extract Interface</source>
-        <target>Extraer Interfase</target>
+        <target>Extraer interfaz</target>
       </segment>
     </unit>
     <unit id="u-b909eb150c96" name="SharpDevelop.LanguageServer.GoToImplementation" lx:written="cd8ce0f31720" its:tool="Claude Opus 5.5">
@@ -4716,16 +4716,16 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target>Crea un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> HTML en blanco.</target>
       </segment>
     </unit>
-    <unit id="u-6b4885a62e8b" name="Templates.File.Interface.Description" lx:written="5ac1b32d4dac" its:person="SharpDevelop translators">
+    <unit id="u-6b4885a62e8b" name="Templates.File.Interface.Description" lx:written="ad4e65a9cd35" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>An empty interface declaration.</source>
-        <target>Una declaración de interfase vacía.</target>
+        <target>Una declaración de interfaz vacía.</target>
       </segment>
     </unit>
-    <unit id="u-0a285840f31c" name="Templates.File.Interface.Name" lx:written="1a9c4b8388da" its:person="SharpDevelop translators">
+    <unit id="u-0a285840f31c" name="Templates.File.Interface.Name" lx:written="1528a9545c77" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Interface</source>
-        <target>Interfase</target>
+        <target>Interfaz</target>
       </segment>
     </unit>
     <unit id="u-68e531a2c27b" name="Templates.File.Module.Description" lx:written="d2604af1cf89" its:person="SharpDevelop translators">
@@ -5172,10 +5172,10 @@ Intente usar SharpDevelop 3.2 para la converisón; o cree un nuevo <mrk id="m4" 
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">Servicio</mrk> Web <mrk id="m1" translate="no">ASP.NET</mrk></target>
       </segment>
     </unit>
-    <unit id="u-d9c84cfe0ca4" name="Templates.Project.WindowsApplication.Description" lx:written="132e80963119" its:person="SharpDevelop translators">
+    <unit id="u-d9c84cfe0ca4" name="Templates.Project.WindowsApplication.Description" lx:written="689dc82190a6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> that creates an application with a Windows interface.</source>
-        <target>Un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> que crea una aplicación con interfase Windows.</target>
+        <target>Un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proyecto</mrk> que crea una aplicación con interfaz de Windows.</target>
       </segment>
     </unit>
     <unit id="u-58bdc2742ee4" name="Templates.Project.WindowsApplication.Name" lx:written="6459382f53f5" its:tool="Claude Opus 5.6">
