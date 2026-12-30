@@ -31,23 +31,23 @@ namespace OpenDevelop.Terminal
 		{
 			extensibility = value;
 			await value.Workspaces().SubscribeAsync(new SolutionListener(), cancellationToken);
-			await RefreshAsync(cancellationToken);
+			await RefreshAsync((await value.Workspaces().GetSolutionAsync(cancellationToken))?.Path, cancellationToken);
 		}
 
-		static async Task RefreshAsync(CancellationToken cancellationToken)
+		// Asks for the paths only: the snapshot of a whole solution has every file, and the IDE makes it on its UI thread.
+		static async Task RefreshAsync(string solutionPath, CancellationToken cancellationToken)
 		{
-			SolutionSnapshot solution = await extensibility.Workspaces().GetSolutionAsync(cancellationToken);
-			solutionDirectories = solution == null ? Array.Empty<string>()
-				: new[] { Path.GetDirectoryName(solution.Path) }.Concat(solution.Projects.Select(p => Path.GetDirectoryName(p.Path)))
+			solutionDirectories = string.IsNullOrEmpty(solutionPath) ? Array.Empty<string>()
+				: (await extensibility.Workspaces().QueryProjectsAsync(projects => projects.Select(p => p.Path), cancellationToken)).Prepend(solutionPath).Select(Path.GetDirectoryName)
 					.Where(d => !string.IsNullOrEmpty(d)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 		}
 
 		sealed class SolutionListener : ISolutionEventsListener
 		{
-			public Task OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
-			public Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
-			public Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
-			public Task ProjectRemovedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(cancellationToken);
+			public Task OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(e.SolutionPath, cancellationToken);
+			public Task ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(null, cancellationToken);
+			public Task ProjectAddedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(e.SolutionPath, cancellationToken);
+			public Task ProjectRemovedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => RefreshAsync(e.SolutionPath, cancellationToken);
 		}
 
 		/// <summary>Shows the Terminal window; <paramref name="activate"/> gives it the keyboard.</summary>

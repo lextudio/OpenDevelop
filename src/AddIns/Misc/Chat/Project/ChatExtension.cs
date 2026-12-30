@@ -319,9 +319,11 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 	/// (<c>~/Library/Application Support/&lt;product&gt;/Chat</c> on macOS) takes its place.
 	/// </summary>
 	async Task<string> GetWorkspaceDirectoryAsync(CancellationToken cancellationToken)
+		=> await GetWorkspaceDirectoryAsync((await Extensibility.Workspaces().GetSolutionAsync(cancellationToken))?.Path, cancellationToken);
+
+	async Task<string> GetWorkspaceDirectoryAsync(string? solutionPath, CancellationToken cancellationToken)
 	{
-		var solution = await Extensibility.Workspaces().GetSolutionAsync(cancellationToken);
-		var directory = solution == null ? null : Path.GetDirectoryName(solution.Path);
+		var directory = Path.GetDirectoryName(solutionPath);
 		if (!string.IsNullOrWhiteSpace(directory))
 			return directory;
 		string current = Environment.CurrentDirectory;
@@ -349,15 +351,16 @@ public sealed class ChatToolWindow : ToolWindow, ISolutionEventsListener
 			|| full.StartsWith(application + Path.DirectorySeparatorChar, StringComparison.Ordinal);
 	}
 
-	Task ISolutionEventsListener.OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => FollowSolutionAsync(cancellationToken);
+	Task ISolutionEventsListener.OpenedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => FollowSolutionAsync(e.SolutionPath, cancellationToken);
 
-	Task ISolutionEventsListener.ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => FollowSolutionAsync(cancellationToken);
+	Task ISolutionEventsListener.ClosedAsync(SolutionEventArgs e, CancellationToken cancellationToken) => FollowSolutionAsync(null, cancellationToken);
 
-	async Task FollowSolutionAsync(CancellationToken cancellationToken)
+	// The event says which solution: asking for it would make the IDE collect every file of it on its UI thread.
+	async Task FollowSolutionAsync(string? solutionPath, CancellationToken cancellationToken)
 	{
 		if (viewModel is not { } model)
 			return;
-		model.WorkspaceDirectory = await GetWorkspaceDirectoryAsync(cancellationToken);
+		model.WorkspaceDirectory = await GetWorkspaceDirectoryAsync(solutionPath, cancellationToken);
 		_ = model.RefreshAsync();
 	}
 
