@@ -1,35 +1,72 @@
-name: Bug Report
-description: Report a crash or unexpected behavior
+name: Bug report
+description: Something gives an error, a wrong result or a crash. One problem per report.
 labels: ["type:bug", "priority:low", "status:triage"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        We can only repair what we can reproduce. Please answer each question with facts: "does not work" or "see title" is not enough, and a report without the needed facts may be closed.
+        If OpenDevelop is slow, freezes or uses too much memory, go back and use **Performance problem**.
   - type: checkboxes
     id: checks
     attributes:
       label: Before you file
       options:
-        - label: I searched the existing issues and found no report of this problem.
+        - label: I searched the open and closed issues and found no report of this problem.
           required: true
-        - label: I can reproduce it with the latest release.
-  - type: textarea
-    id: description
+        - label: I use the [latest release](https://github.com/lextudio/OpenDevelop/releases/latest), and the problem is still there.
+          required: true
+        - label: This report is about one problem only.
+          required: true
+  - type: dropdown
+    id: area
     attributes:
-      label: What happened?
+      label: Where does it happen?
+      options:
+        - Editor, completion or errors shown in the code
+        - WPF designer
+        - Windows Forms designer
+        - Debugger or running a program
+        - Building, projects, solutions or NuGet
+        - Terminal, Git, Chat or unit tests
+        - Windows, pads, menus, options or languages
+        - Installing, updating or starting OpenDevelop
+        - An extension from the AddIn Manager (name it below)
+        - Something else
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
       label: Steps to reproduce
+      description: Start with opening OpenDevelop, and name each click and key. Use a new project from a template if you can, or attach a small one.
       placeholder: |
-        1. Open solution...
-        2. Click on...
-        3. Error occurs...
+        1. File > New > Project, C# Console App for .NET 11
+        2. In Program.cs, type ...
+        3. Press ...
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens?
+      description: The exact text of a message, and a screenshot if it can be seen.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen with these steps?
+      options:
+        - Every time
+        - Sometimes
+        - Once, and I could not repeat it
     validations:
       required: true
   - type: dropdown
@@ -44,23 +81,25 @@ body:
         - Linux ARM64
     validations:
       required: true
-  - type: input
-    id: version
+  - type: textarea
+    id: about
     attributes:
-      label: OpenDevelop version
-      description: Shown in Help > About, or the git commit if you built it yourself.
-      placeholder: e.g. 6.0.0-rc2
+      label: Version information
+      description: Open Help > About, then select and copy the whole text of the first page. If OpenDevelop does not start, write its version and that of your system. On Linux, add the name and version of the distribution and whether the session is Wayland or X11.
+      render: text
     validations:
       required: true
   - type: input
     id: sdk
     attributes:
       label: .NET SDK
-      description: The SDK selected in Tools > Options > .NET SDK.
-      placeholder: e.g. 10.0.100
+      description: The one selected in Tools > Options > .NET SDK, or "none".
+      placeholder: e.g. 11.0.101
+    validations:
+      required: true
   - type: textarea
     id: logs
     attributes:
-      label: Error message or log output
-      description: Paste the error message, stack trace or log lines, if any.
-      render: shell
+      label: Error text or log
+      description: The whole text of the error window, or the lines of the Output pad. Take out private names and paths first.
+      render: text

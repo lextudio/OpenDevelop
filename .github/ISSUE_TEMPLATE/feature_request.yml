@@ -1,21 +1,52 @@
-name: Feature Request
-description: Suggest a new capability
+name: Idea or feature request
+description: Suggest something that OpenDevelop cannot do yet. Not for errors or slowness.
 labels: ["type:enhancement", "priority:low", "status:triage"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Something that exists but fails is a **Bug report**, and something that is slow is a **Performance problem**: please go back and choose that form. An idea in the wrong form may be closed.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched the open and closed issues and found no such idea.
+          required: true
+        - label: This is not a report of an error or of slowness.
+          required: true
+        - label: This is about one idea only.
+          required: true
   - type: textarea
     id: problem
     attributes:
-      label: Problem
-      description: What problem does this solve?
+      label: What do you want to do, and why can you not do it today?
+      description: Describe the work, not only the missing button.
+      placeholder: When I ..., I have to ..., because ...
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: Proposed solution
-      description: How you would like it to work, if you have an idea.
+      label: How should it work?
+      description: What you would click or type, and what should happen then.
+    validations:
+      required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives or workarounds
-      description: What you use today, or what other IDEs do.
+      label: What do you use instead today?
+      description: A workaround, or how another IDE does it, with its name. Write "nothing" if there is none.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Which systems is it for?
+      options:
+        - All
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true

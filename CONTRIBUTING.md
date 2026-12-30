@@ -8,6 +8,8 @@ Thanks for helping to improve OpenDevelop.
 - **Larger change** (a new feature, a refactoring, a new dependency): open an
   [issue](https://github.com/lextudio/OpenDevelop/issues/new/choose) first, so that we can agree on the approach before
   you spend time on it. [It may fit better as an add-in](#where-does-your-change-belong).
+- **Report:** choose the [form](https://github.com/lextudio/OpenDevelop/issues/new/choose) that fits (bug, performance problem,
+  idea or question) and answer all of it. A report without the needed facts may be closed.
 - **Question or idea:** open an issue as well. All discussions happen in Issues; there is no separate discussion board.
 
 Use one issue per topic, so that each can be tracked and closed on its own.

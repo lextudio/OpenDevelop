@@ -1,16 +1,27 @@
-name: Question or Discussion
-description: Ask a question, share an idea or offer help
+name: Question
+description: Ask how something works or offer help. Not for errors, slowness or ideas.
 labels: ["type:question", "priority:low", "status:triage"]
 body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you ask
+      options:
+        - label: I looked in the [manual](https://opendevelop.net/manual/) and in the issues and found no answer.
+          required: true
+        - label: This is not a report of an error or of slowness, and not a feature request. Those have forms of their own.
+          required: true
   - type: textarea
     id: question
     attributes:
-      label: What would you like to ask or discuss?
-      description: Please keep to one topic per issue.
+      label: What would you like to know?
+      description: One topic per issue.
     validations:
       required: true
   - type: textarea
     id: context
     attributes:
-      label: Context
-      description: Anything that helps to answer, such as your OS, the OpenDevelop version or what you have tried
+      label: What have you tried, and with what?
+      description: Your system, the version in Help > About, the kind of project, and the pages of the manual that you read.
+    validations:
+      required: true

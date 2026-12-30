@@ -1,0 +1,128 @@
+name: Performance problem
+description: OpenDevelop is slow, lags, freezes, or uses too much memory or processor time.
+labels: ["type:bug", "priority:low", "status:triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        "It feels slow" cannot be repaired, because we do not know what to measure. Please name **one** action that is slow, how long it takes, and the computer. Write a report of its own for each other action. A report without these facts may be closed.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched the open and closed issues and found no report of this problem.
+          required: true
+        - label: I use the [latest release](https://github.com/lextudio/OpenDevelop/releases/latest), and not a build of my own.
+          required: true
+        - label: This report is about one slow action only.
+          required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - Typing, selecting or scrolling in the editor lags
+        - Moving, resizing or drawing of windows and pads lags
+        - A command or a window takes long to open or to finish
+        - Starting OpenDevelop or opening a solution takes long
+        - The window freezes and does not react
+        - Memory keeps growing or is very high
+        - The processor stays busy while nothing is done
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Start with opening OpenDevelop, and name each click and key up to the slow action.
+      placeholder: |
+        1. Open the solution ...
+        2. Open the file ... (about 800 lines)
+        3. Drag with the mouse over 20 lines to select them
+    validations:
+      required: true
+  - type: textarea
+    id: measured
+    attributes:
+      label: How slow is it?
+      description: Seconds, megabytes or percent, as you see or measure them. A short screen recording helps most with lags.
+      placeholder: The selection follows the mouse about half a second late. System Monitor shows 100 % of one core for OpenDevelop meanwhile.
+    validations:
+      required: true
+  - type: dropdown
+    id: when
+    attributes:
+      label: When does it happen?
+      options:
+        - Always, also right after the start
+        - Only in the first minutes after a solution was opened
+        - Only after OpenDevelop has run for a longer time
+        - Now and then, without a pattern
+    validations:
+      required: true
+  - type: dropdown
+    id: small
+    attributes:
+      label: Does it also happen in a new, empty console project?
+      options:
+        - "Yes"
+        - No, only in my project
+    validations:
+      required: true
+  - type: textarea
+    id: project
+    attributes:
+      label: The project and file
+      description: Language and kind of project, about how many projects and files, and the length of the file. A link if it is public.
+      placeholder: C# solution with 12 projects and about 900 files, WPF; the file has 800 lines
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows x64
+        - Windows ARM64
+        - macOS (Apple silicon)
+        - Linux x64
+        - Linux ARM64
+    validations:
+      required: true
+  - type: dropdown
+    id: session
+    attributes:
+      label: Desktop session
+      description: On Linux, `echo $XDG_SESSION_TYPE` in a terminal tells it.
+      options:
+        - Not Linux
+        - Wayland
+        - X11
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: The computer
+      description: Processor, memory, graphics card and its driver, screen resolution and scale, and whether it is a virtual machine or a remote session. On Linux, add the distribution, the desktop, and the lines "OpenGL renderer" of `glxinfo -B` or "deviceName" of `vulkaninfo --summary`.
+      placeholder: |
+        Processor and memory: Ryzen 7 5800X, 32 GB
+        Graphics card and driver: Radeon RX 6700, Mesa 26.1
+        Screen: 3840x2160 at 200 %
+        System: Ubuntu 26.04, GNOME; not a virtual machine
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: Version information
+      description: Open Help > About, then select and copy the whole text of the first page.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: compare
+    attributes:
+      label: Comparison
+      description: Did an earlier version of OpenDevelop do it faster, and which one? Does another program do the same with the same file quickly on this computer?
