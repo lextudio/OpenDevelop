@@ -700,7 +700,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			var snapshot = new DesignerDocumentSnapshot {
 				Version = version,
 				ProjectFileName = project?.FileName.ToString() ?? "",
-				TargetFramework = (project as MSBuildBasedProject)?.GetEvaluatedProperty("TargetFramework") ?? "",
+				TargetFramework = ProjectTargetFrameworkService.GetActiveTargetFramework(project) ?? "",
 				ProjectAssemblyPath = GetManagedAssemblyPath(project),
 				PrimaryFileName = PrimaryFile.FileName.ToString(),
 				Language = "",

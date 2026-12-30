@@ -1187,7 +1187,7 @@ namespace ICSharpCode.FormsDesigner
 				useMicrosoftDesktopRuntime = "false";
 			return FormsDesignerHostClient.ResolveBackend(
 				useMicrosoftDesktopRuntime, "",
-				project?.GetEvaluatedProperty("TargetFramework"));
+				ProjectTargetFrameworkService.GetActiveTargetFramework(project));
 		}
 
 		/// <summary>The OpenAvalon version of the project when it is too new to be designed, otherwise null.</summary>
@@ -1667,7 +1667,7 @@ namespace ICSharpCode.FormsDesigner
 			var snapshot = new DesignerDocumentSnapshot {
 				Version = version,
 				ProjectFileName = project?.FileName.ToString() ?? "",
-				TargetFramework = (project as MSBuildBasedProject)?.GetEvaluatedProperty("TargetFramework") ?? "",
+				TargetFramework = ProjectTargetFrameworkService.GetActiveTargetFramework(project) ?? "",
 				ApplicationDefaultFont = (project as MSBuildBasedProject)?.GetEvaluatedProperty("ApplicationDefaultFont") ?? "",
 				ProjectAssemblyPath = GetManagedAssemblyPath(project),
 				PrimaryFileName = PrimaryFileName,
