@@ -4279,6 +4279,12 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target><mrk id="m1" translate="no">${Name}</mrk> a fost omis (nicio modificare în OpenDevelop)</target>
       </segment>
     </unit>
+    <unit id="u-ded4113764a8" name="MainWindow.CompilerMessages.ProjectUpToDate" its:tool="Claude Opus 5.6" lx:written="3014937fade7">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Name}</mrk> is up to date; skipped.</source>
+        <target><mrk id="m1" translate="no">${Name}</mrk> este actualizat; omis.</target>
+      </segment>
+    </unit>
     <unit id="u-81e9daa17f48" name="MainWindow.DialogName" lx:written="b9edfcb0b576" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>OpenDevelop</source>

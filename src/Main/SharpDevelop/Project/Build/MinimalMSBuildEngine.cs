@@ -1029,7 +1029,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		public async Task<bool> BuildAsync(IProject project, ProjectBuildOptions options, IBuildFeedbackSink feedbackSink, CancellationToken cancellationToken, IEnumerable<string> additionalTargetFiles = null)
 		{
 			if (FastUpToDateCheck.IsUpToDate(project, options, out var notUpToDate)) {
-				feedbackSink.ReportMessage(new RichText(project.Name + " is up to date; skipped (fast up-to-date check)."));
+				feedbackSink.ReportMessage(new RichText(StringParser.Parse("${res:MainWindow.CompilerMessages.ProjectUpToDate}", new StringTagPair("Name", project.Name))));
 				PerfTimeline.Mark(PerfTimeline.Build, "project-up-to-date", project.Name);
 				return true;
 			}

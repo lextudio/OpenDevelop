@@ -2296,6 +2296,10 @@ You might want to upgrade it so that you can use new language or framework featu
     <value>Skipped ${Name} (no changes inside OpenDevelop)</value>
     <comment>Message when a project is not compiled because it was not modified</comment>
   </data>
+  <data name="MainWindow.CompilerMessages.ProjectUpToDate" xml:space="preserve">
+    <value>${Name} is up to date; skipped.</value>
+    <comment>Build output: the project was not built, because nothing changed since its last build</comment>
+  </data>
   <data name="MainWindow.DialogName" xml:space="preserve">
     <value>OpenDevelop</value>
   </data>

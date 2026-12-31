@@ -4450,6 +4450,12 @@ Możesz je uaktualnić, aby korzystać z nowych funkcji <mrk id="m3" type="term"
         <target>Pominięto <mrk id="m1" translate="no">${Name}</mrk> (brak zmian w OpenDevelop)</target>
       </segment>
     </unit>
+    <unit id="u-ded4113764a8" name="MainWindow.CompilerMessages.ProjectUpToDate" its:tool="Claude Opus 5.6" lx:written="e2d4351cc27c">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Name}</mrk> is up to date; skipped.</source>
+        <target>Projekt <mrk id="m1" translate="no">${Name}</mrk> jest aktualny; pominięto.</target>
+      </segment>
+    </unit>
     <unit id="u-81e9daa17f48" name="MainWindow.DialogName" lx:written="b9edfcb0b576" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>OpenDevelop</source>

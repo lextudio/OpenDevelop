@@ -4375,6 +4375,12 @@ Puede actualizarla para usar las nuevas características del <mrk id="m3" type="
         <target>Omitido <mrk id="m1" translate="no">${Name}</mrk> (sin cambios dentro de OpenDevelop)</target>
       </segment>
     </unit>
+    <unit id="u-ded4113764a8" name="MainWindow.CompilerMessages.ProjectUpToDate" its:tool="Claude Opus 5.6" lx:written="44d83d1c231a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Name}</mrk> is up to date; skipped.</source>
+        <target><mrk id="m1" translate="no">${Name}</mrk> está actualizado; omitido.</target>
+      </segment>
+    </unit>
     <unit id="u-81e9daa17f48" name="MainWindow.DialogName" lx:written="b9edfcb0b576" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>OpenDevelop</source>
