@@ -4831,6 +4831,18 @@ Error while starting:
   <data name="Designer.Brush.RelativeTransform" xml:space="preserve">
     <value>Relative transform</value>
   </data>
+  <data name="Designer.Brush.TileSize.ToolTip" xml:space="preserve">
+    <value>x,y,width,height (blank = whole brush)</value>
+  </data>
+  <data name="Designer.Brush.ImageRegion.ToolTip" xml:space="preserve">
+    <value>x,y,width,height (blank = whole image)</value>
+  </data>
+  <data name="Designer.Brush.Transform.ToolTip" xml:space="preserve">
+    <value>Transform the brush in the element's own coordinates: {0}</value>
+  </data>
+  <data name="Designer.Brush.RelativeTransform.ToolTip" xml:space="preserve">
+    <value>Transform the brush relative to the element's bounds: {0}</value>
+  </data>
   <data name="Designer.Brush.Title" xml:space="preserve">
     <value>Brush</value>
   </data>

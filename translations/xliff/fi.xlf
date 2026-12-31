@@ -9243,6 +9243,30 @@ Haluatko lopettaa virheenkorjauksen?</target>
         <target>Suhteellinen muunnos</target>
       </segment>
     </unit>
+    <unit id="u-1c6ab092a5c4" name="Designer.Brush.TileSize.ToolTip" its:tool="Claude Opus 5.6" lx:written="53fe02d74015">
+      <segment state="translated">
+        <source>x,y,width,height (blank = whole brush)</source>
+        <target>x,y,leveys,korkeus (tyhjä = koko sivellin)</target>
+      </segment>
+    </unit>
+    <unit id="u-52550ba2c082" name="Designer.Brush.ImageRegion.ToolTip" its:tool="Claude Opus 5.6" lx:written="6327b5f8e286">
+      <segment state="translated">
+        <source>x,y,width,height (blank = whole <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk>)</source>
+        <target>x,y,leveys,korkeus (tyhjä = koko kuva)</target>
+      </segment>
+    </unit>
+    <unit id="u-800631a7458f" name="Designer.Brush.Transform.ToolTip" its:tool="Claude Opus 5.6" lx:written="518b7d61a1f5">
+      <segment state="translated">
+        <source>Transform the brush in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>'s own coordinates: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Muunna sivellin <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elemen</mrk>tin omissa koordinaateissa: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2cddd194e7f1" name="Designer.Brush.RelativeTransform.ToolTip" its:tool="Claude Opus 5.6" lx:written="a1b42b84987a">
+      <segment state="translated">
+        <source>Transform the brush relative to the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>'s bounds: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Muunna sivellin suhteessa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elemen</mrk>tin rajoihin: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-99ced68c78d4" name="Designer.Brush.Title" lx:written="67d77c8af212" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Brush</source>

@@ -54,9 +54,9 @@ public sealed class BrushEditorPanel : StackPanel
 	readonly ComboBox tileMode = new() { ItemsSource = BrushEditModel.TileModeValues };
 	readonly ComboBox alignmentX = new() { ItemsSource = BrushEditModel.AlignmentXValues };
 	readonly ComboBox alignmentY = new() { ItemsSource = BrushEditModel.AlignmentYValues };
-	readonly TextBox viewport = new() { ToolTip = "x,y,width,height (blank = whole brush)" };
+	readonly TextBox viewport = new() { ToolTip = DesignerText.Get("Designer.Brush.TileSize.ToolTip", "x,y,width,height (blank = whole brush)") };
 	readonly ComboBox viewportUnits = new() { ItemsSource = BrushEditModel.MappingModeValues };
-	readonly TextBox viewbox = new() { ToolTip = "x,y,width,height (blank = whole image)" };
+	readonly TextBox viewbox = new() { ToolTip = DesignerText.Get("Designer.Brush.ImageRegion.ToolTip", "x,y,width,height (blank = whole image)") };
 	readonly ComboBox viewboxUnits = new() { ItemsSource = BrushEditModel.MappingModeValues };
 	bool showImage;
 	bool showResources;
@@ -642,9 +642,9 @@ public sealed class BrushEditorPanel : StackPanel
 			advancedPanel.Visibility = colorPanel.Visibility;
 			// Any brush with pixels of its own can carry transforms, wherever its other settings are shown.
 			transformPanel.Visibility = !colorOnly && !showResources && model.CanTransform ? Visibility.Visible : Visibility.Collapsed;
-			foreach (var (open, ops, note) in new[] { (transform, model.Transform, "Transform the brush in the element's own coordinates"), (relativeTransform, model.RelativeTransform, "Transform the brush relative to the element's bounds") }) {
+			foreach (var (open, ops, note) in new[] { (transform, model.Transform, DesignerText.Get("Designer.Brush.Transform.ToolTip", "Transform the brush in the element's own coordinates: {0}")), (relativeTransform, model.RelativeTransform, DesignerText.Get("Designer.Brush.RelativeTransform.ToolTip", "Transform the brush relative to the element's bounds: {0}")) }) {
 				open.Content = new TextBlock { Text = DescribeTransforms(ops), TextTrimming = TextTrimming.CharacterEllipsis };
-				open.ToolTip = note + ": " + DescribeTransforms(ops);
+				open.ToolTip = string.Format(note, DescribeTransforms(ops));
 			}
 			linear.IsChecked = model.Kind == BrushEditModel.LinearKind;
 			radial.IsChecked = model.Kind == BrushEditModel.RadialKind;

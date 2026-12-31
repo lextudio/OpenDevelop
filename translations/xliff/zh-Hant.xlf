@@ -9537,6 +9537,30 @@ Do you want to stop debugging?</source>
         <target>相對轉換</target>
       </segment>
     </unit>
+    <unit id="u-1c6ab092a5c4" name="Designer.Brush.TileSize.ToolTip" its:tool="Claude Opus 5.6" lx:written="b98a563d50be">
+      <segment state="translated">
+        <source>x,y,width,height (blank = whole brush)</source>
+        <target>x,y,寬度,高度（留空 = 整個筆刷）</target>
+      </segment>
+    </unit>
+    <unit id="u-52550ba2c082" name="Designer.Brush.ImageRegion.ToolTip" its:tool="Claude Opus 5.6" lx:written="94e950a9a445">
+      <segment state="translated">
+        <source>x,y,width,height (blank = whole <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk>)</source>
+        <target>x,y,寬度,高度（留空 = 整個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">影像</mrk>）</target>
+      </segment>
+    </unit>
+    <unit id="u-800631a7458f" name="Designer.Brush.Transform.ToolTip" its:tool="Claude Opus 5.6" lx:written="9f3c91020a78">
+      <segment state="translated">
+        <source>Transform the brush in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>'s own coordinates: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">元素</mrk>本身的座標中轉換筆刷：<mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2cddd194e7f1" name="Designer.Brush.RelativeTransform.ToolTip" its:tool="Claude Opus 5.6" lx:written="b69d96efdc35">
+      <segment state="translated">
+        <source>Transform the brush relative to the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>'s bounds: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>相對於<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">元素</mrk>的界限轉換筆刷：<mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-99ced68c78d4" name="Designer.Brush.Title" lx:written="e7ce34e648ca" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Brush</source>

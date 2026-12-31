@@ -9242,6 +9242,30 @@ Vil du stoppe feilsøkingen?</target>
         <target>Relativ transformasjon</target>
       </segment>
     </unit>
+    <unit id="u-1c6ab092a5c4" name="Designer.Brush.TileSize.ToolTip" its:tool="Claude Opus 5.6" lx:written="d8aac404d6c0">
+      <segment state="translated">
+        <source>x,y,width,height (blank = whole brush)</source>
+        <target>x,y,bredde,høyde (tomt = hele penselen)</target>
+      </segment>
+    </unit>
+    <unit id="u-52550ba2c082" name="Designer.Brush.ImageRegion.ToolTip" its:tool="Claude Opus 5.6" lx:written="874466b9152a">
+      <segment state="translated">
+        <source>x,y,width,height (blank = whole <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk>)</source>
+        <target>x,y,bredde,høyde (tomt = hele bildet)</target>
+      </segment>
+    </unit>
+    <unit id="u-800631a7458f" name="Designer.Brush.Transform.ToolTip" its:tool="Claude Opus 5.6" lx:written="6d3062f7c9dc">
+      <segment state="translated">
+        <source>Transform the brush in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>'s own coordinates: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Transformer penselen i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>ets egne koordinater: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2cddd194e7f1" name="Designer.Brush.RelativeTransform.ToolTip" its:tool="Claude Opus 5.6" lx:written="a58bd19cd262">
+      <segment state="translated">
+        <source>Transform the brush relative to the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>'s bounds: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Transformer penselen i forhold til <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>ets grenser: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-99ced68c78d4" name="Designer.Brush.Title" lx:written="150de8ff07a2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Brush</source>

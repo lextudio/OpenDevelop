@@ -9507,6 +9507,30 @@ Do you want to stop debugging?</source>
         <target>Transformação relativa</target>
       </segment>
     </unit>
+    <unit id="u-1c6ab092a5c4" name="Designer.Brush.TileSize.ToolTip" its:tool="Claude Opus 5.6" lx:written="cdf2284f1738">
+      <segment state="translated">
+        <source>x,y,width,height (blank = whole brush)</source>
+        <target>x,y,largura,altura (vazio = todo o pincel)</target>
+      </segment>
+    </unit>
+    <unit id="u-52550ba2c082" name="Designer.Brush.ImageRegion.ToolTip" its:tool="Claude Opus 5.6" lx:written="38a5f5196ba4">
+      <segment state="translated">
+        <source>x,y,width,height (blank = whole <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">image</mrk>)</source>
+        <target>x,y,largura,altura (vazio = toda a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">imagem</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-800631a7458f" name="Designer.Brush.Transform.ToolTip" its:tool="Claude Opus 5.6" lx:written="a6bc4f2c08e2">
+      <segment state="translated">
+        <source>Transform the brush in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>'s own coordinates: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Transformar o pincel nas coordenadas do próprio <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elemento</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2cddd194e7f1" name="Designer.Brush.RelativeTransform.ToolTip" its:tool="Claude Opus 5.6" lx:written="76ef286fc50a">
+      <segment state="translated">
+        <source>Transform the brush relative to the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk>'s bounds: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Transformar o pincel em relação aos limites do <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elemento</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-99ced68c78d4" name="Designer.Brush.Title" lx:written="85994c733ba0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Brush</source>
