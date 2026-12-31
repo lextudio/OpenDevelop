@@ -49,7 +49,7 @@
     <Label Grid.Row="3" Grid.Column="0" Content="{od:Localize FindInFiles.FileTypes}"
            Target="{Binding ElementName=fileTypesTextBox}" VerticalAlignment="Center" Margin="0,0,8,0" />
     <TextBox Grid.Row="3" Grid.Column="1" x:Name="fileTypesTextBox" Text="*.*" Margin="0,0,0,8"
-             MinHeight="24" AutomationProperties.AutomationId="FindInFilesFileTypes" />
+             MinHeight="24" VerticalContentAlignment="Center" AutomationProperties.AutomationId="FindInFilesFileTypes" />
 
     <WrapPanel Grid.Row="4" Grid.Column="1" Margin="0,0,0,10">
       <CheckBox x:Name="matchCaseCheckBox" Content="{od:Localize FindInFiles.MatchCase}"

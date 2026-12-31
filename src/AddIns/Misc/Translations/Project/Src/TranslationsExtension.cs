@@ -429,7 +429,7 @@ public sealed class TranslatorEditor : DocumentEditor
 		          <DataTemplate><TextBlock Text="{Binding ProblemText, Mode=OneWay}" Style="{StaticResource ProblemText}" Margin="4,2,4,2" /></DataTemplate>
 		        </DataGridTemplateColumn.CellTemplate>
 		      </DataGridTemplateColumn>
-		      <DataGridCheckBoxColumn Header="${res:Translator.Fuzzy}" Width="56" MinWidth="56" Binding="{Binding IsFuzzy}"
+		      <core:ThemedCheckBoxColumn Header="${res:Translator.Fuzzy}" Width="56" MinWidth="56" Binding="{Binding IsFuzzy}"
 		                              Visibility="{Binding DataContext.FuzzyVisibility, Source={x:Reference ColumnSettings}}" />
 		      <DataGridTemplateColumn Header="${res:Translator.Accept}" Width="64" MinWidth="64"
 		                              Visibility="{Binding DataContext.AcceptVisibility, Source={x:Reference ColumnSettings}}">

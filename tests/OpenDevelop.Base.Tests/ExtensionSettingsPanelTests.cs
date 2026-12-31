@@ -344,7 +344,7 @@ public class ExtensionSettingsPanelTests
 
 		var grid = (DataGrid)panel.Editor("t.servers");
 		Assert.Equal(new object[] { "Name", "Port", "TLS", "Kind" }, grid.Columns.Select(c => c.Header));
-		Assert.IsType<DataGridCheckBoxColumn>(grid.Columns[2]);
+		Assert.IsAssignableFrom<DataGridCheckBoxColumn>(grid.Columns[2]);
 		Assert.True(grid.Columns[2].IsReadOnly);
 		Assert.IsType<DataGridComboBoxColumn>(grid.Columns[3]);
 		var table = ((System.Data.DataView)grid.ItemsSource).Table!;

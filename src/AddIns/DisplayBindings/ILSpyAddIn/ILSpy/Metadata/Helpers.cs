@@ -149,7 +149,7 @@ namespace ICSharpCode.ILSpy.Metadata
 			{
 				if (e.PropertyType == typeof(bool))
 				{
-					return new DataGridCheckBoxColumn() {
+					return new ICSharpCode.Core.Presentation.ThemedCheckBoxColumn() {
 						Header = e.PropertyName,
 						SortMemberPath = e.PropertyName,
 						Binding = binding

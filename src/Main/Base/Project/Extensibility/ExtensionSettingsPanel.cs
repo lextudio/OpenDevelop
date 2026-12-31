@@ -1349,7 +1349,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				var binding = new System.Windows.Data.Binding("[" + property.Id + "]");
 				DataGridColumn column;
 				if (property.Kind == BooleanKind) {
-					column = new DataGridCheckBoxColumn { Binding = binding };
+					column = new ThemedCheckBoxColumn { Binding = binding };
 				} else if (property.Kind == EnumKind && property.AllowsFreeformInput == true) {
 					column = new DataGridTextColumn { Binding = binding };
 				} else if (property.Kind == EnumKind) {
