@@ -137,7 +137,8 @@ namespace Debugger.AddIn.Tooltips
 
 		bool ITooltip.CloseWhenMouseMovesAway {
 			get {
-				return this.ChildTooltip == null;
+				// The list of visualizers is beside the tip, and the editor hears the mouse in it too.
+				return this.ChildTooltip == null && VisualizerPicker.Open is not { IsLoaded: true, IsDropDownOpen: true };
 			}
 		}
 

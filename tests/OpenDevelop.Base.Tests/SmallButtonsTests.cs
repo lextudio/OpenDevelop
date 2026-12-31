@@ -9,6 +9,7 @@ using Debugger.AddIn.Tooltips;
 using Debugger.AddIn.TreeModel;
 using ICSharpCode.AvalonEdit.Search;
 using ICSharpCode.SharpDevelop.Debugging;
+using ICSharpCode.SharpDevelop.Editor;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
@@ -91,12 +92,18 @@ public sealed class SmallButtonsChildTests
 		// The list is a window too.
 		((Popup)picker.Template.FindName("PART_Popup", picker)).SetValue(Popup.IsOpenProperty, false);
 
+		Assert.True(((ITooltip)tip).CloseWhenMouseMovesAway);
 		Raise(Mouse.MouseDownEvent);
 		Wait(root);
 		Assert.True(picker.IsDropDownOpen, "after the press");
 		Raise(Mouse.MouseUpEvent);
 		Wait(root);
 		Assert.True(picker.IsDropDownOpen, "after the release");
+
+		// On the way to an entry the mouse leaves the tip, which closed, and the list with it.
+		Assert.False(((ITooltip)tip).CloseWhenMouseMovesAway);
+		picker.IsDropDownOpen = false;
+		Assert.True(((ITooltip)tip).CloseWhenMouseMovesAway);
 
 		void Raise(RoutedEvent what) => button.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = what });
 	}
