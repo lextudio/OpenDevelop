@@ -31,7 +31,14 @@ namespace ICSharpCode.SharpDevelop.Templates
             // A folder outside the project, a linked one or on another drive, is no part of its namespace.
             string folder = targetDirectory is null ? "" : Path.GetRelativePath(project.Directory.ToString(), targetDirectory);
             Folder = Path.IsPathRooted(folder) || folder.StartsWith("..", StringComparison.Ordinal) ? "" : folder;
+            AddsFolderToRootNamespace = project.Language == "C#";
         }
+
+        /// <summary>
+        /// Whether the folder is part of what a template gets as RootNamespace: the SDK's Class, Interface and others write it as the
+        /// namespace of the new file, where Visual Studio puts the folders too. Visual Basic writes no namespace.
+        /// </summary>
+        internal bool AddsFolderToRootNamespace { get; init; }
 
         /// <summary>The folder of the new files, relative to that of the project; empty or a dot for the project's own.</summary>
         internal string Folder { get; init; } = "";
@@ -50,7 +57,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         public bool RequiresPrefixMatch => true;
 
         public Task<string?> GetBoundValueAsync(IEngineEnvironmentSettings settings, string bindName, CancellationToken cancellationToken)
-            => Task.FromResult(GetValue(bindName));
+            => Task.FromResult(GetValue(AddsFolderToRootNamespace && string.Equals(bindName, "RootNamespace", StringComparison.OrdinalIgnoreCase) ? "ItemNamespace" : bindName));
 
         string? GetValue(string bindName)
         {

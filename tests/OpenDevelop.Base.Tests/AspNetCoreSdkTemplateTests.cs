@@ -140,6 +140,47 @@ public sealed class AspNetCoreSdkTemplateTests
         }
     }
 
+    // A class made in the folder Models was in My.App, and a window made there in My.App.Models.
+    [Theory]
+    [InlineData("Class", "C#", "Models/Old data", "namespace My.App.Models.Old_data;")]
+    [InlineData("Interface", "C#", "Models", "namespace My.App.Models;")]
+    [InlineData("Record", "C#", "Models", "namespace My.App.Models;")]
+    [InlineData("Struct", "C#", "Models", "namespace My.App.Models;")]
+    [InlineData("Enum", "C#", "Models", "namespace My.App.Models;")]
+    [InlineData("Class", "C#", "", "namespace My.App;")]
+    [InlineData("Class", "C#", "../Shared", "namespace My.App;")]
+    [InlineData("Class", "VB", "Models", null)]
+    public async Task NewItem_HasTheNamespaceOfItsFolder(string kind, string language, string folder, string? expected)
+    {
+        string id = "opendevelop-test-" + Guid.NewGuid().ToString("N");
+        string directory = Directory.CreateTempSubdirectory("opendevelop-template-").FullName;
+        try
+        {
+            string target = Path.GetFullPath(Path.Combine(directory, "App", folder));
+            var project = FileChangeWatcherTests.Answering<ICSharpCode.SharpDevelop.Project.IProject>.Create((name, _) => name switch {
+                "get_Name" => "My.App", "get_Language" => language, "get_Directory" => (object)ICSharpCode.Core.DirectoryName.Create(Path.Combine(directory, "App")), _ => null
+            });
+            using var service = new TemplateDiscoveryService(TemplateEngineHost.Create(id, new ProductTemplatePackages(TemplateDiscoveryService.ProductPackages),
+                project: new ProjectBindSource(project, target)));
+            var cancellationToken = TestContext.Current.CancellationToken;
+            string identity = $"DotNet.Common.{kind}.{(language == "VB" ? "VisualBasic" : "CSharp")}";
+            var template = (await service.GetInstalledTemplatesAsync(cancellationToken)).First(summary => summary.Identity == identity);
+
+            var result = await service.InstantiateAsync(template, "Item", target, null, cancellationToken);
+
+            Assert.True(result.Success, result.ErrorMessage);
+            string code = File.ReadAllText(Assert.Single(Directory.GetFiles(target)));
+            Assert.Equal(expected, code.Split('\n').Select(line => line.Trim()).SingleOrDefault(line => line.StartsWith("namespace", StringComparison.OrdinalIgnoreCase)));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+            string engine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".templateengine", id);
+            if (Directory.Exists(engine))
+                Directory.Delete(engine, recursive: true);
+        }
+    }
+
     [Fact]
     public void NewItem_NamesTheClassAlikeInXamlAndCodeButKeepsFileNames()
     {
