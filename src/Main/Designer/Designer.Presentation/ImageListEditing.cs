@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using System.Threading.Tasks;
 
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -343,8 +344,7 @@ public sealed class ImageListEditorDialog : Window
 				|| !Int32.TryParse(height.Text, NumberStyles.None, CultureInfo.InvariantCulture, out var parsedHeight)
 				|| !model.SetImageSize(parsedWidth, parsedHeight)
 				|| !model.SetColorDepth(depth.SelectedItem as string ?? "")) {
-				MessageBox.Show(this, DesignerText.Get("Designer.Images.Wrong", "Image size must be between 1 and 256 pixels, and color depth must be supported."), Title,
-					MessageBoxButton.OK, MessageBoxImage.Warning);
+				MessageService.ShowWarning(DesignerText.Get("Designer.Images.Wrong", "Image size must be between 1 and 256 pixels, and color depth must be supported."));
 				return;
 			}
 			DialogResult = true;

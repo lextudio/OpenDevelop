@@ -295,10 +295,10 @@ public sealed class DeviceManagerDialog : Window
     {
         if (Selected is not { } device)
             return;
-        var answer = MessageBox.Show(this,
-            string.Format(ResourceService.GetString("Devices.DeleteConfirm"), device.Name),
-            ResourceService.GetString("Devices.DeleteTitle"), MessageBoxButton.OKCancel, MessageBoxImage.Warning);
-        if (answer == MessageBoxResult.OK)
+        var answer = await ServiceSingleton.GetRequiredService<IMessageService>().ShowCustomDialogAsync(ResourceService.GetString("Devices.DeleteTitle"),
+            string.Format(ResourceService.GetString("Devices.DeleteConfirm"), device.Name), "Icons.16x16.Warning", 0, 1,
+            "${res:Global.OKButtonText}", "${res:Global.CancelButtonText}");
+        if (answer == 0)
             await RunAsync(DeviceAction.Delete);
     }
 
