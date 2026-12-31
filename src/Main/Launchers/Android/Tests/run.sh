@@ -45,6 +45,11 @@ program build Lib.csproj
 check "a library is built" 0 "$code"
 check "its assembly is there" bin/Debug/net11.0/Lib.dll "$(ls bin/Debug/net11.0/Lib.dll 2>&1)"
 
+touch -t 202001010000 bin/Debug/net11.0/Lib.dll
+program build Lib.csproj --no-incremental
+check "a rebuild succeeds" 0 "$code"
+check "and compiles again" 1 "$(find bin -name Lib.dll -newermt 2021-01-01 | wc -l | tr -d ' ')"
+
 echo 'public class Greeter { public string Name => tablet; }' >Greeter.cs
 program build Lib.csproj
 check "a mistake fails the build" 1 "$code"

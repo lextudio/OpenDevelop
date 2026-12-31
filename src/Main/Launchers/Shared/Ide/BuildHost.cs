@@ -163,7 +163,10 @@ public static class BuildHost
 			line.Add("-t:" + target);
 		if (arguments[0] == "build" && !arguments.Contains("--no-restore"))
 			line.Add("-restore");
-		line.AddRange(arguments.Skip(1).Where(argument => argument != "--no-restore" && !argument.StartsWith("-m:") && !argument.StartsWith("-nodeReuse")));
+		// The IDE's Rebuild. MSBuild does not know the dotnet command's option, only the target.
+		if (arguments[0] == "build" && arguments.Contains("--no-incremental"))
+			line.Add("-t:Rebuild");
+		line.AddRange(arguments.Skip(1).Where(argument => argument is not ("--no-restore" or "--no-incremental") && !argument.StartsWith("-m:") && !argument.StartsWith("-nodeReuse")));
 		return [.. line];
 	}
 
