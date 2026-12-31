@@ -81,7 +81,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		static void BringToFront(Window window)
 		{
-			if (window.WindowState == WindowState.Minimized) {
+			if (window.WindowState == System.Windows.WindowState.Minimized) {
 				// RestoreWindow only posts a message to Windows, and the window would be activated before it is restored
 				if (OperatingSystem.IsWindows())
 					ShowWindow(new WindowInteropHelper(window).Handle, Restore);
