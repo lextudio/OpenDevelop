@@ -350,16 +350,20 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		internal static void ReloadRestoredImports(MSBuild.Evaluation.ProjectCollection projectCollection, string extensionsDirectory, string projectFileName)
 		{
-			foreach (string extension in new[] { ".nuget.g.props", ".nuget.g.targets" }) {
-				string file = Path.Combine(extensionsDirectory, projectFileName + extension);
-				try {
-					var import = ProjectRootElement.TryOpen(file, projectCollection);
-					if (import != null && File.Exists(file))
-						import.Reload(false);
-				} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is MSBuild.Exceptions.InvalidProjectFileException) {
-					// A restore may be writing it right now; the next refresh reads it.
-					LoggingService.Warn("Could not read " + file + " again", ex);
-				}
+			foreach (string extension in new[] { ".nuget.g.props", ".nuget.g.targets" })
+				ReloadImport(projectCollection, Path.Combine(extensionsDirectory, projectFileName + extension));
+		}
+
+		/// <summary>Reads an imported file again. The projects that import it are evaluated anew on their next use.</summary>
+		internal static void ReloadImport(MSBuild.Evaluation.ProjectCollection projectCollection, string file)
+		{
+			try {
+				var import = ProjectRootElement.TryOpen(file, projectCollection);
+				if (import != null && File.Exists(file))
+					import.Reload(false);
+			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is MSBuild.Exceptions.InvalidProjectFileException) {
+				// A restore may be writing it right now; the next refresh reads it.
+				LoggingService.Warn("Could not read " + file + " again", ex);
 			}
 		}
 

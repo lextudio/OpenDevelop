@@ -196,6 +196,45 @@ public class ProjectFilePropertiesTests
 
 		""");
 
+	/// <summary>MSBuild keeps the imported file in memory: without reading it again the old version stayed until the IDE was restarted.</summary>
+	[Fact]
+	public void AChangedCentralVersionIsSeenAtOnce() => WithProject(isCpp: false, (project, file) => {
+		string central = Path.Combine(Path.GetDirectoryName(file)!, "Directory.Packages.props");
+		string Content(string version) => $"""
+			<Project>
+			  <ItemGroup>
+			    <PackageVersion Include="Central" Version="{version}" />
+			    <PackageVersion Include="OneFramework" Version="{version}" />
+			  </ItemGroup>
+			</Project>
+			""";
+		File.WriteAllText(central, Content("1.0.0"));
+		project.PerformUpdateOnProjectFile(() => { });
+		string Evaluated() => project.GetEvaluatedProjectItems().Single(item => item.ItemType == "PackageVersion" && item.EvaluatedInclude == "Central").GetMetadata("Version");
+		Assert.Equal("1.0.0", Evaluated());
+		Assert.Equal("1.0.0", ICSharpCode.PackageManagement.SolutionPackages.CollectAll(project)["OneFramework"]);
+
+		ICSharpCode.SharpDevelop.NuGet.ProjectPackageReferences.AddOrUpdate(project, "Central", "2.0.0");
+		Assert.Contains("Include=\"Central\" Version=\"2.0.0\"", File.ReadAllText(central));
+		Assert.Equal("2.0.0", Evaluated());
+
+		File.WriteAllText(central, Content("3.0.0")); // from outside, or a change that is taken back
+		project.ReloadFromDisk();
+		Assert.Equal("3.0.0", Evaluated());
+		Assert.Equal("3.0.0", ICSharpCode.PackageManagement.SolutionPackages.CollectAll(project)["OneFramework"]);
+	}, """
+		  <PropertyGroup>
+		    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+		    <DirectoryPackagesPropsPath>$(MSBuildProjectDirectory)/Directory.Packages.props</DirectoryPackagesPropsPath>
+		  </PropertyGroup>
+		  <Import Project="Directory.Packages.props" Condition="Exists('Directory.Packages.props')" />
+		  <ItemGroup>
+		    <PackageReference Include="Central" />
+		    <PackageReference Include="OneFramework" Condition="'$(TargetFramework)' == 'net10.0'" />
+		  </ItemGroup>
+
+		""");
+
 	[Theory]
 	[InlineData("File", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]
 	[InlineData("SolutionItem", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]

@@ -28,10 +28,7 @@ namespace ICSharpCode.PackageManagement
 			var versionsById = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
 			foreach (MSBuildBasedProject project in projects.Where(p => p.IsSdkStyleProject)) {
 				var evaluated = project.GetEvaluatedProjectItems();
-				var central = evaluated.Where(item => string.Equals(item.ItemType, "PackageVersion", StringComparison.OrdinalIgnoreCase))
-					.Where(item => !string.IsNullOrWhiteSpace(item.EvaluatedInclude) && item.Metadata.TryGetValue("Version", out string? value) && !string.IsNullOrWhiteSpace(value))
-					.GroupBy(item => item.EvaluatedInclude, StringComparer.OrdinalIgnoreCase)
-					.ToDictionary(group => group.Key, group => group.Last().Metadata["Version"], StringComparer.OrdinalIgnoreCase);
+				var central = CentralVersions(evaluated);
 				foreach (var item in evaluated.Where(item => string.Equals(item.ItemType, "PackageReference", StringComparison.OrdinalIgnoreCase))) {
 					string id = item.EvaluatedInclude;
 					if (string.IsNullOrWhiteSpace(id) || id.Contains('$')) {
@@ -54,6 +51,12 @@ namespace ICSharpCode.PackageManagement
 			return versionsById.ToDictionary(pair => pair.Key, pair => HighestVersion(pair.Value), StringComparer.OrdinalIgnoreCase);
 		}
 
+		static Dictionary<string, string> CentralVersions(IEnumerable<EvaluatedProjectItem> evaluated)
+			=> evaluated.Where(item => string.Equals(item.ItemType, "PackageVersion", StringComparison.OrdinalIgnoreCase))
+				.Where(item => !string.IsNullOrWhiteSpace(item.EvaluatedInclude) && item.Metadata.TryGetValue("Version", out string? value) && !string.IsNullOrWhiteSpace(value))
+				.GroupBy(item => item.EvaluatedInclude, StringComparer.OrdinalIgnoreCase)
+				.ToDictionary(group => group.Key, group => group.Last().Metadata["Version"], StringComparer.OrdinalIgnoreCase);
+
 		/// <summary>
 		/// What <see cref="Collect"/> gives for the project, and the packages it references only under a condition, such as one
 		/// target framework of several: the project as a whole is evaluated without a framework and does not have these.
@@ -61,19 +64,23 @@ namespace ICSharpCode.PackageManagement
 		public static Dictionary<string, string> CollectAll(MSBuildBasedProject project)
 		{
 			Dictionary<string, string> versions = Collect(new[] { project });
+			Dictionary<string, string> central = CentralVersions(project.GetEvaluatedProjectItems());
 			lock (project.SyncRoot) {
-				AddConditional(versions, project.MSBuildProjectFile);
+				AddConditional(versions, project.MSBuildProjectFile, central);
 			}
 			return versions;
 		}
 
-		public static void AddConditional(Dictionary<string, string> versions, ProjectRootElement projectFile)
+		/// <param name="central">The versions of Directory.Packages.props, for the references that give none.</param>
+		public static void AddConditional(Dictionary<string, string> versions, ProjectRootElement projectFile, IReadOnlyDictionary<string, string>? central = null)
 		{
+			string? Metadata(ProjectItemElement item, string name)
+				=> item.Metadata.FirstOrDefault(metadata => string.Equals(metadata.Name, name, StringComparison.OrdinalIgnoreCase))?.Value is { Length: > 0 } value ? value : null;
 			var conditional = projectFile.Items
 				.Where(item => string.Equals(item.ItemType, "PackageReference", StringComparison.OrdinalIgnoreCase)
 					&& !string.IsNullOrWhiteSpace(item.Include) && !versions.ContainsKey(item.Include)
 					&& !(string.IsNullOrWhiteSpace(item.Condition) && string.IsNullOrWhiteSpace(item.Parent?.Condition)))
-				.Select(item => (item.Include, Version: item.Metadata.FirstOrDefault(metadata => string.Equals(metadata.Name, "Version", StringComparison.OrdinalIgnoreCase))?.Value))
+				.Select(item => (item.Include, Version: Metadata(item, "VersionOverride") ?? Metadata(item, "Version") ?? central?.GetValueOrDefault(item.Include)))
 				.Where(item => !string.IsNullOrWhiteSpace(item.Version) && !item.Version.Contains('$') && !item.Include.Contains('$'))
 				.GroupBy(item => item.Include, item => item.Version!, StringComparer.OrdinalIgnoreCase)
 				.ToList();

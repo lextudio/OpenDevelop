@@ -210,6 +210,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		public void ReloadFromDisk()
 		{
 			string extensionsDirectory = GetExtensionsDirectory();
+			ReloadCentralPackageVersions();
 			PerformUpdateOnProjectFile(delegate {
 				MSBuildInternals.ReloadRestoredImports(MSBuildProjectCollection, extensionsDirectory, Path.GetFileName(this.FileName.ToString()));
 				// ProjectRootElement.Open(path, collection) returns the collection's cached instance
@@ -534,6 +535,17 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
+		/// <summary>
+		/// Reads the Directory.Packages.props of the project again after it was changed on disk. MSBuild keeps one copy of it
+		/// for all projects of the solution, so each of them then has the new versions.
+		/// </summary>
+		internal void ReloadCentralPackageVersions()
+		{
+			string file = GetEvaluatedProperty("DirectoryPackagesPropsPath");
+			if (!string.IsNullOrEmpty(file))
+				MSBuildInternals.ReloadImport(MSBuildProjectCollection, Path.GetFullPath(file, Directory.ToString()));
+		}
+
 		public void ReevaluateIfNecessary()
 		{
 			using (var c = OpenCurrentConfiguration()) {

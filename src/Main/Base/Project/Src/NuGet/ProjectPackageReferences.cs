@@ -46,6 +46,7 @@ namespace ICSharpCode.SharpDevelop.NuGet
 				// fails before the in-memory project is changed and a later save persists a reference
 				// without any version. An unused PackageVersion left behind by a later failure is harmless.
 				CentralPackageVersionsFile.Set(centralVersionsFile, packageId, version);
+				project.ReloadCentralPackageVersions();
 			}
 			project.PerformUpdateOnProjectFile(() => {
 				ProjectItemElement? existing = Find(project, packageId);
