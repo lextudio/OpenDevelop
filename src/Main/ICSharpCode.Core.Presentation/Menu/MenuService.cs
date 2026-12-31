@@ -187,14 +187,16 @@ namespace ICSharpCode.Core.Presentation
 		
 		public static IList CreateMenuItems(UIElement inputBindingOwner, object owner, string addInTreePath, string activationMethod = null, bool immediatelyExpandMenuBuildersForShortcuts = false)
 		{
-			var descriptors = AddInTree.BuildItems<MenuItemDescriptor>(addInTreePath, owner, false);
-			IList items = CreateUnexpandedMenuItems(
-				new MenuCreateContext {
-					InputBindingOwner = inputBindingOwner,
-					ActivationMethod = activationMethod,
-					ImmediatelyExpandMenuBuildersForShortcuts =immediatelyExpandMenuBuildersForShortcuts
-				},
-				descriptors);
+			var descriptors = CommandBarCustomization.Arrange(addInTreePath, AddInTree.BuildItems<MenuItemDescriptor>(addInTreePath, owner, false), owner, out var removed);
+			var context = new MenuCreateContext {
+				InputBindingOwner = inputBindingOwner,
+				ActivationMethod = activationMethod,
+				ImmediatelyExpandMenuBuildersForShortcuts = immediatelyExpandMenuBuildersForShortcuts
+			};
+			IList items = CreateUnexpandedMenuItems(context, descriptors);
+			// An item registers its shortcut when it is created, so those the user removed are created too, for that only.
+			if (immediatelyExpandMenuBuildersForShortcuts && removed.Count > 0)
+				ExpandMenuBuilders(CreateUnexpandedMenuItems(context, removed), false);
 			return ExpandMenuBuilders(items, false);
 		}
 		

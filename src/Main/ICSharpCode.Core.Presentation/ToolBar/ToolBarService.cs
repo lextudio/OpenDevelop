@@ -19,6 +19,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -42,7 +43,16 @@ namespace ICSharpCode.Core.Presentation
 		
 		public static IList CreateToolBarItems(UIElement inputBindingOwner, object owner, string addInTreePath)
 		{
-			return CreateToolBarItems(inputBindingOwner, AddInTree.BuildItems<ToolbarItemDescriptor>(addInTreePath, owner, false));
+			return CreateToolBarItems(inputBindingOwner, owner, addInTreePath, AddInTree.BuildItems<ToolbarItemDescriptor>(addInTreePath, owner, false));
+		}
+
+		static IList CreateToolBarItems(UIElement inputBindingOwner, object owner, string addInTreePath, IEnumerable<ToolbarItemDescriptor> descriptors)
+		{
+			var arranged = CommandBarCustomization.Arrange(addInTreePath, descriptors, owner, out var removed);
+			// A button registers its shortcut when it is created, so those the user removed are created too, for that only.
+			foreach (var button in removed.Where(d => (d.Codon.Properties.Contains("type") ? d.Codon.Properties["type"] : "Item") == "Item"))
+				CreateToolBarItemFromDescriptor(inputBindingOwner, button);
+			return CreateToolBarItems(inputBindingOwner, arranged);
 		}
 		
 		static IList CreateToolBarItems(UIElement inputBindingOwner, IEnumerable descriptors)
@@ -101,11 +111,11 @@ namespace ICSharpCode.Core.Presentation
 			}
 		}
 		
-		static ToolBar CreateToolBar(UIElement inputBindingOwner, object owner, AddInTreeNode treeNode)
+		static ToolBar CreateToolBar(UIElement inputBindingOwner, object owner, string addInTreePath, AddInTreeNode treeNode)
 		{
 			ToolBar tb = new CoreToolBar();
 			ToolBarTray.SetIsLocked(tb, true);
-			tb.ItemsSource = CreateToolBarItems(inputBindingOwner, treeNode.BuildChildItems<ToolbarItemDescriptor>(owner));
+			tb.ItemsSource = CreateToolBarItems(inputBindingOwner, owner, addInTreePath, treeNode?.BuildChildItems<ToolbarItemDescriptor>(owner) ?? []);
 			UpdateStatus(tb.ItemsSource); // setting Visible is only possible after the items have been added
 			return tb;
 		}
@@ -140,7 +150,7 @@ namespace ICSharpCode.Core.Presentation
 		
 		public static ToolBar CreateToolBar(UIElement inputBindingOwner, object owner, string addInTreePath)
 		{
-			return CreateToolBar(inputBindingOwner, owner, AddInTree.GetTreeNode(addInTreePath));
+			return CreateToolBar(inputBindingOwner, owner, addInTreePath, AddInTree.GetTreeNode(addInTreePath));
 		}
 		
 		public static ToolBar[] CreateToolBars(UIElement inputBindingOwner, object owner, string addInTreePath)
@@ -153,13 +163,29 @@ namespace ICSharpCode.Core.Presentation
 			}
 			List<ToolBar> toolBars = new List<ToolBar>();
 			foreach (KeyValuePair<string, AddInTreeNode> childNode in treeNode.ChildNodes) {
-				ToolBar toolbar = CreateToolBar(inputBindingOwner, owner, childNode.Value);
+				ToolBar toolbar = CreateToolBar(inputBindingOwner, owner, addInTreePath + "/" + childNode.Key, childNode.Value);
 				// Tag the strip with its category id (the child path name, e.g. "Standard",
 				// "Build", "ILSpy") so hosts can order strips and build show/hide menus.
 				toolbar.Tag = childNode.Key;
 				toolBars.Add(toolbar);
 			}
+			if (addInTreePath == CommandBarCustomization.ToolBarPath) {
+				// The strips the user made: all their items are added ones.
+				foreach (string id in CommandBarCustomization.Current.UserStrips) {
+					ToolBar toolbar = CreateToolBar(inputBindingOwner, owner, addInTreePath + "/" + id, null);
+					toolbar.Tag = id;
+					toolBars.Add(toolbar);
+				}
+			}
 			return toolBars.ToArray();
+		}
+
+		/// <summary>The tool tip of an item without its shortcut; a command the user added shows its name. Null for none.</summary>
+		internal static string GetToolTip(Codon codon)
+		{
+			if (codon.Properties.Contains("tooltip"))
+				return StringParser.Parse(codon.Properties["tooltip"]);
+			return codon.Properties.Contains(CommandBarCustomization.DisplayProperty) ? CommandCatalog.StripMnemonic(StringParser.Parse(codon.Properties["label"])) : null;
 		}
 
 		internal static object CreateToolBarItemContent(Codon codon)
@@ -169,7 +195,9 @@ namespace ICSharpCode.Core.Presentation
 			Label label = null;
 			bool isImage = false;
 			bool isLabel = false;
-			if (codon.Properties.Contains("icon"))
+			// Set for a command the user added, which has both.
+			string display = codon.Properties[CommandBarCustomization.DisplayProperty];
+			if (codon.Properties.Contains("icon") && display != "text")
 			{
 				image = new Image();
 				image.Source = PresentationResourceService.GetBitmapSource(StringParser.Parse(codon.Properties["icon"]));
@@ -183,10 +211,11 @@ namespace ICSharpCode.Core.Presentation
 				image.SetResourceReference(FrameworkElement.StyleProperty, ToolBarService.ImageStyleKey);
 				isImage = true;
 			}
-			if (codon.Properties.Contains("label"))
+			if (codon.Properties.Contains("label") && display != "image")
 			{
 				label = new Label();
-				label.Content = StringParser.Parse(codon.Properties["label"]);
+				string text = StringParser.Parse(codon.Properties["label"]);
+				label.Content = string.IsNullOrEmpty(display) ? text : CommandCatalog.StripMnemonic(text);
 				label.Padding = new Thickness(0);
 				label.VerticalContentAlignment = VerticalAlignment.Center;
 				isLabel = true;

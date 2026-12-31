@@ -234,3 +234,15 @@ The diagnostic code is in:
 
 The `shortcut` attribute of an item is installed as an `InputBinding` when the item is built (the main menu is expanded eagerly for exactly this reason). A design for letting
 users override them, with a page in the Settings dialog, is in [`keyboard-shortcuts.md`](keyboard-shortcuts.md).
+
+## The user's changes (Customize)
+
+`CommandBars.xml` beside `KeyBindings.xml` holds only the differences from what the add-ins contribute (`CommandBarsFile`, with an example in its
+comment). `CommandBarCustomization` applies them to the descriptors after `AddInTree.BuildItems` and before `MenuService` and `ToolBarService` make
+controls, for the main menu and the main tool bars only; without the file nothing happens.
+
+- Items are named by the path and the id of the AddIn tree, added commands by their `CommandKey`. What does not resolve stays in the file.
+- An added command gets a codon of its own (`customizedcommand` names the command), because `KeyBindingService` knows a place by its codon.
+- An item registers its shortcut when it is created, so the items the user removed are created too and thrown away: their shortcuts go on working.
+- Every change reads the file again first and changes one thing in it, because several windows (processes) can run.
+- The `<Strips>` part replaces `layouts/ToolBarLayout.xml` of 6.0.0, which is read while there is no new file and never written.

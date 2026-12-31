@@ -128,7 +128,8 @@ namespace ICSharpCode.SharpDevelop.Sda
 
 			
 			CommandWrapper.LinkCommandCreator = (link => new LinkCommand(link));
-			CommandWrapper.WellKnownCommandCreator = Core.Presentation.MenuService.GetKnownCommand;
+			CommandWrapper.WellKnownCommandCreator = name => name.StartsWith(Core.Presentation.CommandKey.PadPrefix, StringComparison.Ordinal)
+				? new ShowPadCommand(name) : Core.Presentation.MenuService.GetKnownCommand(name);
 			var extensionCommandFactory = new Lazy<ICSharpCode.SharpDevelop.Extensibility.ExtensionCommandFactory>(
 				ICSharpCode.SharpDevelop.Extensibility.SDExtensibilityHost.CreateCommandFactory);
 			// Asked for every non-ICommand type a menu item or Class codon names (layout templates are built before the

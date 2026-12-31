@@ -27,6 +27,10 @@ namespace ICSharpCode.Core.Presentation
 		{
 			if (codon == null)
 				throw new ArgumentNullException("codon");
+			// An item the user added to a menu or tool bar stands for another one.
+			string customized = codon.Properties[CommandBarCustomization.CommandKeyProperty];
+			if (!string.IsNullOrEmpty(customized))
+				return customized;
 			if (codon.Name == "Pad")
 				return ForPad(codon.Id, codon.Properties["class"]);
 			string className = codon.Properties["class"];

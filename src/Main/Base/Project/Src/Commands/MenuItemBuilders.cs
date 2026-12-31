@@ -210,6 +210,15 @@ namespace ICSharpCode.SharpDevelop.Commands
 		protected override string Category => "Debugger";
 	}
 
+	/// <summary>Shows the pad of a <see cref="CommandKey"/>, for a menu item or button the user made of it.</summary>
+	public sealed class ShowPadCommand(string commandKey) : System.Windows.Input.ICommand
+	{
+		public event EventHandler CanExecuteChanged { add {} remove {} }
+		public bool CanExecute(object parameter) => true;
+		public void Execute(object parameter)
+			=> SD.Workbench.PadContentCollection.FirstOrDefault(pad => CommandKey.ForPad(pad.Id, pad.Class) == commandKey)?.BringPadToFront();
+	}
+
 	/// <summary>The pads of one category. Creating the items also binds the pads' shortcuts, so the main menu does it at startup.</summary>
 	public abstract class PadsMenuAnchor : DynamicCommandAnchor
 	{

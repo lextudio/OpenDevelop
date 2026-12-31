@@ -14,7 +14,7 @@ public sealed class ToolBarRowsTests
 
 	static void Drag(ToolBarRows rows, string id, string result) => rows.Moved(id, result.Split('|').Select(row => row.Select(c => c.ToString())));
 
-	static ToolBarRows Restart(ToolBarRows rows, params string[] ids) => new(ids.Length == 0 ? Ids : ids, XElement.Parse(rows.Save().ToString()));
+	static ToolBarRows Restart(ToolBarRows rows) => new(Ids, XElement.Parse(rows.SaveRows(null).ToString()));
 
 	[Fact]
 	public void WrapsOnlyWhatDoesNotFit()
@@ -66,10 +66,34 @@ public sealed class ToolBarRowsTests
 		Assert.Equal("ABC|D", Show(rows, 200));
 
 		// Also when its add-in is disabled for a while.
-		rows = Restart(Restart(rows, "A", "C", "D"));
+		var saved = rows.SaveRows(null);
+		var without = new ToolBarRows(["A", "C", "D"], saved);
+		Show(without, 1000);
+		Assert.True(without.Moved("D", [["D", "A", "C"]]));
+		saved = without.SaveRows(saved);
+		rows = new ToolBarRows(Ids, saved);
 		Assert.Equal([true, false, true, true], Ids.Select(rows.IsVisible));
+		Assert.Equal("DACB", Show(rows, 1000));
 		rows.SetVisible("B", true);
-		Assert.True(Restart(rows).IsVisible("B"));
+		Assert.True(new ToolBarRows(Ids, rows.SaveVisible(saved, "B")).IsVisible("B"));
+	}
+
+	[Fact]
+	public void AnotherWindowsChangeStays()
+	{
+		var saved = XElement.Parse("<Strips><Strip id='A'/><Strip id='user:1' name='Mine'/><Strip id='B'/></Strips>");
+		string[] ids = ["A", "B", "C", "user:1"];
+		var rows = new ToolBarRows(ids, saved);
+		Assert.Equal("Mine", rows.NameOf("user:1"));
+		// Another window hides A, deletes the strip of the user and makes a new one.
+		saved = XElement.Parse("<Strips><Strip id='A' visible='false'/><Strip id='B' future='x'/><Strip id='user:2' name='Other'/></Strips>");
+		Show(rows, 1000);
+		Assert.False(rows.Moved("B", [["A", "user:1", "B", "C"]]));
+		Assert.True(rows.Moved("B", [["B", "A", "user:1", "C"]]));
+		string Text(XElement strips) => string.Concat(strips.Elements()).Replace("\"", "'");
+		Assert.Equal("<Strip id='B' future='x' /><Strip id='A' visible='false' /><Strip id='C' /><Strip id='user:2' name='Other' />", Text(rows.SaveRows(saved)));
+		rows.SetVisible("C", false);
+		Assert.Equal("<Strip id='A' visible='false' /><Strip id='B' future='x' /><Strip id='user:2' name='Other' /><Strip id='C' visible='false' />", Text(rows.SaveVisible(saved, "C")));
 	}
 
 	[Fact]

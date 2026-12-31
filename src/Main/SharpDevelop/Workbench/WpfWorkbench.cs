@@ -25,7 +25,6 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
-using System.Xml.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -86,10 +85,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		readonly ToolBarTray toolBarTray = new ToolBarTray();
 		readonly ViewModels.NotificationBannerViewModel notificationBanner = new ViewModels.NotificationBannerViewModel();
 
-		// The user's order, rows and hidden strips (saved next to the per-user layout files; restored
-		// over the preferred order at startup). Null until the strips are there.
+		// The user's order, rows and hidden strips, kept by CommandBarCustomization and restored over the
+		// preferred order at startup.
 		ToolBarRows toolBarRows;
-		static string ToolBarLayoutFileName => Path.Combine(LayoutConfiguration.ConfigLayoutPath, "ToolBarLayout.xml");
 		
 		public WpfWorkbench()
 		{
@@ -411,7 +409,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (ToolBar tb in toolBars) {
 				ToolBarTray.SetIsLocked(tb, false);
 			}
-			toolBarRows = new ToolBarRows(toolBars.Select(ToolBarId).OrderBy(ToolBarOrderIndex).ThenBy(id => id, StringComparer.OrdinalIgnoreCase), LoadToolBarLayout());
+			toolBarRows = new ToolBarRows(toolBars.Select(ToolBarId).OrderBy(ToolBarOrderIndex).ThenBy(id => id, StringComparer.OrdinalIgnoreCase), CommandBarCustomization.Current.Strips);
 			foreach (ToolBar tb in toolBars) {
 				tb.Visibility = toolBarRows.IsVisible(ToolBarId(tb)) ? Visibility.Visible : Visibility.Collapsed;
 				toolBarTray.ToolBars.Add(tb);
@@ -643,34 +641,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		// The tray moves a dragged strip by Band and BandIndex only; the order of its ToolBars stays.
 		void OnToolBarDragged(object sender, DragCompletedEventArgs e)
 		{
-			if (e.OriginalSource is Thumb { TemplatedParent: ToolBar dragged } && toolBarTray.ToolBars.Contains(dragged))
-				toolBarRows.Moved(ToolBarId(dragged), toolBarTray.ToolBars.GroupBy(tb => tb.Band).OrderBy(row => row.Key).Select(row => row.OrderBy(tb => tb.BandIndex).Select(ToolBarId)));
-		}
-
-		internal void SaveToolBarLayout()
-		{
-			if (toolBarRows == null)
-				return;
-			try {
-				Directory.CreateDirectory(Path.GetDirectoryName(ToolBarLayoutFileName));
-				toolBarRows.Save().Save(ToolBarLayoutFileName);
-			} catch (Exception ex) {
-				LoggingService.Warn("Could not save toolbar strip layout.", ex);
-			}
-		}
-
-		static XElement LoadToolBarLayout()
-		{
-			try {
-				return File.Exists(ToolBarLayoutFileName) ? XElement.Load(ToolBarLayoutFileName) : null;
-			} catch (Exception ex) {
-				LoggingService.Warn("Could not load toolbar strip layout.", ex);
-				return null;
-			}
+			if (e.OriginalSource is Thumb { TemplatedParent: ToolBar dragged } && toolBarTray.ToolBars.Contains(dragged)
+				&& toolBarRows.Moved(ToolBarId(dragged), toolBarTray.ToolBars.GroupBy(tb => tb.Band).OrderBy(row => row.Key).Select(row => row.OrderBy(tb => tb.BandIndex).Select(ToolBarId))))
+				CommandBarCustomization.Change(file => file.Strips = toolBarRows.SaveRows(file.Strips));
 		}
 
 		/// <summary>The name of a strip in the user's language; that of an extension's own strip is its id.</summary>
-		static string ToolBarTitle(string id) => PreferredToolBarOrder.Contains(id) && id != "ILSpy" ? ResourceService.GetString("MainWindow.ToolBars." + id) : id.Replace("_", "__");
+		string ToolBarTitle(string id) => PreferredToolBarOrder.Contains(id) && id != "ILSpy" ? ResourceService.GetString("MainWindow.ToolBars." + id) : (toolBarRows.NameOf(id) ?? id).Replace("_", "__");
 
 		// VS-style right-click on the toolbar area: toggle each registered strip on/off.
 		void BuildToolBarContextMenu()
@@ -685,6 +662,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				};
 				item.Click += delegate {
 					toolBarRows.SetVisible(id, item.IsChecked);
+					CommandBarCustomization.Change(file => file.Strips = toolBarRows.SaveVisible(file.Strips, id));
 					tb.Visibility = item.IsChecked ? Visibility.Visible : Visibility.Collapsed;
 					AssignToolBarBands(); // a strip that comes back needs room
 				};
@@ -1195,7 +1173,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				
 				if (SD.ParserService is ParserService parserService)
 					parserService.StopParserThread();
-				SaveToolBarLayout();
 				((WpfWorkbench)SD.Workbench).WorkbenchLayout.StoreConfiguration();
 				restoreBoundsBeforeClosing = this.RestoreBounds;
 				

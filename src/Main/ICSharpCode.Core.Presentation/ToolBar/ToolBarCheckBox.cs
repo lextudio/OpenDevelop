@@ -61,8 +61,8 @@ namespace ICSharpCode.Core.Presentation
 		
 		public void UpdateText()
 		{
-			if (codon.Properties.Contains("tooltip")) {
-				this.ToolTip = StringParser.Parse(codon.Properties["tooltip"]);
+			if (ToolBarService.GetToolTip(codon) is { } toolTip) {
+				this.ToolTip = toolTip;
 			}
 			if (codon.Properties.Contains("label")) {
 				this.Content = ToolBarService.CreateToolBarItemContent(codon);

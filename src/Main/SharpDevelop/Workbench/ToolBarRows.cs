@@ -17,11 +17,11 @@ sealed class ToolBarRows
 		/// <summary>The user began a row here. Not set where a row was only wrapped.</summary>
 		public bool StartsRow;
 		public bool Visible = true;
+		/// <summary>What the user called a strip of their own.</summary>
+		public string Name;
 	}
 
 	List<Strip> strips = [];
-	/// <summary>Strips of the saved layout that this start does not have, such as those of a disabled add-in.</summary>
-	readonly List<Strip> absent = [];
 	List<List<Strip>> shown = [];
 
 	/// <param name="ids">The strips there are, in the order for those that <paramref name="saved"/> does not name.</param>
@@ -30,12 +30,13 @@ sealed class ToolBarRows
 		var present = ids.ToList();
 		foreach (var element in saved?.Elements("Strip") ?? []) {
 			string id = (string)element.Attribute("id");
-			if (string.IsNullOrWhiteSpace(id) || Find(strips, id) != null || Find(absent, id) != null)
+			if (string.IsNullOrWhiteSpace(id) || Find(strips, id) != null || !present.Contains(id, StringComparer.OrdinalIgnoreCase))
 				continue;
 			// 6.0.0 wrote the id only.
-			(present.Contains(id, StringComparer.OrdinalIgnoreCase) ? strips : absent).Add(new Strip(id) {
+			strips.Add(new Strip(id) {
 				StartsRow = (string)element.Attribute("startsRow") == "true",
-				Visible = (string)element.Attribute("visible") != "false"
+				Visible = (string)element.Attribute("visible") != "false",
+				Name = (string)element.Attribute("name")
 			});
 		}
 		strips.AddRange(present.Where(id => Find(strips, id) == null).Select(id => new Strip(id)).ToList());
@@ -43,10 +44,47 @@ sealed class ToolBarRows
 
 	static Strip Find(IEnumerable<Strip> list, string id) => list.FirstOrDefault(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase));
 
-	public XElement Save() => new("ToolBarLayout", strips.Concat(absent).Select(s => new XElement("Strip", new XAttribute("id", s.Id),
-		s.StartsRow ? new XAttribute("startsRow", "true") : null, s.Visible ? null : new XAttribute("visible", "false"))));
+	static XElement Find(XElement saved, string id) => saved?.Elements("Strip").FirstOrDefault(e => string.Equals((string)e.Attribute("id"), id, StringComparison.OrdinalIgnoreCase));
+
+	static XElement Element(Strip strip) => new("Strip", new XAttribute("id", strip.Id), strip.Name == null ? null : new XAttribute("name", strip.Name),
+		strip.StartsRow ? new XAttribute("startsRow", "true") : null, strip.Visible ? null : new XAttribute("visible", "false"));
+
+	/// <summary>
+	/// The order and the rows of this window. All else comes from <paramref name="saved"/>, which another window can have written since: hidden strips,
+	/// names, and the strips this window does not have, such as those of a disabled add-in.
+	/// </summary>
+	public XElement SaveRows(XElement saved)
+	{
+		var result = new XElement("Strips");
+		foreach (var strip in strips) {
+			var element = Find(saved, strip.Id) is { } known ? new XElement(known) : Element(strip);
+			// Another window has deleted it.
+			if (saved != null && strip.Name != null && Find(saved, strip.Id) == null)
+				continue;
+			element.SetAttributeValue("startsRow", strip.StartsRow ? "true" : null);
+			result.Add(element);
+		}
+		result.Add(saved?.Elements().Where(e => Find(strips, (string)e.Attribute("id")) == null));
+		return result;
+	}
+
+	/// <summary><paramref name="saved"/> with only this strip shown or hidden as here.</summary>
+	public XElement SaveVisible(XElement saved, string id)
+	{
+		if (saved == null)
+			return SaveRows(null);
+		var result = new XElement(saved);
+		if (Find(result, id) is { } known)
+			known.SetAttributeValue("visible", IsVisible(id) ? null : "false");
+		else
+			result.Add(Element(Find(strips, id)));
+		return result;
+	}
 
 	public bool IsVisible(string id) => Find(strips, id).Visible;
+
+	/// <summary>What the user called a strip of their own; null for a strip of an add-in.</summary>
+	public string NameOf(string id) => Find(strips, id).Name;
 
 	public void SetVisible(string id, bool visible) => Find(strips, id).Visible = visible;
 
@@ -67,9 +105,10 @@ sealed class ToolBarRows
 		return shown.Select(row => row.Select(s => s.Id).ToList()).ToList();
 	}
 
-	/// <summary>Takes over the rows after the user has dragged a strip.</summary>
-	public void Moved(string dragged, IEnumerable<IEnumerable<string>> rows)
+	/// <summary>Takes over the rows after the user has dragged a strip; false when nothing changed.</summary>
+	public bool Moved(string dragged, IEnumerable<IEnumerable<string>> rows)
 	{
+		var before = strips.Select(s => (s, s.StartsRow)).ToList();
 		var moved = Find(strips, dragged);
 		var now = rows.Select(row => row.Select(id => Find(strips, id)).ToList()).ToList();
 		var startedRow = shown.Select((row, index) => index == 0 || row[0].StartsRow).ToList();
@@ -87,5 +126,6 @@ sealed class ToolBarRows
 		}
 		shown = now;
 		strips = now.SelectMany(row => row).ToList();
+		return !strips.Select(s => (s, s.StartsRow)).SequenceEqual(before);
 	}
 }

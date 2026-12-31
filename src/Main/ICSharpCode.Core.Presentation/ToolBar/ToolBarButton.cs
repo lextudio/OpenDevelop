@@ -80,8 +80,7 @@ namespace ICSharpCode.Core.Presentation
 		
 		public void UpdateText()
 		{
-			if (codon.Properties.Contains("tooltip")) {
-				string toolTip = StringParser.Parse(codon.Properties["tooltip"]);
+			if (ToolBarService.GetToolTip(codon) is { } toolTip) {
 				if (!string.IsNullOrEmpty(inputGestureText))
 					toolTip = toolTip + " (" + inputGestureText + ")";
 				this.ToolTip = toolTip;

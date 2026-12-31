@@ -1,0 +1,258 @@
+using System.IO;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Xml.Linq;
+using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop;
+using Xunit;
+
+namespace OpenDevelop.Base.Tests;
+
+/// <summary>What the user changes in the menus and tool bars of the main window: the file, and how it is applied to what the add-ins contribute.</summary>
+[Collection(ProcessWideStateCollection.Name)]
+public sealed class CommandBarCustomizationTests : IDisposable
+{
+	const string Bar = "/SharpDevelop/Workbench/ToolBar/Standard";
+	static readonly string[] Defaults = ["A", "B", "C", "D", "E"];
+
+	readonly string directory = Directory.CreateTempSubdirectory("od-command-bars").FullName;
+	string FilePath => Path.Combine(directory, "CommandBars.xml");
+
+	public void Dispose()
+	{
+		CommandBarCustomization.Use(null);
+		Directory.Delete(directory, true);
+	}
+
+	static string Show(CommandBarsFile file, params string[] defaults)
+		=> string.Join(" ", file.Arrange(Bar, defaults.Length == 0 ? Defaults : defaults, IsKnown, out _).Select(i => i.Id));
+
+	static bool IsKnown(string command) => command != "class:Gone";
+
+	static void Change(CommandBarsFile file, Action<List<CommandBarItem>> edit, params string[] defaults) => file.Change(Bar, defaults.Length == 0 ? Defaults : defaults, IsKnown, edit);
+
+	static void Remove(List<CommandBarItem> items, string id) => items.RemoveAll(i => i.Id == id);
+
+	static void Move(List<CommandBarItem> items, string id, int index)
+	{
+		var item = items.Single(i => i.Id == id);
+		items.Remove(item);
+		items.Insert(index, item);
+	}
+
+	CommandBarsFile Reload(CommandBarsFile file)
+	{
+		file.Save(FilePath);
+		return CommandBarsFile.Load(FilePath, message => Assert.Fail(message));
+	}
+
+	[Fact]
+	public void ChangesComeBackAndOnlyDifferencesAreWritten()
+	{
+		var file = new CommandBarsFile();
+		Change(file, items => {
+			Move(items, "E", 0);
+			Move(items, "B", 4);
+			Remove(items, "C");
+			items.Insert(2, new CommandBarItem { Id = file.NewUserId(), Command = "class:New" });
+		});
+		Change(file, items => items.Add(new CommandBarItem { Id = file.NewUserId(), IsSeparator = true }));
+
+		file = Reload(file);
+		Assert.Equal("E A user:1 D B user:2", Show(file));
+		file.Arrange(Bar, Defaults, IsKnown, out var removed);
+		Assert.Equal("C", Assert.Single(removed).Id);
+		var entries = XDocument.Load(FilePath).Root.Element("Bar").Elements().Select(e => (string)e.Attribute("id"));
+		Assert.DoesNotContain("A", entries);
+	}
+
+	[Fact]
+	public void EveryOrderCanBeWritten()
+	{
+		var random = new Random(1);
+		for (int round = 0; round < 200; round++) {
+			var file = new CommandBarsFile();
+			string[] wanted = [];
+			for (int step = 0; step < 3; step++) {
+				Change(file, items => {
+					var shuffled = items.OrderBy(_ => random.Next()).Take(random.Next(1, 6)).ToList();
+					shuffled.Insert(random.Next(shuffled.Count + 1), new CommandBarItem { Id = file.NewUserId(), Command = "class:New" });
+					items.Clear();
+					items.AddRange(shuffled);
+					wanted = shuffled.Select(i => i.Id).ToArray();
+				});
+				Assert.Equal(string.Join(" ", wanted), Show(file));
+			}
+		}
+	}
+
+	[Fact]
+	public void AnItemAnAddInBringsLaterIsAtItsOwnPlace()
+	{
+		var file = new CommandBarsFile();
+		Change(file, items => { Remove(items, "B"); Move(items, "E", 0); });
+		Assert.Equal("E A New C D", Show(file, "A", "B", "New", "C", "D", "E"));
+	}
+
+	[Fact]
+	public void WhatIsNotThereWaitsInTheFile()
+	{
+		var file = new CommandBarsFile();
+		Change(file, items => { Remove(items, "B"); Move(items, "E", 0); });
+		// An added command and two items whose add-in is disabled now, and another change meanwhile.
+		file = Reload(file);
+		Assert.Equal("A C D", Show(file, "A", "C", "D"));
+		Change(file, items => Move(items, "D", 0), "A", "C", "D");
+		Assert.Equal("D A C", Show(file, "A", "C", "D"));
+		string all = Show(file);
+		Assert.DoesNotContain("B", all);
+		Assert.StartsWith("E", all);
+
+		var gone = XElement.Parse($"<CommandBars version='1'><Bar path='{Bar}'><Add id='user:1' command='class:Gone' after='A'/><Add id='user:2' command='class:New' after='user:1' before='C'/><Add id='user:3' command='class:New' after='gone'/></Bar><Future/></CommandBars>");
+		gone.Save(FilePath);
+		file = CommandBarsFile.Load(FilePath);
+		Assert.Equal("A B user:2 C D E user:3", Show(file));
+		Change(file, items => Remove(items, "user:3"));
+		file.Save(FilePath);
+		string text = File.ReadAllText(FilePath);
+		Assert.Contains("class:Gone", text);
+		Assert.DoesNotContain("user:3", text);
+		Assert.Contains("<Future", text);
+	}
+
+	[Fact]
+	public void AnIdThatComesTwiceIsTwoItems()
+	{
+		var file = new CommandBarsFile();
+		Change(file, items => Remove(items, "A#2"), "A", "B", "A");
+		Assert.Equal("A B", Show(file, "A", "B", "A"));
+	}
+
+	[Fact]
+	public void ResetForgetsABarWithItsMenus()
+	{
+		var file = new CommandBarsFile();
+		foreach (string path in new[] { Bar, Bar + "/Sub", Bar + "2" })
+			file.Change(path, Defaults, IsKnown, items => Remove(items, "A"));
+		file.Reset(Bar);
+		Assert.Equal("A B C D E", Show(file));
+		Assert.Equal(5, file.Arrange(Bar + "/Sub", Defaults, IsKnown, out _).Count);
+		Assert.Equal(4, file.Arrange(Bar + "2", Defaults, IsKnown, out _).Count);
+		file.Strips = new XElement("Strips", new XElement("Strip", new XAttribute("id", "user:1")));
+		file.ResetAll();
+		Assert.False(file.HasBars);
+		Assert.Null(file.Strips);
+		// Putting everything back by hand leaves nothing in the file either.
+		Change(file, items => Remove(items, "A"));
+		Change(file, items => items.Insert(0, new CommandBarItem { Id = "A" }));
+		Assert.False(file.HasBars);
+	}
+
+	[Theory]
+	[InlineData("<CommandBars><Bar")]
+	[InlineData("<Other/>")]
+	[InlineData("")]
+	public void ABrokenFileMeansTheDefaultsAndOneWarning(string content)
+	{
+		File.WriteAllText(FilePath, content);
+		var problems = new List<string>();
+		var file = CommandBarsFile.Load(FilePath, problems.Add);
+		Assert.Equal("A B C D E", Show(file));
+		Assert.Single(problems);
+		file.Save(FilePath);
+		Assert.Equal(content, File.ReadAllText(FilePath + ".corrupt"));
+		Assert.Single(Directory.GetFiles(directory, "*.xml"));
+		Assert.Empty(Directory.GetFiles(directory, "*.tmp"));
+	}
+
+	[Fact]
+	public void AnotherWindowsChangeStays()
+	{
+		CommandBarCustomization.Use(FilePath);
+		Assert.False(CommandBarCustomization.Current.HasBars);
+		var other = new CommandBarsFile();
+		Change(other, items => Remove(items, "A"));
+		other.Save(FilePath);
+		CommandBarCustomization.Change(file => Change(file, items => Remove(items, "B")));
+		Assert.Equal("C D E", Show(CommandBarCustomization.Current));
+		Assert.Equal("C D E", Show(CommandBarsFile.Load(FilePath)));
+	}
+
+	[Fact]
+	public void TheFileOf600IsReadUntilThereIsANewOne()
+	{
+		string older = Path.Combine(directory, "ToolBarLayout.xml");
+		const string content = "<ToolBarLayout><Strip id=\"C\" /><Strip id=\"A\" /></ToolBarLayout>";
+		File.WriteAllText(older, content);
+		CommandBarCustomization.Use(FilePath, older);
+		Assert.Equal(["C", "A"], CommandBarCustomization.Current.Strips.Elements("Strip").Select(e => (string)e.Attribute("id")));
+		CommandBarCustomization.Change(file => file.ResetAll());
+		CommandBarCustomization.Use(FilePath, older);
+		Assert.Null(CommandBarCustomization.Current.Strips);
+		Assert.Equal(content, File.ReadAllText(older));
+	}
+
+	const string Manifest = """
+<AddIn name="BarTest">
+  <Manifest><Identity name="BarTest" version="1.0"/></Manifest>
+  <Path name="/SharpDevelop/Workbench/MainMenu">
+    <MenuItem id="BarTestMenu" label="Test" type="Menu">
+      <MenuItem id="One" label="&amp;One" link="https://example.com/1" shortcut="Control|Shift|F11"/>
+      <MenuItem id="Two" label="&amp;Two" link="https://example.com/2"/>
+      <MenuItem id="Sub" label="Sub" type="Menu"><MenuItem id="Three" label="T&amp;hree" link="https://example.com/3"/></MenuItem>
+    </MenuItem>
+  </Path>
+  <Path name="/SharpDevelop/Workbench/ToolBar/BarTest">
+    <ToolbarItem id="ButtonOne" tooltip="First" link="https://example.com/b" shortcut="Control|Shift|F12"/>
+    <ToolbarItem id="Line" type="Separator"/>
+  </Path>
+</AddIn>
+""";
+
+	[UIFact]
+	public void TheMenusAndToolBarsAreBuiltWithTheChanges()
+	{
+		SD.InitializeForUnitTests();
+		try {
+			var tree = (AddInTreeImpl)SD.GetRequiredService<IAddInTree>();
+			AddIn addIn = AddIn.Load(tree, new StringReader(Manifest));
+			addIn.Enabled = true;
+			tree.InsertAddIn(addIn);
+			const string menu = "/SharpDevelop/Workbench/MainMenu/BarTestMenu";
+			CommandBarCustomization.Use(FilePath);
+			CommandBarCustomization.Change(file => {
+				file.Change(menu, ["One", "Two", "Sub"], _ => true, items => {
+					Remove(items, "One");
+					items.Add(new CommandBarItem { Id = file.NewUserId(), Command = "item:BarTest/Three" });
+				});
+				file.Change(menu + "/Sub", ["Three"], _ => true, items => items.Clear());
+				file.Change("/SharpDevelop/Workbench/ToolBar/BarTest", ["ButtonOne", "Line"], _ => true, items => Remove(items, "ButtonOne"));
+				file.Strips = new XElement("Strips", new XElement("Strip", new XAttribute("id", "user:9"), new XAttribute("name", "Mine")));
+				file.Change("/SharpDevelop/Workbench/ToolBar/user:9", [], _ => true, items => items.Add(new CommandBarItem { Id = file.NewUserId(), Command = "item:BarTest/Three" }));
+			});
+
+			var owner = new Border();
+			var top = Assert.IsAssignableFrom<MenuItem>(Assert.Single(MenuService.CreateMenuItems(owner, null, "/SharpDevelop/Workbench/MainMenu", "Test", true)));
+			MenuService.ExpandSubmenus(top);
+			var items = top.Items.OfType<MenuItem>().ToList();
+			Assert.Equal(["_Two", "Sub", "T_hree"], items.Select(i => i.Header));
+			Assert.Equal("(empty menu)", Assert.Single(items[1].Items.OfType<MenuItem>()).Header);
+			Assert.NotNull(items[2].Command);
+
+			var bars = ToolBarService.CreateToolBars(owner, null, CommandBarCustomization.ToolBarPath);
+			Assert.Equal(["BarTest", "user:9"], bars.Select(b => (string)b.Tag));
+			Assert.IsAssignableFrom<Separator>(Assert.Single(bars[0].Items));
+			var added = Assert.IsAssignableFrom<Button>(Assert.Single(bars[1].Items));
+			Assert.Equal("Three", Assert.IsType<Label>(added.Content).Content);
+			Assert.Equal("Three", added.ToolTip);
+
+			// The shortcuts of the removed items stay.
+			var keys = owner.InputBindings.OfType<InputBinding>().Select(b => b.Gesture).OfType<KeyGesture>().Select(g => g.Key).ToList();
+			Assert.Contains(Key.F11, keys);
+			Assert.Contains(Key.F12, keys);
+		} finally {
+			SD.TearDownForUnitTests();
+		}
+	}
+}

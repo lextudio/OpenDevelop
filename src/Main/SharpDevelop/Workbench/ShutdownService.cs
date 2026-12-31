@@ -68,7 +68,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					solution.SavePreferences();
 				}
 			});
-			Try(workbench.SaveToolBarLayout);
 			Try(layout.StoreConfiguration);
 			Try(() => WorkbenchStartup.StoreWindowPlace(workbench));
 			Try(SD.PropertyService.Save);
