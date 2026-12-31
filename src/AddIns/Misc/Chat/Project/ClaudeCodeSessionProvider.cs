@@ -149,7 +149,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		var root = document.RootElement;
 		string text = root.TryGetProperty("result", out var result) ? result.GetString() ?? string.Empty : string.Empty;
 		if (root.TryGetProperty("is_error", out var isError) && isError.ValueKind == JsonValueKind.True)
-			throw new InvalidOperationException(text.Length > 0 ? text : "Claude Code reported an error.");
+			throw new InvalidOperationException(text.Length > 0 ? text : ChatStrings.Format("Error.Failed", "Claude Code"));
 		var usage = root.TryGetProperty("usage", out var value) ? value : default;
 		return new TextGenerationResult(
 			text,
@@ -170,8 +170,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 	public string Id => ProviderId;
 	public string DisplayName => "Claude Code";
 	public string InstallHint =>
-		"Claude Code is not available. Install the Claude Code CLI and make sure 'claude' is on PATH, " +
-		"or set OD_CLAUDE_BIN to its absolute path.";
+		ChatStrings.Format("Error.NotAvailable", DisplayName, "claude", "OD_CLAUDE_BIN");
 	public ChatProviderCapabilities Capabilities =>
 		ChatProviderCapabilities.ListSessions |
 		ChatProviderCapabilities.LoadTranscript |
@@ -608,7 +607,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		}
 
 		if (type == "result" && GetProperty(root, "is_error").ValueKind == JsonValueKind.True)
-			throw new InvalidOperationException(GetString(root, "result") is { Length: > 0 } error ? error : "Claude Code reported an error.");
+			throw new InvalidOperationException(GetString(root, "result") is { Length: > 0 } error ? error : ChatStrings.Format("Error.Failed", "Claude Code"));
 		if (type == "result")
 			events.Add(new ChatStreamEvent(ChatStreamEventKind.Completed));
 		return events;

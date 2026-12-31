@@ -33,6 +33,10 @@ static class ChatStrings
 	/// <summary><see cref="Text"/> with its <c>{0}</c> placeholders filled.</summary>
 	public static string Format(string name, params object?[] args) => string.Format(CultureInfo.CurrentCulture, Text(name), args);
 
+	/// <summary>That <paramref name="executable"/> could not be started, and what to do: <paramref name="hint"/>, or to install it.</summary>
+	public static string CannotStart(string executable, string? hint = null)
+		=> Format("Error.CannotStart", executable) + " " + (string.IsNullOrWhiteSpace(hint) ? Text("Error.InstallOnPath") : hint);
+
 	/// <summary>
 	/// Reads every text in the IDE's language, in one call, once; with <paramref name="reload"/> again (after the user
 	/// switched the language). A failed call keeps what was there; a text the IDE does not have is English.

@@ -22,7 +22,7 @@ internal sealed class CodexAppServerClient : AgentRpcClient
 		if (string.IsNullOrWhiteSpace(executable))
 			throw new ArgumentException("A Codex executable is required.", nameof(executable));
 
-		return new CodexAppServerClient(StartProcess(executable, new[] { "app-server" }, workingDirectory, "Install Codex and make sure 'codex' is on PATH."), timeout);
+		return new CodexAppServerClient(StartProcess(executable, new[] { "app-server" }, workingDirectory), timeout);
 	}
 
 	public async Task InitializeAsync(CancellationToken cancellationToken)

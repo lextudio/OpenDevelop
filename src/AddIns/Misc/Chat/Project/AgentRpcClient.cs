@@ -47,7 +47,7 @@ internal abstract class AgentRpcClient : IAsyncDisposable
 		readLoop = Task.Run(ReadLoopAsync);
 	}
 
-	protected static Process StartProcess(string executable, IEnumerable<string> arguments, string workingDirectory, string installHint)
+	protected static Process StartProcess(string executable, IEnumerable<string> arguments, string workingDirectory, string? installHint = null)
 	{
 		var startInfo = new ProcessStartInfo {
 			FileName = executable,
@@ -65,9 +65,9 @@ internal abstract class AgentRpcClient : IAsyncDisposable
 		if (Path.GetDirectoryName(executable) is { Length: > 0 } directory)
 			startInfo.Environment["PATH"] = directory + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH");
 		try {
-			return Process.Start(startInfo) ?? throw new InvalidOperationException($"'{executable}' did not start.");
+			return Process.Start(startInfo) ?? throw new InvalidOperationException(ChatStrings.Format("Error.CannotStart", executable));
 		} catch (Win32Exception ex) {
-			throw new ChatProviderUnavailableException($"Could not start '{executable}'. {installHint}", ex);
+			throw new ChatProviderUnavailableException(ChatStrings.CannotStart(executable, installHint), ex);
 		}
 	}
 
@@ -118,9 +118,9 @@ internal abstract class AgentRpcClient : IAsyncDisposable
 		} catch (IOException) {
 			// It ended before it read the request; the read loop knows why.
 			await Task.WhenAny(readLoop, Task.Delay(1000, cancellationToken)).ConfigureAwait(false);
-			throw new InvalidOperationException(ended ?? agentName + " ended unexpectedly.");
+			throw new InvalidOperationException(ended ?? ChatStrings.Format("Error.Ended", agentName));
 		} catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
-			throw new TimeoutException($"{agentName} did not answer '{method}' within {(timeout ?? RequestTimeout).TotalSeconds:0} seconds.");
+			throw new TimeoutException(ChatStrings.Format("Error.NotAnswered", agentName, method, (int)(timeout ?? RequestTimeout).TotalSeconds));
 		} finally {
 			lock (gate)
 				pending.Remove(id);
@@ -167,9 +167,9 @@ internal abstract class AgentRpcClient : IAsyncDisposable
 			}
 			// What it wrote to stderr last usually says why it ended.
 			await Task.WhenAny(errorLoop, Task.Delay(500)).ConfigureAwait(false);
-			FailAll(string.IsNullOrWhiteSpace(lastError) ? agentName + " ended unexpectedly." : agentName + " ended: " + lastError);
+			FailAll(string.IsNullOrWhiteSpace(lastError) ? ChatStrings.Format("Error.Ended", agentName) : ChatStrings.Format("Error.EndedWith", agentName, lastError));
 		} catch (OperationCanceledException) {
-			FailAll(agentName + " was stopped.");
+			FailAll(ChatStrings.Format("Error.Stopped", agentName));
 		} catch (Exception ex) {
 			FailAll(string.IsNullOrWhiteSpace(lastError) ? ex.Message : lastError);
 		}
@@ -189,7 +189,7 @@ internal abstract class AgentRpcClient : IAsyncDisposable
 				var errorMessage = errorValue.TryGetProperty("message", out var text) && text.ValueKind == JsonValueKind.String
 					? text.GetString()
 					: errorValue.GetRawText();
-				completion.TrySetException(new InvalidOperationException(agentName + " error: " + errorMessage));
+				completion.TrySetException(new InvalidOperationException(ChatStrings.Format("Error.FailedWith", agentName, errorMessage)));
 			} else if (message.TryGetProperty("result", out var result)) {
 				completion.TrySetResult(result.Clone());
 			} else {

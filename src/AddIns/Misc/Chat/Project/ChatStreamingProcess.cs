@@ -100,10 +100,10 @@ internal static class ChatStreamingProcess
 		using var process = new Process { StartInfo = startInfo };
 		try {
 			if (!process.Start())
-				throw new ChatProviderUnavailableException($"Could not start '{executable}'.");
+				throw new ChatProviderUnavailableException(ChatStrings.Format("Error.CannotStart", executable));
 		} catch (Win32Exception ex) {
 			throw new ChatProviderUnavailableException(
-				$"Could not start '{executable}'. Install it and make sure it is on PATH.",
+				ChatStrings.CannotStart(executable),
 				ex);
 		}
 
@@ -132,7 +132,7 @@ internal static class ChatStreamingProcess
 						}
 						throw;
 					}
-					throw new TimeoutException($"'{executable}' produced no output for {timeout.TotalSeconds:0} seconds.");
+					throw new TimeoutException(ChatStrings.Format("Error.NoOutput", executable, (int)timeout.TotalSeconds));
 				}
 				if (line == null)
 					break;
@@ -147,7 +147,7 @@ internal static class ChatStreamingProcess
 				Kill(process);
 				if (cancellationToken.IsCancellationRequested)
 					throw;
-				throw new TimeoutException($"'{executable}' did not finish within {timeout.TotalSeconds:0} seconds.");
+				throw new TimeoutException(ChatStrings.Format("Error.NotFinished", executable, (int)timeout.TotalSeconds));
 			}
 		} finally {
 			// Also after its exit: what it wrote before may be unread.
@@ -159,8 +159,8 @@ internal static class ChatStreamingProcess
 
 		var stderr = await ReadErrorAsync(stderrTask).ConfigureAwait(false);
 		if (process.ExitCode != 0) {
-			var detail = string.IsNullOrWhiteSpace(stderr) ? "(no error output)" : stderr.Trim();
-			throw new InvalidOperationException($"'{executable}' exited with code {process.ExitCode}: {detail}");
+			var detail = string.IsNullOrWhiteSpace(stderr) ? ChatStrings.Text("Error.NoErrorOutput") : stderr.Trim();
+			throw new InvalidOperationException(ChatStrings.Format("Error.ExitCode", executable, process.ExitCode, detail));
 		}
 	}
 

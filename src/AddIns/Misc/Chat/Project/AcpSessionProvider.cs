@@ -44,7 +44,7 @@ public sealed class AcpSessionProvider : IChatSessionProvider, IChatStreamingSes
 	public string DisplayName => agent.Name;
 	public string? Badge => string.IsNullOrWhiteSpace(agent.Badge) ? null : agent.Badge.Trim() is { Length: > 3 } badge ? badge[..3] : agent.Badge.Trim();
 	public string InstallHint => string.IsNullOrWhiteSpace(agent.InstallHint)
-		? $"{agent.Name} is not available. Install it and make sure '{agent.Command}' is on PATH."
+		? ChatStrings.Format("Error.NotOnPath", agent.Name, agent.Command)
 		: agent.InstallHint;
 
 	public ChatProviderCapabilities Capabilities =>
@@ -193,10 +193,10 @@ public sealed class AcpSessionProvider : IChatSessionProvider, IChatStreamingSes
 
 	/// <summary>Why a reply is not complete; null when it is.</summary>
 	internal static string? EndMessage(string? stopReason) => stopReason switch {
-		"refusal" => "The agent refused to go on.",
-		"max_tokens" => "The reply reached the model's length limit.",
-		"max_turn_requests" => "The agent reached its limit of requests for one reply.",
-		"cancelled" => "The agent stopped the reply.",
+		"refusal" => ChatStrings.Text("Error.Refused"),
+		"max_tokens" => ChatStrings.Text("Error.LengthLimit"),
+		"max_turn_requests" => ChatStrings.Text("Error.RequestLimit"),
+		"cancelled" => ChatStrings.Text("Error.AgentStopped"),
 		_ => null,
 	};
 
@@ -391,7 +391,7 @@ public sealed class AcpSessionProvider : IChatSessionProvider, IChatStreamingSes
 			cancellationToken.ThrowIfCancellationRequested();
 			return new TextGenerationResult(text.ToString(), OneShot.Number(usage, "inputTokens"), OneShot.Number(usage, "outputTokens"));
 		} catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
-			throw new TimeoutException($"{agent.Name} did not answer within {OneShot.Timeout.TotalMinutes:0} minutes.");
+			throw new TimeoutException(ChatStrings.Format("Error.NotFinished", agent.Name, (int)OneShot.Timeout.TotalSeconds));
 		} finally {
 			await DiscardAsync(client, sessionId).ConfigureAwait(false);
 		}

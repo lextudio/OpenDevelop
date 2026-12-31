@@ -332,6 +332,7 @@ namespace ICSharpCode.Core
 		/// </exception>
 		public string GetString(string name)
 		{
+			name = NameForSystem(name, OperatingSystem.IsWindows(), OperatingSystem.IsMacOS());
 			lock (loadLock) {
 				if (localStrings != null && localStrings[name] != null) {
 					return localStrings[name].ToString();
@@ -373,6 +374,18 @@ namespace ICSharpCode.Core
 			}
 		}
 		
+		/// <summary>
+		/// The text that names the file manager of this system: a menu's text is fixed when the add-in is built, so
+		/// "...InExplorer" stands for "...InFinder" on macOS and "...InFileManager" on Linux.
+		/// </summary>
+		internal static string NameForSystem(string name, bool isWindows, bool isMacOS)
+		{
+			const string explorer = "InExplorer";
+			if (isWindows || name == null || !name.EndsWith(explorer, StringComparison.Ordinal))
+				return name;
+			return string.Concat(name.AsSpan(0, name.Length - explorer.Length), isMacOS ? "InFinder" : "InFileManager");
+		}
+
 		public object GetImageResource(string name)
 		{
 			lock (loadLock) {

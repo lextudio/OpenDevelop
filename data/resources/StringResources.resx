@@ -1748,6 +1748,14 @@ You can also choose to store the setting in the .user-file instead of the projec
     <value>Open Folder in Explorer</value>
     <comment>Command that opens the selected folder in Windows Explorer</comment>
   </data>
+  <data name="Gui.ProjectBrowser.OpenFolderInFileManager" xml:space="preserve">
+    <value>Open Folder in File Manager</value>
+    <comment>The same command on Linux</comment>
+  </data>
+  <data name="Gui.ProjectBrowser.OpenFolderInFinder" xml:space="preserve">
+    <value>Open Folder in Finder</value>
+    <comment>The same command on macOS</comment>
+  </data>
   <data name="Gui.ProjectBrowser.OpenWith" xml:space="preserve">
     <value>Open With...</value>
     <comment>Open file with non-default tool</comment>
@@ -2522,6 +2530,14 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
   <data name="OpenFileTabEventHandler.FileContainingFolderInExplorer" xml:space="preserve">
     <value>Open containing folder in Explorer</value>
     <comment>String for the editor tab context menu that will open the directory in which a documents file is contained in Windows Explorer.</comment>
+  </data>
+  <data name="OpenFileTabEventHandler.FileContainingFolderInFileManager" xml:space="preserve">
+    <value>Open containing folder in File Manager</value>
+    <comment>The same command on Linux</comment>
+  </data>
+  <data name="OpenFileTabEventHandler.FileContainingFolderInFinder" xml:space="preserve">
+    <value>Open containing folder in Finder</value>
+    <comment>The same command on macOS</comment>
   </data>
   <data name="OpenFileTabEventHandler.OpenCommandPromptHere" xml:space="preserve">
     <value>Open command prompt here</value>

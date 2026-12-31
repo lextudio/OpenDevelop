@@ -29,7 +29,7 @@ internal sealed class AcpClient : AgentRpcClient
 
 	public static async Task<AcpClient> StartAsync(string executable, ChatAgentDescription agent, string workingDirectory, TimeSpan requestTimeout, CancellationToken cancellationToken)
 	{
-		var client = new AcpClient(StartProcess(executable, agent.Arguments, workingDirectory, agent.InstallHint ?? string.Empty), agent.Name, requestTimeout);
+		var client = new AcpClient(StartProcess(executable, agent.Arguments, workingDirectory, agent.InstallHint), agent.Name, requestTimeout);
 		try {
 			// No file system or terminal of the client: the agent uses its own, under its own permission rules.
 			var result = await client.RequestAsync("initialize", new {
@@ -38,7 +38,7 @@ internal sealed class AcpClient : AgentRpcClient
 				clientInfo = new { name = "OpenDevelop.Chat", title = "OpenDevelop", version = "1.0" },
 			}, cancellationToken).ConfigureAwait(false);
 			if (Property(result, "protocolVersion") is { ValueKind: JsonValueKind.Number } version && version.GetInt32() != ProtocolVersion)
-				throw new InvalidOperationException($"{agent.Name} speaks version {version} of the Agent Client Protocol, not {ProtocolVersion}.");
+				throw new InvalidOperationException(ChatStrings.Format("Error.ProtocolVersion", agent.Name, version, ProtocolVersion));
 			client.capabilities = Property(result, "agentCapabilities");
 			client.CanSteer = IsTrue(Property(Property(Property(result, "_meta"), "steering"), "supported"))
 				|| IsTrue(Property(Property(Property(client.capabilities, "_meta"), "steering"), "supported"));

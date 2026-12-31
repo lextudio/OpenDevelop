@@ -223,8 +223,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 	public string Id => ProviderId;
 	public string DisplayName => "OpenCode";
 	public string InstallHint =>
-		"OpenCode is not available. Install the OpenCode CLI and make sure 'opencode' is on PATH, " +
-		"or set OD_OPENCODE_BIN to its absolute path.";
+		ChatStrings.Format("Error.NotAvailable", DisplayName, "opencode", "OD_OPENCODE_BIN");
 	public ChatProviderCapabilities Capabilities =>
 		ChatProviderCapabilities.ListSessions |
 		ChatProviderCapabilities.LoadTranscript |
@@ -324,7 +323,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 			cancellationToken).ConfigureAwait(false);
 		return ParseCreatedSession(created).Id is { Length: > 0 } id
 			? drafts.Add(ProviderId, id, directory)
-			: throw new InvalidOperationException("OpenCode did not start a session.");
+			: throw new InvalidOperationException(ChatStrings.Format("Error.NoSession", "OpenCode"));
 	}
 
 	/// <summary>
@@ -546,7 +545,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 					GetString(root, "message")
 					?? GetString(error, "message")
 					?? GetString(error, "data")
-					?? "OpenCode reported an error.");
+					?? ChatStrings.Format("Error.Failed", "OpenCode"));
 		}
 		return events;
 	}

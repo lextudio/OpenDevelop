@@ -3378,6 +3378,18 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>開啟所在的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk></target>
       </segment>
     </unit>
+    <unit id="u-c58cf656e652" name="Gui.ProjectBrowser.OpenFolderInFileManager" its:tool="Claude Opus 5.6" lx:written="fa802be8b6ca">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Manager</source>
+        <target>在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>管理員中開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-200eb644c3d6" name="Gui.ProjectBrowser.OpenFolderInFinder" its:tool="Claude Opus 5.6" lx:written="49a6a41a0995">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> in Finder</source>
+        <target>在 Finder 中開啟<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-ce7f32cec59f" name="Gui.ProjectBrowser.OpenWith" lx:written="070a6b02373c" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>Open With...</source>
@@ -4904,6 +4916,18 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       <segment state="translated">
         <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in Explorer</source>
         <target>開啟所在的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5218d326a385" name="OpenFileTabEventHandler.FileContainingFolderInFileManager" its:tool="Claude Opus 5.6" lx:written="8080221408ac">
+      <segment state="translated">
+        <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Manager</source>
+        <target>在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>管理員中開啟所在的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5923d6844101" name="OpenFileTabEventHandler.FileContainingFolderInFinder" its:tool="Claude Opus 5.6" lx:written="6dc07a377874">
+      <segment state="translated">
+        <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in Finder</source>
+        <target>在 Finder 中開啟所在的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk></target>
       </segment>
     </unit>
     <unit id="u-43ab4ed2f384" name="OpenFileTabEventHandler.OpenCommandPromptHere" lx:written="34d4929b47cb" its:tool="AI (model unknown)">
@@ -23744,6 +23768,126 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
       <segment state="translated">
         <source>Started a new <mrk id="m1" translate="no">{0}</mrk> conversation in <mrk id="m2" translate="no">{1}</mrk>.</source>
         <target>已在 <mrk id="m2" translate="no">{1}</mrk> 中開始新的 <mrk id="m1" translate="no">{0}</mrk> 對話。</target>
+      </segment>
+    </unit>
+    <unit id="u-78e111842a04" name="OpenDevelop.Chat.Error.NotAvailable" its:tool="Claude Opus 5.6" lx:written="f5c9bd5715e2">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install the <mrk id="m2" translate="no">{0}</mrk> CLI and make sure '<mrk id="m3" translate="no">{1}</mrk>' is on <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>, or set <mrk id="m5" translate="no">{2}</mrk> to its absolute <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 無法使用。請安裝 <mrk id="m2" translate="no">{0}</mrk> CLI 並確認 '<mrk id="m3" translate="no">{1}</mrk>' 位於 PATH 中，或將 <mrk id="m5" translate="no">{2}</mrk> 設定為其絕對<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">路徑</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-315b79b4416b" name="OpenDevelop.Chat.Error.NotOnPath" its:tool="Claude Opus 5.6" lx:written="244e816ec2bc">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install it and make sure '<mrk id="m2" translate="no">{1}</mrk>' is on <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 無法使用。請安裝它並確認 '<mrk id="m2" translate="no">{1}</mrk>' 位於 PATH 中。</target>
+      </segment>
+    </unit>
+    <unit id="u-437bb51b091e" name="OpenDevelop.Chat.Error.CannotStart" its:tool="Claude Opus 5.6" lx:written="f4163cbd4eb4">
+      <segment state="translated">
+        <source>Could not start '<mrk id="m1" translate="no">{0}</mrk>'.</source>
+        <target>無法啟動 '<mrk id="m1" translate="no">{0}</mrk>'。</target>
+      </segment>
+    </unit>
+    <unit id="u-22c09aac0381" name="OpenDevelop.Chat.Error.InstallOnPath" its:tool="Claude Opus 5.6" lx:written="6417aed57121">
+      <segment state="translated">
+        <source>Install it and make sure it is on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>.</source>
+        <target>請安裝它並確認它位於 PATH 中。</target>
+      </segment>
+    </unit>
+    <unit id="u-92058b3fc4b6" name="OpenDevelop.Chat.Error.Stopped" its:tool="Claude Opus 5.6" lx:written="c30fdf352ad8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was stopped.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 已停止。</target>
+      </segment>
+    </unit>
+    <unit id="u-b2df40e9970b" name="OpenDevelop.Chat.Error.Ended" its:tool="Claude Opus 5.6" lx:written="a5d1e9dbcacf">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> ended unexpectedly.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 意外結束。</target>
+      </segment>
+    </unit>
+    <unit id="u-53c1ae210f16" name="OpenDevelop.Chat.Error.EndedWith" its:tool="Claude Opus 5.6" lx:written="fbcd911d2668">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> ended: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 已結束: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8ad2c5c380b3" name="OpenDevelop.Chat.Error.NotAnswered" its:tool="Claude Opus 5.6" lx:written="03750904d0ac">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> did not answer '<mrk id="m2" translate="no">{1}</mrk>' within <mrk id="m3" translate="no">{2}</mrk> seconds.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 在 <mrk id="m3" translate="no">{2}</mrk> 秒內沒有回應 '<mrk id="m2" translate="no">{1}</mrk>'。</target>
+      </segment>
+    </unit>
+    <unit id="u-782bf77bb688" name="OpenDevelop.Chat.Error.NotFinished" its:tool="Claude Opus 5.6" lx:written="d13839f8813a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> did not finish within <mrk id="m2" translate="no">{1}</mrk> seconds.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 在 <mrk id="m2" translate="no">{1}</mrk> 秒內沒有完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-4aed58ed5cde" name="OpenDevelop.Chat.Error.NoOutput" its:tool="Claude Opus 5.6" lx:written="e7abd394fb51">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> produced no output for <mrk id="m2" translate="no">{1}</mrk> seconds.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 在 <mrk id="m2" translate="no">{1}</mrk> 秒內沒有輸出。</target>
+      </segment>
+    </unit>
+    <unit id="u-901ee040b003" name="OpenDevelop.Chat.Error.ExitCode" its:tool="Claude Opus 5.6" lx:written="0aa1da26b9ad">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> exited with code <mrk id="m2" translate="no">{1}</mrk>: <mrk id="m3" translate="no">{2}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 已結束，代碼為 <mrk id="m2" translate="no">{1}</mrk>: <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-0f089e328d64" name="OpenDevelop.Chat.Error.NoErrorOutput" its:tool="Claude Opus 5.6" lx:written="3591707b0f85">
+      <segment state="translated">
+        <source>(no <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> output)</source>
+        <target>(沒有<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>輸出)</target>
+      </segment>
+    </unit>
+    <unit id="u-50abdff9322e" name="OpenDevelop.Chat.Error.Failed" its:tool="Claude Opus 5.6" lx:written="33987e6f34a0">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 回報了一個<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-ed5e066dea5d" name="OpenDevelop.Chat.Error.FailedWith" its:tool="Claude Opus 5.6" lx:written="14693d84d495">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 回報了一個<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-149f35fe45e7" name="OpenDevelop.Chat.Error.ProtocolVersion" its:tool="Claude Opus 5.6" lx:written="b3787a542c7e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> speaks <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> <mrk id="m3" translate="no">{1}</mrk> of the Agent Client Protocol, not <mrk id="m4" translate="no">{2}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 使用 Agent Client Protocol <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk> <mrk id="m3" translate="no">{1}</mrk>，而不是 <mrk id="m4" translate="no">{2}</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-9615b69cc561" name="OpenDevelop.Chat.Error.NoSession" its:tool="Claude Opus 5.6" lx:written="275fa3aada7c">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> did not start a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 沒有啟動<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-session">工作階段</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-38d32908b065" name="OpenDevelop.Chat.Error.Refused" its:tool="Claude Opus 5.6" lx:written="c477d0dae371">
+      <segment state="translated">
+        <source>The agent refused to go on.</source>
+        <target>代理程式拒絕繼續。</target>
+      </segment>
+    </unit>
+    <unit id="u-ef59cd3063e9" name="OpenDevelop.Chat.Error.LengthLimit" its:tool="Claude Opus 5.6" lx:written="f8493e57fa08">
+      <segment state="translated">
+        <source>The reply reached the model's length limit.</source>
+        <target>回覆已達到模型的長度上限。</target>
+      </segment>
+    </unit>
+    <unit id="u-e440f60dbc5e" name="OpenDevelop.Chat.Error.RequestLimit" its:tool="Claude Opus 5.6" lx:written="f7952f78b299">
+      <segment state="translated">
+        <source>The agent reached its limit of requests for one reply.</source>
+        <target>代理程式已達到單次回覆的要求數上限。</target>
+      </segment>
+    </unit>
+    <unit id="u-99c049e48573" name="OpenDevelop.Chat.Error.AgentStopped" its:tool="Claude Opus 5.6" lx:written="a348e6751e14">
+      <segment state="translated">
+        <source>The agent stopped the reply.</source>
+        <target>代理程式停止了回覆。</target>
       </segment>
     </unit>
     <unit id="u-9bcc25a6166e" name="OpenDevelop.Chat.Options.UseChatModel" lx:written="c6c189c98eb0" its:tool="Claude Opus 5.5">

@@ -82,13 +82,13 @@ internal sealed class CodexInlineCompleter : IAsyncDisposable
 			using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 			timeout.CancelAfter(requestTimeout);
 			if (await Task.WhenAny(completed.Task, codex.Ended).WaitAsync(timeout.Token).ConfigureAwait(false) != completed.Task && !completed.Task.IsCompleted)
-				throw new InvalidOperationException("Codex ended unexpectedly.");
+				throw new InvalidOperationException(ChatStrings.Format("Error.Ended", "Codex"));
 		} catch (OperationCanceledException) {
 			// The editor moved on (or Codex took too long): stop the turn so it spends no more quota.
 			if (turnId != null)
 				_ = codex.InterruptTurnAsync(threadId, turnId, CancellationToken.None).ContinueWith(_ => { }, TaskScheduler.Default);
 			if (!cancellationToken.IsCancellationRequested)
-				throw new TimeoutException($"Codex did not answer within {requestTimeout.TotalSeconds:0} seconds.");
+				throw new TimeoutException(ChatStrings.Format("Error.NotFinished", "Codex", (int)requestTimeout.TotalSeconds));
 			throw;
 		} finally {
 			codex.Notification -= OnNotification;

@@ -29,7 +29,7 @@ internal static class ChatProcessRunner
 			return await RunAsync(executable, arguments, workingDirectory, timeout, cancellationToken).ConfigureAwait(false);
 		// The shell would report a missing program as an exit code.
 		if (Path.IsPathRooted(executable) && !File.Exists(executable))
-			throw new ChatProviderUnavailableException($"Could not start '{executable}'. Install it and make sure it is on PATH.");
+			throw new ChatProviderUnavailableException(ChatStrings.CannotStart(executable));
 		var directory = Directory.CreateTempSubdirectory("od-chat-");
 		try {
 			string file = Path.Combine(directory.FullName, "output");
@@ -73,7 +73,7 @@ internal static class ChatProcessRunner
 			runner.Start();
 		} catch (Win32Exception ex) {
 			throw new ChatProviderUnavailableException(
-				$"Could not start '{executable}'. Install it and make sure it is on PATH.",
+				ChatStrings.CannotStart(executable),
 				ex);
 		}
 
@@ -102,14 +102,14 @@ internal static class ChatProcessRunner
 			readSource.Cancel();
 			if (cancellationToken.IsCancellationRequested)
 				throw;
-			throw new TimeoutException($"'{executable}' did not finish within {timeout.TotalSeconds:0} seconds.");
+			throw new TimeoutException(ChatStrings.Format("Error.NotFinished", executable, (int)timeout.TotalSeconds));
 		}
 
 		var stdout = await stdoutTask.ConfigureAwait(false);
 		var stderr = await stderrTask.ConfigureAwait(false);
 		if (runner.ExitCode != 0) {
 			var detail = string.IsNullOrWhiteSpace(stderr) ? stdout : stderr;
-			throw new InvalidOperationException($"'{executable}' exited with code {runner.ExitCode}: {detail.Trim()}");
+			throw new InvalidOperationException(ChatStrings.Format("Error.ExitCode", executable, runner.ExitCode, detail.Trim()));
 		}
 		return stdout;
 	}

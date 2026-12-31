@@ -3426,6 +3426,18 @@ Specifické pro <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-platform">pl
         <target>Otevřít <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku v Průzkumníku</target>
       </segment>
     </unit>
+    <unit id="u-c58cf656e652" name="Gui.ProjectBrowser.OpenFolderInFileManager" its:tool="Claude Opus 5.6" lx:written="9915f252e509">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Manager</source>
+        <target>Otevřít <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku ve správci <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>ů</target>
+      </segment>
+    </unit>
+    <unit id="u-200eb644c3d6" name="Gui.ProjectBrowser.OpenFolderInFinder" its:tool="Claude Opus 5.6" lx:written="98c274c1706f">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> in Finder</source>
+        <target>Otevřít <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku ve Finderu</target>
+      </segment>
+    </unit>
     <unit id="u-ce7f32cec59f" name="Gui.ProjectBrowser.OpenWith" lx:written="b1bfb0d16d8e" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Open With...</source>
@@ -4964,6 +4976,18 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
       <segment state="translated">
         <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in Explorer</source>
         <target>Otevřít obsahující <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku v Průzkumníku</target>
+      </segment>
+    </unit>
+    <unit id="u-5218d326a385" name="OpenFileTabEventHandler.FileContainingFolderInFileManager" its:tool="Claude Opus 5.6" lx:written="7c39f16ebabe">
+      <segment state="translated">
+        <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Manager</source>
+        <target>Otevřít obsahující <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku ve správci <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>ů</target>
+      </segment>
+    </unit>
+    <unit id="u-5923d6844101" name="OpenFileTabEventHandler.FileContainingFolderInFinder" its:tool="Claude Opus 5.6" lx:written="a147f9216104">
+      <segment state="translated">
+        <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in Finder</source>
+        <target>Otevřít obsahující <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">slož</mrk>ku ve Finderu</target>
       </segment>
     </unit>
     <unit id="u-43ab4ed2f384" name="OpenFileTabEventHandler.OpenCommandPromptHere" lx:written="f660bed1fc54" its:tool="Claude Opus 5.5">
@@ -23792,6 +23816,126 @@ Po dobu pozastavení tohoto doplňku přestanou fungovat! Opravdu chcete pokrač
       <segment state="translated">
         <source>Started a new <mrk id="m1" translate="no">{0}</mrk> conversation in <mrk id="m2" translate="no">{1}</mrk>.</source>
         <target>Zahájena nová konverzace s <mrk id="m1" translate="no">{0}</mrk> v <mrk id="m2" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-78e111842a04" name="OpenDevelop.Chat.Error.NotAvailable" its:tool="Claude Opus 5.6" lx:written="2ea746a851dc">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install the <mrk id="m2" translate="no">{0}</mrk> CLI and make sure '<mrk id="m3" translate="no">{1}</mrk>' is on <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>, or set <mrk id="m5" translate="no">{2}</mrk> to its absolute <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> není k dispozici. Nainstalujte <mrk id="m2" translate="no">{0}</mrk> CLI a ujistěte se, že je '<mrk id="m3" translate="no">{1}</mrk>' v PATH, nebo nastavte <mrk id="m5" translate="no">{2}</mrk> na jeho absolutní <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">cest</mrk>u.</target>
+      </segment>
+    </unit>
+    <unit id="u-315b79b4416b" name="OpenDevelop.Chat.Error.NotOnPath" its:tool="Claude Opus 5.6" lx:written="d04f7958071c">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install it and make sure '<mrk id="m2" translate="no">{1}</mrk>' is on <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> není k dispozici. Nainstalujte jej a ujistěte se, že je '<mrk id="m2" translate="no">{1}</mrk>' v PATH.</target>
+      </segment>
+    </unit>
+    <unit id="u-437bb51b091e" name="OpenDevelop.Chat.Error.CannotStart" its:tool="Claude Opus 5.6" lx:written="ecc59c273ddb">
+      <segment state="translated">
+        <source>Could not start '<mrk id="m1" translate="no">{0}</mrk>'.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' se nepodařilo spustit.</target>
+      </segment>
+    </unit>
+    <unit id="u-22c09aac0381" name="OpenDevelop.Chat.Error.InstallOnPath" its:tool="Claude Opus 5.6" lx:written="028d6a0ad473">
+      <segment state="translated">
+        <source>Install it and make sure it is on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>.</source>
+        <target>Nainstalujte jej a ujistěte se, že je v PATH.</target>
+      </segment>
+    </unit>
+    <unit id="u-92058b3fc4b6" name="OpenDevelop.Chat.Error.Stopped" its:tool="Claude Opus 5.6" lx:written="61c710013ed2">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was stopped.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>: proces byl zastaven.</target>
+      </segment>
+    </unit>
+    <unit id="u-b2df40e9970b" name="OpenDevelop.Chat.Error.Ended" its:tool="Claude Opus 5.6" lx:written="be74e5c114f7">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> ended unexpectedly.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>: proces neočekávaně skončil.</target>
+      </segment>
+    </unit>
+    <unit id="u-53c1ae210f16" name="OpenDevelop.Chat.Error.EndedWith" its:tool="Claude Opus 5.6" lx:written="eb6f1e2d5ebe">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> ended: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk>: proces skončil: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8ad2c5c380b3" name="OpenDevelop.Chat.Error.NotAnswered" its:tool="Claude Opus 5.6" lx:written="23bf73ef702f">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> did not answer '<mrk id="m2" translate="no">{1}</mrk>' within <mrk id="m3" translate="no">{2}</mrk> seconds.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> neodpověděl na '<mrk id="m2" translate="no">{1}</mrk>' do <mrk id="m3" translate="no">{2}</mrk> s.</target>
+      </segment>
+    </unit>
+    <unit id="u-782bf77bb688" name="OpenDevelop.Chat.Error.NotFinished" its:tool="Claude Opus 5.6" lx:written="e8dbd3c3555a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> did not finish within <mrk id="m2" translate="no">{1}</mrk> seconds.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> neskončil do <mrk id="m2" translate="no">{1}</mrk> s.</target>
+      </segment>
+    </unit>
+    <unit id="u-4aed58ed5cde" name="OpenDevelop.Chat.Error.NoOutput" its:tool="Claude Opus 5.6" lx:written="1812eed30d82">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> produced no output for <mrk id="m2" translate="no">{1}</mrk> seconds.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nevypsal <mrk id="m2" translate="no">{1}</mrk> s žádný výstup.</target>
+      </segment>
+    </unit>
+    <unit id="u-901ee040b003" name="OpenDevelop.Chat.Error.ExitCode" its:tool="Claude Opus 5.6" lx:written="836629667c23">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> exited with code <mrk id="m2" translate="no">{1}</mrk>: <mrk id="m3" translate="no">{2}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> skončil s kódem <mrk id="m2" translate="no">{1}</mrk>: <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-0f089e328d64" name="OpenDevelop.Chat.Error.NoErrorOutput" its:tool="Claude Opus 5.6" lx:written="77e7d0af1493">
+      <segment state="translated">
+        <source>(no <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> output)</source>
+        <target>(žádný <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ový výstup)</target>
+      </segment>
+    </unit>
+    <unit id="u-50abdff9322e" name="OpenDevelop.Chat.Error.Failed" its:tool="Claude Opus 5.6" lx:written="19bc0e80d37b">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> ohlásil <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>u.</target>
+      </segment>
+    </unit>
+    <unit id="u-ed5e066dea5d" name="OpenDevelop.Chat.Error.FailedWith" its:tool="Claude Opus 5.6" lx:written="fbe69fdaf4b6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> ohlásil <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>u: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-149f35fe45e7" name="OpenDevelop.Chat.Error.ProtocolVersion" its:tool="Claude Opus 5.6" lx:written="b489bd448dab">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> speaks <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> <mrk id="m3" translate="no">{1}</mrk> of the Agent Client Protocol, not <mrk id="m4" translate="no">{2}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> používá <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">verz</mrk>i <mrk id="m3" translate="no">{1}</mrk> protokolu Agent Client Protocol, nikoli <mrk id="m4" translate="no">{2}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-9615b69cc561" name="OpenDevelop.Chat.Error.NoSession" its:tool="Claude Opus 5.6" lx:written="56ab2b7ace80">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> did not start a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nezahájil <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-session">relac</mrk>i.</target>
+      </segment>
+    </unit>
+    <unit id="u-38d32908b065" name="OpenDevelop.Chat.Error.Refused" its:tool="Claude Opus 5.6" lx:written="22112a99af8a">
+      <segment state="translated">
+        <source>The agent refused to go on.</source>
+        <target>Agent odmítl pokračovat.</target>
+      </segment>
+    </unit>
+    <unit id="u-ef59cd3063e9" name="OpenDevelop.Chat.Error.LengthLimit" its:tool="Claude Opus 5.6" lx:written="499fcc16bdcc">
+      <segment state="translated">
+        <source>The reply reached the model's length limit.</source>
+        <target>Odpověď dosáhla limitu délky modelu.</target>
+      </segment>
+    </unit>
+    <unit id="u-e440f60dbc5e" name="OpenDevelop.Chat.Error.RequestLimit" its:tool="Claude Opus 5.6" lx:written="f5949fe631f2">
+      <segment state="translated">
+        <source>The agent reached its limit of requests for one reply.</source>
+        <target>Agent dosáhl limitu požadavků na jednu odpověď.</target>
+      </segment>
+    </unit>
+    <unit id="u-99c049e48573" name="OpenDevelop.Chat.Error.AgentStopped" its:tool="Claude Opus 5.6" lx:written="0300c3067877">
+      <segment state="translated">
+        <source>The agent stopped the reply.</source>
+        <target>Agent odpověď zastavil.</target>
       </segment>
     </unit>
     <unit id="u-9bcc25a6166e" name="OpenDevelop.Chat.Options.UseChatModel" lx:written="982f3083b1c6" its:tool="Claude Opus 5.5">

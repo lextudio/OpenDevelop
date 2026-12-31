@@ -3213,6 +3213,18 @@ Du kan också välja att lagra <mrk id="m14" type="term" ref="../OpenDevelop.tbx
         <target>Öppna <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk> i Utforskaren</target>
       </segment>
     </unit>
+    <unit id="u-c58cf656e652" name="Gui.ProjectBrowser.OpenFolderInFileManager" its:tool="Claude Opus 5.6" lx:written="fba517ffa896">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Manager</source>
+        <target>Öppna <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk> i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>hanteraren</target>
+      </segment>
+    </unit>
+    <unit id="u-200eb644c3d6" name="Gui.ProjectBrowser.OpenFolderInFinder" its:tool="Claude Opus 5.6" lx:written="46aa17521a1c">
+      <segment state="translated">
+        <source>Open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk> in Finder</source>
+        <target>Öppna <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk> i Finder</target>
+      </segment>
+    </unit>
     <unit id="u-ce7f32cec59f" name="Gui.ProjectBrowser.OpenWith" lx:written="61ceb4456fd1" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Open With...</source>
@@ -4715,6 +4727,18 @@ Du kanske vill uppgradera den så att du kan använda nya <mrk id="m3" type="ter
       <segment state="translated">
         <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in Explorer</source>
         <target>Öppna den innehållande <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>en i Utforskaren</target>
+      </segment>
+    </unit>
+    <unit id="u-5218d326a385" name="OpenFileTabEventHandler.FileContainingFolderInFileManager" its:tool="Claude Opus 5.6" lx:written="53a2be6f5e94">
+      <segment state="translated">
+        <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> Manager</source>
+        <target>Öppna den innehållande <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>en i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>hanteraren</target>
+      </segment>
+    </unit>
+    <unit id="u-5923d6844101" name="OpenFileTabEventHandler.FileContainingFolderInFinder" its:tool="Claude Opus 5.6" lx:written="94822db088a3">
+      <segment state="translated">
+        <source>Open containing <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> in Finder</source>
+        <target>Öppna den innehållande <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>en i Finder</target>
       </segment>
     </unit>
     <unit id="u-43ab4ed2f384" name="OpenFileTabEventHandler.OpenCommandPromptHere" lx:written="9c217e328057" its:tool="Claude Opus 5.5">
@@ -23207,6 +23231,126 @@ De slutar fungera medan detta tillägg är pausat! Vill du verkligen fortsätta?
       <segment state="translated">
         <source>Started a new <mrk id="m1" translate="no">{0}</mrk> conversation in <mrk id="m2" translate="no">{1}</mrk>.</source>
         <target>Startade en ny <mrk id="m1" translate="no">{0}</mrk>-konversation i <mrk id="m2" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-78e111842a04" name="OpenDevelop.Chat.Error.NotAvailable" its:tool="Claude Opus 5.6" lx:written="6d24cc688710">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install the <mrk id="m2" translate="no">{0}</mrk> CLI and make sure '<mrk id="m3" translate="no">{1}</mrk>' is on <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>, or set <mrk id="m5" translate="no">{2}</mrk> to its absolute <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> är inte tillgängligt. Installera <mrk id="m2" translate="no">{0}</mrk> CLI och kontrollera att '<mrk id="m3" translate="no">{1}</mrk>' finns i PATH, eller ange dess absoluta <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">sökväg</mrk> i <mrk id="m5" translate="no">{2}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-315b79b4416b" name="OpenDevelop.Chat.Error.NotOnPath" its:tool="Claude Opus 5.6" lx:written="f40b0eecbb18">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install it and make sure '<mrk id="m2" translate="no">{1}</mrk>' is on <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> är inte tillgängligt. Installera det och kontrollera att '<mrk id="m2" translate="no">{1}</mrk>' finns i PATH.</target>
+      </segment>
+    </unit>
+    <unit id="u-437bb51b091e" name="OpenDevelop.Chat.Error.CannotStart" its:tool="Claude Opus 5.6" lx:written="dd9ce34af6be">
+      <segment state="translated">
+        <source>Could not start '<mrk id="m1" translate="no">{0}</mrk>'.</source>
+        <target>Det gick inte att starta '<mrk id="m1" translate="no">{0}</mrk>'.</target>
+      </segment>
+    </unit>
+    <unit id="u-22c09aac0381" name="OpenDevelop.Chat.Error.InstallOnPath" its:tool="Claude Opus 5.6" lx:written="a56f3e7f4965">
+      <segment state="translated">
+        <source>Install it and make sure it is on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>.</source>
+        <target>Installera det och kontrollera att det finns i PATH.</target>
+      </segment>
+    </unit>
+    <unit id="u-92058b3fc4b6" name="OpenDevelop.Chat.Error.Stopped" its:tool="Claude Opus 5.6" lx:written="5b66bbe2ed0f">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was stopped.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> stoppades.</target>
+      </segment>
+    </unit>
+    <unit id="u-b2df40e9970b" name="OpenDevelop.Chat.Error.Ended" its:tool="Claude Opus 5.6" lx:written="636e5814b1ff">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> ended unexpectedly.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> avslutades oväntat.</target>
+      </segment>
+    </unit>
+    <unit id="u-53c1ae210f16" name="OpenDevelop.Chat.Error.EndedWith" its:tool="Claude Opus 5.6" lx:written="d5b057c7b631">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> ended: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> avslutades: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8ad2c5c380b3" name="OpenDevelop.Chat.Error.NotAnswered" its:tool="Claude Opus 5.6" lx:written="eef3fb7d639f">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> did not answer '<mrk id="m2" translate="no">{1}</mrk>' within <mrk id="m3" translate="no">{2}</mrk> seconds.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> svarade inte på '<mrk id="m2" translate="no">{1}</mrk>' inom <mrk id="m3" translate="no">{2}</mrk> sekunder.</target>
+      </segment>
+    </unit>
+    <unit id="u-782bf77bb688" name="OpenDevelop.Chat.Error.NotFinished" its:tool="Claude Opus 5.6" lx:written="a94d9cb08472">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> did not finish within <mrk id="m2" translate="no">{1}</mrk> seconds.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> blev inte klart inom <mrk id="m2" translate="no">{1}</mrk> sekunder.</target>
+      </segment>
+    </unit>
+    <unit id="u-4aed58ed5cde" name="OpenDevelop.Chat.Error.NoOutput" its:tool="Claude Opus 5.6" lx:written="7f330cd620e6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> produced no output for <mrk id="m2" translate="no">{1}</mrk> seconds.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> gav inga utdata på <mrk id="m2" translate="no">{1}</mrk> sekunder.</target>
+      </segment>
+    </unit>
+    <unit id="u-901ee040b003" name="OpenDevelop.Chat.Error.ExitCode" its:tool="Claude Opus 5.6" lx:written="cf86d29c0b96">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> exited with code <mrk id="m2" translate="no">{1}</mrk>: <mrk id="m3" translate="no">{2}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> avslutades med kod <mrk id="m2" translate="no">{1}</mrk>: <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-0f089e328d64" name="OpenDevelop.Chat.Error.NoErrorOutput" its:tool="Claude Opus 5.6" lx:written="687db6b3c4e4">
+      <segment state="translated">
+        <source>(no <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk> output)</source>
+        <target>(inga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">fel</mrk>utdata)</target>
+      </segment>
+    </unit>
+    <unit id="u-50abdff9322e" name="OpenDevelop.Chat.Error.Failed" its:tool="Claude Opus 5.6" lx:written="533fe076680b">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> rapporterade ett <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">fel</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-ed5e066dea5d" name="OpenDevelop.Chat.Error.FailedWith" its:tool="Claude Opus 5.6" lx:written="55ced3abacab">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> rapporterade ett <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">fel</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-149f35fe45e7" name="OpenDevelop.Chat.Error.ProtocolVersion" its:tool="Claude Opus 5.6" lx:written="450dc6abe22b">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> speaks <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> <mrk id="m3" translate="no">{1}</mrk> of the Agent Client Protocol, not <mrk id="m4" translate="no">{2}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> använder <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> <mrk id="m3" translate="no">{1}</mrk> av Agent Client Protocol, inte <mrk id="m4" translate="no">{2}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-9615b69cc561" name="OpenDevelop.Chat.Error.NoSession" its:tool="Claude Opus 5.6" lx:written="e181cf2da222">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> did not start a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> startade ingen <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-38d32908b065" name="OpenDevelop.Chat.Error.Refused" its:tool="Claude Opus 5.6" lx:written="bc2fba902906">
+      <segment state="translated">
+        <source>The agent refused to go on.</source>
+        <target>Agenten vägrade att fortsätta.</target>
+      </segment>
+    </unit>
+    <unit id="u-ef59cd3063e9" name="OpenDevelop.Chat.Error.LengthLimit" its:tool="Claude Opus 5.6" lx:written="2d213cb16623">
+      <segment state="translated">
+        <source>The reply reached the model's length limit.</source>
+        <target>Svaret nådde modellens längdgräns.</target>
+      </segment>
+    </unit>
+    <unit id="u-e440f60dbc5e" name="OpenDevelop.Chat.Error.RequestLimit" its:tool="Claude Opus 5.6" lx:written="f4a59266c814">
+      <segment state="translated">
+        <source>The agent reached its limit of requests for one reply.</source>
+        <target>Agenten nådde sin gräns för begäranden för ett svar.</target>
+      </segment>
+    </unit>
+    <unit id="u-99c049e48573" name="OpenDevelop.Chat.Error.AgentStopped" its:tool="Claude Opus 5.6" lx:written="15b123e140dd">
+      <segment state="translated">
+        <source>The agent stopped the reply.</source>
+        <target>Agenten stoppade svaret.</target>
       </segment>
     </unit>
     <unit id="u-9bcc25a6166e" name="OpenDevelop.Chat.Options.UseChatModel" lx:written="02ec50c2f2f5" its:tool="Claude Opus 5.5">

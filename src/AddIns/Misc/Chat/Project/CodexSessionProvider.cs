@@ -174,8 +174,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 	public string Id => ProviderId;
 	public string DisplayName => "Codex";
 	public string InstallHint =>
-		"Codex is not available. Install Codex and make sure 'codex' is on PATH, " +
-		"or set OD_CODEX_BIN to its absolute path.";
+		ChatStrings.Format("Error.NotAvailable", DisplayName, "codex", "OD_CODEX_BIN");
 	public ChatProviderCapabilities Capabilities =>
 		ChatProviderCapabilities.ListSessions |
 		ChatProviderCapabilities.LoadTranscript |
@@ -300,7 +299,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 				var agent = await ChatAgentSettingsForCodex.ReadAsync(session.WorkspaceDirectory, lifetime.Token).ConfigureAwait(false);
 				if (threadId == null) {
 					var thread = await client.StartThreadAsync(session.WorkspaceDirectory, lifetime.Token, agent).ConfigureAwait(false);
-					var id = GetString(GetProperty(thread, "thread"), "id") ?? throw new InvalidOperationException("Codex started no thread.");
+					var id = GetString(GetProperty(thread, "thread"), "id") ?? throw new InvalidOperationException(ChatStrings.Format("Error.NoSession", "Codex"));
 					Started(session.SessionId, id);
 					threadId = id;
 				} else {
@@ -310,7 +309,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 				if (GetString(GetProperty(started, "turn"), "id") is { } turnId)
 					running = turnRunning = new RunningTurn(client, threadId, turnId);
 			} catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
-				throw new TimeoutException("Codex did not start the turn within 10 minutes.");
+				throw new TimeoutException(ChatStrings.Format("Error.NotAnswered", "Codex", "turn/start", 600));
 			}
 
 			var reader = channel.Reader.ReadAllAsync(lifetime.Token).GetAsyncEnumerator(cancellationToken);
@@ -323,10 +322,10 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 						item = reader.Current;
 						lifetime.CancelAfter(TimeSpan.FromMinutes(10));
 					} catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
-						throw new TimeoutException("Codex did not finish the turn within 10 minutes.");
+						throw new TimeoutException(ChatStrings.Format("Error.NotFinished", "Codex", 600));
 					}
 					if (item.Kind == ChatStreamEventKind.Completed && !string.IsNullOrWhiteSpace(turnError))
-						throw new InvalidOperationException("Codex turn failed: " + turnError);
+						throw new InvalidOperationException(ChatStrings.Format("Error.FailedWith", "Codex", turnError));
 					yield return item;
 					if (item.Kind == ChatStreamEventKind.Completed)
 						yield break;
@@ -432,7 +431,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 	{
 		ValidateSession(expectedSession);
 		if (!result.TryGetProperty("thread", out var thread) || thread.ValueKind != JsonValueKind.Object)
-			throw new InvalidOperationException("Codex returned no thread.");
+			throw new InvalidOperationException(ChatStrings.Format("Error.NoSession", "Codex"));
 
 		var id = GetString(thread, "id") ?? expectedSession.SessionId;
 		var directory = GetString(thread, "cwd") ?? expectedSession.WorkspaceDirectory;
