@@ -96,6 +96,39 @@ public sealed class WorkspaceTrustPromptTests : IDisposable
 		Assert.Equal(1, again.Calls);
 	}
 
+	class StatusBar : System.Reflection.DispatchProxy
+	{
+		public string Message;
+
+		protected override object Invoke(System.Reflection.MethodInfo method, object[] args)
+		{
+			if (method.Name == "SetMessage")
+				Message = ICSharpCode.Core.StringParser.Parse((string)args[0]);
+			return method.Name == "get_CurrentMessage" ? Message : null;
+		}
+	}
+
+	[Fact]
+	public void ClearStatusMessage_TakesOnlyItsOwnMessageAndOnlyOnceTheFolderIsTrusted()
+	{
+		var bar = System.Reflection.DispatchProxy.Create<ICSharpCode.SharpDevelop.Gui.IStatusBarService, StatusBar>();
+		var service = Create();
+		WorkspaceTrustPrompt.Establish(service, Solution("repo"), new Dialog(answer: 2).Show);
+		string restricted = ICSharpCode.Core.StringParser.Parse("${res:WorkspaceTrust.StatusMessage}");
+		bar.SetMessage(restricted);
+
+		WorkspaceTrustPrompt.ClearStatusMessage(service, bar);
+		Assert.Equal(restricted, bar.CurrentMessage);
+
+		service.Trust(temp); // the parent folder
+		WorkspaceTrustPrompt.ClearStatusMessage(service, bar);
+		Assert.NotEqual(restricted, bar.CurrentMessage);
+
+		bar.SetMessage("Build finished");
+		WorkspaceTrustPrompt.ClearStatusMessage(service, bar);
+		Assert.Equal("Build finished", bar.CurrentMessage);
+	}
+
 	[Fact]
 	public void Establish_ClosedDialog_IsRestricted()
 	{

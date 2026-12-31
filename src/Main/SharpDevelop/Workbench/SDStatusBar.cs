@@ -198,7 +198,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			trustService = SD.GetService<IWorkspaceTrustService>();
 			if (trustService == null)
 				return;
-			trustService.TrustChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(UpdateTrustBadge);
+			trustService.TrustChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(() => {
+				UpdateTrustBadge();
+				WorkspaceTrustPrompt.ClearStatusMessage(trustService, SD.StatusBar);
+			});
 			// The status bar exists before the UI language's strings may be loaded, and the language can change later.
 			SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(LocalizeTrustBadge);
 			UpdateTrustBadge();

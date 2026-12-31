@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Gui;
 
 namespace ICSharpCode.SharpDevelop
 {
@@ -75,10 +76,20 @@ namespace ICSharpCode.SharpDevelop
 				try {
 					// A ${res:} reference, not the text: the status bar shows it again when the UI language changes, and
 					// the solution may open before the chosen language is loaded (StringResources.resx has the English).
-					SD.StatusBar.SetMessage("${res:WorkspaceTrust.StatusMessage}");
+					SD.StatusBar.SetMessage(StatusMessage);
 				} catch (Exception) {
 				}
 			}
+		}
+
+		const string StatusMessage = "${res:WorkspaceTrust.StatusMessage}";
+
+		/// <summary>Takes the message about Restricted Mode off the status bar once that is over. Any other message stays.</summary>
+		public static void ClearStatusMessage(IWorkspaceTrustService trust, IStatusBarService statusBar)
+		{
+			if (statusBar != null && (!trust.IsEnabled || trust.CurrentState == TrustState.Trusted)
+			    && statusBar.CurrentMessage == StringParser.Parse(StatusMessage))
+				statusBar.SetMessage("${res:MainWindow.StatusBar.ReadyMessage}");
 		}
 
 		/// <summary>Revokes stored roots. Returns true when the open workspace loses its persisted grant at restart.</summary>
