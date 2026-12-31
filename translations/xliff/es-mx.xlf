@@ -12339,6 +12339,36 @@ Error al iniciar:
         <target>y <mrk id="m1" translate="no">{0}</mrk> más</target>
       </segment>
     </unit>
+    <unit id="u-7ec55b6edf19" name="Dialog.Options.IDEOptions.Keyboard.Scheme" its:tool="Claude Opus 5.6" lx:written="0201d316d13c">
+      <segment state="translated">
+        <source>Scheme:</source>
+        <target>Esquema:</target>
+      </segment>
+    </unit>
+    <unit id="u-7f3b54055c63" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme" its:tool="Claude Opus 5.6" lx:written="95f9b44b727d">
+      <segment state="translated">
+        <source>Save As...</source>
+        <target>Guardar como...</target>
+      </segment>
+    </unit>
+    <unit id="u-7ea140c8d10b" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme.Title" its:tool="Claude Opus 5.6" lx:written="cbf4cf3b6a0b">
+      <segment state="translated">
+        <source>Save Keyboard Scheme</source>
+        <target>Guardar esquema de teclado</target>
+      </segment>
+    </unit>
+    <unit id="u-3441efd6df47" name="Dialog.Options.IDEOptions.Keyboard.SchemeExists" its:tool="Claude Opus 5.6" lx:written="1c064d705000">
+      <segment state="translated">
+        <source>There is already a scheme named "<mrk id="m1" translate="no">{0}</mrk>".</source>
+        <target>Ya existe un esquema llamado "<mrk id="m1" translate="no">{0}</mrk>".</target>
+      </segment>
+    </unit>
+    <unit id="u-58d759021ca2" name="Dialog.Options.IDEOptions.Keyboard.DeleteSchemeQuestion" its:tool="Claude Opus 5.6" lx:written="42c6a45c5f09">
+      <segment state="translated">
+        <source>Delete the scheme "<mrk id="m1" translate="no">{0}</mrk>"?</source>
+        <target>¿Eliminar el esquema "<mrk id="m1" translate="no">{0}</mrk>"?</target>
+      </segment>
+    </unit>
     <unit id="u-300548927210" name="XML.MainMenu.ToolMenu.WorkspaceTrust" lx:written="863a89da986e" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Workspace T&amp;rust…</source>

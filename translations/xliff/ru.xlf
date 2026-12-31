@@ -12580,6 +12580,36 @@ Do you want to stop debugging?</source>
         <target>и ещё <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-7ec55b6edf19" name="Dialog.Options.IDEOptions.Keyboard.Scheme" its:tool="Claude Opus 5.6" lx:written="f047bc47519d">
+      <segment state="translated">
+        <source>Scheme:</source>
+        <target>Схема:</target>
+      </segment>
+    </unit>
+    <unit id="u-7f3b54055c63" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme" its:tool="Claude Opus 5.6" lx:written="d7e3d74ba1f9">
+      <segment state="translated">
+        <source>Save As...</source>
+        <target>Сохранить как...</target>
+      </segment>
+    </unit>
+    <unit id="u-7ea140c8d10b" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme.Title" its:tool="Claude Opus 5.6" lx:written="02f4c65110d7">
+      <segment state="translated">
+        <source>Save Keyboard Scheme</source>
+        <target>Сохранение схемы клавиатуры</target>
+      </segment>
+    </unit>
+    <unit id="u-3441efd6df47" name="Dialog.Options.IDEOptions.Keyboard.SchemeExists" its:tool="Claude Opus 5.6" lx:written="b6f1f07623bb">
+      <segment state="translated">
+        <source>There is already a scheme named "<mrk id="m1" translate="no">{0}</mrk>".</source>
+        <target>Схема с именем «<mrk id="m1" translate="no">{0}</mrk>» уже существует.</target>
+      </segment>
+    </unit>
+    <unit id="u-58d759021ca2" name="Dialog.Options.IDEOptions.Keyboard.DeleteSchemeQuestion" its:tool="Claude Opus 5.6" lx:written="e866d555abe1">
+      <segment state="translated">
+        <source>Delete the scheme "<mrk id="m1" translate="no">{0}</mrk>"?</source>
+        <target>Удалить схему «<mrk id="m1" translate="no">{0}</mrk>»?</target>
+      </segment>
+    </unit>
     <unit id="u-300548927210" name="XML.MainMenu.ToolMenu.WorkspaceTrust" lx:written="d8f4b66dce83" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Workspace T&amp;rust…</source>

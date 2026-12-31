@@ -12655,6 +12655,36 @@ Do you want to stop debugging?</source>
         <target>ほか <mrk id="m1" translate="no">{0}</mrk> 件</target>
       </segment>
     </unit>
+    <unit id="u-7ec55b6edf19" name="Dialog.Options.IDEOptions.Keyboard.Scheme" its:tool="Claude Opus 5.6" lx:written="29bb68571453">
+      <segment state="translated">
+        <source>Scheme:</source>
+        <target>スキーム:</target>
+      </segment>
+    </unit>
+    <unit id="u-7f3b54055c63" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme" its:tool="Claude Opus 5.6" lx:written="bcd05c7750a4">
+      <segment state="translated">
+        <source>Save As...</source>
+        <target>名前を付けて保存...</target>
+      </segment>
+    </unit>
+    <unit id="u-7ea140c8d10b" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme.Title" its:tool="Claude Opus 5.6" lx:written="781ad4d458f1">
+      <segment state="translated">
+        <source>Save Keyboard Scheme</source>
+        <target>キーボード スキームの保存</target>
+      </segment>
+    </unit>
+    <unit id="u-3441efd6df47" name="Dialog.Options.IDEOptions.Keyboard.SchemeExists" its:tool="Claude Opus 5.6" lx:written="7bb2d676c059">
+      <segment state="translated">
+        <source>There is already a scheme named "<mrk id="m1" translate="no">{0}</mrk>".</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>" という名前のスキームは既に存在します。</target>
+      </segment>
+    </unit>
+    <unit id="u-58d759021ca2" name="Dialog.Options.IDEOptions.Keyboard.DeleteSchemeQuestion" its:tool="Claude Opus 5.6" lx:written="eab880b3cd7a">
+      <segment state="translated">
+        <source>Delete the scheme "<mrk id="m1" translate="no">{0}</mrk>"?</source>
+        <target>スキーム "<mrk id="m1" translate="no">{0}</mrk>" を削除しますか?</target>
+      </segment>
+    </unit>
     <unit id="u-300548927210" name="XML.MainMenu.ToolMenu.WorkspaceTrust" lx:written="a31a0d31e269" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Workspace T&amp;rust…</source>

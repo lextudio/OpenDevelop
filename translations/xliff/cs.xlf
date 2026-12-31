@@ -12675,6 +12675,36 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>a dalších <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-7ec55b6edf19" name="Dialog.Options.IDEOptions.Keyboard.Scheme" its:tool="Claude Opus 5.6" lx:written="3b84a86cc8de">
+      <segment state="translated">
+        <source>Scheme:</source>
+        <target>Schéma:</target>
+      </segment>
+    </unit>
+    <unit id="u-7f3b54055c63" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme" its:tool="Claude Opus 5.6" lx:written="f0d2d7ae68c7">
+      <segment state="translated">
+        <source>Save As...</source>
+        <target>Uložit jako...</target>
+      </segment>
+    </unit>
+    <unit id="u-7ea140c8d10b" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme.Title" its:tool="Claude Opus 5.6" lx:written="381a6d94bd70">
+      <segment state="translated">
+        <source>Save Keyboard Scheme</source>
+        <target>Uložit schéma klávesnice</target>
+      </segment>
+    </unit>
+    <unit id="u-3441efd6df47" name="Dialog.Options.IDEOptions.Keyboard.SchemeExists" its:tool="Claude Opus 5.6" lx:written="5b6271e89e75">
+      <segment state="translated">
+        <source>There is already a scheme named "<mrk id="m1" translate="no">{0}</mrk>".</source>
+        <target>Schéma s názvem „<mrk id="m1" translate="no">{0}</mrk>“ již existuje.</target>
+      </segment>
+    </unit>
+    <unit id="u-58d759021ca2" name="Dialog.Options.IDEOptions.Keyboard.DeleteSchemeQuestion" its:tool="Claude Opus 5.6" lx:written="dc5c65c6baba">
+      <segment state="translated">
+        <source>Delete the scheme "<mrk id="m1" translate="no">{0}</mrk>"?</source>
+        <target>Odstranit schéma „<mrk id="m1" translate="no">{0}</mrk>“?</target>
+      </segment>
+    </unit>
     <unit id="u-300548927210" name="XML.MainMenu.ToolMenu.WorkspaceTrust" lx:written="ed0c2ffec919" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Workspace T&amp;rust…</source>

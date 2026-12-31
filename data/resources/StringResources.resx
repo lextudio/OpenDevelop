@@ -6328,6 +6328,21 @@ Error while starting:
   <data name="Dialog.Options.IDEOptions.Keyboard.AndMore" xml:space="preserve">
     <value>and {0} more</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Scheme" xml:space="preserve">
+    <value>Scheme:</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.SaveScheme" xml:space="preserve">
+    <value>Save As...</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.SaveScheme.Title" xml:space="preserve">
+    <value>Save Keyboard Scheme</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.SchemeExists" xml:space="preserve">
+    <value>There is already a scheme named "{0}".</value>
+  </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.DeleteSchemeQuestion" xml:space="preserve">
+    <value>Delete the scheme "{0}"?</value>
+  </data>
   <data name="XML.MainMenu.ToolMenu.WorkspaceTrust" xml:space="preserve">
     <value>Workspace T&amp;rust…</value>
   </data>

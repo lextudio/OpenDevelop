@@ -12627,6 +12627,36 @@ Do you want to stop debugging?</source>
         <target>그 외 <mrk id="m1" translate="no">{0}</mrk>개</target>
       </segment>
     </unit>
+    <unit id="u-7ec55b6edf19" name="Dialog.Options.IDEOptions.Keyboard.Scheme" its:tool="Claude Opus 5.6" lx:written="60f4fc5faff3">
+      <segment state="translated">
+        <source>Scheme:</source>
+        <target>구성표:</target>
+      </segment>
+    </unit>
+    <unit id="u-7f3b54055c63" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme" its:tool="Claude Opus 5.6" lx:written="55d02a9a033b">
+      <segment state="translated">
+        <source>Save As...</source>
+        <target>다른 이름으로 저장...</target>
+      </segment>
+    </unit>
+    <unit id="u-7ea140c8d10b" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme.Title" its:tool="Claude Opus 5.6" lx:written="8ccc7c416b87">
+      <segment state="translated">
+        <source>Save Keyboard Scheme</source>
+        <target>키보드 구성표 저장</target>
+      </segment>
+    </unit>
+    <unit id="u-3441efd6df47" name="Dialog.Options.IDEOptions.Keyboard.SchemeExists" its:tool="Claude Opus 5.6" lx:written="0c9eff231b28">
+      <segment state="translated">
+        <source>There is already a scheme named "<mrk id="m1" translate="no">{0}</mrk>".</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>"(이)라는 구성표가 이미 있습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-58d759021ca2" name="Dialog.Options.IDEOptions.Keyboard.DeleteSchemeQuestion" its:tool="Claude Opus 5.6" lx:written="e4649b453218">
+      <segment state="translated">
+        <source>Delete the scheme "<mrk id="m1" translate="no">{0}</mrk>"?</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>" 구성표를 삭제하시겠습니까?</target>
+      </segment>
+    </unit>
     <unit id="u-300548927210" name="XML.MainMenu.ToolMenu.WorkspaceTrust" lx:written="4b1a1a0ce57c" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Workspace T&amp;rust…</source>

@@ -12213,6 +12213,36 @@ Vill du sluta felsöka?</target>
         <target>och <mrk id="m1" translate="no">{0}</mrk> till</target>
       </segment>
     </unit>
+    <unit id="u-7ec55b6edf19" name="Dialog.Options.IDEOptions.Keyboard.Scheme" its:tool="Claude Opus 5.6" lx:written="f9733ac1b91d">
+      <segment state="translated">
+        <source>Scheme:</source>
+        <target>Tangentschema:</target>
+      </segment>
+    </unit>
+    <unit id="u-7f3b54055c63" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme" its:tool="Claude Opus 5.6" lx:written="baae49c6530e">
+      <segment state="translated">
+        <source>Save As...</source>
+        <target>Spara som...</target>
+      </segment>
+    </unit>
+    <unit id="u-7ea140c8d10b" name="Dialog.Options.IDEOptions.Keyboard.SaveScheme.Title" its:tool="Claude Opus 5.6" lx:written="9b8ca4e119d1">
+      <segment state="translated">
+        <source>Save Keyboard Scheme</source>
+        <target>Spara tangentschema</target>
+      </segment>
+    </unit>
+    <unit id="u-3441efd6df47" name="Dialog.Options.IDEOptions.Keyboard.SchemeExists" its:tool="Claude Opus 5.6" lx:written="621b18af7fc7">
+      <segment state="translated">
+        <source>There is already a scheme named "<mrk id="m1" translate="no">{0}</mrk>".</source>
+        <target>Det finns redan ett tangentschema med namnet "<mrk id="m1" translate="no">{0}</mrk>".</target>
+      </segment>
+    </unit>
+    <unit id="u-58d759021ca2" name="Dialog.Options.IDEOptions.Keyboard.DeleteSchemeQuestion" its:tool="Claude Opus 5.6" lx:written="7838c54c44aa">
+      <segment state="translated">
+        <source>Delete the scheme "<mrk id="m1" translate="no">{0}</mrk>"?</source>
+        <target>Ta bort tangentschemat "<mrk id="m1" translate="no">{0}</mrk>"?</target>
+      </segment>
+    </unit>
     <unit id="u-300548927210" name="XML.MainMenu.ToolMenu.WorkspaceTrust" lx:written="9deef4428455" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Workspace T&amp;rust…</source>
