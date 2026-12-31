@@ -174,6 +174,17 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 			public override string ParameterHint(string name) => name + ":";
 			public override string TypeHint(string type) => ": " + type;
 
+			/// <summary>Whether a brace before the token in its line has no end in that line yet. The end that belongs to a brace above may stand for it.</summary>
+			static bool IsInOpenBlockOfLine(SyntaxToken token)
+			{
+				var lines = token.SyntaxTree!.GetText().Lines;
+				var line = lines.GetLineFromPosition(token.SpanStart);
+				return token.Parent!.AncestorsAndSelf().TakeWhile(node => node.Span.End > line.Start)
+					.SelectMany(node => node.ChildTokens())
+					.Any(brace => brace.IsKind(CS.SyntaxKind.OpenBraceToken) && brace.SpanStart >= line.Start && brace.SpanStart < token.SpanStart
+						&& brace.Parent!.ChildTokens().FirstOrDefault(end => end.IsKind(CS.SyntaxKind.CloseBraceToken)) is var end && (end.IsMissing || end.SpanStart > line.End || end == default));
+			}
+
 			public override RoslynTextSpan? GetTypedConstruct(SyntaxNode root, int offset, char typed)
 			{
 				var token = root.FindToken(offset - 1);
@@ -181,6 +192,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 					|| token.Parent is not { } node || node is CSS.InterpolationSyntax)
 					return null;
 				if (typed == ';') {
+					// "if (a) { F();" goes on in its line; the brace that ends the block formats it.
+					if (IsInOpenBlockOfLine(token))
+						return null;
 					// The separators of a "for" end nothing. Broken code is still being written.
 					return node.GetLastToken() == token && node is CSS.StatementSyntax or CSS.MemberDeclarationSyntax or CSS.UsingDirectiveSyntax && !node.ContainsDiagnostics ? node.Span : null;
 				}

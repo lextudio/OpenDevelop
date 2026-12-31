@@ -204,6 +204,15 @@ public sealed class TypingAssistanceTests : IDisposable
 	[InlineData("|", "if (true)\n{\nF(new[] { 1 });\n}", "if (true)\n{\n    F(new[] { 1 });\n}|")]
 	[InlineData("|", "class A\n{\npublic int X { get; set; }\n}", "class A\n{\n    public int X { get; set; }\n}|")]
 	[InlineData("class A\n{\n    void M() { F(); |\n}\n", "}", "class A\n{\n    void M() { F(); }|\n}\n")]
+	// A block that is written in one line stays there: in a block with an inserted end, and in one of the user.
+	[InlineData("|", "if (true)\n{\nif (a) { F(); }\n}", "if (true)\n{\n    if (a) { F(); }\n}|")]
+	[InlineData("|", "if (true)\n{\nif (a) { F(); G(); }\nH();\n}", "if (true)\n{\n    if (a) { F(); G(); }\n    H();\n}|")]
+	[InlineData("|", "if (true)\n{\nvar f = x => { F(); };\n}", "if (true)\n{\n    var f = x => { F(); };\n}|")]
+	[InlineData("|", "if (true)\n{\nfor (;;) { F(); }\n}", "if (true)\n{\n    for (; ; ) { F(); }\n}|")]
+	[InlineData("class A\n{\n    void M()\n    {\n        |\n    }\n}\n", "if (a) { F(); }", "class A\n{\n    void M()\n    {\n        if (a) { F(); }|\n    }\n}\n")]
+	[InlineData("class A\n{\n    void M()\n    {\n        |\n    }\n}\n", "x = y => { F(); };", "class A\n{\n    void M()\n    {\n        x = y => { F(); };|\n    }\n}\n")]
+	// A statement is formatted as before.
+	[InlineData("class A\n{\n    void M()\n    {\n        |\n    }\n}\n", "x=1;", "class A\n{\n    void M()\n    {\n        x = 1;|\n    }\n}\n")]
 	public async Task ATypedClosingBrace_GoesOverTheOneThatWasInserted(string source, string keys, string expected)
 	{
 		Assert.Equal(expected, await TypeAsync(source, keys, waits: true));
