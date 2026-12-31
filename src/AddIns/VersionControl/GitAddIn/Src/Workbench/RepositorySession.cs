@@ -219,8 +219,18 @@ public sealed partial class RepositorySession
         }
         string? solution = WorkspaceFolder;
         path ??= solution ?? SD.Workbench.ViewContentCollection.Select(view => view.PrimaryFileName?.ToString()).FirstOrDefault(name => name != null);
-        var wanted = path == null ? null : await GitRepository.FindAsync(git, path);
-        if (wanted == null) {
+        GitRepository? wanted, main;
+        try {
+            wanted = path == null ? null : await GitRepository.FindAsync(git, path);
+            main = wanted == null || solution == null || solution == path ? wanted : await GitRepository.FindAsync(git, solution) ?? wanted;
+        } catch (GitException) when (start == starts && solution != null && solution == WorkspaceFolder && FileUtility.IsBaseDirectory(solution, path!)
+            && (solution == path || !ShowsRepositoryOf(solution))) {
+            // Git refuses it, as one of another user: the commands must not go on in the repository of the solution before.
+            CloseRepository();
+            ShowNotice("");
+            throw;
+        }
+        if (wanted == null || main == null) {
             if (start != starts)
                 return;
             if (solution != null && solution == WorkspaceFolder && path != null && FileUtility.IsBaseDirectory(solution, path)) {
@@ -234,7 +244,6 @@ public sealed partial class RepositorySession
                 ShowProblem(L("NotInRepository", path));
             return;
         }
-        var main = solution == null || solution == path ? wanted : await GitRepository.FindAsync(git, solution) ?? wanted;
         var paths = new List<string> { main.Root };
         paths.AddRange(await main.GetSubmodulesAsync());
         if (!paths.Contains(wanted.Root))
@@ -246,6 +255,10 @@ public sealed partial class RepositorySession
             ? Path.GetRelativePath(main.Root, root) : Path.GetFileName(root), root)).ToList();
         await OpenAsync(wanted);
     }
+
+    /// <summary>Whether the repository that is shown holds the folder, or is a submodule in it.</summary>
+    bool ShowsRepositoryOf(string folder) => Repository is { } shown
+        && (FileUtility.IsBaseDirectory(shown.Root, folder) || FileUtility.IsBaseDirectory(folder, shown.Root));
 
     /// <summary>Shows one of <see cref="Repositories"/>.</summary>
     public void Open(RepositoryItem item) => Guard(async () => {
