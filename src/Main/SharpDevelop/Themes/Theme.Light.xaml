@@ -41,6 +41,7 @@
     <!-- Flat toolbar items, as in Visual Studio: no border or gradient at rest, a solid fill on hover and press,
          and a fill with an accent outline while checked. -->
     <SolidColorBrush x:Key="ToolBarHoverBackground" Color="#FFC9DEF5" />
+    <SolidColorBrush x:Key="ToolBarGrip" Color="#FF999999" />
     <SolidColorBrush x:Key="ToolBarPressedBackground" Color="#FF99C9EF" />
     <SolidColorBrush x:Key="ToolBarCheckedBackground" Color="#FFCCE4F7" />
     <SolidColorBrush x:Key="ToolBarCheckedBorder" Color="#FF3399FF" />
@@ -153,43 +154,36 @@
     <SolidColorBrush x:Key="{x:Static SystemColors.InactiveCaptionTextBrushKey}" Color="#808080" />
 
     <Style x:Key="SharpDevelopToolBarGripStyle" TargetType="{x:Type Thumb}">
-        <!-- Cursor as a plain style Setter, NOT inside the template's ControlTemplate.Triggers:
-             this host's LibreWPF WPF layer does not reliably honor template-trigger setters that
-             target template-owned control properties (measured: hovering the strip grip kept the
-             arrow cursor, so the drag affordance was invisible). A style Setter always applies. -->
         <Setter Property="Cursor" Value="SizeAll" />
+        <!-- Rows of single pixels, every second one moved by half a step, over the height of the strip, as in
+             Visual Studio and as on the captions of the docked pads. The padding of the thumb leaves 5 pixels across. -->
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Thumb}">
                     <Border x:Name="GripBorder" Background="Transparent" SnapsToDevicePixels="True">
-                        <StackPanel HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Margin="0,0,1,0">
-                            <StackPanel Orientation="Horizontal" Margin="0,1">
-                                <Ellipse Width="2" Height="2" Margin="0,0,2,0"
-                                         Fill="{DynamicResource MutedForeground}" />
-                                <Ellipse Width="2" Height="2"
-                                         Fill="{DynamicResource MutedForeground}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,1">
-                                <Ellipse Width="2" Height="2" Margin="0,0,2,0"
-                                         Fill="{DynamicResource MutedForeground}" />
-                                <Ellipse Width="2" Height="2"
-                                         Fill="{DynamicResource MutedForeground}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,1">
-                                <Ellipse Width="2" Height="2" Margin="0,0,2,0"
-                                         Fill="{DynamicResource MutedForeground}" />
-                                <Ellipse Width="2" Height="2"
-                                         Fill="{DynamicResource MutedForeground}" />
-                            </StackPanel>
-                        </StackPanel>
+                        <Rectangle Margin="{TemplateBinding Padding}"
+                                   RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                   UseLayoutRounding="True">
+                            <Rectangle.Fill>
+                                <DrawingBrush TileMode="Tile"
+                                              Viewbox="0,0,4,4" ViewboxUnits="Absolute"
+                                              Viewport="0,0,4,4" ViewportUnits="Absolute">
+                                    <DrawingBrush.Drawing>
+                                        <GeometryDrawing Brush="{DynamicResource ToolBarGrip}">
+                                            <GeometryDrawing.Geometry>
+                                                <GeometryGroup>
+                                                    <RectangleGeometry Rect="0,0,1,1" />
+                                                    <RectangleGeometry Rect="2,2,1,1" />
+                                                </GeometryGroup>
+                                            </GeometryDrawing.Geometry>
+                                        </GeometryDrawing>
+                                    </DrawingBrush.Drawing>
+                                </DrawingBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <!-- Hover highlight so the drag grip reads as draggable even on hosts whose
-                             LibreWPF layer ignores Cursor setters entirely (measured: both the
-                             template-trigger Cursor setter and the style-level one leave the arrow
-                             cursor unchanged). Same mechanism as the ToolBarButton hover state. -->
+                        <!-- The grip lights up under the mouse, as the buttons do, so that it reads as something to drag. -->
                         <Trigger Property="IsMouseOver" Value="true">
                             <Setter TargetName="GripBorder" Property="Background" Value="{DynamicResource ToolBarHoverBackground}" />
                         </Trigger>
@@ -287,7 +281,7 @@
                                        Style="{StaticResource SharpDevelopToolBarGripStyle}"
                                        Margin="0"
                                        Width="10"
-                                       Padding="6,5,1,6" />
+                                       Padding="3,4,2,4" />
                                 <ContentPresenter x:Name="ToolBarHeader"
                                                   ContentSource="Header"
                                                   HorizontalAlignment="Center"
@@ -322,6 +316,7 @@
                             <Setter TargetName="ToolBarThumb" Property="DockPanel.Dock" Value="Top" />
                             <Setter TargetName="ToolBarThumb" Property="Height" Value="10" />
                             <Setter TargetName="ToolBarThumb" Property="Width" Value="Auto" />
+                            <Setter TargetName="ToolBarThumb" Property="Padding" Value="4,3,4,2" />
                             <Setter TargetName="ToolBarThumb" Property="Margin" Value="0" />
                             <Setter TargetName="ToolBarHeader" Property="DockPanel.Dock" Value="Top" />
                             <Setter TargetName="ToolBarHeader" Property="Margin" Value="0,0,0,4" />
