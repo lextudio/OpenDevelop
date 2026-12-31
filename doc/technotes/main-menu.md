@@ -247,5 +247,7 @@ controls, for the main menu and the main tool bars only; without the file nothin
 - Every change reads the file again first and changes one thing in it, because several windows (processes) can run.
 - `CustomizeWindow` has no Cancel: each change goes to the file and to `WpfWorkbench` (`WpfWorkbench.CommandBars.cs`), which builds the main menu or the one
   strip again. A strip that is filled again keeps the controls of the add-ins (`type="Custom"`): they follow events of the IDE and have a state.
+- Tools > Customize opens it, and the last entry of the context menu of the tool bars, which the menu row shows too: with every strip hidden and every menu
+  emptied, that row is still there. The web and mobile versions leave the command out (`Launchers/Shared/hidden-entries.txt`), and the context menu follows.
 - Only commands with a place in the main menu, on a main tool bar or in a tool window can be added: one of a context menu needs what the menu was opened on.
 - The `<Strips>` part replaces `layouts/ToolBarLayout.xml` of 6.0.0, which is read while there is no new file and never written.

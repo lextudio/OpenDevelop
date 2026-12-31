@@ -401,6 +401,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (ToolBar tb in toolBars)
 				toolBarTray.ToolBars.Add(tb);
 			ReadToolBarRows();
+			// A click in an open menu is routed through the menu row, but is not one on it.
+			topStrip.ContextMenuOpening += (_, e) => e.Handled = e.OriginalSource is System.Windows.Media.Visual visual && !topStrip.IsAncestorOf(visual);
 			toolBarTray.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnToolBarDragged), true);
 			// ToolBarTray puts every strip on band 0 unless told otherwise, so all strips compete for
 			// a single row's width and whatever doesn't fit disappears into each strip's overflow
@@ -661,7 +663,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				item.Click += delegate { SetToolBarVisible(id, item.IsChecked); };
 				menu.Items.Add(item);
 			}
-			toolBarTray.ContextMenu = menu;
+			// Not in the web and mobile versions, which leave the command out. The user's own removal of it does not count.
+			if (AddInTree.GetTreeNode(CommandCatalog.MainMenuPath + "/Tools", false)?.Codons.Any(c => c.Id == "Customize") == true) {
+				var customize = new MenuItem { Header = MenuService.ConvertLabel(ResourceService.GetString("Dialog.Customize.Menu")) };
+				customize.Click += delegate { ShowCustomizeDialog(); };
+				menu.Items.Add(new Separator());
+				menu.Items.Add(customize);
+			}
+			// The menu row too, as in Visual Studio: it is the way back when all strips are hidden and the menus are emptied.
+			topStrip.ContextMenu = toolBarTray.ContextMenu = menu;
 		}
 		
 		void OnLanguageChanged(object sender, EventArgs e)

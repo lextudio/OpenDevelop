@@ -28,7 +28,8 @@
 	<DockPanel Name="dockPanel">
 		<!-- Reserve the right edge of the menu row for process-wide state badges.  This keeps the
 		     administrator marker visible without making it part of a movable toolbar strip. -->
-		<Grid Name="topStrip" DockPanel.Dock="Top">
+		<!-- With a height and a background also when the menus are gone: its context menu leads to the Customize dialog. -->
+		<Grid Name="topStrip" DockPanel.Dock="Top" MinHeight="18" Background="Transparent">
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="*" />
 				<ColumnDefinition Width="Auto" />

@@ -11720,10 +11720,10 @@ Soll der Debugger angehalten werden?</target>
         <target>Anpassen</target>
       </segment>
     </unit>
-    <unit id="u-dfe2a1fe105b" name="Dialog.Customize.Menu" its:tool="Claude Opus 5.6" lx:written="68712cba77b3">
+    <unit id="u-dfe2a1fe105b" name="Dialog.Customize.Menu" its:tool="Claude Opus 5.6" lx:written="f3a711c2c5fb">
       <segment state="translated">
         <source>&amp;Customize...</source>
-        <target>An&amp;passen...</target>
+        <target>&amp;Anpassen...</target>
       </segment>
     </unit>
     <unit id="u-7d6b23dc8027" name="Dialog.Customize.Toolbars" its:tool="Claude Opus 5.6" lx:written="9978444f312a">

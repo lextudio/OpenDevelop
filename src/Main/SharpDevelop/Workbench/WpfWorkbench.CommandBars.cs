@@ -35,6 +35,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 		}
 
+		internal void ShowCustomizeDialog() => new CustomizeWindow(this) { Owner = this }.ShowDialog();
+
 		static string ToolBarPath(string id) => CommandBarCustomization.ToolBarPath + "/" + id;
 
 		static bool IsUserToolBar(string id) => id.StartsWith(CommandBarsFile.UserPrefix, StringComparison.Ordinal);

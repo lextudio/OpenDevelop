@@ -11355,10 +11355,10 @@ Doriți să opriți depanarea?</target>
         <target>Personalizează</target>
       </segment>
     </unit>
-    <unit id="u-dfe2a1fe105b" name="Dialog.Customize.Menu" its:tool="Claude Opus 5.6" lx:written="3863dec4474c">
+    <unit id="u-dfe2a1fe105b" name="Dialog.Customize.Menu" its:tool="Claude Opus 5.6" lx:written="51fe374bf78f">
       <segment state="translated">
         <source>&amp;Customize...</source>
-        <target>&amp;Personalizează...</target>
+        <target>P&amp;ersonalizează...</target>
       </segment>
     </unit>
     <unit id="u-7d6b23dc8027" name="Dialog.Customize.Toolbars" its:tool="Claude Opus 5.6" lx:written="2456e1f2414e">
