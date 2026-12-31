@@ -106,6 +106,19 @@ public sealed class TypingAssistanceTests : IDisposable
 		await CheckAsync("class A\r\n{\r\n|", '\n', "class A\r\n{\r\n    |\r\n}");
 	}
 
+	/// <summary>Completing what was typed hands over the text without the characters typed since; completion can ask right after it.</summary>
+	[Theory]
+	[InlineData('C')]
+	[InlineData(' ')]
+	[InlineData(null)]
+	public async Task CompletionBehindTheEndOfTheText_IsEmpty(char? typed)
+	{
+		var id = NewId(".cs");
+		await service.UpsertDocumentAsync(id, "class A\n{\n}", Token);
+		var result = typed is { } ch ? await service.GetCompletionsAsync(id, 40, ch, Token) : await service.GetCompletionsAsync(id, 40, Token);
+		Assert.Empty(result.Items);
+	}
+
 	sealed class NamedEditor(TextEditor editor, string fileName) : AvalonEditTextEditorAdapter(editor)
 	{
 		public override FileName FileName { get; } = ICSharpCode.Core.FileName.Create(fileName);

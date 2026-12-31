@@ -683,7 +683,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         {
             using var interaction = _interactive.Enter();
             var document = await GetOrLoadDocumentAsync(documentId, cancellationToken);
-            if (document is null)
+            // Another feature can have handed over a shorter text since, such as the one without the characters typed last.
+            if (document is null || offset > (await document.GetTextAsync(cancellationToken)).Length)
                 return CompletionResult.Empty;
 
             var completionService = CompletionService.GetService(document);
