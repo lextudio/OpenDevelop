@@ -309,7 +309,8 @@ namespace ICSharpCode.ILSpy
 		bool ShowContextMenu(TextViewContext context, out ContextMenu menu)
 		{
 			// Closing event is raised on the control where mouse is clicked, not on the control that opened the menu, so we hook on the global window event.
-			var window = Window.GetWindow(control)!;
+			// GetWindow gives the main window for a document that floats in a window of its own.
+			var window = PresentationSource.FromVisual(control)?.RootVisual as Window ?? Window.GetWindow(control)!;
 			window.ContextMenuClosing += ContextMenu_Closing;
 
 			void ContextMenu_Closing(object sender, EventArgs e)
