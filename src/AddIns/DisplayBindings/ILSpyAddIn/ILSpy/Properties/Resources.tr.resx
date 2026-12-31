@@ -995,7 +995,7 @@ Devam etmek istiyor musunuz?</value>
     <value>Hedef Çerçeveyi Ayarla...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Değişikliğin etkili olması için ILSpy'ı yeniden başlatmanız gerekir.</value>
+    <value>Değişikliğin etkili olması için OpenDevelop'u yeniden başlatmanız gerekir.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Kabuk</value>

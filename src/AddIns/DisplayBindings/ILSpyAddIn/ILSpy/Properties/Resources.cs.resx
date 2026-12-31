@@ -995,7 +995,7 @@ Chcete pokračovat?</value>
     <value>Nastavit cílovou architekturu...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Aby se změna projevila, je nutné ILSpy restartovat.</value>
+    <value>Aby se změna projevila, je nutné OpenDevelop restartovat.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Prostředí</value>

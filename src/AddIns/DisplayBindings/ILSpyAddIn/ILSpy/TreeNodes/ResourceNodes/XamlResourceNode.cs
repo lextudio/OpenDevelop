@@ -68,7 +68,7 @@ namespace ICSharpCode.ILSpy.Xaml
 								using var data = OpenStream();
 								if (data == null)
 								{
-									output.Write("ILSpy: Failed opening resource stream.");
+									output.Write("Failed to open the resource stream.");
 									output.WriteLine();
 									return output;
 								}

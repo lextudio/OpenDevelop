@@ -995,7 +995,7 @@ Wilt u doorgaan?</value>
     <value>Doelframework instellen...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>U moet ILSpy opnieuw starten om de wijziging door te voeren.</value>
+    <value>U moet OpenDevelop opnieuw starten om de wijziging door te voeren.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

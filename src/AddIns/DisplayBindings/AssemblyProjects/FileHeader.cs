@@ -20,7 +20,7 @@ namespace OpenDevelop.AssemblyProjects
 		public static IReadOnlyList<string> Lines(string assemblyFile, string name, Version version, string displayVersion) => new[] {
 			$"Decompiled from {name}, Version={version}" + (displayVersion == version.ToString() ? "" : $" ({displayVersion})"),
 			PackageOf(assemblyFile) is { } package ? "Package: " + package : "File: " + WithoutHome(assemblyFile, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify)),
-			"ILSpy engine: ICSharpCode.Decompiler " + typeof(CSharpDecompiler).Assembly.GetName().Version,
+			"Decompiler engine: ICSharpCode.Decompiler " + typeof(CSharpDecompiler).Assembly.GetName().Version,
 			"OpenDevelop: " + RevisionClass.FullVersion,
 		}.Select(OneLine).ToArray();
 

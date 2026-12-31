@@ -4168,10 +4168,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>运行代码覆盖率</target>
       </segment>
     </unit>
-    <unit id="u-d866725c5e58" name="ILSpyAddIn.OpenILSpyCommand" lx:written="e6c53e21a9bd" its:person="SharpDevelop translators">
+    <unit id="u-d866725c5e58" name="ILSpyAddIn.OpenILSpyCommand" lx:written="cae0309ed488" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open ILSpy</source>
-        <target>打开ILSpy</target>
+        <source>Open in Decompiler</source>
+        <target>在反编译器中打开</target>
       </segment>
     </unit>
     <unit id="u-fdcb578acf7f" name="ILSpy.Toolbar.Back" lx:written="2d1d8c1e3895" its:tool="AI (model unknown)">
@@ -4201,10 +4201,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>所选内容</target>
       </segment>
     </unit>
-    <unit id="u-b013ff20043d" name="ILSpy.LayoutName" lx:written="03e2b49da47e" its:tool="AI (model unknown)">
+    <unit id="u-b013ff20043d" name="ILSpy.LayoutName" lx:written="1a201bc960f3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>ILSpy layout</source>
-        <target>ILSpy 布局</target>
+        <source>Decompiler layout</source>
+        <target>反编译布局</target>
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="d681c6e2947a" its:tool="AI (model unknown)">
@@ -4529,6 +4529,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       <segment state="translated">
         <source>Bookmarks</source>
         <target>书签</target>
+      </segment>
+    </unit>
+    <unit id="u-f857764ad8b2" name="MainWindow.ToolBars.ILSpy" its:tool="Claude Opus 5.6" lx:written="7405a6c13faf">
+      <segment state="translated">
+        <source>Decompiler</source>
+        <target>反编译器</target>
       </segment>
     </unit>
     <unit id="u-87413720af18" name="MainWindow.ToolBars.Navigation" its:tool="Claude Opus 5.6" lx:written="e72622fe470d">

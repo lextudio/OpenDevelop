@@ -3949,10 +3949,10 @@ Pode querer atualizá-la para poder utilizar novas funcionalidades da linguagem 
         <target>Executar com cobertura de código</target>
       </segment>
     </unit>
-    <unit id="u-d866725c5e58" name="ILSpyAddIn.OpenILSpyCommand" lx:written="f4e84a30825f" its:tool="Claude Opus 5.5">
+    <unit id="u-d866725c5e58" name="ILSpyAddIn.OpenILSpyCommand" lx:written="0ac8ffa64d4b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open ILSpy</source>
-        <target>Abrir o ILSpy</target>
+        <source>Open in Decompiler</source>
+        <target>Abrir no descompilador</target>
       </segment>
     </unit>
     <unit id="u-fdcb578acf7f" name="ILSpy.Toolbar.Back" lx:written="e4ce7c09d51e" its:tool="Claude Opus 5.5">
@@ -3979,10 +3979,10 @@ Pode querer atualizá-la para poder utilizar novas funcionalidades da linguagem 
         <target>Seleção</target>
       </segment>
     </unit>
-    <unit id="u-b013ff20043d" name="ILSpy.LayoutName" lx:written="0d2865466883" its:tool="Claude Opus 5.5">
+    <unit id="u-b013ff20043d" name="ILSpy.LayoutName" lx:written="76e82da242e1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>ILSpy layout</source>
-        <target>Disposição do ILSpy</target>
+        <source>Decompiler layout</source>
+        <target>Disposição do descompilador</target>
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="ae53628ab884" its:tool="Claude Opus 5.5">
@@ -4301,6 +4301,12 @@ Pode querer atualizá-la para poder utilizar novas funcionalidades da linguagem 
       <segment state="translated">
         <source>Bookmarks</source>
         <target>Marcadores</target>
+      </segment>
+    </unit>
+    <unit id="u-f857764ad8b2" name="MainWindow.ToolBars.ILSpy" its:tool="Claude Opus 5.6" lx:written="d9234ed51597">
+      <segment state="translated">
+        <source>Decompiler</source>
+        <target>Descompilador</target>
       </segment>
     </unit>
     <unit id="u-87413720af18" name="MainWindow.ToolBars.Navigation" its:tool="Claude Opus 5.6" lx:written="a6edef72ddcd">

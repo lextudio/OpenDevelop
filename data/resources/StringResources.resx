@@ -2161,13 +2161,13 @@ You might want to upgrade it so that you can use new language or framework featu
     <value>Run with code coverage</value>
   </data>
   <data name="ILSpyAddIn.OpenILSpyCommand" xml:space="preserve">
-    <value>Open ILSpy</value>
+    <value>Open in Decompiler</value>
   </data>
   <data name="ILSpy.Toolbar.Back" xml:space="preserve"><value>Back</value></data>
   <data name="ILSpy.Toolbar.OpenAssembly" xml:space="preserve"><value>Open assembly...</value></data>
   <data name="ILSpy.ModuleTab" xml:space="preserve"><value>Module</value></data>
   <data name="ILSpy.SelectionTab" xml:space="preserve"><value>Selection</value></data>
-  <data name="ILSpy.LayoutName" xml:space="preserve"><value>ILSpy layout</value></data>
+  <data name="ILSpy.LayoutName" xml:space="preserve"><value>Decompiler layout</value></data>
   <data name="ILSpy.Toolbar.Forward" xml:space="preserve"><value>Forward</value></data>
   <data name="ILSpy.Toolbar.ReloadAssemblies" xml:space="preserve"><value>Reload all assemblies</value></data>
   <data name="ILSpy.Toolbar.SortAssemblies" xml:space="preserve"><value>Sort assembly list by name</value></data>
@@ -2308,6 +2308,9 @@ You might want to upgrade it so that you can use new language or framework featu
   </data>
   <data name="MainWindow.ToolBars.Bookmarks" xml:space="preserve">
     <value>Bookmarks</value>
+  </data>
+  <data name="MainWindow.ToolBars.ILSpy" xml:space="preserve">
+    <value>Decompiler</value>
   </data>
   <data name="MainWindow.ToolBars.Navigation" xml:space="preserve">
     <value>Navigation</value>

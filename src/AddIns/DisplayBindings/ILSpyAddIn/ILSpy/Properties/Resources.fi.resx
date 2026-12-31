@@ -995,7 +995,7 @@ Haluatko jatkaa?</value>
     <value>Aseta kohdekehys...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>ILSpy on käynnistettävä uudelleen, jotta muutos tulee voimaan.</value>
+    <value>OpenDevelop on käynnistettävä uudelleen, jotta muutos tulee voimaan.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Komentotulkki</value>

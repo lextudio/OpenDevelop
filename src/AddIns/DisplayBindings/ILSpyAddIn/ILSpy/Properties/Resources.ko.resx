@@ -995,7 +995,7 @@ Windows 10.0.14393(Windows 10 버전 1607) 이상을 사용하는 경우 "HKEY_L
     <value>대상 프레임워크 설정...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>변경 사항을 적용하려면 ILSpy를 다시 시작해야 합니다.</value>
+    <value>변경 사항을 적용하려면 OpenDevelop를 다시 시작해야 합니다.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>셸</value>

@@ -995,7 +995,7 @@ Voulez-vous continuer ?</value>
     <value>Définir le framework cible...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Vous devez redémarrer ILSpy pour que la modification prenne effet.</value>
+    <value>Vous devez redémarrer OpenDevelop pour que la modification prenne effet.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

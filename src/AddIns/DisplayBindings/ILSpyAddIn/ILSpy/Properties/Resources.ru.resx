@@ -995,7 +995,7 @@
     <value>Задать целевую платформу...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Для применения изменения необходимо перезапустить ILSpy.</value>
+    <value>Для применения изменения необходимо перезапустить OpenDevelop.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Оболочка</value>

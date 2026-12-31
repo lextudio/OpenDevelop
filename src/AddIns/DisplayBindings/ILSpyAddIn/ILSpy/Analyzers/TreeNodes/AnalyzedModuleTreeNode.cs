@@ -65,7 +65,7 @@ namespace ICSharpCode.ILSpy.Analyzers.TreeNodes
 			e.Handled = true;
 			if (analyzedModule.MetadataFile == null)
 			{
-				MessageBox.Show(Properties.Resources.CannotAnalyzeMissingRef, "ILSpy");
+				MessageBox.Show(Properties.Resources.CannotAnalyzeMissingRef, ICSharpCode.Core.ResourceService.GetString("MainWindow.ToolBars.ILSpy"));
 				return;
 			}
 			MessageBus.Send(this, new NavigateToReferenceEventArgs(analyzedModule.MetadataFile));

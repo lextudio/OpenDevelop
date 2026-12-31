@@ -995,7 +995,7 @@ Deseja continuar?</value>
     <value>Definir arquitetura de destino...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Tem de reiniciar o ILSpy para que a alteração tenha efeito.</value>
+    <value>Tem de reiniciar o OpenDevelop para que a alteração tenha efeito.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

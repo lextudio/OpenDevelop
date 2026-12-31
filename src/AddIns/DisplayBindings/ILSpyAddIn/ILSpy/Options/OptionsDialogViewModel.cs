@@ -76,7 +76,7 @@ namespace ICSharpCode.ILSpy.Options
 
 		private void ResetDefaults()
 		{
-			if (MessageBox.Show(Properties.Resources.ResetToDefaultsConfirmationMessage, "ILSpy", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+			if (MessageBox.Show(Properties.Resources.ResetToDefaultsConfirmationMessage, ICSharpCode.Core.ResourceService.GetString("MainWindow.ToolBars.ILSpy"), MessageBoxButton.YesNo) == MessageBoxResult.Yes)
 			{
 				SelectedPage?.LoadDefaults();
 			}

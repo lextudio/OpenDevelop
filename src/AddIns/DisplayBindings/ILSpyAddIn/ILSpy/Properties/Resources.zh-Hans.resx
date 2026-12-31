@@ -993,7 +993,7 @@
     <value>设置目标框架...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>你必须重启ILSpy才能使得更改生效。</value>
+    <value>你必须重启OpenDevelop才能使得更改生效。</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

@@ -4163,10 +4163,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>コード カバレッジ付きで実行</target>
       </segment>
     </unit>
-    <unit id="u-d866725c5e58" name="ILSpyAddIn.OpenILSpyCommand" lx:written="e707aaab49be" its:tool="Claude Opus 5.5">
+    <unit id="u-d866725c5e58" name="ILSpyAddIn.OpenILSpyCommand" lx:written="1f46e55c98ea" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open ILSpy</source>
-        <target>ILSpy を開く</target>
+        <source>Open in Decompiler</source>
+        <target>逆コンパイラで開く</target>
       </segment>
     </unit>
     <unit id="u-fdcb578acf7f" name="ILSpy.Toolbar.Back" lx:written="8fc7f899161b" its:tool="Claude Opus 5.5">
@@ -4196,10 +4196,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>選択項目</target>
       </segment>
     </unit>
-    <unit id="u-b013ff20043d" name="ILSpy.LayoutName" lx:written="7d6aaadcae49" its:tool="Claude Opus 5.5">
+    <unit id="u-b013ff20043d" name="ILSpy.LayoutName" lx:written="5bea5bd178e8" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>ILSpy layout</source>
-        <target>ILSpy レイアウト</target>
+        <source>Decompiler layout</source>
+        <target>逆コンパイラ レイアウト</target>
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="75fca1d94916" its:tool="Claude Opus 5.5">
@@ -4524,6 +4524,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       <segment state="translated">
         <source>Bookmarks</source>
         <target>ブックマーク</target>
+      </segment>
+    </unit>
+    <unit id="u-f857764ad8b2" name="MainWindow.ToolBars.ILSpy" its:tool="Claude Opus 5.6" lx:written="909a6481df8f">
+      <segment state="translated">
+        <source>Decompiler</source>
+        <target>逆コンパイラ</target>
       </segment>
     </unit>
     <unit id="u-87413720af18" name="MainWindow.ToolBars.Navigation" its:tool="Claude Opus 5.6" lx:written="de98b6912e96">

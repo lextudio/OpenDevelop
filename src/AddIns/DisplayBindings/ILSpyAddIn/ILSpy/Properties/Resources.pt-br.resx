@@ -995,7 +995,7 @@ Deseja continuar?</value>
     <value>Definir estrutura de destino...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Você precisa reiniciar o ILSpy para que a alteração tenha efeito.</value>
+    <value>Você precisa reiniciar o OpenDevelop para que a alteração tenha efeito.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

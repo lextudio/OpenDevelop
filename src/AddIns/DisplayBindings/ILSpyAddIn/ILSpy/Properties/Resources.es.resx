@@ -995,7 +995,7 @@ Si esto no soluciona el problema y el sistema admite rutas largas, puede intenta
     <value>Establecer plataforma de destino...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Debe reiniciar ILSpy para que el cambio surta efecto.</value>
+    <value>Debe reiniciar OpenDevelop para que el cambio surta efecto.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

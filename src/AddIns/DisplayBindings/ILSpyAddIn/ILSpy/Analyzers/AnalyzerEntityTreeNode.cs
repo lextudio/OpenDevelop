@@ -44,7 +44,7 @@ namespace ICSharpCode.ILSpy.Analyzers
 			e.Handled = true;
 			if (this.Member == null || this.Member.MetadataToken.IsNil)
 			{
-				MessageBox.Show(Properties.Resources.CannotAnalyzeMissingRef, "ILSpy");
+				MessageBox.Show(Properties.Resources.CannotAnalyzeMissingRef, ICSharpCode.Core.ResourceService.GetString("MainWindow.ToolBars.ILSpy"));
 				return;
 			}
 

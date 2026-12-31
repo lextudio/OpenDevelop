@@ -91,7 +91,7 @@ namespace ICSharpCode.ILSpy.AssemblyTree
 						RefreshDecompiledView();
 						break;
 					case nameof(SessionSettings.CurrentCulture):
-						MessageBox.Show(Resources.SettingsChangeRestartRequired, "ILSpy");
+						MessageBox.Show(Resources.SettingsChangeRestartRequired, ICSharpCode.Core.ResourceService.GetString("MainWindow.ToolBars.ILSpy"));
 						break;
 				}
 			}
@@ -489,7 +489,7 @@ namespace ICSharpCode.ILSpy.AssemblyTree
 
 			if (node.AncestorsAndSelf().Any(item => item.IsHidden))
 			{
-				MessageBox.Show(Resources.NavigationFailed, "ILSpy", MessageBoxButton.OK, MessageBoxImage.Exclamation);
+				MessageBox.Show(Resources.NavigationFailed, ICSharpCode.Core.ResourceService.GetString("MainWindow.ToolBars.ILSpy"), MessageBoxButton.OK, MessageBoxImage.Exclamation);
 				return;
 			}
 

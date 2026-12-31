@@ -3949,10 +3949,10 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
         <target>Suorita ja mittaa koodin kattavuus</target>
       </segment>
     </unit>
-    <unit id="u-d866725c5e58" name="ILSpyAddIn.OpenILSpyCommand" lx:written="337eef4f867b" its:person="SharpDevelop translators">
+    <unit id="u-d866725c5e58" name="ILSpyAddIn.OpenILSpyCommand" lx:written="5a06405a740f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open ILSpy</source>
-        <target>Avaa ILSpy</target>
+        <source>Open in Decompiler</source>
+        <target>Avaa takaisinkääntäjässä</target>
       </segment>
     </unit>
     <unit id="u-fdcb578acf7f" name="ILSpy.Toolbar.Back" lx:written="e9e12b480ea3" its:tool="Claude Opus 5.5">
@@ -3979,10 +3979,10 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
         <target>Valinta</target>
       </segment>
     </unit>
-    <unit id="u-b013ff20043d" name="ILSpy.LayoutName" lx:written="cd4aca106393" its:tool="Claude Opus 5.5">
+    <unit id="u-b013ff20043d" name="ILSpy.LayoutName" lx:written="e60482c1ae36" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>ILSpy layout</source>
-        <target>ILSpy-asettelu</target>
+        <source>Decompiler layout</source>
+        <target>Takaisinkääntäjän asettelu</target>
       </segment>
     </unit>
     <unit id="u-2b525b23dee5" name="ILSpy.Toolbar.Forward" lx:written="603fa35eee02" its:tool="Claude Opus 5.5">
@@ -4301,6 +4301,12 @@ Voit päivittää sen, jotta voit käyttää uusia <mrk id="m3" type="term" ref=
       <segment state="translated">
         <source>Bookmarks</source>
         <target>Kirjanmerkit</target>
+      </segment>
+    </unit>
+    <unit id="u-f857764ad8b2" name="MainWindow.ToolBars.ILSpy" its:tool="Claude Opus 5.6" lx:written="cca08987a948">
+      <segment state="translated">
+        <source>Decompiler</source>
+        <target>Takaisinkääntäjä</target>
       </segment>
     </unit>
     <unit id="u-87413720af18" name="MainWindow.ToolBars.Navigation" its:tool="Claude Opus 5.6" lx:written="ee239ac74222">

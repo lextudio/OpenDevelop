@@ -995,7 +995,7 @@ Möchten Sie fortfahren?</value>
     <value>Zielframework festlegen...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Sie müssen ILSpy neu starten, damit die Änderung wirksam wird.</value>
+    <value>Sie müssen OpenDevelop neu starten, damit die Änderung wirksam wird.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

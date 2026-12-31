@@ -169,7 +169,7 @@ namespace ICSharpCode.ILSpy.ViewModels
 		private void ExecuteReset()
 		{
 			if (MessageBox.Show(parent, Resources.ListsResetConfirmation,
-				"ILSpy", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No, MessageBoxOptions.None) != MessageBoxResult.Yes)
+				ICSharpCode.Core.ResourceService.GetString("MainWindow.ToolBars.ILSpy"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No, MessageBoxOptions.None) != MessageBoxResult.Yes)
 				return;
 			manager.ClearAll();
 			manager.CreateDefaultAssemblyLists();
@@ -179,7 +179,7 @@ namespace ICSharpCode.ILSpy.ViewModels
 		private void ExecuteDelete()
 		{
 			if (MessageBox.Show(parent, Resources.ListDeleteConfirmation,
-"ILSpy", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No, MessageBoxOptions.None) != MessageBoxResult.Yes)
+ICSharpCode.Core.ResourceService.GetString("MainWindow.ToolBars.ILSpy"), MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No, MessageBoxOptions.None) != MessageBoxResult.Yes)
 				return;
 			string assemblyList = SelectedAssemblyList;
 			SelectedAssemblyList = null;

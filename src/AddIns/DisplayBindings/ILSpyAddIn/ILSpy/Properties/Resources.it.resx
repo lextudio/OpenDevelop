@@ -995,7 +995,7 @@ Continuare?</value>
     <value>Imposta framework di destinazione...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>È necessario riavviare ILSpy per rendere effettiva la modifica.</value>
+    <value>È necessario riavviare OpenDevelop per rendere effettiva la modifica.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

@@ -485,7 +485,7 @@
 				<MenuItem id = "ProjectsSeparator" type = "Separator" />
 				<MenuItem id = "AvalonEdit" label = "AvalonEdit" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/AvalonEdit" />
 				<MenuItem id = "AvalonDock" label = "AvalonDock" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/AvalonDock" />
-				<MenuItem id = "ILSpy" label = "ILSpy" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/ILSpy" />
+				<MenuItem id = "ILSpy" label = "${res:MainWindow.ToolBars.ILSpy}" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/ILSpy" />
 				<MenuItem id = "LibreWPF" label = "LibreWPF" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/wieslawsoltes/WPF" />
 				<MenuItem id = "SharpDbg" label = "SharpDbg" icon = "Icons.16x16.WebSearchIcon" link = "https://github.com/lextudio/SharpDbg" />
 			</MenuItem>

@@ -34,12 +34,12 @@ namespace ICSharpCode.ILSpyAddIn
 		[Contribution]
 		public static HostContribution Parser { get; } = HostContribution.Parser(typeof(ILSpyParser), "^ilspy\\://");
 		[Contribution]
-		public static HostContribution DecompiledView { get; } = HostContribution.UrlDisplayBinding(typeof(ILSpyDisplayBinding), "^ilspy://", "ILSpy Decompiler View");
+		public static HostContribution DecompiledView { get; } = HostContribution.UrlDisplayBinding(typeof(ILSpyDisplayBinding), "^ilspy://", "Decompiler View");
 		/// <summary>Files the decompiler add-in does not open go to the hosted ILSpy instead of failing with "no display binding".</summary>
 #pragma warning disable OD0001 // Not an editor: it hands the file to the hosted ILSpy, which opens its own tab.
 		[Contribution]
 		public static HostContribution AssemblyView { get; } = HostContribution.DisplayBinding(typeof(AssemblyDisplayBinding),
-			@"\.(wasm|pdb)$", secondary: false, "ILSpy Assembly");
+			@"\.(wasm|pdb)$", secondary: false, "Decompiler");
 #pragma warning restore OD0001
 
 		// The toolbar, in real ILSpy's order: navigation, open (OpenAssemblyToolBarCommand, order 30) and refresh, the
@@ -105,7 +105,7 @@ namespace ICSharpCode.ILSpyAddIn
 	[Contribution]
 	public sealed class ILSpyStartupCommand : Command
 	{
-		public override CommandConfiguration CommandConfiguration => new("Load ILSpy") {
+		public override CommandConfiguration CommandConfiguration => new("Load Decompiler") {
 			RunAtStartup = true,
 		};
 

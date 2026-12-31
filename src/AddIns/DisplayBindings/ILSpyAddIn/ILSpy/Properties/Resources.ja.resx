@@ -995,7 +995,7 @@ Windows 10.0.14393 (Windows 10 バージョン 1607) 以降を使用している
     <value>ターゲット フレームワークを設定...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>変更を有効にするには ILSpy を再起動する必要があります。</value>
+    <value>変更を有効にするには OpenDevelop を再起動する必要があります。</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>シェル</value>

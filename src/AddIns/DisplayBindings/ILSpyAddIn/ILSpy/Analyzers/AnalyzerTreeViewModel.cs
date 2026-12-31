@@ -103,7 +103,7 @@ namespace ICSharpCode.ILSpy.Analyzers
 
 			if (entity.MetadataToken.IsNil)
 			{
-				MessageBox.Show(Properties.Resources.CannotAnalyzeMissingRef, "ILSpy");
+				MessageBox.Show(Properties.Resources.CannotAnalyzeMissingRef, ICSharpCode.Core.ResourceService.GetString("MainWindow.ToolBars.ILSpy"));
 				return;
 			}
 

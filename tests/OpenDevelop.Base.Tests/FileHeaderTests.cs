@@ -24,7 +24,7 @@ public sealed class FileHeaderTests : IDisposable
 		var lines = FileHeader.Lines(file, "A", new Version(1, 0, 0, 0), "1.2.3-beta");
 		Assert.Equal("Decompiled from A, Version=1.0.0.0 (1.2.3-beta)", lines[0]);
 		Assert.Equal("File: " + Shown(file), lines[1]);
-		Assert.Equal("ILSpy engine: ICSharpCode.Decompiler " + typeof(CSharpDecompiler).Assembly.GetName().Version, lines[2]);
+		Assert.Equal("Decompiler engine: ICSharpCode.Decompiler " + typeof(CSharpDecompiler).Assembly.GetName().Version, lines[2]);
 		Assert.Matches(@"^OpenDevelop: \d+\.\d+\.\d+", lines[3]);
 		Assert.Equal("Decompiled from A, Version=1.0.0.0", FileHeader.Lines(file, "A", new Version(1, 0, 0, 0), "1.0.0.0")[0]);
 	}

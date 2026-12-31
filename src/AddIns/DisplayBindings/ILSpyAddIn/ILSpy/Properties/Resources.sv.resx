@@ -995,7 +995,7 @@ Vill du fortsätta?</value>
     <value>Ange målramverk...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Du måste starta om ILSpy för att ändringen ska börja gälla.</value>
+    <value>Du måste starta om OpenDevelop för att ändringen ska börja gälla.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

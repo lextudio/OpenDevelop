@@ -995,7 +995,7 @@ Vil du fortsette?</value>
     <value>Angi målrammeverk...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Du må starte ILSpy på nytt for at endringen skal tre i kraft.</value>
+    <value>Du må starte OpenDevelop på nytt for at endringen skal tre i kraft.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Skall</value>

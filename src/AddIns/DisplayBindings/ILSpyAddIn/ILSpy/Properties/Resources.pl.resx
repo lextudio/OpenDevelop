@@ -995,7 +995,7 @@ Czy chcesz kontynuować?</value>
     <value>Ustaw platformę docelową...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Aby zmiana odniosła skutek, należy ponownie uruchomić ILSpy.</value>
+    <value>Aby zmiana odniosła skutek, należy ponownie uruchomić OpenDevelop.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Powłoka</value>

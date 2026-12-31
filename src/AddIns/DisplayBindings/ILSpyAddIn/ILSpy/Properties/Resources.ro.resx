@@ -995,7 +995,7 @@ Doriți să continuați?</value>
     <value>Setează platforma țintă...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>Trebuie să reporniți ILSpy pentru ca modificarea să aibă efect.</value>
+    <value>Trebuie să reporniți OpenDevelop pentru ca modificarea să aibă efect.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>

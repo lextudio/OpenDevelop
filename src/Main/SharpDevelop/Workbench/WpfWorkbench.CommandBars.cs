@@ -176,7 +176,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		internal IReadOnlyList<string> GetToolBarIds() => toolBars.Select(ToolBarId).OrderBy(GetToolBarName, StringComparer.CurrentCultureIgnoreCase).ToList();
 
 		/// <summary>The name of a strip in the user's language; that of an extension's own strip is its id.</summary>
-		internal string GetToolBarName(string id) => PreferredToolBarOrder.Contains(id) && id != "ILSpy" ? ResourceService.GetString("MainWindow.ToolBars." + id) : toolBarRows.NameOf(id) ?? id;
+		internal string GetToolBarName(string id) => PreferredToolBarOrder.Contains(id) ? ResourceService.GetString("MainWindow.ToolBars." + id) : toolBarRows.NameOf(id) ?? id;
 
 		internal bool IsToolBarVisible(string id) => toolBarRows.IsVisible(id);
 

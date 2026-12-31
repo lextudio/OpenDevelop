@@ -995,7 +995,7 @@ Folytatja?</value>
     <value>Célkeretrendszer beállítása...</value>
   </data>
   <data name="SettingsChangeRestartRequired" xml:space="preserve">
-    <value>A módosítás érvénybe lépéséhez újra kell indítania az ILSpyt.</value>
+    <value>A módosítás érvénybe lépéséhez újra kell indítania az OpenDevelopot.</value>
   </data>
   <data name="Shell" xml:space="preserve">
     <value>Shell</value>
