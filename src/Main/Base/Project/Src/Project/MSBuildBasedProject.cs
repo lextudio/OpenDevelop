@@ -644,6 +644,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				.Select(file => file.Exists ? file.Length + "," + file.LastWriteTimeUtc.Ticks : "absent"));
 		}
 
+		/// <summary>Whether a restore has ended for this project at some time, so that its references to packages are known.</summary>
+		internal bool WasRestored => File.Exists(Path.Combine(GetExtensionsDirectory(), "project.assets.json"));
+
 		/// <summary>Where a restore writes its files (obj, unless the project moves it), from an evaluation that is already open.</summary>
 		string GetExtensionsDirectory()
 		{

@@ -223,7 +223,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 				}
 				if (!cancellation.IsCancellationRequested && generation == Interlocked.Read(ref refreshGeneration)
 					&& !disposed && editor.FileName?.ToString() == fileName && editor.Document.Text == text) {
-					Apply(diagnostics);
+					// The language service says when the project's references are there.
+					bool waits = UnrestoredProjects.Contains(SD.ProjectService.FindProjectContainingFile(editor.FileName)?.FileName.ToString());
+					Apply(waits ? Array.Empty<LanguageDiagnostic>() : diagnostics);
 					settled.Set(service, revision, readiness);
 					if (textChanged) {
 						textChanged = false;

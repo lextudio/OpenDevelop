@@ -99,6 +99,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			if (projectService.CurrentSolution != null) {
 				ObserveProjects(projectService.CurrentSolution);
 				QueueSolution(projectService.CurrentSolution);
+				HoldBackUntilRestored(projectService.CurrentSolution.Projects);
 			}
 		}
 
@@ -106,11 +107,31 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		{
 			ObserveProjects(e.Solution);
 			QueueSolution(e.Solution);
+			HoldBackUntilRestored(e.Solution.Projects);
+		}
+
+		/// <summary>
+		/// Lets the editors wait with the errors of projects that were never restored. A failed restore, or none in a workspace that
+		/// may not build, ends that too: then the errors are what the user has to see.
+		/// </summary>
+		async void HoldBackUntilRestored(IEnumerable<IProject> projects)
+		{
+			try {
+				if (SD.GetService<IWorkspaceRestoreService>() is not { } restoreService)
+					return;
+				var unrestored = projects.OfType<MSBuildBasedProject>().Where(project => project.IsBuiltByDotNet && !project.WasRestored)
+					.Select(project => project.FileName.ToString()).ToArray();
+				if (unrestored.Length > 0 && await UnrestoredProjects.WaitAsync(unrestored, () => solutionSync, () => restoreService.WaitForRestoreAsync(CancellationToken.None)))
+					MessageBus.Send(this, new LanguageWorkspaceChangedMessageEventArgs());
+			} catch (Exception ex) {
+				LoggingService.Warn("Unable to wait for the first restore of the projects", ex);
+			}
 		}
 
 		// Main thread.
 		ISolution observedSolution;
 		bool projectSetChanged;
+		readonly List<IProject> addedProjects = new();
 
 		void ObserveProjects(ISolution solution)
 		{
@@ -127,14 +148,19 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		/// </summary>
 		void OnProjectSetChanged(IReadOnlyCollection<IProject> removed, IReadOnlyCollection<IProject> added)
 		{
+			addedProjects.AddRange(added);
 			if (projectSetChanged)
 				return;
 			projectSetChanged = true;
 			SD.MainThread.InvokeAsyncAndForget(() => {
 				projectSetChanged = false;
+				var newProjects = addedProjects.ToArray();
+				addedProjects.Clear();
 				var projects = observedSolution?.Projects.ToArray();
-				if (projects?.Length > 0 && observedSolution == projectService.CurrentSolution)
+				if (projects?.Length > 0 && observedSolution == projectService.CurrentSolution) {
 					PushProjects(projects, onlyChanged: true);
+					HoldBackUntilRestored(newProjects.Where(projects.Contains));
+				}
 			});
 		}
 
@@ -520,6 +546,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		void OnSolutionClosed(object sender, SolutionClosedMessageEventArgs e)
 		{
 			ObserveProjects(null);
+			UnrestoredProjects.Clear();
 			Interlocked.Increment(ref solutionGeneration);
 			pushedSignatures.Clear();
 			filesToRead.Clear();
