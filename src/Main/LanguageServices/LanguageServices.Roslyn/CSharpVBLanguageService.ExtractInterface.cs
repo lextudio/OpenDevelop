@@ -142,16 +142,12 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var edits = new Dictionary<string, IReadOnlyList<TextEdit>>(StringComparer.OrdinalIgnoreCase);
             if (addInterfaceToClass)
             {
-                var newBaseType = Microsoft.CodeAnalysis.CSharp.SyntaxFactory.SimpleBaseType(Microsoft.CodeAnalysis.CSharp.SyntaxFactory.ParseTypeName(interfaceName));
-                var newBaseList = classNode.BaseList is null
-                    ? Microsoft.CodeAnalysis.CSharp.SyntaxFactory.BaseList(Microsoft.CodeAnalysis.CSharp.SyntaxFactory.SingletonSeparatedList<Microsoft.CodeAnalysis.CSharp.Syntax.BaseTypeSyntax>(newBaseType))
-                    : classNode.BaseList.AddTypes(newBaseType);
-                var newClassNode = classNode.WithBaseList(newBaseList).NormalizeWhitespace();
-                var newRoot = root.ReplaceNode(classNode, newClassNode);
-
                 var oldText = await classSyntaxRef.SyntaxTree.GetTextAsync(cancellationToken);
-                var newFullText = newRoot.ToFullString();
-                edits[classSyntaxRef.SyntaxTree.FilePath] = new[] { WholeDocumentReplaceEdit(oldText, newFullText) };
+                edits[classSyntaxRef.SyntaxTree.FilePath] = new[] {
+                    classNode.BaseList is { Types.Count: > 0 } bases
+                        ? InsertEdit(oldText, bases.Types.Last().Span.End, ", " + interfaceName)
+                        : InsertEdit(oldText, (classNode.ParameterList?.Span ?? classNode.TypeParameterList?.Span ?? classNode.Identifier.Span).End, " : " + interfaceName)
+                };
             }
 
             return new ExtractInterfaceResult(interfaceText, edits);
@@ -308,16 +304,30 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var edits = new Dictionary<string, IReadOnlyList<TextEdit>>(StringComparer.OrdinalIgnoreCase);
             if (addInterfaceToClass)
             {
-                // VB: add "Implements IWidget" to the ClassBlock
-                var implementsStatement = Microsoft.CodeAnalysis.VisualBasic.SyntaxFactory.ImplementsStatement(
-                    Microsoft.CodeAnalysis.VisualBasic.SyntaxFactory.ParseTypeName(interfaceName));
-                var implementsList = Microsoft.CodeAnalysis.VisualBasic.SyntaxFactory.SingletonList(implementsStatement);
-                var newClassNode = classNode.WithImplements(implementsList).NormalizeWhitespace();
-                var newRoot = root.ReplaceNode(classNode, newClassNode);
-
+                // VB: add "Implements IWidget" to the ClassBlock, after the others that it has
                 var oldText = await classSyntaxRef.SyntaxTree.GetTextAsync(cancellationToken);
-                var newFullText = newRoot.ToFullString();
-                edits[classSyntaxRef.SyntaxTree.FilePath] = new[] { WholeDocumentReplaceEdit(oldText, newFullText) };
+                TextEdit edit;
+                if (classNode.Implements.LastOrDefault() is { Types.Count: > 0 } implemented)
+                {
+                    edit = InsertEdit(oldText, implemented.Types.Last().Span.End, ", " + interfaceName);
+                }
+                else
+                {
+                    // A line of its own, behind a comment that ends the line before
+                    var before = oldText.Lines.GetLineFromPosition(
+                        (classNode.Inherits.LastOrDefault() ?? (Microsoft.CodeAnalysis.SyntaxNode)classNode.ClassStatement).Span.End);
+                    var newLine = before.EndIncludingLineBreak > before.End ? oldText.ToString(Microsoft.CodeAnalysis.Text.TextSpan.FromBounds(before.End, before.EndIncludingLineBreak)) : Environment.NewLine;
+                    string IndentOf(int position)
+                    {
+                        var line = oldText.Lines.GetLineFromPosition(position).ToString();
+                        return line.Substring(0, line.Length - line.TrimStart().Length);
+                    }
+                    var indent = classNode.Inherits.Count > 0 ? IndentOf(classNode.Inherits.Last().SpanStart)
+                        : classNode.Members.Count > 0 ? IndentOf(classNode.Members[0].SpanStart)
+                        : IndentOf(classNode.ClassStatement.SpanStart) + "    ";
+                    edit = InsertEdit(oldText, before.End, newLine + indent + "Implements " + interfaceName);
+                }
+                edits[classSyntaxRef.SyntaxTree.FilePath] = new[] { edit };
             }
 
             return new ExtractInterfaceResult(interfaceText, edits);
@@ -419,11 +429,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
 
         // ── Shared ─────────────────────────────────────────────────────────────
 
-        static TextEdit WholeDocumentReplaceEdit(SourceText oldText, string newFullText)
+        static TextEdit InsertEdit(SourceText oldText, int position, string text)
         {
-            var lastLine = oldText.Lines[oldText.Lines.Count - 1];
-            var end = new TextPosition(oldText.Lines.Count, lastLine.End - lastLine.Start + 1);
-            return new TextEdit(new TextSpan(new TextPosition(1, 1), end), newFullText);
+            var place = oldText.Lines.GetLinePosition(position);
+            var start = new TextPosition(place.Line + 1, place.Character + 1);
+            return new TextEdit(new TextSpan(start, start), text);
         }
     }
 }

@@ -32,6 +32,32 @@ public class RoslynDocumentOutlineTests
         Assert.Contains(program.Children, member => member.Name.StartsWith("Main", StringComparison.Ordinal));
     }
 
+    /// <summary>Extract Interface formatted the whole class anew, and in VB it took the interfaces away that the class had.</summary>
+    [Theory]
+    [InlineData(".cs", "class A\r\n{\r\n  public  void F( ) { }\r\n}\r\n", "class A", "class A : IA")]
+    [InlineData(".cs", "class A<T>(int x) where T : class { public  int F() => x; }", "(int x)", "(int x) : IA")]
+    [InlineData(".cs", "class A : System.IDisposable // first\n{ public  void Dispose() { } }", "IDisposable", "IDisposable, IA")]
+    [InlineData(".vb", "Class A ' first\n  Public  Sub F()\n  End Sub\nEnd Class\n", "' first\n", "' first\n  Implements IA\n")]
+    [InlineData(".vb", "Class A\n    Inherits System.Exception\n    Public  Sub F()\n    End Sub\nEnd Class\n", "Exception\n", "Exception\n    Implements IA\n")]
+    [InlineData(".vb", "Class A\n    Implements System.IDisposable\n    Public  Sub F() Implements System.IDisposable.Dispose\n    End Sub\nEnd Class\n", "IDisposable\n", "IDisposable, IA\n")]
+    public async Task ExtractInterfaceChangesOnlyTheHeadOfTheClass(string extension, string source, string before, string after)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var service = new CSharpVBLanguageService();
+        var id = new DocumentId(Path.Combine(Path.GetTempPath(), "RoslynExtract-" + Guid.NewGuid().ToString("N") + extension));
+        await service.UpsertDocumentAsync(id, source, token);
+        var offset = source.IndexOf(" A", StringComparison.Ordinal) + 1;
+        var info = await service.GetExtractInterfaceInfoAsync(id, offset, token);
+
+        var result = await service.ExtractInterfaceAsync(id, offset, "IA", info!.Members.Select(member => member.Id).ToArray(), true, false, token);
+
+        var edit = Assert.Single(Assert.Single(result!.Edits).Value);
+        Assert.Equal(edit.Span.Start, edit.Span.End);
+        var lines = source.Split('\n');
+        var place = lines.Take(edit.Span.Start.Line - 1).Sum(line => line.Length + 1) + edit.Span.Start.Column - 1;
+        Assert.Equal(source.Replace(before, after), source.Insert(place, edit.NewText));
+    }
+
     /// <summary>The lens shows the number of places that Find References lists, and ends the search at the limit.</summary>
     [Theory]
     [InlineData(3)]
