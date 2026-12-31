@@ -365,7 +365,8 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     public void RestoreLayout(string fileName) => RestoreLayout(fileName, null);
 
     /// <param name="visibleWhenAbsent">Whether to show a pane the file does not name; null leaves it as it is.</param>
-    internal void RestoreLayout(string fileName, Func<ToolPaneModel, bool> visibleWhenAbsent)
+    /// <param name="keepDocuments">Whether the documents stay in their tab groups and windows; else they all go into one group of the main window.</param>
+    internal void RestoreLayout(string fileName, Func<ToolPaneModel, bool> visibleWhenAbsent, bool keepDocuments = true)
     {
         if (!File.Exists(fileName))
             return;
@@ -380,6 +381,14 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         }
 
         var serializer = new WorkspaceLayoutSerializer(dockingManager);
+        if (keepDocuments) {
+            // A window tells its layout only at times where it is.
+            foreach (var window in dockingManager.FloatingWindows.Where(window => window.WindowState == System.Windows.WindowState.Normal)) {
+                if (window.Model is LayoutDocumentFloatingWindow { RootPanel: { } root })
+                    (root.FloatingLeft, root.FloatingTop, root.FloatingWidth, root.FloatingHeight) = (window.Left, window.Top, window.Width, window.Height);
+            }
+            serializer.Prepared += layout => DocumentPlaces.Copy(Layout, layout);
+        }
         if (visibleWhenAbsent != null) {
             serializer.LayoutRead += named => {
                 foreach (var pane in ToolPanes.Where(pane => !named.Contains(pane.ContentId)))
@@ -419,6 +428,9 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     {
         public event Action<HashSet<string>> LayoutRead;
 
+        /// <summary>The layout is complete but not shown yet; the one it replaces still is.</summary>
+        public event Action<LayoutRoot> Prepared;
+
         /// <summary>The panes that are the selected tab of their group.</summary>
         public event Action<HashSet<string>> SelectionRead;
 
@@ -427,6 +439,7 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
             base.FixupLayout(layout);
             LayoutRead?.Invoke(layout.Descendents().OfType<ISerializableLayoutAnchorable>().Select(anchorable => anchorable.ContentId).ToHashSet());
             SelectionRead?.Invoke(layout.Descendents().OfType<LayoutAnchorable>().Where(anchorable => anchorable.IsSelected).Select(anchorable => anchorable.ContentId).ToHashSet());
+            Prepared?.Invoke((LayoutRoot)layout);
         }
     }
 

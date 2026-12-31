@@ -405,7 +405,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			=> ReplaceLayout(() => dockWorkspace.RestoreLayout(fileName, _ => false), keepWalkthroughs);
 
 		public void ResetLayout()
-			=> ReplaceLayout(() => dockWorkspace.RestoreLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, dockWorkspace.IsVisibleByDefault), keepWalkthroughs: true);
+			=> ReplaceLayout(() => dockWorkspace.RestoreLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, dockWorkspace.IsVisibleByDefault, keepDocuments: false), keepWalkthroughs: true);
 
 		public void LoadConfiguration() => LoadLayouts(TryLoadConfiguration);
 
