@@ -172,6 +172,14 @@ namespace ICSharpCode.PackageManagement
 			}
 		}
 		
+		/// <summary>
+		/// True for a row that offers a newer version of a package the selected project references: it has an Update button
+		/// beside Remove. <see cref="IsAdded"/> cannot tell, as it goes by the package's id in an SDK-style project.
+		/// </summary>
+		public virtual bool IsUpdateAvailable {
+			get { return false; }
+		}
+
 		protected bool IsPackageInstalled()
 		{
 			return IsPackageInstalled(package);
@@ -265,6 +273,7 @@ namespace ICSharpCode.PackageManagement
 			
 			OnPropertyChanged(model => model.IsManaged);
 			OnPropertyChanged(model => model.IsAdded);
+			OnPropertyChanged(model => model.IsUpdateAvailable);
 			
 			packageIsChanging = false;
 		}
@@ -572,13 +581,19 @@ namespace ICSharpCode.PackageManagement
 		public void RemovePackage()
 		{
 			ClearReportedMessages();
-			logger.LogRemovingPackage();
+			logger.LogRemovingPackage(GetInstalledPackage());
 			
 			TryRemovingPackage();
 			
 			FinishOperation(null);
 		}
 		
+		/// <summary>The package as it is installed, for the message of a removal: a row of the Updates tab has the newer version.</summary>
+		protected virtual IPackage GetInstalledPackage()
+		{
+			return package;
+		}
+
 		void TryRemovingPackage()
 		{
 			try {
@@ -596,11 +611,7 @@ namespace ICSharpCode.PackageManagement
 			}
 		}
 		
-		void LogRemovingPackage()
-		{
-			logger.LogRemovingPackage();
-		}
-		
+
 		void UninstallPackageFromSolution()
 		{
 			var solutionPackageRepository = PackageManagementServices.Solution.CreateSolutionPackageRepository();

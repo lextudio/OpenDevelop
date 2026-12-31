@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Linq;
 using NuGet;
 
 namespace ICSharpCode.PackageManagement
@@ -43,6 +44,29 @@ namespace ICSharpCode.PackageManagement
 		
 		SelectedProjectsForUpdatedPackages selectedProjects;
 		
+		// Every row of the tab is a newer version, and the tab is read again after each operation.
+		public override bool IsUpdateAvailable {
+			get {
+				IPackageManagementProject project = GetSingleSdkStyleProject();
+				return project != null && project.IsPackageInstalled(Id);
+			}
+		}
+
+		IPackageManagementProject GetSingleSdkStyleProject()
+		{
+			if (!selectedProjects.HasSingleProjectSelected())
+				return null;
+			IPackageManagementProject project = selectedProjects.GetSingleProjectSelected(((IPackageFromRepository)GetPackage()).Repository);
+			return project.UsesPackageReferences ? project : null;
+		}
+
+		protected override IPackage GetInstalledPackage()
+		{
+			IPackage installed = GetSingleSdkStyleProject()?.GetPackages()
+				.FirstOrDefault(package => string.Equals(package.Id, Id, StringComparison.OrdinalIgnoreCase));
+			return installed ?? base.GetInstalledPackage();
+		}
+
 		protected override void InstallPackageIntoSolution()
 		{
 			UpdatePackageInSolution();

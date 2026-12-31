@@ -57,6 +57,7 @@
 						MaxHeight="40"/>
 				</StackPanel>
 				<Image
+					x:Name="packageAddedIcon"
 					automation:AutomationProperties.AutomationId="PackageAddedIcon"
 					Grid.Column="2"
 					VerticalAlignment="Top"
@@ -70,6 +71,15 @@
 					automation:AutomationProperties.AutomationId="AddPackageButton"
 					Grid.Column="2"
 					Content="{od:Localize PackageManagement.Add}"
+					IsDefault="True"
+					Visibility="Collapsed"
+					Command="{Binding Path=AddPackageCommand}"
+					VerticalAlignment="Top"/>
+				<Button
+					x:Name="updatePackageButton"
+					automation:AutomationProperties.AutomationId="UpdatePackageButton"
+					Grid.Column="2"
+					Content="{od:Localize Global.UpdateButtonText}"
 					IsDefault="True"
 					Visibility="Collapsed"
 					Command="{Binding Path=AddPackageCommand}"
@@ -140,6 +150,29 @@
 						TargetName="managePackageButton"
 						Property="Visibility"
 						Value="Visible"/>
+				</MultiDataTrigger>
+				<!-- A row of the Updates tab: Update stands above Remove, in the place of the tick, and is the default button. -->
+				<MultiDataTrigger>
+					<MultiDataTrigger.Conditions>
+						<Condition
+							Binding="{Binding Path=IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}"
+							Value="True"/>
+						<Condition
+							Binding="{Binding Path=IsUpdateAvailable}"
+							Value="True"/>
+					</MultiDataTrigger.Conditions>
+					<Setter
+						TargetName="updatePackageButton"
+						Property="Visibility"
+						Value="Visible"/>
+					<Setter
+						TargetName="packageAddedIcon"
+						Property="Visibility"
+						Value="Collapsed"/>
+					<Setter
+						TargetName="removePackageButton"
+						Property="IsDefault"
+						Value="False"/>
 				</MultiDataTrigger>
 			</DataTemplate.Triggers>
 		</DataTemplate>

@@ -424,7 +424,7 @@ namespace ICSharpCode.PackageManagement
 		
 		public bool IsUpdateAllPackagesEnabled {
 			get {
-				return ShowUpdateAllPackages && (TotalItems > 1);
+				return ShowUpdateAllPackages && (TotalItems > 0);
 			}
 		}
 		

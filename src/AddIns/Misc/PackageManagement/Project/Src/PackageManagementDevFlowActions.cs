@@ -195,7 +195,7 @@ namespace ICSharpCode.PackageManagement
 			return JsonSerializer.Serialize(new { success = true });
 		}
 
-		[DevFlowAction("od.nuget.tab-status", Description = "The state and rows (Id, Version, IsAdded, Description) of one tab (installed, updates or available) of the open Manage NuGet Packages dialog")]
+		[DevFlowAction("od.nuget.tab-status", Description = "The state and rows (Id, Version, IsAdded, IsUpdateAvailable, Description) of one tab (installed, updates or available) of the open Manage NuGet Packages dialog")]
 		public static string TabStatus(string tab)
 		{
 			var tabViewModel = TabViewModel(tab);
@@ -206,7 +206,7 @@ namespace ICSharpCode.PackageManagement
 				isReadingPackages = tabViewModel.IsReadingPackages,
 				hasError = tabViewModel.HasError,
 				errorMessage = tabViewModel.ErrorMessage,
-				packages = tabViewModel.PackageViewModels.Select(p => new { id = p.Id, version = p.Version?.ToString(), isAdded = p.IsAdded, description = p.Description }).ToArray()
+				packages = tabViewModel.PackageViewModels.Select(p => new { id = p.Id, version = p.Version?.ToString(), isAdded = p.IsAdded, isUpdateAvailable = p.IsUpdateAvailable, description = p.Description }).ToArray()
 			});
 		}
 

@@ -80,6 +80,11 @@ namespace ICSharpCode.PackageManagement
 		
 		string GetFormattedStartPackageOperationMessage(string format)
 		{
+			return GetFormattedStartPackageOperationMessage(format, package);
+		}
+
+		string GetFormattedStartPackageOperationMessage(string format, IPackage package)
+		{
 			string message = String.Format(format, package.ToString());
 			return GetStartPackageOperationMessage(message);
 		}
@@ -89,9 +94,9 @@ namespace ICSharpCode.PackageManagement
 			return String.Format("------- {0} -------", message);
 		}
 		
-		public void LogRemovingPackage()
+		public void LogRemovingPackage(IPackage installedPackage)
 		{
-			string message =  GetFormattedStartPackageOperationMessage(RemovingPackageMessageFormat);
+			string message =  GetFormattedStartPackageOperationMessage(RemovingPackageMessageFormat, installedPackage);
 			LogInformation(message);
 		}
 		
