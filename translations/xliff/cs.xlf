@@ -9555,6 +9555,12 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Program běží pouze ve Windows. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Šablona</mrk> „<mrk id="m2" translate="no">{0}</mrk>“ vytvoří takový, který běží i zde.</target>
       </segment>
     </unit>
+    <unit id="u-09fee2da2d94" name="NewProject.WindowsOnly.Question" lx:written="75c04b782ee2" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is for Windows: its program does not start on this system. It can be built here if the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> contains the EnableWindowsTargeting <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>. Do you want to add the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>?</source>
+        <target>Tento <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> je pro Windows: jeho program se v tomto systému nespustí. Sestavit ho zde lze, pokud <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u obsahuje <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">nastavení</mrk> EnableWindowsTargeting. Chcete toto <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">nastavení</mrk> přidat?</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="9ddc49f63d29" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

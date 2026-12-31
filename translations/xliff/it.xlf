@@ -9507,6 +9507,12 @@ Vuoi fermare il debug?</target>
         <target>Il programma funziona solo su Windows. Il <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">modello</mrk> "<mrk id="m2" translate="no">{0}</mrk>" ne crea uno che funziona anche qui.</target>
       </segment>
     </unit>
+    <unit id="u-09fee2da2d94" name="NewProject.WindowsOnly.Question" lx:written="ca4419f0fd50" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is for Windows: its program does not start on this system. It can be built here if the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> contains the EnableWindowsTargeting <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>. Do you want to add the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>?</source>
+        <target>Questo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk> è per Windows: il suo programma non si avvia su questo sistema. Può essere compilato qui se il <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> di <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk> contiene l'<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">impostazione</mrk> EnableWindowsTargeting. Aggiungere l'<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">impostazione</mrk>?</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="4ad1f73ee346" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

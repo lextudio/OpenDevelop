@@ -103,6 +103,9 @@ namespace ICSharpCode.SharpDevelop.Templates
         public string SolutionName => SolutionNameBox.Text.Trim();
         public bool CreateSolutionDirectory => CreateSolutionDirectoryBox.IsChecked == true;
 
+        /// <summary>The user wants a project for Windows to be built on this system too.</summary>
+        public bool EnableWindowsTargeting { get; private set; }
+
         public IReadOnlyDictionary<string, string?> AdditionalParameters
         {
             get
@@ -663,6 +666,16 @@ namespace ICSharpCode.SharpDevelop.Templates
             if (_createNewSolution && !string.IsNullOrWhiteSpace(SolutionName)
                 && !TryValidateName(SolutionName, "solution"))
                 return;
+
+            if (!OperatingSystem.IsWindows() && SelectedTemplate.IsForWindowsOnly)
+            {
+                const int yes = 0, cancel = 2;
+                int answer = SD.MessageService.ShowCustomDialog(Title, "${res:NewProject.WindowsOnly.Question}", yes, cancel,
+                    "${res:Global.Yes}", "${res:Global.No}", "${res:Global.CancelButtonText}");
+                if (answer is not (yes or 1))
+                    return;
+                EnableWindowsTargeting = answer == yes;
+            }
 
             // A project added to a solution goes beside it; that says nothing about where new solutions belong.
             if (_createNewSolution)

@@ -9507,6 +9507,12 @@ Do you want to stop debugging?</source>
         <target>이 프로그램은 Windows에서만 실행됩니다. "<mrk id="m2" translate="no">{0}</mrk>" <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>을 사용하면 여기에서도 실행되는 프로그램을 만들 수 있습니다.</target>
       </segment>
     </unit>
+    <unit id="u-09fee2da2d94" name="NewProject.WindowsOnly.Question" lx:written="a7b2477305be" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is for Windows: its program does not start on this system. It can be built here if the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> contains the EnableWindowsTargeting <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>. Do you want to add the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>?</source>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>는 Windows용이며 프로그램이 이 시스템에서는 시작되지 않습니다. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에 EnableWindowsTargeting <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">설정</mrk>이 있으면 여기에서도 빌드할 수 있습니다. 이 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">설정</mrk>을 추가하시겠습니까?</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="d7e9f4609510" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

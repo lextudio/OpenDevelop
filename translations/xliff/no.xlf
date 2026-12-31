@@ -9188,6 +9188,12 @@ Vil du stoppe feilsøkingen?</target>
         <target>Programmet kjører bare på Windows. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Mal</mrk>en «<mrk id="m2" translate="no">{0}</mrk>» lager et som også kjører her.</target>
       </segment>
     </unit>
+    <unit id="u-09fee2da2d94" name="NewProject.WindowsOnly.Question" lx:written="5de5dd0902dd" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is for Windows: its program does not start on this system. It can be built here if the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> contains the EnableWindowsTargeting <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>. Do you want to add the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>?</source>
+        <target>Dette <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>et er for Windows: programmet starter ikke på dette systemet. Det kan bygges her hvis <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en har <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">innstilling</mrk>en EnableWindowsTargeting. Vil du legge til <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">innstilling</mrk>en?</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="f0e132cc47b9" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

@@ -177,7 +177,7 @@ internal enum ProjectBrowserFileDrop { Cancel, BelowFile, IntoFolder }
 internal sealed record NewItemDialogOutcome(TemplateSummary SelectedTemplate, string ItemName, string TargetDirectory, IReadOnlyDictionary<string, string?> AdditionalParameters);
 
 /// <summary>Host-neutral result of the "Add New Project" dialog - see <see cref="ProjectBrowserControllerBase.ShowNewProjectDialogAsync"/>.</summary>
-internal sealed record NewProjectDialogOutcome(TemplateSummary SelectedTemplate, string ProjectName, string Location, IReadOnlyDictionary<string, string?> AdditionalParameters, string? SolutionName = null, bool CreateSolutionDirectory = true);
+internal sealed record NewProjectDialogOutcome(TemplateSummary SelectedTemplate, string ProjectName, string Location, IReadOnlyDictionary<string, string?> AdditionalParameters, string? SolutionName = null, bool CreateSolutionDirectory = true, bool EnableWindowsTargeting = false);
 
 /// <summary>A solution project that can be offered by the "Add Reference" dialog.</summary>
 internal sealed record ReferenceCandidate(string Name, string ProjectPath);
@@ -485,6 +485,11 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
             var generatedSolutionFile = FindGeneratedSolutionFile(result, solutionRoot);
             var generatedProjectFiles = FindGeneratedProjectFiles(result, projectDir);
+            if (dialog.EnableWindowsTargeting)
+            {
+                foreach (var projectPath in generatedProjectFiles.Where(path => !TemplateSummary.EnableWindowsTargeting(path)))
+                    ICSharpCode.Core.LoggingService.Warn("No place for EnableWindowsTargeting in " + projectPath);
+            }
 
             foreach (var projectPath in generatedProjectFiles)
                 await ICSharpCode.SharpDevelop.Project.Sdk.BundledDotNetSdk.WhenLoaded(projectPath);

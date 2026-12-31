@@ -264,6 +264,41 @@ public sealed class AspNetCoreSdkTemplateTests
         }
     }
 
+    // Without the property the SDK refuses to build these projects on macOS and Linux (NETSDK1100).
+    [Theory]
+    [InlineData("Microsoft.Common.WPF", "C#")]
+    [InlineData("Microsoft.Common.WinForms", "VB")]
+    public async Task NewProject_CanSetEnableWindowsTargeting(string group, string language)
+    {
+        using var service = new TemplateDiscoveryService();
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var template = (await service.GetInstalledTemplatesAsync(cancellationToken)).First(t => t.GroupIdentity == group && t.Language == language);
+        string directory = Directory.CreateTempSubdirectory("opendevelop-template-").FullName;
+        try
+        {
+            Assert.True((await service.InstantiateAsync(template, "New", directory, null, cancellationToken)).Success);
+            string project = Assert.Single(Directory.GetFiles(directory, "*proj"));
+            var before = File.ReadAllBytes(project);
+
+            Assert.True(TemplateSummary.EnableWindowsTargeting(project));
+            Assert.True(TemplateSummary.EnableWindowsTargeting(project)); // once
+
+            var property = Assert.Single(System.Xml.Linq.XDocument.Load(project).Descendants("EnableWindowsTargeting"));
+            Assert.Equal("true", property.Value);
+            Assert.Equal("PropertyGroup", property.Parent!.Name.LocalName);
+            var after = File.ReadAllLines(project);
+            string line = Assert.Single(after, text => text.Contains("EnableWindowsTargeting"));
+            Assert.Equal("    <EnableWindowsTargeting>true</EnableWindowsTargeting>", line);
+            File.WriteAllBytes(project + ".before", before);
+            Assert.Equal(File.ReadAllLines(project + ".before"), after.Where(text => text != line));
+            Assert.Equal(before[0], File.ReadAllBytes(project)[0]); // the byte order mark
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     /// <summary>.NET 10 where the SDK has its runtime, else the newest version: what New Project starts with.</summary>
     static int InstalledMajor(IReadOnlyList<TemplateSummary> templates) =>
         TemplateLanguageChoice.Create(templates.Where(t => t.GroupIdentity == "Microsoft.Web.WebApi")).First().Template.DotNetVersion!.Value;

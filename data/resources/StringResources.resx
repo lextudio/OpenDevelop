@@ -4811,6 +4811,9 @@ Error while starting:
   <data name="NewProject.WindowsOnly.Description" xml:space="preserve">
     <value>The program runs only on Windows. The template "{0}" makes one that runs here too.</value>
   </data>
+  <data name="NewProject.WindowsOnly.Question" xml:space="preserve">
+    <value>This project is for Windows: its program does not start on this system. It can be built here if the project file contains the EnableWindowsTargeting setting. Do you want to add the setting?</value>
+  </data>
   <data name="NewProject.WinUI.NoTemplate" xml:space="preserve">
     <value>The pack installed, but it has no WinUI template this IDE recognizes.</value>
   </data>

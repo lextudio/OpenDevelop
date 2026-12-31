@@ -1,7 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ICSharpCode.SharpDevelop.Templates
@@ -182,6 +184,25 @@ namespace ICSharpCode.SharpDevelop.Templates
         /// <summary>The group of the OpenAvalon application that runs everywhere, for a template that is for Windows only.</summary>
         public string? PortableGroupIdentity => IsOf("Microsoft.Common.WPF") ? "OpenAvalon.Templates.Wpf"
             : IsOf("Microsoft.Common.WinForms") ? "OpenAvalon.Templates.WinForms" : null;
+
+        /// <summary>
+        /// Writes EnableWindowsTargeting into a new project file, without which the SDK builds a project for Windows on Windows only
+        /// (NETSDK1100). The rest of the file stays as its template wrote it. False if there is no place for it.
+        /// </summary>
+        public static bool EnableWindowsTargeting(string projectFile)
+        {
+            var bytes = File.ReadAllBytes(projectFile);
+            var text = File.ReadAllText(projectFile);
+            if (text.Contains("<EnableWindowsTargeting>", StringComparison.OrdinalIgnoreCase))
+                return true;
+            // After the last property of the first group
+            var last = Regex.Match(text, @"(\r?\n[ \t]*)<[^\r\n]+>(?=[ \t]*\r?\n[ \t]*</PropertyGroup>)");
+            if (!last.Success)
+                return false;
+            File.WriteAllText(projectFile, text.Insert(last.Index + last.Length, last.Groups[1].Value + "<EnableWindowsTargeting>true</EnableWindowsTargeting>"),
+                new UTF8Encoding(bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble)));
+            return true;
+        }
 
         bool IsOf(string family) => Identity.StartsWith(family + ".", StringComparison.OrdinalIgnoreCase);
 

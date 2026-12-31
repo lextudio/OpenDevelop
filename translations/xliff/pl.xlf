@@ -9468,6 +9468,12 @@ Czy chcesz zatrzymać debugowanie?</target>
         <target>Program działa tylko w systemie Windows. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Szablon</mrk> „<mrk id="m2" translate="no">{0}</mrk>” tworzy taki, który działa także tutaj.</target>
       </segment>
     </unit>
+    <unit id="u-09fee2da2d94" name="NewProject.WindowsOnly.Question" lx:written="5c34d90bda44" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> is for Windows: its program does not start on this system. It can be built here if the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> contains the EnableWindowsTargeting <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>. Do you want to add the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk>?</source>
+        <target>Ten <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> jest przeznaczony dla systemu Windows: jego program nie uruchomi się w tym systemie. Można go tu skompilować, jeśli <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u zawiera ustawienie EnableWindowsTargeting. Czy chcesz dodać to ustawienie?</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="c96420ce7145" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>
