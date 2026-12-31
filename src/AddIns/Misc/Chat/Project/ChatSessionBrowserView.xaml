@@ -300,7 +300,10 @@
 			           Text="{Binding StatusText}"
 			           FontSize="11"
 			           Opacity="0.7"
-			           TextTrimming="CharacterEllipsis" />
+			           TextWrapping="Wrap"
+			           TextTrimming="CharacterEllipsis"
+			           MaxHeight="180"
+			           ToolTip="{Binding StatusText}" />
 		</DockPanel>
 
 		<Grid>
