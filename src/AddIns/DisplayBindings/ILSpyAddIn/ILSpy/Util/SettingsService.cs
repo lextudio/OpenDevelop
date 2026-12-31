@@ -49,8 +49,15 @@ namespace ICSharpCode.ILSpy.Util
 
 #if OPOPENDEVELOP
 		// The IDE keeps them itself, for its own files too; the standalone decompiler has them in ILSpy's file.
-		public DecompilerSettings DecompilerSettings => ILSpyAddIn.IlSpyMainMenus.Shown ? GetSettings<DecompilerSettings>()
-			: OpenDevelop.AssemblyProjects.DecompilerOptions.ApplyTo(new DecompilerSettings());
+		public DecompilerSettings DecompilerSettings {
+			get {
+				var settings = ILSpyAddIn.IlSpyMainMenus.Shown ? GetSettings<DecompilerSettings>()
+					: OpenDevelop.AssemblyProjects.DecompilerOptions.ApplyTo(new DecompilerSettings());
+				// Whatever ILSpy's file says: the IDE handles SDK-style projects only.
+				settings.UseSdkStyleProjectFormat = true;
+				return settings;
+			}
+		}
 #else
 		public DecompilerSettings DecompilerSettings => GetSettings<DecompilerSettings>();
 #endif

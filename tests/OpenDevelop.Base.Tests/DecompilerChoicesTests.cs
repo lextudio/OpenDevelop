@@ -1,3 +1,5 @@
+using System.IO;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -113,6 +115,51 @@ public class DecompilerChoicesTests
 	{
 		Assert.Null(DecompilerChoices.FromILSpy(ILSpy("CSharp14_0", "True"), ["AlwaysUseBraces"]));
 		Assert.Null(DecompilerChoices.FromILSpy(new XElement("ILSpy"), ["AlwaysUseBraces"]));
+	}
+
+	[Fact]
+	public void AnOldVersionChosenInILSpy_KeepsItsSwitches()
+	{
+		// ILSpy writes all switches as the newest version has them, and one that was turned off.
+		var root = ILSpy("CSharp5", "True");
+		root.Element("DecompilerSettings")!.Add(new XAttribute("RecordClasses", "true"), new XAttribute("AsyncAwait", "false"));
+		var choices = DecompilerChoices.FromILSpy(root, DecompilerChoices.AllSwitches.Select(s => s.Name));
+		Assert.NotNull(choices);
+		Assert.Equal(["AsyncAwait=False"], choices.FormatSwitches());
+		Assert.False(choices.Get("RecordClasses"));
+	}
+
+	[Fact]
+	public void AProjectIsAlwaysWrittenInSdkStyle()
+	{
+		Assert.True(DecompilerChoices.Parse(DecompilerChoices.Latest, ["UseSdkStyleProjectFormat=False"]).CreateSettings().UseSdkStyleProjectFormat);
+		Assert.DoesNotContain(DecompilerChoices.AllSwitches, s => s.Name == "UseSdkStyleProjectFormat");
+	}
+
+	[Fact]
+	public void TheOptionsPageOffersEverySwitchOfTheDecompilerWithItsDefaultAndName()
+	{
+		var top = new DecompilerOptionsPage().ExternalSettingsProviderConfiguration.Settings;
+		var switches = top.OfType<OpenDevelop.Extensibility.Settings.ExternalSetting.Category>().SelectMany(c => c.Settings)
+			.Cast<OpenDevelop.Extensibility.Settings.ExternalSetting.Boolean>().ToArray();
+
+		Assert.Equal(DecompilerChoices.AllSwitches.Count, switches.Length);
+		Assert.True(switches.Length > 100);
+		Assert.All(switches, s => Assert.True(s.HasDefaultValue));
+		// The ids the page had when it offered a few switches only.
+		Assert.Contains(switches, s => s.Id == "alwaysUseBraces");
+		Assert.Contains(switches, s => s.Id == "removeDeadStores");
+
+		string root = AppContext.BaseDirectory;
+		while (!File.Exists(Path.Combine(root, "OpenDevelop.Mvp.slnx")))
+			root = Path.GetDirectoryName(root)!;
+		// The add-in's own texts, and those that stand with the IDE's.
+		var strings = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, string>>(
+			File.ReadAllText(Path.Combine(root, "src", "AddIns", "DisplayBindings", "AssemblyProjects", ".vsextension", "string-resources.json")))!;
+		foreach (var data in System.Xml.Linq.XElement.Load(Path.Combine(root, "data", "resources", "StringResources.resx")).Elements("data"))
+			strings.TryAdd((string)data.Attribute("name")!, (string)data.Element("value")!);
+		Assert.All(switches.Select(s => s.DisplayName).Concat(top.Select(s => s.DisplayName)).Where(n => n.StartsWith("${res:", StringComparison.Ordinal)),
+			n => Assert.True(strings.ContainsKey(n[6..^1]), n));
 	}
 
 	static XElement ILSpy(string version, string braces) => new("ILSpy",

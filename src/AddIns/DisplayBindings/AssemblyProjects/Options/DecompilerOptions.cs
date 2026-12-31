@@ -16,8 +16,11 @@ namespace OpenDevelop.AssemblyProjects
 	/// </summary>
 	static class DecompilerOptions
 	{
-		/// <summary>The switches offered on the options page. <see cref="DecompilerChoices"/> takes any other too; ILSpy's options offer all.</summary>
-		internal static readonly string[] Switches = {
+		/// <summary>The switches offered on the options page: all of the decompiler's.</summary>
+		internal static readonly string[] Switches = DecompilerChoices.AllSwitches.Select(s => s.Name).ToArray();
+
+		// The switches that are the user's to choose whatever the C# version; <see cref="ApplyTo"/> gives these, and what was changed besides.
+		static readonly string[] Unversioned = {
 			nameof(DecompilerSettings.UsingDeclarations),
 			nameof(DecompilerSettings.AlwaysUseGlobal),
 			nameof(DecompilerSettings.AlwaysQualifyMemberReferences),
@@ -58,13 +61,13 @@ namespace OpenDevelop.AssemblyProjects
 		internal static event Action? Changed;
 
 		/// <summary>
-		/// Gives <paramref name="settings"/> the switches of the options page and what was changed besides, and returns it. The C# version, and what
+		/// Gives <paramref name="settings"/> the switches that belong to no C# version and what was changed besides, and returns it. The C# version, and what
 		/// only follows from it, is not among them.
 		/// </summary>
 		internal static T ApplyTo<T>(T settings) where T : DecompilerSettings
 		{
 			var choices = Current;
-			choices.CopyTo(settings, Switches.Union(choices.Switches.Keys));
+			choices.CopyTo(settings, Unversioned.Union(choices.Switches.Keys));
 			return settings;
 		}
 

@@ -25,8 +25,20 @@ namespace OpenDevelop.AssemblyProjects
 		public static DecompilerChoices Default { get; } = new(Latest, new Dictionary<string, bool>());
 
 		static readonly Dictionary<string, PropertyInfo> properties = typeof(DecompilerSettings).GetProperties(BindingFlags.Public | BindingFlags.Instance)
-			.Where(p => p.PropertyType == typeof(bool) && p.CanWrite && p.GetCustomAttribute<BrowsableAttribute>()?.Browsable != false)
+			.Where(p => p.PropertyType == typeof(bool) && p.CanWrite && p.GetCustomAttribute<BrowsableAttribute>()?.Browsable != false
+				// Not a choice: the IDE handles SDK-style projects only.
+				&& p.Name != nameof(DecompilerSettings.UseSdkStyleProjectFormat))
 			.ToDictionary(p => p.Name, StringComparer.Ordinal);
+
+		/// <summary>Every switch of the decompiler with ILSpy's category for it: the C# versions in their order, then the others.</summary>
+		public static IReadOnlyList<(string Name, string Category)> AllSwitches { get; } = properties.Values
+			.Select(p => (p.Name, Category: p.GetCustomAttribute<CategoryAttribute>()?.Category ?? "DecompilerSettings.Other"))
+			.OrderBy(s => CategoryVersion(s.Category)).ThenBy(s => s.Category, StringComparer.Ordinal).ThenBy(s => s.Name, StringComparer.Ordinal).ToArray();
+
+		/// <summary>The C# version of a category such as "C# 7.3 / VS 2017.7", and more than any for one that is not of a version.</summary>
+		static double CategoryVersion(string category)
+			=> category.StartsWith("C# ", StringComparison.Ordinal) && double.TryParse(category.Split(' ')[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double version)
+				? version : double.MaxValue;
 
 		/// <summary>The versions to choose from, newest first, without <see cref="Latest"/>. Two names for one version are one entry.</summary>
 		public static IReadOnlyList<(string Name, string Label)> LanguageVersions { get; } = Enum.GetNames<LanguageVersion>()
@@ -48,7 +60,7 @@ namespace OpenDevelop.AssemblyProjects
 		public DecompilerSettings CreateSettings()
 		{
 			// The version only sets the switches, so it comes first.
-			var settings = new DecompilerSettings(LanguageVersion);
+			var settings = new DecompilerSettings(LanguageVersion) { UseSdkStyleProjectFormat = true };
 			foreach (var (name, value) in Switches)
 				if (properties.TryGetValue(name, out var property))
 					property.SetValue(settings, value);
@@ -117,7 +129,8 @@ namespace OpenDevelop.AssemblyProjects
 
 		/// <summary>
 		/// What somebody chose in the ILSpy add-in that this one replaces, from its settings file; null when there is nothing but its defaults.
-		/// Only the switches in <paramref name="names"/> are taken: the file lists all of them, also those of the version.
+		/// Only the switches in <paramref name="names"/> are taken. The file lists all of them as the newest version has them, whatever version was
+		/// chosen: one that is on there and off in the chosen version is no choice.
 		/// </summary>
 		public static DecompilerChoices? FromILSpy(XElement root, IEnumerable<string> names)
 		{
@@ -127,8 +140,10 @@ namespace OpenDevelop.AssemblyProjects
 			if (!Enum.TryParse(version, out LanguageVersion parsed) || !Enum.IsDefined(parsed) || parsed >= LanguageVersion.CSharp14_0)
 				version = Latest;
 			var choices = new DecompilerChoices(version!, new Dictionary<string, bool>());
+			DecompilerSettings newest = new(), chosen = new(choices.LanguageVersion);
 			foreach (string name in names)
-				if (bool.TryParse((string?)section?.Attribute(name), out bool value))
+				if (bool.TryParse((string?)section?.Attribute(name), out bool value)
+					&& !(value && (bool)Property(name).GetValue(newest)! && !(bool)Property(name).GetValue(chosen)!))
 					choices = choices.With(name, value);
 			return choices.LanguageVersionName == Latest && choices.Switches.Count == 0 ? null : choices;
 		}
