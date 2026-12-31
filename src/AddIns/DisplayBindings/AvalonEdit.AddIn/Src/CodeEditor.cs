@@ -526,7 +526,11 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			ITextEditor adapter = GetAdapterFromSender(sender);
 			try {
 				await SymbolTypeAtCaretConditionEvaluator.PrepareAsync(adapter, ContextMenuDelay);
-				if (adapter.Document != null) // closed meanwhile
+				if (adapter.Document == null) // closed meanwhile
+					return;
+				if (MenuService.IsFromKeyboard(e) && sender is TextArea textArea)
+					MenuService.ShowContextMenuBelow(textArea.TextView, CaretMenuPlace.Of(textArea), adapter, contextMenuPath);
+				else
 					MenuService.ShowContextMenu(sender as UIElement, adapter, contextMenuPath);
 			} catch (Exception ex) {
 				MessageService.ShowException(ex);

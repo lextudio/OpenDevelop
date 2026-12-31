@@ -188,6 +188,18 @@ namespace ICSharpCode.Core.Presentation
 			return menu;
 		}
 		
+		/// <summary>The same, below a place in the target, as for a menu that the keyboard opens.</summary>
+		public static ContextMenu ShowContextMenuBelow(UIElement target, Rect place, object owner, string addInTreePath)
+		{
+			var menu = new ContextMenu();
+			menu.ItemsSource = CreateMenuItems(menu, owner, addInTreePath, "ContextMenu");
+			menu.PlacementTarget = target;
+			menu.PlacementRectangle = place;
+			menu.Placement = PlacementMode.Bottom;
+			menu.IsOpen = true;
+			return menu;
+		}
+
 		/// <summary>
 		/// The same for a ContextMenuOpening event, which comes for a right click and also for Shift+F10 and the menu key.
 		/// Those have no place, so the menu opens below the row that has the keyboard focus.
