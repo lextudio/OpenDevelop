@@ -38,7 +38,7 @@
 							</Grid.ColumnDefinitions>
 							<!--
 							<Rectangle Width="10" Height="10" Grid.Column="0" Fill="Black"></Rectangle> -->
-							<Image Grid.Column="0" Width="10" Height="10" Stretch="Fill" Source="{core:GetBitmap Icons.Magnifier}" />
+							<Image Grid.Column="0" Width="10" Height="10" Stretch="Fill" Source="{core:GetBitmap Icons.16x16.Search}" />
 							<Path Grid.Column="1" x:Name="Arrow" Fill="Black" HorizontalAlignment="Center" Margin="0" VerticalAlignment="Center" Data="{StaticResource DownArrowGeometry}"/>
 						</Grid>
 					</Border>
