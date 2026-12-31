@@ -12903,10 +12903,96 @@ Then mark this step as done.</source>
 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="7a2b27014b73" its:tool="Claude Opus 5.6">
+    <unit id="u-86b1d6962ff3" name="Walkthrough.WpfData.Generator.Title" its:tool="Claude Sonnet 5.6" lx:written="caaa6a1c4253">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint.</source>
-        <target>F5 키를 누릅니다. 상자에 입력하면 아래 텍스트가 따라 바뀝니다. 목록에는 Basil과 Mint가 표시됩니다.</target>
+        <source>Turn on the XAML source generator</source>
+        <target>XAML 원본 생성기 켜기</target>
+      </segment>
+    </unit>
+    <unit id="u-263ed58e59cc" name="Walkthrough.WpfData.Generator.Text" its:tool="Claude Sonnet 5.6" lx:written="eef3c1e38437">
+      <segment state="translated">
+        <source>The next two steps need C# and the XAML source generator of OpenAvalon, which compiles XAML to C# when you build. In a Visual Basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> for Microsoft's WPF, skip them.
+
+In the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad, right-click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and choose Edit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>. Add this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> inside <mrk id="m8" translate="no">&lt;PropertyGroup</mrk>&gt;, and save the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:
+
+<mrk id="m10" translate="no">&lt;UseOpenAvalonXamlSourceGenerator&gt;true&lt;/UseOpenAvalonXamlSourceGenerator</mrk>&gt;
+
+The generator is a preview.</source>
+        <target>다음 두 단계에는 C#과 OpenAvalon의 XAML 원본 생성기가 필요합니다. 생성기는 빌드할 때 XAML을 C#으로 컴<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>합니다. Visual Basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>나 Microsoft WPF용 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>라면 두 단계를 건너뛰세요.
+
+<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 패널에서 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 마우스 오른쪽 단추로 클릭하고 "<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 편집"을(를) 선택합니다. <mrk id="m8" translate="no">&lt;PropertyGroup</mrk>&gt; 안에 다음 <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 추가하고 파일을 저장합니다.
+
+<mrk id="m10" translate="no">&lt;UseOpenAvalonXamlSourceGenerator&gt;true&lt;/UseOpenAvalonXamlSourceGenerator</mrk>&gt;
+
+이 생성기는 미리 보기입니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-f2afbd18be48" name="Walkthrough.WpfData.Expression.Title" its:tool="Claude Sonnet 5.6" lx:written="b461a6bfb48c">
+      <segment state="translated">
+        <source>Write C# in the XAML</source>
+        <target>XAML에 C# 작성</target>
+      </segment>
+    </unit>
+    <unit id="u-05bd7fea2267" name="Walkthrough.WpfData.Expression.Text" its:tool="Claude Sonnet 5.6" lx:written="e025b3b841a6">
+      <segment state="translated">
+        <source>In <mrk id="m1" translate="no">MainWindow.xaml</mrk>, add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m3" translate="no">&lt;TextBlock</mrk> Text="{= $'Today is {<mrk id="m4" translate="no">DateTime.Today.DayOfWeek</mrk>}'<mrk id="m5" translate="no">}</mrk>" /&gt;
+
+What follows {= is a C# <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>. It is computed once, when the window is created; use a binding for a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> that changes.
+
+Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">MainWindow.xaml</mrk>에서 &lt;/StackPanel&gt; 위에 다음 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 추가합니다.
+
+<mrk id="m3" translate="no">&lt;TextBlock</mrk> Text="{= $'Today is {<mrk id="m4" translate="no">DateTime.Today.DayOfWeek</mrk><mrk id="m5" translate="no">}</mrk>'}" /&gt;
+
+{= 다음에 오는 것은 C# <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-expression">식</mrk>입니다. 창을 만들 때 한 번만 계산됩니다. 바뀌는 <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>에는 바인딩을 사용하세요.
+
+그런 다음 이 단계를 완료로 표시합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-eee3b99311a7" name="Walkthrough.WpfData.XBind.Title" its:tool="Claude Sonnet 5.6" lx:written="1b9e0e07bf39">
+      <segment state="translated">
+        <source>Bind with <mrk id="m1" translate="no">x:Bind</mrk></source>
+        <target><mrk id="m1" translate="no">x:Bind</mrk>로 바인딩</target>
+      </segment>
+    </unit>
+    <unit id="u-932cbe2e56f2" name="Walkthrough.WpfData.XBind.Text" its:tool="Claude Sonnet 5.6" lx:written="87836292b107">
+      <segment state="translated">
+        <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> of the window, in its code:
+
+<mrk id="m3" translate="no">public string UserName =&gt; Environment.UserName;</mrk>
+
+<mrk id="m4" translate="no">void Clear() =&gt; NameBox.Text = "";</mrk>
+
+In <mrk id="m5" translate="no">MainWindow.xaml</mrk>, add these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m7" translate="no">&lt;TextBlock</mrk> Text="{<mrk id="m8" translate="no">x:Bind</mrk> UserName}" /&gt;
+<mrk id="m9" translate="no">&lt;Button</mrk> Content="<mrk id="m10" translate="no">Clear</mrk>" Click="{<mrk id="m11" translate="no">x:Bind</mrk> Clear}" /&gt;
+
+<mrk id="m12" translate="no">x:Bind</mrk> reads from the window itself, not from its DataContext, and can call a <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for an <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>. The build checks it: misspell UserName, and the build stops and names the <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. By default the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> is read once; add <mrk id="m17" translate="no">Mode=OneWay</mrk> for a <mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> that changes.
+
+Then mark this step as done.</source>
+        <target>창의 코드에서 창 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>에 다음 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 추가합니다.
+
+<mrk id="m3" translate="no">public string UserName =&gt; Environment.UserName;</mrk>
+
+<mrk id="m4" translate="no">void Clear() =&gt; NameBox.Text = "";</mrk>
+
+<mrk id="m5" translate="no">MainWindow.xaml</mrk>에서 &lt;/StackPanel&gt; 위에 다음 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 추가합니다.
+
+<mrk id="m7" translate="no">&lt;TextBlock</mrk> Text="{<mrk id="m8" translate="no">x:Bind</mrk> UserName}" /&gt;
+<mrk id="m9" translate="no">&lt;Button</mrk> Content="<mrk id="m10" translate="no">Clear</mrk>" Click="{<mrk id="m11" translate="no">x:Bind</mrk> Clear}" /&gt;
+
+<mrk id="m12" translate="no">x:Bind</mrk>는 DataContext가 아니라 창 자체에서 <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 읽으며, <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-event">이벤트</mrk>에 <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-method">메서드</mrk>를 호출할 수도 있습니다. 빌드할 때 검사합니다. UserName을 잘못 쓰면 빌드가 중지되고 해당 <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 알려 줍니다. <mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>은 기본적으로 한 번만 읽습니다. 바뀌는 값에는 <mrk id="m17" translate="no">Mode=OneWay</mrk>를 추가하세요.
+
+그런 다음 이 단계를 완료로 표시합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="3a05dd40fc9c" its:tool="Claude Sonnet 5.6">
+      <segment state="translated">
+        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target>F5 키를 누릅니다. 상자에 입력하면 아래 텍스트가 따라 바뀝니다. 목록에는 Basil과 Mint가 표시됩니다. 마지막 세 단계를 했다면 요일과 사용자 이름도 표시되고, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">단추</mrk>를 누르면 입력란이 비워집니다.</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="67f8893c7ab4" its:tool="Claude Opus 5.6">

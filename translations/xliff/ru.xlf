@@ -12850,10 +12850,96 @@ Then mark this step as done.</source>
 Затем отметьте этот шаг как выполненный.</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="0446810a8ae3" its:tool="Claude Opus 5.6">
+    <unit id="u-86b1d6962ff3" name="Walkthrough.WpfData.Generator.Title" its:tool="Claude Sonnet 5.6" lx:written="55f4bfd16b83">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint.</source>
-        <target>Нажмите F5. Вводите текст в поле, и текст ниже будет меняться. В списке видны Basil и Mint.</target>
+        <source>Turn on the XAML source generator</source>
+        <target>Включите генератор исходного кода XAML</target>
+      </segment>
+    </unit>
+    <unit id="u-263ed58e59cc" name="Walkthrough.WpfData.Generator.Text" its:tool="Claude Sonnet 5.6" lx:written="682d50002c0c">
+      <segment state="translated">
+        <source>The next two steps need C# and the XAML source generator of OpenAvalon, which compiles XAML to C# when you build. In a Visual Basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> for Microsoft's WPF, skip them.
+
+In the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad, right-click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and choose Edit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>. Add this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> inside <mrk id="m8" translate="no">&lt;PropertyGroup</mrk>&gt;, and save the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:
+
+<mrk id="m10" translate="no">&lt;UseOpenAvalonXamlSourceGenerator&gt;true&lt;/UseOpenAvalonXamlSourceGenerator</mrk>&gt;
+
+The generator is a preview.</source>
+        <target>Для следующих двух шагов нужны C# и генератор исходного кода XAML из OpenAvalon, который при сборке компилирует XAML в C#. В <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk>е Visual Basic или <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk>е для WPF от Microsoft пропустите их.
+
+На панели «<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Проект</mrk>ы» щёлкните <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk> правой кнопкой мыши и выберите «Изменить <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk>а». Добавьте эту <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ку внутрь <mrk id="m8" translate="no">&lt;PropertyGroup</mrk>&gt; и сохраните <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>:
+
+<mrk id="m10" translate="no">&lt;UseOpenAvalonXamlSourceGenerator&gt;true&lt;/UseOpenAvalonXamlSourceGenerator</mrk>&gt;
+
+Генератор пока является предварительной версией.</target>
+      </segment>
+    </unit>
+    <unit id="u-f2afbd18be48" name="Walkthrough.WpfData.Expression.Title" its:tool="Claude Sonnet 5.6" lx:written="0dd9a7dca5f2">
+      <segment state="translated">
+        <source>Write C# in the XAML</source>
+        <target>Пишите C# в XAML</target>
+      </segment>
+    </unit>
+    <unit id="u-05bd7fea2267" name="Walkthrough.WpfData.Expression.Text" its:tool="Claude Sonnet 5.6" lx:written="47dc108a2f1c">
+      <segment state="translated">
+        <source>In <mrk id="m1" translate="no">MainWindow.xaml</mrk>, add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m3" translate="no">&lt;TextBlock</mrk> Text="{= $'Today is {<mrk id="m4" translate="no">DateTime.Today.DayOfWeek</mrk>}'<mrk id="m5" translate="no">}</mrk>" /&gt;
+
+What follows {= is a C# <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>. It is computed once, when the window is created; use a binding for a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> that changes.
+
+Then mark this step as done.</source>
+        <target>В <mrk id="m1" translate="no">MainWindow.xaml</mrk> добавьте эту <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ку над &lt;/StackPanel&gt;:
+
+<mrk id="m3" translate="no">&lt;TextBlock</mrk> Text="{= $'Today is {<mrk id="m4" translate="no">DateTime.Today.DayOfWeek</mrk><mrk id="m5" translate="no">}</mrk>'}" /&gt;
+
+То, что следует за {=, — это <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-expression">выражение</mrk> C#. Оно вычисляется один раз, при создании окна; для изменяющегося <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">значени</mrk>я используйте привязку.
+
+Затем отметьте этот шаг выполненным.</target>
+      </segment>
+    </unit>
+    <unit id="u-eee3b99311a7" name="Walkthrough.WpfData.XBind.Title" its:tool="Claude Sonnet 5.6" lx:written="ba91194b45df">
+      <segment state="translated">
+        <source>Bind with <mrk id="m1" translate="no">x:Bind</mrk></source>
+        <target>Привязка через <mrk id="m1" translate="no">x:Bind</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-932cbe2e56f2" name="Walkthrough.WpfData.XBind.Text" its:tool="Claude Sonnet 5.6" lx:written="bc90d4c2b754">
+      <segment state="translated">
+        <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> of the window, in its code:
+
+<mrk id="m3" translate="no">public string UserName =&gt; Environment.UserName;</mrk>
+
+<mrk id="m4" translate="no">void Clear() =&gt; NameBox.Text = "";</mrk>
+
+In <mrk id="m5" translate="no">MainWindow.xaml</mrk>, add these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m7" translate="no">&lt;TextBlock</mrk> Text="{<mrk id="m8" translate="no">x:Bind</mrk> UserName}" /&gt;
+<mrk id="m9" translate="no">&lt;Button</mrk> Content="<mrk id="m10" translate="no">Clear</mrk>" Click="{<mrk id="m11" translate="no">x:Bind</mrk> Clear}" /&gt;
+
+<mrk id="m12" translate="no">x:Bind</mrk> reads from the window itself, not from its DataContext, and can call a <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for an <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>. The build checks it: misspell UserName, and the build stops and names the <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. By default the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> is read once; add <mrk id="m17" translate="no">Mode=OneWay</mrk> for a <mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> that changes.
+
+Then mark this step as done.</source>
+        <target>Добавьте в класс окна в его коде следующие <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ки:
+
+<mrk id="m3" translate="no">public string UserName =&gt; Environment.UserName;</mrk>
+
+<mrk id="m4" translate="no">void Clear() =&gt; NameBox.Text = "";</mrk>
+
+В <mrk id="m5" translate="no">MainWindow.xaml</mrk> добавьте эти <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ки над &lt;/StackPanel&gt;:
+
+<mrk id="m7" translate="no">&lt;TextBlock</mrk> Text="{<mrk id="m8" translate="no">x:Bind</mrk> UserName}" /&gt;
+<mrk id="m9" translate="no">&lt;Button</mrk> Content="<mrk id="m10" translate="no">Clear</mrk>" Click="{<mrk id="m11" translate="no">x:Bind</mrk> Clear}" /&gt;
+
+<mrk id="m12" translate="no">x:Bind</mrk> читает из самого окна, а не из его DataContext, и может вызывать <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-method">метод</mrk> по <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-event">событи</mrk>ю. Сборка проверяет это: напишите UserName с ошибкой — и сборка остановится, указав <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ку. По умолчанию <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-value">значение</mrk> читается один раз; для изменяющегося <mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-value">значени</mrk>я добавьте <mrk id="m17" translate="no">Mode=OneWay</mrk>.
+
+Затем отметьте этот шаг выполненным.</target>
+      </segment>
+    </unit>
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="583e644275b7" its:tool="Claude Sonnet 5.6">
+      <segment state="translated">
+        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target>Нажмите F5. Вводите текст в поле, и текст ниже будет меняться. В списке видны Basil и Mint. После трёх последних шагов вы увидите также день недели и своё имя пользователя, а <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">кнопка</mrk> очистит поле.</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="23e18fe1fdf6" its:tool="Claude Opus 5.6">

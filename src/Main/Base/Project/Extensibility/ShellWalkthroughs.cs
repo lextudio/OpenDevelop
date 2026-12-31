@@ -177,6 +177,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			new WalkthroughStep("style", "${res:Walkthrough.WpfData.Style.Title}", "${res:Walkthrough.WpfData.Style.Text}"),
 			new WalkthroughStep("data", "${res:Walkthrough.WpfData.Data.Title}", "${res:Walkthrough.WpfData.Data.Text}"),
 			new WalkthroughStep("list", "${res:Walkthrough.WpfData.List.Title}", "${res:Walkthrough.WpfData.List.Text}"),
+			new WalkthroughStep("generator", "${res:Walkthrough.WpfData.Generator.Title}", "${res:Walkthrough.WpfData.Generator.Text}") {
+				CompletedWhen = ActivationConstraint.SolutionHasProjectBuildProperty("UseLibreWpfXamlSourceGenerator", "^(?i)true$"),
+			},
+			new WalkthroughStep("expression", "${res:Walkthrough.WpfData.Expression.Title}", "${res:Walkthrough.WpfData.Expression.Text}"),
+			new WalkthroughStep("xbind", "${res:Walkthrough.WpfData.XBind.Title}", "${res:Walkthrough.WpfData.XBind.Text}"),
 			new WalkthroughStep("run", "${res:Walkthrough.CSharp.Run.Title}", "${res:Walkthrough.WpfData.Run.Text}") {
 				Action = StartDebugging,
 				CompletedWhen = ActivationConstraint.SolutionHasProjectCapability(ProjectCapability.WPF) & (ShellExtension.IsDebugging | ShellExtension.ExternalSession),

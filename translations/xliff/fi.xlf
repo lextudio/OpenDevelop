@@ -12477,10 +12477,96 @@ Then mark this step as done.</source>
 Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="a3f9b141471d" its:tool="Claude Opus 5.6">
+    <unit id="u-86b1d6962ff3" name="Walkthrough.WpfData.Generator.Title" its:tool="Claude Sonnet 5.6" lx:written="d74b81cba55a">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint.</source>
-        <target>Paina F5. Kirjoita ruutuun, niin alla oleva teksti seuraa mukana. Luettelossa näkyvät Basil ja Mint.</target>
+        <source>Turn on the XAML source generator</source>
+        <target>Ota XAML-lähdegeneraattori käyttöön</target>
+      </segment>
+    </unit>
+    <unit id="u-263ed58e59cc" name="Walkthrough.WpfData.Generator.Text" its:tool="Claude Sonnet 5.6" lx:written="e46e696b08ff">
+      <segment state="translated">
+        <source>The next two steps need C# and the XAML source generator of OpenAvalon, which compiles XAML to C# when you build. In a Visual Basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> for Microsoft's WPF, skip them.
+
+In the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad, right-click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and choose Edit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>. Add this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> inside <mrk id="m8" translate="no">&lt;PropertyGroup</mrk>&gt;, and save the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:
+
+<mrk id="m10" translate="no">&lt;UseOpenAvalonXamlSourceGenerator&gt;true&lt;/UseOpenAvalonXamlSourceGenerator</mrk>&gt;
+
+The generator is a preview.</source>
+        <target>Kaksi seuraavaa vaihetta vaativat C#-kielen ja OpenAvalonin XAML-lähdegeneraattorin, joka kääntää XAML:n C#:ksi koonnin aikana. Ohita ne Visual Basic -<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>ssa tai Microsoftin WPF:ää käyttävässä <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>ssa.
+
+Napsauta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>t-paneelissa <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>a hiiren kakkospainikkeella ja valitse ”Muokkaa <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk><mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>a”. Lisää tämä <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk> <mrk id="m8" translate="no">&lt;PropertyGroup</mrk>&gt;-elementin sisään ja tallenna <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>:
+
+<mrk id="m10" translate="no">&lt;UseOpenAvalonXamlSourceGenerator&gt;true&lt;/UseOpenAvalonXamlSourceGenerator</mrk>&gt;
+
+Generaattori on esiversio.</target>
+      </segment>
+    </unit>
+    <unit id="u-f2afbd18be48" name="Walkthrough.WpfData.Expression.Title" its:tool="Claude Sonnet 5.6" lx:written="0dfb80192d76">
+      <segment state="translated">
+        <source>Write C# in the XAML</source>
+        <target>Kirjoita C#:ia XAML:iin</target>
+      </segment>
+    </unit>
+    <unit id="u-05bd7fea2267" name="Walkthrough.WpfData.Expression.Text" its:tool="Claude Sonnet 5.6" lx:written="990e00923113">
+      <segment state="translated">
+        <source>In <mrk id="m1" translate="no">MainWindow.xaml</mrk>, add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m3" translate="no">&lt;TextBlock</mrk> Text="{= $'Today is {<mrk id="m4" translate="no">DateTime.Today.DayOfWeek</mrk>}'<mrk id="m5" translate="no">}</mrk>" /&gt;
+
+What follows {= is a C# <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>. It is computed once, when the window is created; use a binding for a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> that changes.
+
+Then mark this step as done.</source>
+        <target>Lisää <mrk id="m1" translate="no">MainWindow.xaml</mrk>-tiedostoon tämä <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk> &lt;/StackPanel&gt;-merkinnän yläpuolelle:
+
+<mrk id="m3" translate="no">&lt;TextBlock</mrk> Text="{= $'Today is {<mrk id="m4" translate="no">DateTime.Today.DayOfWeek</mrk><mrk id="m5" translate="no">}</mrk>'}" /&gt;
+
+Merkintää {= seuraava osa on C#-<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-expression">lauseke</mrk>. Se lasketaan kerran, kun ikkuna luodaan; käytä muuttuvalle <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>lle sidontaa.
+
+Merkitse sitten tämä vaihe valmiiksi.</target>
+      </segment>
+    </unit>
+    <unit id="u-eee3b99311a7" name="Walkthrough.WpfData.XBind.Title" its:tool="Claude Sonnet 5.6" lx:written="5c41f12f6838">
+      <segment state="translated">
+        <source>Bind with <mrk id="m1" translate="no">x:Bind</mrk></source>
+        <target>Sido <mrk id="m1" translate="no">x:Bind</mrk>illä</target>
+      </segment>
+    </unit>
+    <unit id="u-932cbe2e56f2" name="Walkthrough.WpfData.XBind.Text" its:tool="Claude Sonnet 5.6" lx:written="0b22d4bcde96">
+      <segment state="translated">
+        <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> of the window, in its code:
+
+<mrk id="m3" translate="no">public string UserName =&gt; Environment.UserName;</mrk>
+
+<mrk id="m4" translate="no">void Clear() =&gt; NameBox.Text = "";</mrk>
+
+In <mrk id="m5" translate="no">MainWindow.xaml</mrk>, add these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m7" translate="no">&lt;TextBlock</mrk> Text="{<mrk id="m8" translate="no">x:Bind</mrk> UserName}" /&gt;
+<mrk id="m9" translate="no">&lt;Button</mrk> Content="<mrk id="m10" translate="no">Clear</mrk>" Click="{<mrk id="m11" translate="no">x:Bind</mrk> Clear}" /&gt;
+
+<mrk id="m12" translate="no">x:Bind</mrk> reads from the window itself, not from its DataContext, and can call a <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for an <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>. The build checks it: misspell UserName, and the build stops and names the <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. By default the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> is read once; add <mrk id="m17" translate="no">Mode=OneWay</mrk> for a <mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> that changes.
+
+Then mark this step as done.</source>
+        <target>Lisää nämä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>t ikkunan luokkaan sen koodissa:
+
+<mrk id="m3" translate="no">public string UserName =&gt; Environment.UserName;</mrk>
+
+<mrk id="m4" translate="no">void Clear() =&gt; NameBox.Text = "";</mrk>
+
+Lisää <mrk id="m5" translate="no">MainWindow.xaml</mrk>-tiedostoon nämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>t &lt;/StackPanel&gt;-merkinnän yläpuolelle:
+
+<mrk id="m7" translate="no">&lt;TextBlock</mrk> Text="{<mrk id="m8" translate="no">x:Bind</mrk> UserName}" /&gt;
+<mrk id="m9" translate="no">&lt;Button</mrk> Content="<mrk id="m10" translate="no">Clear</mrk>" Click="{<mrk id="m11" translate="no">x:Bind</mrk> Clear}" /&gt;
+
+<mrk id="m12" translate="no">x:Bind</mrk> lukee ikkunasta itsestään, ei sen DataContextista, ja voi kutsua <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-method">metodi</mrk>a <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-event">tapahtuma</mrk>lle. Koonti tarkistaa sen: jos kirjoitat UserName-nimen väärin, koonti keskeytyy ja ilmoittaa <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n. Oletuksena <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk> luetaan kerran; lisää muuttuvalle <mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>lle <mrk id="m17" translate="no">Mode=OneWay</mrk>.
+
+Merkitse sitten tämä vaihe valmiiksi.</target>
+      </segment>
+    </unit>
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="55154fe39064" its:tool="Claude Sonnet 5.6">
+      <segment state="translated">
+        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target>Paina F5. Kirjoita ruutuun, niin alla oleva teksti seuraa mukana. Luettelossa näkyvät Basil ja Mint. Kolmen viimeisen vaiheen jälkeen näet myös viikonpäivän ja <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">käyttäjä</mrk>nimesi, ja <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk> tyhjentää ruudun.</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="0b19f85fdd89" its:tool="Claude Opus 5.6">

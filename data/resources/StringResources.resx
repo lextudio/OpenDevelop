@@ -6442,8 +6442,51 @@ The template says how one item looks. The list is empty in the designer, because
 
 Then mark this step as done.</value>
   </data>
+  <data name="Walkthrough.WpfData.Generator.Title" xml:space="preserve">
+    <value>Turn on the XAML source generator</value>
+  </data>
+  <data name="Walkthrough.WpfData.Generator.Text" xml:space="preserve">
+    <value>The next two steps need C# and the XAML source generator of OpenAvalon, which compiles XAML to C# when you build. In a Visual Basic project, or a project for Microsoft's WPF, skip them.
+
+In the Projects pad, right-click the project and choose Edit Project File. Add this line inside &lt;PropertyGroup&gt;, and save the file:
+
+&lt;UseOpenAvalonXamlSourceGenerator&gt;true&lt;/UseOpenAvalonXamlSourceGenerator&gt;
+
+The generator is a preview.</value>
+  </data>
+  <data name="Walkthrough.WpfData.Expression.Title" xml:space="preserve">
+    <value>Write C# in the XAML</value>
+  </data>
+  <data name="Walkthrough.WpfData.Expression.Text" xml:space="preserve">
+    <value>In MainWindow.xaml, add this line above &lt;/StackPanel&gt;:
+
+&lt;TextBlock Text="{= $'Today is {DateTime.Today.DayOfWeek}'}" /&gt;
+
+What follows {= is a C# expression. It is computed once, when the window is created; use a binding for a value that changes.
+
+Then mark this step as done.</value>
+  </data>
+  <data name="Walkthrough.WpfData.XBind.Title" xml:space="preserve">
+    <value>Bind with x:Bind</value>
+  </data>
+  <data name="Walkthrough.WpfData.XBind.Text" xml:space="preserve">
+    <value>Add these lines to the class of the window, in its code:
+
+public string UserName =&gt; Environment.UserName;
+
+void Clear() =&gt; NameBox.Text = "";
+
+In MainWindow.xaml, add these lines above &lt;/StackPanel&gt;:
+
+&lt;TextBlock Text="{x:Bind UserName}" /&gt;
+&lt;Button Content="Clear" Click="{x:Bind Clear}" /&gt;
+
+x:Bind reads from the window itself, not from its DataContext, and can call a method for an event. The build checks it: misspell UserName, and the build stops and names the line. By default the value is read once; add Mode=OneWay for a value that changes.
+
+Then mark this step as done.</value>
+  </data>
   <data name="Walkthrough.WpfData.Run.Text" xml:space="preserve">
-    <value>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint.</value>
+    <value>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your user name, and the button empties the box.</value>
   </data>
   <data name="Walkthrough.Migrate.Title" xml:space="preserve">
     <value>Run a WPF or Windows Forms program on every system</value>

@@ -12954,10 +12954,96 @@ Then mark this step as done.</source>
 然后把这一步标记为已完成。</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="22705f0cc69f" its:tool="Claude Opus 5.6">
+    <unit id="u-86b1d6962ff3" name="Walkthrough.WpfData.Generator.Title" its:tool="Claude Sonnet 5.6" lx:written="a828a9be3203">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint.</source>
-        <target>按 F5。在文本框中输入，下面的文本会随之变化。列表显示 Basil 和 Mint。</target>
+        <source>Turn on the XAML source generator</source>
+        <target>打开 XAML 源生成器</target>
+      </segment>
+    </unit>
+    <unit id="u-263ed58e59cc" name="Walkthrough.WpfData.Generator.Text" its:tool="Claude Sonnet 5.6" lx:written="920690f60921">
+      <segment state="translated">
+        <source>The next two steps need C# and the XAML source generator of OpenAvalon, which compiles XAML to C# when you build. In a Visual Basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> for Microsoft's WPF, skip them.
+
+In the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad, right-click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> and choose Edit <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>. Add this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> inside <mrk id="m8" translate="no">&lt;PropertyGroup</mrk>&gt;, and save the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>:
+
+<mrk id="m10" translate="no">&lt;UseOpenAvalonXamlSourceGenerator&gt;true&lt;/UseOpenAvalonXamlSourceGenerator</mrk>&gt;
+
+The generator is a preview.</source>
+        <target>接下来两步需要 C# 和 OpenAvalon 的 XAML 源生成器，它在生成<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>时把 XAML 编译成 C#。Visual Basic <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>或使用 Microsoft WPF 的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>请跳过这两步。
+
+在“<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>”面板中右键单击<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>，选择“编辑项目<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>”。在 <mrk id="m8" translate="no">&lt;PropertyGroup</mrk>&gt; 中添加下面这一<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，然后保存<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>：
+
+<mrk id="m10" translate="no">&lt;UseOpenAvalonXamlSourceGenerator&gt;true&lt;/UseOpenAvalonXamlSourceGenerator</mrk>&gt;
+
+该生成器目前是预览版。</target>
+      </segment>
+    </unit>
+    <unit id="u-f2afbd18be48" name="Walkthrough.WpfData.Expression.Title" its:tool="Claude Sonnet 5.6" lx:written="e9614a510396">
+      <segment state="translated">
+        <source>Write C# in the XAML</source>
+        <target>在 XAML 中写 C#</target>
+      </segment>
+    </unit>
+    <unit id="u-05bd7fea2267" name="Walkthrough.WpfData.Expression.Text" its:tool="Claude Sonnet 5.6" lx:written="b3a3edc1c195">
+      <segment state="translated">
+        <source>In <mrk id="m1" translate="no">MainWindow.xaml</mrk>, add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m3" translate="no">&lt;TextBlock</mrk> Text="{= $'Today is {<mrk id="m4" translate="no">DateTime.Today.DayOfWeek</mrk>}'<mrk id="m5" translate="no">}</mrk>" /&gt;
+
+What follows {= is a C# <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk>. It is computed once, when the window is created; use a binding for a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> that changes.
+
+Then mark this step as done.</source>
+        <target>在 <mrk id="m1" translate="no">MainWindow.xaml</mrk> 中，在 &lt;/StackPanel&gt; 上方添加这一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m3" translate="no">&lt;TextBlock</mrk> Text="{= $'Today is {<mrk id="m4" translate="no">DateTime.Today.DayOfWeek</mrk><mrk id="m5" translate="no">}</mrk>'}" /&gt;
+
+{= 后面的内容是一个 C# <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-expression">表达式</mrk>。它只在创建窗口时计算一次；会变化的<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>请使用绑定。
+
+然后将此步骤标记为已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-eee3b99311a7" name="Walkthrough.WpfData.XBind.Title" its:tool="Claude Sonnet 5.6" lx:written="c9af69020253">
+      <segment state="translated">
+        <source>Bind with <mrk id="m1" translate="no">x:Bind</mrk></source>
+        <target>用 <mrk id="m1" translate="no">x:Bind</mrk> 绑定</target>
+      </segment>
+    </unit>
+    <unit id="u-932cbe2e56f2" name="Walkthrough.WpfData.XBind.Text" its:tool="Claude Sonnet 5.6" lx:written="b6d588f19900">
+      <segment state="translated">
+        <source>Add these <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> of the window, in its code:
+
+<mrk id="m3" translate="no">public string UserName =&gt; Environment.UserName;</mrk>
+
+<mrk id="m4" translate="no">void Clear() =&gt; NameBox.Text = "";</mrk>
+
+In <mrk id="m5" translate="no">MainWindow.xaml</mrk>, add these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/StackPanel&gt;:
+
+<mrk id="m7" translate="no">&lt;TextBlock</mrk> Text="{<mrk id="m8" translate="no">x:Bind</mrk> UserName}" /&gt;
+<mrk id="m9" translate="no">&lt;Button</mrk> Content="<mrk id="m10" translate="no">Clear</mrk>" Click="{<mrk id="m11" translate="no">x:Bind</mrk> Clear}" /&gt;
+
+<mrk id="m12" translate="no">x:Bind</mrk> reads from the window itself, not from its DataContext, and can call a <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for an <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-event">event</mrk>. The build checks it: misspell UserName, and the build stops and names the <mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. By default the <mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> is read once; add <mrk id="m17" translate="no">Mode=OneWay</mrk> for a <mrk id="m18" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> that changes.
+
+Then mark this step as done.</source>
+        <target>在窗口的代码中，向窗口<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-class">类</mrk>添加下面几<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m3" translate="no">public string UserName =&gt; Environment.UserName;</mrk>
+
+<mrk id="m4" translate="no">void Clear() =&gt; NameBox.Text = "";</mrk>
+
+在 <mrk id="m5" translate="no">MainWindow.xaml</mrk> 中，在 &lt;/StackPanel&gt; 上方添加这几<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+
+<mrk id="m7" translate="no">&lt;TextBlock</mrk> Text="{<mrk id="m8" translate="no">x:Bind</mrk> UserName}" /&gt;
+<mrk id="m9" translate="no">&lt;Button</mrk> Content="<mrk id="m10" translate="no">Clear</mrk>" Click="{<mrk id="m11" translate="no">x:Bind</mrk> Clear}" /&gt;
+
+<mrk id="m12" translate="no">x:Bind</mrk> 从窗口本身读取数据，而不是从它的 DataContext，并且可以为<mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-event">事件</mrk>调用<mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>。生成时会检查它：如果把 UserName 写错，生成会停止并指出所在的<mrk id="m15" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。默认只读取一次；会变化的<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>请添加 <mrk id="m17" translate="no">Mode=OneWay</mrk>。
+
+然后将此步骤标记为已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="0cb19ca2da24" its:tool="Claude Sonnet 5.6">
+      <segment state="translated">
+        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target>按 F5。在文本框中输入，下面的文本会随之变化。列表显示 Basil 和 Mint。完成最后三步后，你还会看到星期几和你的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">用户</mrk>名，<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">按钮</mrk>会清空输入框。</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="c6b249f0581e" its:tool="Claude Opus 5.6">
