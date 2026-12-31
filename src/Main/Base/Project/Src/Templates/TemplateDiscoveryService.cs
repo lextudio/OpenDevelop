@@ -170,6 +170,9 @@ namespace ICSharpCode.SharpDevelop.Templates
             var mapped = MapResult(result, outputPath);
             if (!mapped.Success)
                 return mapped;
+            if (template.Tags.TryGetValue("type", out var type) && type.Equals("item", StringComparison.OrdinalIgnoreCase))
+                ItemClassName.Correct((result.CreationEffects?.FileChanges.Select(change => Path.Combine(mapped.OutputDirectory, change.TargetRelativePath)) ?? [])
+                    .Concat(mapped.PrimaryOutputPaths).Distinct(), name);
             // The engine only reports post actions; adding the package references a template relies on is the host's job.
             var postActions = result.CreationResult?.PostActions ?? Array.Empty<IPostAction>();
             mapped = mapped with { BuildAction = TemplatePostActions.ParseBuildAction(postActions.Select(a => (a.ActionId, a.Args))) };

@@ -107,7 +107,10 @@ public sealed class AspNetCoreSdkTemplateTests
     [InlineData("DotNet.Common.Class.CSharp", null, "namespace _3D_Viewer;")]
     [InlineData("DotNet.Common.Class.VisualBasic", "My.App", "Public Class Item")]  // the compiler adds the root namespace
     [InlineData("DotNet.Common.Class.CSharp", "My.App", "class Item", "Item.cs")]  // typed with its extension: not Item.cs.cs
-    [InlineData("DotNet.Common.Class.CSharp", "My.App", "class Item", "Item.Part")]  // no extension of a file: the name stays
+    [InlineData("DotNet.Common.Class.CSharp", "My.App", "class Item\n", "Item.Part")]  // no extension of a file: the name stays, and the class is a part of Item
+    [InlineData("DotNet.Common.Class.CSharp", "Item.Part", "namespace Item.Part;", "Item.Part")]
+    [InlineData("DotNet.Common.Class.CSharp", "My.App", "class my_item\n", "my-item")]
+    [InlineData("DotNet.Common.Class.VisualBasic", "My.App", "Public Class _3Items\n", "3Items")]
     public async Task NewItem_HasTheRootNamespaceOfTheProject(string identity, string? rootNamespace, string expected, string name = "Item")
     {
         string id = "opendevelop-test-" + Guid.NewGuid().ToString("N");
@@ -123,8 +126,8 @@ public sealed class AspNetCoreSdkTemplateTests
 
             Assert.True(result.Success, result.ErrorMessage);
             string file = Assert.Single(Directory.GetFiles(directory));
-            Assert.Equal(name == "Item.Part" ? name : "Item", Path.GetFileNameWithoutExtension(file));
-            string code = File.ReadAllText(file);
+            Assert.Equal(name == "Item.cs" ? "Item" : name, Path.GetFileNameWithoutExtension(file));
+            string code = File.ReadAllText(file).ReplaceLineEndings("\n");
             Assert.Contains(expected, code);
             Assert.Equal(identity.EndsWith("CSharp"), code.Contains("namespace", StringComparison.OrdinalIgnoreCase));
         }
@@ -135,6 +138,15 @@ public sealed class AspNetCoreSdkTemplateTests
             if (Directory.Exists(engine))
                 Directory.Delete(engine, recursive: true);
         }
+    }
+
+    [Fact]
+    public void NewItem_NamesTheClassAlikeInXamlAndCodeButKeepsFileNames()
+    {
+        Assert.Equal("""<Window x:Class="My.App.Main" Tag="Main.View.xaml" Title="Main">""",
+            ItemClassName.Correct("""<Window x:Class="My.App.Main.View" Tag="Main.View.xaml" Title="Main.View">""", "Main.View", ItemClassName.For("Main.View")));
+        Assert.Equal("Item", ItemClassName.For("Item"));
+        Assert.Equal("", ItemClassName.For(".hidden"));
     }
 
     // New Item offered none of these since the templates of SharpDevelop are gone. Those without a language are for every project.
