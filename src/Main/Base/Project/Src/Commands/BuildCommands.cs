@@ -57,7 +57,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		{
 			if (CanRunBuild) {
 				// Chosen while a designer builds its page's project: this build follows, and clears the errors of that one.
-				if (context != null && StartAfterDesignerBuild.Instance.Keep(SD.ProjectService.CurrentSolution, () => Run(context)))
+				if (context != null && StartAfterDesignerBuild.Instance.Keep(SD.ProjectService.CurrentSolution, RunLater(context)))
 					return;
 				if (SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsDebugging) {
 					if (SD.MessageService.AskQuestion("${res:XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion}",
@@ -75,6 +75,9 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			}
 		}
 		
+		/// <summary>What runs this command after a designer's build.</summary>
+		private protected virtual Action RunLater(IClientContext context) => () => Run(context);
+
 		BuildResults lastBuildResults;
 		
 		public BuildResults LastBuildResults {
@@ -234,6 +237,24 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			get {
 				return base.CanRunBuild && this.ProjectToBuild != null;
 			}
+		}
+
+		/// <summary>Builds the project that is current now, when the command is chosen, whichever file the user goes to until then.</summary>
+		private protected override Action RunLater(IClientContext context)
+		{
+			IProject chosen = this.ProjectToBuild;
+			return () => {
+				IProject target = targetProject;
+				// Gone from the solution since then: the current one, as without the wait.
+				if (SD.ProjectService.CurrentSolution?.Projects.Contains(chosen) == true)
+					targetProject = chosen;
+				try {
+					// StartBuild reads the project before it first waits.
+					Run(context);
+				} finally {
+					targetProject = target;
+				}
+			};
 		}
 	}
 	[Contribution]
