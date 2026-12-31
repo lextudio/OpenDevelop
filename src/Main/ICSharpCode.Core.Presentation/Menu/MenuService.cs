@@ -217,6 +217,37 @@ namespace ICSharpCode.Core.Presentation
 			return ExpandMenuBuilders(items, false);
 		}
 		
+		/// <summary>
+		/// Binds on <paramref name="inputBindingOwner"/> the shortcuts of a context menu's commands that nothing else there has: the menu itself
+		/// exists only while it is open. No menu item is created. Called again after the user customized the menu, it adds what is new.
+		/// </summary>
+		/// <param name="isInScope">Asked at every key press, before the conditions of the command.</param>
+		internal static void RegisterContextMenuShortcuts(UIElement inputBindingOwner, string addInTreePath, Func<bool> isInScope)
+		{
+			var descriptors = CommandBarCustomization.Arrange(addInTreePath, AddInTree.BuildItems<MenuItemDescriptor>(addInTreePath, null, false), null, out var removed);
+			// A removed item keeps its shortcut, as in CreateMenuItems.
+			Register(descriptors.Concat(removed));
+
+			void Register(IEnumerable<MenuItemDescriptor> items)
+			{
+				foreach (var item in items) {
+					Codon codon = item.Codon;
+					string type = codon.Properties["type"];
+					if (type == "Menu" && item.SubItems != null)
+						Register(item.SubItems.OfType<MenuItemDescriptor>());
+					if (type is "Menu" or "Separator" or "Builder")
+						continue;
+					string key = CommandKey.FromCodon(codon);
+					if (KeyBindingService.Default.IsRegistered(inputBindingOwner, key))
+						continue;
+					string feature = codon.Properties["command"];
+					KeyBindingService.Default.Register(inputBindingOwner, key, codon, codon.Properties["shortcut"],
+						new ScopedCommandWrapper(CommandWrapper.CreateLazyCommand(codon, item.Conditions), isInScope),
+						string.IsNullOrEmpty(feature) ? codon.Properties["class"] : feature, null);
+				}
+			}
+		}
+
 		// Children of a "Menu" codon are built when the submenu first opens, which is what keeps start-up
 		// cheap. A consumer that needs the whole tree without opening it (the macOS native menu bar) asks
 		// for it with ExpandSubmenus; the entries stay so later opens still rebuild as before.

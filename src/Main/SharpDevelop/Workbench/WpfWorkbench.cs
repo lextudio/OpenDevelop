@@ -381,6 +381,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 			
 			BuildMainMenu();
+			InitEditorShortcuts();
 			ApplyMacWindowIntegration();
 			
 			// A strip whose items a Keystone Shell product leaves all out would show as a bare drag grip.

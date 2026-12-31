@@ -348,6 +348,12 @@ namespace ICSharpCode.Core.Presentation
 			return text;
 		}
 
+		/// <summary>Whether an item that runs the command is registered on <paramref name="owner"/>.</summary>
+		internal bool IsRegistered(UIElement owner, string commandKey)
+		{
+			return owners.TryGetValue(owner, out OwnerState state) && state.Sites.Any(s => s.Key == commandKey);
+		}
+
 		/// <summary>What a menu item shows: the first shortcut, as Visual Studio does for a command with several.</summary>
 		static string DisplayText(IReadOnlyList<ShortcutGesture> gestures)
 		{

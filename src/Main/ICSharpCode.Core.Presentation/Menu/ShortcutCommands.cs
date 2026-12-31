@@ -62,6 +62,34 @@ namespace ICSharpCode.Core.Presentation
 		}
 	}
 
+	/// <summary>A command whose shortcut works only in one place, such as an editor with the keyboard focus.</summary>
+	sealed class ScopedCommandWrapper : System.Windows.Input.ICommand
+	{
+		readonly System.Windows.Input.ICommand baseCommand;
+		readonly Func<bool> isInScope;
+
+		public ScopedCommandWrapper(System.Windows.Input.ICommand baseCommand, Func<bool> isInScope)
+		{
+			this.baseCommand = baseCommand;
+			this.isInScope = isInScope;
+		}
+
+		public event EventHandler CanExecuteChanged {
+			add { baseCommand.CanExecuteChanged += value; }
+			remove { baseCommand.CanExecuteChanged -= value; }
+		}
+
+		public void Execute(object parameter)
+		{
+			baseCommand.Execute(parameter);
+		}
+
+		public bool CanExecute(object parameter)
+		{
+			return isInScope() && baseCommand.CanExecute(parameter);
+		}
+	}
+
 	/// <summary>
 	/// Two commands on one gesture: the first that can execute runs. This is what happens when two items on the same owner have the same
 	/// shortcut (the same command in two menus, or two different commands that collide).

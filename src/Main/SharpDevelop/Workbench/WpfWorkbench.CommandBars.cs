@@ -5,11 +5,14 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Platform.MacOS;
 using System.Windows.Threading;
 using System.Xml.Linq;
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.Editor;
 
 namespace ICSharpCode.SharpDevelop.Workbench
 {
@@ -37,6 +40,26 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				mainMenu.Items.Add(item);
 			}
 		}
+
+		const string EditorContextMenuPath = "/SharpDevelop/ViewContent/AvalonEdit/ContextMenu";
+		int? editorShortcutsVersion;
+
+		/// <summary>
+		/// The commands that are only in the editor's context menu, such as Run to Cursor, get their shortcuts when the first editor has the focus, not at the start.
+		/// The window has them for all editors, so nothing refers to an editor that was closed.
+		/// </summary>
+		void InitEditorShortcuts()
+		{
+			GotKeyboardFocus += delegate {
+				if (editorShortcutsVersion == CommandBarCustomization.Version || !IsEditorFocused())
+					return;
+				editorShortcutsVersion = CommandBarCustomization.Version;
+				Dispatcher.BeginInvoke(DispatcherPriority.Background, () => MenuService.RegisterContextMenuShortcuts(this, EditorContextMenuPath, IsEditorFocused));
+			};
+		}
+
+		static bool IsEditorFocused()
+			=> Keyboard.FocusedElement is TextArea textArea && textArea.TextView.Services.GetService(typeof(ITextEditor)) != null;
 
 		internal void ShowCustomizeDialog() => new CustomizeWindow(this) { Owner = this }.ShowDialog();
 

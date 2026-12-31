@@ -39,6 +39,8 @@ per-project or per-solution shortcuts, shortcuts for the editor's built-in editi
   bound on `SD.Workbench.MainWindow`). Two items with the same gesture on one owner are merged by an `AmbiguousCommandWrapper`; nothing tells the user.
 - The owner is the main window for the main menu (`WpfWorkbench.cs:196`, built with `immediatelyExpandMenuBuildersForShortcuts: true`, because sub-menus are
   otherwise expanded lazily when opened and their shortcuts would not exist yet), or the control that opens a context menu.
+- The editor's context menu exists only while it is open, so its commands that are in no other menu (Run to Cursor, `Ctrl+F10`) are bound on the main window too, once, when
+  the first editor gets the focus (`MenuService.RegisterContextMenuShortcuts`). They run only while an editor has the focus.
 - There is **no** user override and **no** keyboard settings page. Shortcuts for the defaults that exist work (verified 2026-11-12 with a real key press: F8 builds).
 - The Settings dialog is `Tools > Options` (`OptionsCommand`, `Gui/Dialogs/TreeViewOptionsDialog.xaml`): a tree on the left (200 px), the selected
   `OptionPanel` on the right, **OK and Cancel only (no Apply)**, default size 552 x 414, minimum 480 x 260. A panel is registered in
