@@ -223,8 +223,9 @@ namespace ICSharpCode.PackageManagement
 		public IContextActionProvider Provider { get; }
 
 		public string GetDisplayName(EditorRefactoringContext context)
-			=> "Install NuGet package '" + packageId + "' " + version + " in '" + project.Name + "'"
-				+ (declaredType == null ? "" : " (declares " + declaredType + ")");
+			=> declaredType == null
+				? StringParser.Format("${res:PackageManagement.MissingPackage.Install}", packageId, version, project.Name)
+				: StringParser.Format("${res:PackageManagement.MissingPackage.InstallDeclaring}", packageId, version, project.Name, declaredType);
 
 		public void Execute(EditorRefactoringContext context)
 		{
@@ -234,7 +235,7 @@ namespace ICSharpCode.PackageManagement
 		/// <summary>Public to the assembly so a test can await the install instead of polling.</summary>
 		internal async Task<bool> ExecuteAsync(FileName documentFileName)
 		{
-			SD.StatusBar.SetMessage("Installing NuGet package '" + packageId + "' " + version + "...");
+			SD.StatusBar.SetMessage(StringParser.Format("${res:PackageManagement.Progress.Installing}", packageId, version, project.Name));
 			try {
 				var references = new SdkStylePackageReferenceService(project);
 				// The edit moves itself to the UI thread; `dotnet restore` blocks, so it does not run there. When it fails, the reference goes again.
@@ -252,11 +253,11 @@ namespace ICSharpCode.PackageManagement
 						AddInLog.Log.Warn("Refreshing language service after installing '" + packageId + "' failed: " + ex.Message);
 					}
 				}
-				SD.StatusBar.SetMessage("Installed NuGet package '" + packageId + "' " + version + ".");
+				SD.StatusBar.SetMessage(StringParser.Format("${res:PackageManagement.Progress.Installed}", packageId, version, project.Name));
 				return true;
 			} catch (Exception ex) {
 				AddInLog.Log.Warn("Installing '" + packageId + "' failed: " + ex);
-				SD.StatusBar.SetMessage("Installing NuGet package '" + packageId + "' failed: " + ex.Message, highlighted: true);
+				SD.StatusBar.SetMessage(StringParser.Format("${res:PackageManagement.MissingPackage.InstallFailed}", packageId, ex.Message), highlighted: true);
 				return false;
 			}
 		}

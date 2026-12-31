@@ -1571,6 +1571,42 @@ You can also choose to store the setting in the .user-file instead of the projec
   <data name="Dialog.WindowLayouts.SaveTitle" xml:space="preserve">
     <value>Save Window Layout</value>
   </data>
+  <data name="FileBasedApp.BuildError" xml:space="preserve">
+    <value>Could not build {0}: {1}</value>
+  </data>
+  <data name="FileBasedApp.BuildFailed" xml:space="preserve">
+    <value>Building {0} failed; the Build output says why.</value>
+  </data>
+  <data name="FileBasedApp.Converted" xml:space="preserve">
+    <value>{0} is now the project {1}; the app file stays where it was. Open the project?</value>
+  </data>
+  <data name="FileBasedApp.ConvertError" xml:space="preserve">
+    <value>Could not convert {0} to a project: {1}</value>
+  </data>
+  <data name="FileBasedApp.ConvertFailed" xml:space="preserve">
+    <value>Converting {0} to a project failed; the Build output says why.</value>
+  </data>
+  <data name="FileBasedApp.ConvertTargetExists" xml:space="preserve">
+    <value>{0} cannot become a project: {1} already exists.</value>
+  </data>
+  <data name="FileBasedApp.DebugError" xml:space="preserve">
+    <value>Could not debug {0}: {1}</value>
+  </data>
+  <data name="FileBasedApp.NoSdk" xml:space="preserve">
+    <value>No supported .NET SDK (10 or later) is selected in the options, so the file-based app cannot run.</value>
+  </data>
+  <data name="FileBasedApp.ReadFailed" xml:space="preserve">
+    <value>Could not read {0}: {1}</value>
+  </data>
+  <data name="FileBasedApp.RunError" xml:space="preserve">
+    <value>Could not run {0}: {1}</value>
+  </data>
+  <data name="FileBasedApp.StillBuilding" xml:space="preserve">
+    <value>{0} is still building.</value>
+  </data>
+  <data name="FileBasedApp.TerminalUnavailable" xml:space="preserve">
+    <value>The integrated Terminal add-in is unavailable, so {0} cannot run.</value>
+  </data>
   <data name="Fileutility.CantFindFileError" xml:space="preserve">
     <value>Can't load ${File}. File not found.</value>
   </data>

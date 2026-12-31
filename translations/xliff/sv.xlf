@@ -2871,6 +2871,78 @@ Du kan också välja att lagra <mrk id="m14" type="term" ref="../OpenDevelop.tbx
         <target>Spara fönsterlayout</target>
       </segment>
     </unit>
+    <unit id="u-81cdcc98227e" name="FileBasedApp.BuildError" its:tool="Claude Opus 5.6" lx:written="9b93c332b085">
+      <segment state="translated">
+        <source>Could not build <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Det gick inte att bygga <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-915a803fa2ee" name="FileBasedApp.BuildFailed" its:tool="Claude Opus 5.6" lx:written="9c2e4787a850">
+      <segment state="translated">
+        <source>Building <mrk id="m1" translate="no">{0}</mrk> failed; the Build output says why.</source>
+        <target>Bygget av <mrk id="m1" translate="no">{0}</mrk> misslyckades; byggets utdata visar varför.</target>
+      </segment>
+    </unit>
+    <unit id="u-3a58a18d48c9" name="FileBasedApp.Converted" its:tool="Claude Opus 5.6" lx:written="5164b3466313">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is now the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" translate="no">{1}</mrk>; the app <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> stays where it was. Open the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>?</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> är nu <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et <mrk id="m3" translate="no">{1}</mrk>; appens <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk> ligger kvar där den var. Vill du öppna <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et?</target>
+      </segment>
+    </unit>
+    <unit id="u-321e54f42e11" name="FileBasedApp.ConvertError" its:tool="Claude Opus 5.6" lx:written="ad9deb82a6b5">
+      <segment state="translated">
+        <source>Could not convert <mrk id="m1" translate="no">{0}</mrk> to a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Det gick inte att konvertera <mrk id="m1" translate="no">{0}</mrk> till ett <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e1fbffe4af82" name="FileBasedApp.ConvertFailed" its:tool="Claude Opus 5.6" lx:written="1128f969239f">
+      <segment state="translated">
+        <source>Converting <mrk id="m1" translate="no">{0}</mrk> to a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> failed; the Build output says why.</source>
+        <target>Konverteringen av <mrk id="m1" translate="no">{0}</mrk> till ett <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> misslyckades; byggets utdata visar varför.</target>
+      </segment>
+    </unit>
+    <unit id="u-82e9c7922498" name="FileBasedApp.ConvertTargetExists" its:tool="Claude Opus 5.6" lx:written="52c98537fd30">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> cannot become a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>: <mrk id="m3" translate="no">{1}</mrk> already exists.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> kan inte bli ett <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>: <mrk id="m3" translate="no">{1}</mrk> finns redan.</target>
+      </segment>
+    </unit>
+    <unit id="u-23e3fa31cc97" name="FileBasedApp.DebugError" its:tool="Claude Opus 5.6" lx:written="25a781df67f1">
+      <segment state="translated">
+        <source>Could not debug <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Det gick inte att felsöka <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1e01835555f2" name="FileBasedApp.NoSdk" its:tool="Claude Opus 5.6" lx:written="db902a5c4c15">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>, so the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>-based app cannot run.</source>
+        <target>Ingen <mrk id="m1" translate="no">.NET</mrk> SDK som stöds (10 eller senare) är vald i alternativen, så den <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>baserade appen kan inte köras.</target>
+      </segment>
+    </unit>
+    <unit id="u-449422801ec5" name="FileBasedApp.ReadFailed" its:tool="Claude Opus 5.6" lx:written="70d605808878">
+      <segment state="translated">
+        <source>Could not read <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Det gick inte att läsa <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2ba23fda7af1" name="FileBasedApp.RunError" its:tool="Claude Opus 5.6" lx:written="6fbdc4003bed">
+      <segment state="translated">
+        <source>Could not run <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Det gick inte att köra <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-309631e66c2e" name="FileBasedApp.StillBuilding" its:tool="Claude Opus 5.6" lx:written="ecf1f0686f6e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is still building.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> byggs fortfarande.</target>
+      </segment>
+    </unit>
+    <unit id="u-81cbe7d198db" name="FileBasedApp.TerminalUnavailable" its:tool="Claude Opus 5.6" lx:written="1af57dbff59d">
+      <segment state="translated">
+        <source>The integrated <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is unavailable, so <mrk id="m3" translate="no">{0}</mrk> cannot run.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">Tillägg</mrk>et för den integrerade <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>en är inte tillgängligt, så <mrk id="m3" translate="no">{0}</mrk> kan inte köras.</target>
+      </segment>
+    </unit>
     <unit id="u-2c0822c35711" name="Fileutility.CantFindFileError" lx:written="dec7fb51fffa" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't load <mrk id="m1" translate="no">${File}</mrk>. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> not found.</source>
@@ -20619,6 +20691,18 @@ Markera sedan steget som klart.</target>
         <target>Konstruktor</target>
       </segment>
     </unit>
+    <unit id="u-36e5360cdc11" name="EditorConfig.Reloaded" its:tool="Claude Opus 5.6" lx:written="a19e36937ba2">
+      <segment state="translated">
+        <source>EditorConfig reloaded for <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>EditorConfig har lästs in igen för <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f542f9656640" name="EditorConfig.NoSavedFile" its:tool="Claude Opus 5.6" lx:written="925012ca83c3">
+      <segment state="translated">
+        <source>EditorConfig: there is no saved <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> to reload the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">configuration</mrk> for</source>
+        <target>EditorConfig: det finns ingen sparad <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk> att läsa in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">konfiguration</mrk>en igen för</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="283a78951aa7" its:tool="Claude Opus 5.6">
@@ -24691,6 +24775,24 @@ Then mark this step as done.</source>
         <target>"Hantera <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk>" visar <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ets <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk> på fliken "Installerade". Där kan du också ta bort ett paket. Fliken "Uppdateringar" visar nyare <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>er.
 
 Markera sedan steget som klart.</target>
+      </segment>
+    </unit>
+    <unit id="u-fa6c4d126340" name="PackageManagement.MissingPackage.Install" its:tool="Claude Opus 5.6" lx:written="1682aaec7cd9">
+      <segment state="translated">
+        <source>Install NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> in '<mrk id="m4" translate="no">{2}</mrk>'</source>
+        <target>Installera NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk>et '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> i '<mrk id="m4" translate="no">{2}</mrk>'</target>
+      </segment>
+    </unit>
+    <unit id="u-0637ec50b568" name="PackageManagement.MissingPackage.InstallDeclaring" its:tool="Claude Opus 5.6" lx:written="a6ac4f4bf3a5">
+      <segment state="translated">
+        <source>Install NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> in '<mrk id="m4" translate="no">{2}</mrk>' (declares <mrk id="m5" translate="no">{3}</mrk>)</source>
+        <target>Installera NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk>et '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> i '<mrk id="m4" translate="no">{2}</mrk>' (deklarerar <mrk id="m5" translate="no">{3}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-74c33fa7dae7" name="PackageManagement.MissingPackage.InstallFailed" its:tool="Claude Opus 5.6" lx:written="f2b8da800f00">
+      <segment state="translated">
+        <source>Installing NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' failed: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Installationen av NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk>et '<mrk id="m2" translate="no">{0}</mrk>' misslyckades: <mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
   </file>

@@ -2871,6 +2871,78 @@ Puteți, de asemenea, alege să stocați setarea în fișierul <mrk id="m15" tra
         <target>Salvarea aranjamentului ferestrelor</target>
       </segment>
     </unit>
+    <unit id="u-81cdcc98227e" name="FileBasedApp.BuildError" its:tool="Claude Opus 5.6" lx:written="af24dc1f01e3">
+      <segment state="translated">
+        <source>Could not build <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Nu s-a putut compila <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-915a803fa2ee" name="FileBasedApp.BuildFailed" its:tool="Claude Opus 5.6" lx:written="46b572cb9c28">
+      <segment state="translated">
+        <source>Building <mrk id="m1" translate="no">{0}</mrk> failed; the Build output says why.</source>
+        <target>Compilarea <mrk id="m1" translate="no">{0}</mrk> a eșuat; ieșirea compilării arată motivul.</target>
+      </segment>
+    </unit>
+    <unit id="u-3a58a18d48c9" name="FileBasedApp.Converted" its:tool="Claude Opus 5.6" lx:written="43701a7855de">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is now the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" translate="no">{1}</mrk>; the app <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> stays where it was. Open the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>?</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> este acum <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul <mrk id="m3" translate="no">{1}</mrk>; fișierul aplicației rămâne la locul lui. Deschideți <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul?</target>
+      </segment>
+    </unit>
+    <unit id="u-321e54f42e11" name="FileBasedApp.ConvertError" its:tool="Claude Opus 5.6" lx:written="cbd2ac62f56e">
+      <segment state="translated">
+        <source>Could not convert <mrk id="m1" translate="no">{0}</mrk> to a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Nu s-a putut converti <mrk id="m1" translate="no">{0}</mrk> în <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e1fbffe4af82" name="FileBasedApp.ConvertFailed" its:tool="Claude Opus 5.6" lx:written="1fc9f6b9678f">
+      <segment state="translated">
+        <source>Converting <mrk id="m1" translate="no">{0}</mrk> to a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> failed; the Build output says why.</source>
+        <target>Conversia <mrk id="m1" translate="no">{0}</mrk> în <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> a eșuat; ieșirea compilării arată motivul.</target>
+      </segment>
+    </unit>
+    <unit id="u-82e9c7922498" name="FileBasedApp.ConvertTargetExists" its:tool="Claude Opus 5.6" lx:written="2f785dcc8f6b">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> cannot become a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>: <mrk id="m3" translate="no">{1}</mrk> already exists.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nu poate deveni <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>: <mrk id="m3" translate="no">{1}</mrk> există deja.</target>
+      </segment>
+    </unit>
+    <unit id="u-23e3fa31cc97" name="FileBasedApp.DebugError" its:tool="Claude Opus 5.6" lx:written="1c49b7a48fc3">
+      <segment state="translated">
+        <source>Could not debug <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Nu s-a putut depana <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1e01835555f2" name="FileBasedApp.NoSdk" its:tool="Claude Opus 5.6" lx:written="f08bb2cd7a37">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>, so the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>-based app cannot run.</source>
+        <target>Niciun <mrk id="m1" translate="no">.NET</mrk> SDK acceptat (10 sau mai nou) nu este selectat în opțiuni, deci aplicația bazată pe fișier nu poate fi rulată.</target>
+      </segment>
+    </unit>
+    <unit id="u-449422801ec5" name="FileBasedApp.ReadFailed" its:tool="Claude Opus 5.6" lx:written="e19ecd4cdda6">
+      <segment state="translated">
+        <source>Could not read <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Nu s-a putut citi <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2ba23fda7af1" name="FileBasedApp.RunError" its:tool="Claude Opus 5.6" lx:written="35c6228b085e">
+      <segment state="translated">
+        <source>Could not run <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Nu s-a putut rula <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-309631e66c2e" name="FileBasedApp.StillBuilding" its:tool="Claude Opus 5.6" lx:written="602795f20c44">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is still building.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> încă se compilează.</target>
+      </segment>
+    </unit>
+    <unit id="u-81cbe7d198db" name="FileBasedApp.TerminalUnavailable" its:tool="Claude Opus 5.6" lx:written="e87fa5aba7a9">
+      <segment state="translated">
+        <source>The integrated <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is unavailable, so <mrk id="m3" translate="no">{0}</mrk> cannot run.</source>
+        <target>Programul de completare al <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>ului integrat nu este disponibil, deci <mrk id="m3" translate="no">{0}</mrk> nu poate fi rulat.</target>
+      </segment>
+    </unit>
     <unit id="u-2c0822c35711" name="Fileutility.CantFindFileError" lx:written="38e9e6f869d7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Can't load <mrk id="m1" translate="no">${File}</mrk>. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> not found.</source>
@@ -20619,6 +20691,18 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Constructor</target>
       </segment>
     </unit>
+    <unit id="u-36e5360cdc11" name="EditorConfig.Reloaded" its:tool="Claude Opus 5.6" lx:written="5b542db61c30">
+      <segment state="translated">
+        <source>EditorConfig reloaded for <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>EditorConfig a fost reîncărcat pentru <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f542f9656640" name="EditorConfig.NoSavedFile" its:tool="Claude Opus 5.6" lx:written="278b57030a56">
+      <segment state="translated">
+        <source>EditorConfig: there is no saved <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> to reload the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">configuration</mrk> for</source>
+        <target>EditorConfig: nu există niciun fișier salvat pentru care să se reîncarce <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">configura</mrk>ția</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="d8657e0b245f" its:tool="Claude Opus 5.6">
@@ -24691,6 +24775,24 @@ Then mark this step as done.</source>
         <target>„Gestionează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pachet</mrk>ele” listează <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">pachet</mrk>ele <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ului în fila „Instalate”, unde puteți elimina unul. Fila „Actualizări” arată <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">versiun</mrk>ile mai noi.
 
 Apoi marcați acest pas ca terminat.</target>
+      </segment>
+    </unit>
+    <unit id="u-fa6c4d126340" name="PackageManagement.MissingPackage.Install" its:tool="Claude Opus 5.6" lx:written="7fc80249a9b9">
+      <segment state="translated">
+        <source>Install NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> in '<mrk id="m4" translate="no">{2}</mrk>'</source>
+        <target>Instalează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pachet</mrk>ul NuGet '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> în '<mrk id="m4" translate="no">{2}</mrk>'</target>
+      </segment>
+    </unit>
+    <unit id="u-0637ec50b568" name="PackageManagement.MissingPackage.InstallDeclaring" its:tool="Claude Opus 5.6" lx:written="509b78d270f0">
+      <segment state="translated">
+        <source>Install NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> in '<mrk id="m4" translate="no">{2}</mrk>' (declares <mrk id="m5" translate="no">{3}</mrk>)</source>
+        <target>Instalează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pachet</mrk>ul NuGet '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> în '<mrk id="m4" translate="no">{2}</mrk>' (declară <mrk id="m5" translate="no">{3}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-74c33fa7dae7" name="PackageManagement.MissingPackage.InstallFailed" its:tool="Claude Opus 5.6" lx:written="27209152a53c">
+      <segment state="translated">
+        <source>Installing NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' failed: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Instalarea <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pachet</mrk>ului NuGet '<mrk id="m2" translate="no">{0}</mrk>' a eșuat: <mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
   </file>

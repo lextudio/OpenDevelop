@@ -183,5 +183,7 @@
   "CodeTemplate.PropertyWithBackingField": "Property with backing field",
   "CodeTemplate.PropertiesForAllFields": "Allows to implement properties for all fields in the class",
   "CodeTemplate.DependencyProperty": "Dependency Property",
-  "CodeTemplate.Constructor": "Constructor"
+  "CodeTemplate.Constructor": "Constructor",
+  "EditorConfig.Reloaded": "EditorConfig reloaded for {0}",
+  "EditorConfig.NoSavedFile": "EditorConfig: there is no saved file to reload the configuration for"
 }

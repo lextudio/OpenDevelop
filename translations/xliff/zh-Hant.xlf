@@ -3003,6 +3003,78 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
         <target>儲存視窗版面配置</target>
       </segment>
     </unit>
+    <unit id="u-81cdcc98227e" name="FileBasedApp.BuildError" its:tool="Claude Opus 5.6" lx:written="0c4185528ad5">
+      <segment state="translated">
+        <source>Could not build <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>無法建置 <mrk id="m1" translate="no">{0}</mrk>：<mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-915a803fa2ee" name="FileBasedApp.BuildFailed" its:tool="Claude Opus 5.6" lx:written="33c8da1e13e0">
+      <segment state="translated">
+        <source>Building <mrk id="m1" translate="no">{0}</mrk> failed; the Build output says why.</source>
+        <target>建置 <mrk id="m1" translate="no">{0}</mrk> 失敗；原因請見建置輸出。</target>
+      </segment>
+    </unit>
+    <unit id="u-3a58a18d48c9" name="FileBasedApp.Converted" its:tool="Claude Opus 5.6" lx:written="7cf5f112e41b">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is now the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" translate="no">{1}</mrk>; the app <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> stays where it was. Open the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>?</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 現在已成為<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk> <mrk id="m3" translate="no">{1}</mrk>；應用程式<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>仍保留在原處。是否開啟此<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>？</target>
+      </segment>
+    </unit>
+    <unit id="u-321e54f42e11" name="FileBasedApp.ConvertError" its:tool="Claude Opus 5.6" lx:written="8c10a4eebd15">
+      <segment state="translated">
+        <source>Could not convert <mrk id="m1" translate="no">{0}</mrk> to a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>無法將 <mrk id="m1" translate="no">{0}</mrk> 轉換為<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>：<mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e1fbffe4af82" name="FileBasedApp.ConvertFailed" its:tool="Claude Opus 5.6" lx:written="a44c4e999d82">
+      <segment state="translated">
+        <source>Converting <mrk id="m1" translate="no">{0}</mrk> to a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> failed; the Build output says why.</source>
+        <target>將 <mrk id="m1" translate="no">{0}</mrk> 轉換為<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>失敗；原因請見建置輸出。</target>
+      </segment>
+    </unit>
+    <unit id="u-82e9c7922498" name="FileBasedApp.ConvertTargetExists" its:tool="Claude Opus 5.6" lx:written="6a66cd34d0f1">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> cannot become a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>: <mrk id="m3" translate="no">{1}</mrk> already exists.</source>
+        <target>無法將 <mrk id="m1" translate="no">{0}</mrk> 轉換為<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>：<mrk id="m3" translate="no">{1}</mrk> 已存在。</target>
+      </segment>
+    </unit>
+    <unit id="u-23e3fa31cc97" name="FileBasedApp.DebugError" its:tool="Claude Opus 5.6" lx:written="5efbdcbab5c4">
+      <segment state="translated">
+        <source>Could not debug <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>無法偵錯 <mrk id="m1" translate="no">{0}</mrk>：<mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1e01835555f2" name="FileBasedApp.NoSdk" its:tool="Claude Opus 5.6" lx:written="290a8b8e0160">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>, so the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>-based app cannot run.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk>中未選取支援的 <mrk id="m1" translate="no">.NET</mrk> SDK（10 或更新版本），因此無法執行以<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>為基礎的應用程式。</target>
+      </segment>
+    </unit>
+    <unit id="u-449422801ec5" name="FileBasedApp.ReadFailed" its:tool="Claude Opus 5.6" lx:written="52b5dfa92e1a">
+      <segment state="translated">
+        <source>Could not read <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>無法讀取 <mrk id="m1" translate="no">{0}</mrk>：<mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2ba23fda7af1" name="FileBasedApp.RunError" its:tool="Claude Opus 5.6" lx:written="4700357a06c1">
+      <segment state="translated">
+        <source>Could not run <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>無法執行 <mrk id="m1" translate="no">{0}</mrk>：<mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-309631e66c2e" name="FileBasedApp.StillBuilding" its:tool="Claude Opus 5.6" lx:written="0086d8af5961">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is still building.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 仍在建置。</target>
+      </segment>
+    </unit>
+    <unit id="u-81cbe7d198db" name="FileBasedApp.TerminalUnavailable" its:tool="Claude Opus 5.6" lx:written="457ad5cd9fd0">
+      <segment state="translated">
+        <source>The integrated <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is unavailable, so <mrk id="m3" translate="no">{0}</mrk> cannot run.</source>
+        <target>整合式<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk>無法使用，因此無法執行 <mrk id="m3" translate="no">{0}</mrk>。</target>
+      </segment>
+    </unit>
     <unit id="u-2c0822c35711" name="Fileutility.CantFindFileError" lx:written="41dda002bc7b" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>Can't load <mrk id="m1" translate="no">${File}</mrk>. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> not found.</source>
@@ -21075,6 +21147,18 @@ Then mark this step as done.</source>
         <target>建構函式</target>
       </segment>
     </unit>
+    <unit id="u-36e5360cdc11" name="EditorConfig.Reloaded" its:tool="Claude Opus 5.6" lx:written="b66a95b6d2e8">
+      <segment state="translated">
+        <source>EditorConfig reloaded for <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>已為 <mrk id="m1" translate="no">{0}</mrk> 重新載入 EditorConfig</target>
+      </segment>
+    </unit>
+    <unit id="u-f542f9656640" name="EditorConfig.NoSavedFile" its:tool="Claude Opus 5.6" lx:written="a8e9609542ce">
+      <segment state="translated">
+        <source>EditorConfig: there is no saved <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> to reload the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">configuration</mrk> for</source>
+        <target>EditorConfig: 沒有可重新載入<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">設定</mrk>的已儲存<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk></target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="f883d7b8ab4f" its:tool="Claude Opus 5.6">
@@ -25282,6 +25366,24 @@ Then mark this step as done.</source>
         <target>「管理<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>」的「已安裝」索引標籤列出<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>，也可以在那裡移除。「更新」索引標籤顯示較新的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>。
 
 然後將此步驟標示為已完成。</target>
+      </segment>
+    </unit>
+    <unit id="u-fa6c4d126340" name="PackageManagement.MissingPackage.Install" its:tool="Claude Opus 5.6" lx:written="87331ce46318">
+      <segment state="translated">
+        <source>Install NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> in '<mrk id="m4" translate="no">{2}</mrk>'</source>
+        <target>將 NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>「<mrk id="m2" translate="no">{0}</mrk>」<mrk id="m3" translate="no">{1}</mrk> 安裝至「<mrk id="m4" translate="no">{2}</mrk>」</target>
+      </segment>
+    </unit>
+    <unit id="u-0637ec50b568" name="PackageManagement.MissingPackage.InstallDeclaring" its:tool="Claude Opus 5.6" lx:written="9253ab943bc4">
+      <segment state="translated">
+        <source>Install NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> in '<mrk id="m4" translate="no">{2}</mrk>' (declares <mrk id="m5" translate="no">{3}</mrk>)</source>
+        <target>將 NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>「<mrk id="m2" translate="no">{0}</mrk>」<mrk id="m3" translate="no">{1}</mrk> 安裝至「<mrk id="m4" translate="no">{2}</mrk>」（宣告了 <mrk id="m5" translate="no">{3}</mrk>）</target>
+      </segment>
+    </unit>
+    <unit id="u-74c33fa7dae7" name="PackageManagement.MissingPackage.InstallFailed" its:tool="Claude Opus 5.6" lx:written="aa7994a10f48">
+      <segment state="translated">
+        <source>Installing NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' failed: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>安裝 NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk>「<mrk id="m2" translate="no">{0}</mrk>」失敗：<mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
   </file>

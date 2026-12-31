@@ -188,7 +188,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (!Prepare(out var sdk))
 				return false;
 			if (SD.Services.GetService(typeof(ITerminalHost)) is not ITerminalHost terminal) {
-				SD.MessageService.ShowError("The integrated Terminal add-in is unavailable, so " + Path.GetFileName(file) + " cannot run.");
+				SD.MessageService.ShowError(StringParser.Format("${res:FileBasedApp.TerminalUnavailable}", Path.GetFileName(file)));
 				return false;
 			}
 			var request = new TerminalLaunchRequest {
@@ -246,7 +246,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			} catch (IOException) when (File.Exists(settings)) {
 				// Written meanwhile by someone else: open theirs.
 			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
-				SD.MessageService.ShowError("Could not create " + Path.GetFileName(settings) + ": " + ex.Message);
+				SD.MessageService.ShowError(StringParser.Format("${res:Devices.CreateFailed}", Path.GetFileName(settings), ex.Message));
 				return false;
 			}
 			return SD.FileService.OpenFile(FileName.Create(settings)) != null;
@@ -396,7 +396,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			SD.MainThread.VerifyAccess();
 			string directory = ConvertedProjectDirectory(file);
 			if (Directory.Exists(directory) || File.Exists(directory)) {
-				SD.MessageService.ShowError(Path.GetFileName(file) + " cannot become a project: " + directory + " already exists.");
+				SD.MessageService.ShowError(StringParser.Format("${res:FileBasedApp.ConvertTargetExists}", Path.GetFileName(file), directory));
 				return false;
 			}
 			if (!Prepare(out var sdk))
@@ -416,18 +416,18 @@ namespace ICSharpCode.SharpDevelop.Project
 				int exitCode = await convert.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, sdk.DotnetExecutablePath, ConvertArguments(file).ToArray()).ConfigureAwait(false);
 				string project = ConvertedProjectFile(file);
 				if (exitCode != 0 || !File.Exists(project)) {
-					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Converting " + name + " to a project failed; the Build output says why.")).ConfigureAwait(false);
+					await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError(StringParser.Format("${res:FileBasedApp.ConvertFailed}", name))).ConfigureAwait(false);
 					return;
 				}
 				CopyLaunchSettings(file);
 				await SD.MainThread.InvokeAsync(() => {
-					if (SD.MessageService.AskQuestion(name + " is now the project " + project + "; the app file stays where it was. Open the project?", "Convert to Project")
+					if (SD.MessageService.AskQuestion(StringParser.Format("${res:FileBasedApp.Converted}", name, project), "${res:XML.MainMenu.BuildMenu.ConvertFileBasedApp}")
 					    && SD.ProjectService.OpenSolutionOrProject(FileName.Create(project)) && File.Exists(ConvertedAppFile(file)))
 						SD.FileService.OpenFile(FileName.Create(ConvertedAppFile(file)));
 				}).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not convert " + file + " to a project.", ex);
-				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not convert " + name + " to a project: " + ex.Message)).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError(StringParser.Format("${res:FileBasedApp.ConvertError}", name, ex.Message))).FireAndForget();
 			}
 		}
 
@@ -459,7 +459,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		static bool Claim(string file)
 		{
 			if (Building != null) {
-				SD.MessageService.ShowWarning(Path.GetFileName(Building) + " is still building.");
+				SD.MessageService.ShowWarning(StringParser.Format("${res:FileBasedApp.StillBuilding}", Path.GetFileName(Building)));
 				return false;
 			}
 			Building = file;
@@ -474,7 +474,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					await ReportFailureAsync(file).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not build " + file + ".", ex);
-				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not build " + Path.GetFileName(file) + ": " + ex.Message)).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError(StringParser.Format("${res:FileBasedApp.BuildError}", Path.GetFileName(file), ex.Message))).FireAndForget();
 			}
 		}
 
@@ -507,7 +507,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>Tells the user a build failed, unless the Error List already lists why.</summary>
 		static Task ReportFailureAsync(string file) => SD.MainThread.InvokeAsync(() => {
 			if (!TaskService.Tasks.Any(task => task.TaskType == TaskType.Error))
-				SD.MessageService.ShowError("Building " + Path.GetFileName(file) + " failed; the Build output says why.");
+				SD.MessageService.ShowError(StringParser.Format("${res:FileBasedApp.BuildFailed}", Path.GetFileName(file)));
 		});
 
 		/// <summary>
@@ -590,7 +590,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			sdk = DotNetSdkService.ResolveEffectiveSdk();
 			if (sdk == null) {
-				SD.MessageService.ShowError("No supported .NET SDK (10 or later) is selected in Tools > Options > .NET SDK, so the file-based app cannot run.");
+				SD.MessageService.ShowError("${res:FileBasedApp.NoSdk}");
 				return false;
 			}
 			SaveAllFiles.SaveAll();
@@ -617,7 +617,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				await SD.MainThread.InvokeAsync(() => SD.Debugger.Start(start)).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not debug " + file + ".", ex);
-				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not debug " + name + ": " + ex.Message)).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError(StringParser.Format("${res:FileBasedApp.DebugError}", name, ex.Message))).FireAndForget();
 			}
 		}
 

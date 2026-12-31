@@ -111,7 +111,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				var profiles = File.Exists(settings) ? FileBasedAppRunner.ParseLaunchProfiles(File.ReadAllText(settings)) : Array.Empty<FileBasedAppLaunchProfile>();
 				profile = FileBasedAppRunner.EffectiveLaunchProfile(LaunchProfiles(file, profiles), FileBasedAppRunner.StoredLaunchProfile(file));
 			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is JsonException) {
-				SD.MessageService.ShowError("Could not read " + Path.GetFileName(settings) + ": " + ex.Message);
+				SD.MessageService.ShowError(StringParser.Format("${res:FileBasedApp.ReadFailed}", Path.GetFileName(settings), ex.Message));
 				return false;
 			}
 			StartAndReportAsync(runner, CreateContext(file, debug, profile)).FireAndForget();
@@ -124,8 +124,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				await runner.StartAsync(context).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not start " + context.FilePath + ".", ex);
-				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not " + (context.Debug ? "debug " : "run ")
-					+ Path.GetFileName(context.FilePath) + ": " + Extensibility.ExtensionCustomTool.GetFailureMessage(ex))).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError(StringParser.Format(context.Debug ? "${res:FileBasedApp.DebugError}" : "${res:FileBasedApp.RunError}",
+					Path.GetFileName(context.FilePath), Extensibility.ExtensionCustomTool.GetFailureMessage(ex)))).FireAndForget();
 			}
 		}
 	}

@@ -29,7 +29,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 		{
 			string fileName = await context.GetActiveDocumentPathAsync(cancellationToken);
 			string report = EditorConfigReport.Format(new EditorConfigResolver().Resolve(fileName));
-			await Extensibility.Shell().ShowPromptAsync(report, PromptOptions.InformationConfirm with { Title = "EditorConfig: Effective Settings" }, cancellationToken);
+			await Extensibility.Shell().ShowPromptAsync(report, PromptOptions.InformationConfirm with { Title = StringParser.Parse("${res:XML.MainMenu.EditMenu.FormatMenu.ShowEditorConfigSettings}") }, cancellationToken);
 		}
 	}
 
@@ -54,9 +54,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 		{
 			var codeEditor = SD.Workbench.ActiveViewContent?.GetService<CodeEditor>();
 			if (codeEditor != null && codeEditor.ReloadEditorConfiguration())
-				SD.StatusBar.SetMessage("EditorConfig reloaded for " + codeEditor.FileName);
+				SD.StatusBar.SetMessage(StringParser.Format("${res:EditorConfig.Reloaded}", codeEditor.FileName));
 			else
-				SD.StatusBar.SetMessage("EditorConfig: there is no saved file to reload the configuration for");
+				SD.StatusBar.SetMessage(StringParser.Parse("${res:EditorConfig.NoSavedFile}"));
 		}
 	}
 

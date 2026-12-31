@@ -2871,6 +2871,78 @@ A <mrk id="m14" type="term" ref="../OpenDevelop.tbx#c-setting">beállítás</mrk
         <target>Ablakelrendezés mentése</target>
       </segment>
     </unit>
+    <unit id="u-81cdcc98227e" name="FileBasedApp.BuildError" its:tool="Claude Opus 5.6" lx:written="74f42b41f42d">
+      <segment state="translated">
+        <source>Could not build <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nem állítható össze: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-915a803fa2ee" name="FileBasedApp.BuildFailed" its:tool="Claude Opus 5.6" lx:written="d6b33ed67eb8">
+      <segment state="translated">
+        <source>Building <mrk id="m1" translate="no">{0}</mrk> failed; the Build output says why.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> összeállítása sikertelen; az okot az összeállítás kimenete mutatja.</target>
+      </segment>
+    </unit>
+    <unit id="u-3a58a18d48c9" name="FileBasedApp.Converted" its:tool="Claude Opus 5.6" lx:written="ac9a3876a513">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is now the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m3" translate="no">{1}</mrk>; the app <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> stays where it was. Open the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>?</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> mostantól a(z) <mrk id="m3" translate="no">{1}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>; az alkalmazás <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ja a helyén marad. Megnyitja a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et?</target>
+      </segment>
+    </unit>
+    <unit id="u-321e54f42e11" name="FileBasedApp.ConvertError" its:tool="Claude Opus 5.6" lx:written="c65361bd158b">
+      <segment state="translated">
+        <source>Could not convert <mrk id="m1" translate="no">{0}</mrk> to a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nem alakítható át <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>té: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e1fbffe4af82" name="FileBasedApp.ConvertFailed" its:tool="Claude Opus 5.6" lx:written="710e33002bc5">
+      <segment state="translated">
+        <source>Converting <mrk id="m1" translate="no">{0}</mrk> to a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> failed; the Build output says why.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> átalakítása <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>té sikertelen; az okot az összeállítás kimenete mutatja.</target>
+      </segment>
+    </unit>
+    <unit id="u-82e9c7922498" name="FileBasedApp.ConvertTargetExists" its:tool="Claude Opus 5.6" lx:written="7fb1d9cce9b1">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> cannot become a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>: <mrk id="m3" translate="no">{1}</mrk> already exists.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nem alakítható <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>té: a(z) <mrk id="m3" translate="no">{1}</mrk> már létezik.</target>
+      </segment>
+    </unit>
+    <unit id="u-23e3fa31cc97" name="FileBasedApp.DebugError" its:tool="Claude Opus 5.6" lx:written="443ea9f260ce">
+      <segment state="translated">
+        <source>Could not debug <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> hibakeresése nem indítható el: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1e01835555f2" name="FileBasedApp.NoSdk" its:tool="Claude Opus 5.6" lx:written="aa65ed33ba3c">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>, so the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>-based app cannot run.</source>
+        <target>A <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>okban nincs kiválasztva támogatott <mrk id="m1" translate="no">.NET</mrk> SDK (10-es vagy újabb), ezért a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>alapú alkalmazás nem futtatható.</target>
+      </segment>
+    </unit>
+    <unit id="u-449422801ec5" name="FileBasedApp.ReadFailed" its:tool="Claude Opus 5.6" lx:written="762ba2d6602a">
+      <segment state="translated">
+        <source>Could not read <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nem olvasható: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-2ba23fda7af1" name="FileBasedApp.RunError" its:tool="Claude Opus 5.6" lx:written="edd3fe6dbcee">
+      <segment state="translated">
+        <source>Could not run <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nem futtatható: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-309631e66c2e" name="FileBasedApp.StillBuilding" its:tool="Claude Opus 5.6" lx:written="fcc21afa717f">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is still building.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> összeállítása még tart.</target>
+      </segment>
+    </unit>
+    <unit id="u-81cbe7d198db" name="FileBasedApp.TerminalUnavailable" its:tool="Claude Opus 5.6" lx:written="c140cc02cbc3">
+      <segment state="translated">
+        <source>The integrated <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> is unavailable, so <mrk id="m3" translate="no">{0}</mrk> cannot run.</source>
+        <target>Az integrált <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminál</mrk> bővítménye nem érhető el, ezért a(z) <mrk id="m3" translate="no">{0}</mrk> nem futtatható.</target>
+      </segment>
+    </unit>
     <unit id="u-2c0822c35711" name="Fileutility.CantFindFileError" lx:written="f64c4ebec78c" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Can't load <mrk id="m1" translate="no">${File}</mrk>. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> not found.</source>
@@ -20619,6 +20691,18 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Konstruktor</target>
       </segment>
     </unit>
+    <unit id="u-36e5360cdc11" name="EditorConfig.Reloaded" its:tool="Claude Opus 5.6" lx:written="772479b5d357">
+      <segment state="translated">
+        <source>EditorConfig reloaded for <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>EditorConfig újratöltve ehhez: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f542f9656640" name="EditorConfig.NoSavedFile" its:tool="Claude Opus 5.6" lx:written="0dcc1ba01f57">
+      <segment state="translated">
+        <source>EditorConfig: there is no saved <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> to reload the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">configuration</mrk> for</source>
+        <target>EditorConfig: nincs mentett <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>, amelyhez a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-configuration">konfiguráció</mrk> újratölthető</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-f8dacee947e7" original="../../src/AddIns/DisplayBindings/DesignerCanvas/.vsextension/string-resources.json">
     <unit id="u-25544b7b46b4" name="Designer.Rename.NewName" lx:written="4958f65b9da0" its:tool="Claude Opus 5.6">
@@ -24691,6 +24775,24 @@ Then mark this step as done.</source>
         <target>A „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Csomag</mrk>ok kezelése” ablak „Telepített” lapja felsorolja a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk>jait, és itt el is távolíthat egyet. A „Frissítések” lap az újabb <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-version">verzió</mrk>kat mutatja.
 
 Ezután jelölje késznek ezt a lépést.</target>
+      </segment>
+    </unit>
+    <unit id="u-fa6c4d126340" name="PackageManagement.MissingPackage.Install" its:tool="Claude Opus 5.6" lx:written="7b264b7ea32e">
+      <segment state="translated">
+        <source>Install NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> in '<mrk id="m4" translate="no">{2}</mrk>'</source>
+        <target>'<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk> telepítése ide: '<mrk id="m4" translate="no">{2}</mrk>'</target>
+      </segment>
+    </unit>
+    <unit id="u-0637ec50b568" name="PackageManagement.MissingPackage.InstallDeclaring" its:tool="Claude Opus 5.6" lx:written="7d17b1ed905b">
+      <segment state="translated">
+        <source>Install NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> in '<mrk id="m4" translate="no">{2}</mrk>' (declares <mrk id="m5" translate="no">{3}</mrk>)</source>
+        <target>'<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m3" translate="no">{1}</mrk> NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk> telepítése ide: '<mrk id="m4" translate="no">{2}</mrk>' (deklarálja: <mrk id="m5" translate="no">{3}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-74c33fa7dae7" name="PackageManagement.MissingPackage.InstallFailed" its:tool="Claude Opus 5.6" lx:written="a76a951bf712">
+      <segment state="translated">
+        <source>Installing NuGet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> '<mrk id="m2" translate="no">{0}</mrk>' failed: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>A(z) '<mrk id="m2" translate="no">{0}</mrk>' NuGet-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk> telepítése sikertelen: <mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
   </file>
