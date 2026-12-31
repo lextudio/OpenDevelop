@@ -4267,6 +4267,48 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Locație</target>
       </segment>
     </unit>
+    <unit id="u-6210c1db9377" name="MainWindow.ToolBars.Standard" its:tool="Claude Opus 5.6" lx:written="ef6691545d2c">
+      <segment state="translated">
+        <source>Standard</source>
+        <target>Standard</target>
+      </segment>
+    </unit>
+    <unit id="u-3e98ba3db1e8" name="MainWindow.ToolBars.Edit" its:tool="Claude Opus 5.6" lx:written="12a72e68cf55">
+      <segment state="translated">
+        <source>Edit</source>
+        <target>Editare</target>
+      </segment>
+    </unit>
+    <unit id="u-7110569ae14c" name="MainWindow.ToolBars.Build" its:tool="Claude Opus 5.6" lx:written="7baa3d3099f8">
+      <segment state="translated">
+        <source>Build</source>
+        <target>Compilare</target>
+      </segment>
+    </unit>
+    <unit id="u-1ffe94298405" name="MainWindow.ToolBars.Debug" its:tool="Claude Opus 5.6" lx:written="a2cc54b59d3f">
+      <segment state="translated">
+        <source>Debug</source>
+        <target>Depanare</target>
+      </segment>
+    </unit>
+    <unit id="u-c367d9fe90d9" name="MainWindow.ToolBars.Search" its:tool="Claude Opus 5.6" lx:written="99aaa580132b">
+      <segment state="translated">
+        <source>Search</source>
+        <target>Căutare</target>
+      </segment>
+    </unit>
+    <unit id="u-494e0e661d98" name="MainWindow.ToolBars.Bookmarks" its:tool="Claude Opus 5.6" lx:written="fd500604a37b">
+      <segment state="translated">
+        <source>Bookmarks</source>
+        <target>Marcaje</target>
+      </segment>
+    </unit>
+    <unit id="u-87413720af18" name="MainWindow.ToolBars.Navigation" its:tool="Claude Opus 5.6" lx:written="321cdfda016c">
+      <segment state="translated">
+        <source>Navigation</source>
+        <target>Navigare</target>
+      </segment>
+    </unit>
     <unit id="u-084c405451c7" name="MainWindow.Windows.BookmarksLabel" lx:written="fd500604a37b" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Bookmarks</source>

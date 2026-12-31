@@ -25,9 +25,10 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
-using System.Xml;
+using System.Xml.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Platform.MacOS;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -85,8 +86,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		readonly ToolBarTray toolBarTray = new ToolBarTray();
 		readonly ViewModels.NotificationBannerViewModel notificationBanner = new ViewModels.NotificationBannerViewModel();
 
-		// Persisted user drag-reordering of the toolbar strips (saved next to the per-user layout
-		// files; restored over the preferred order at startup).
+		// The user's order, rows and hidden strips (saved next to the per-user layout files; restored
+		// over the preferred order at startup). Null until the strips are there.
+		ToolBarRows toolBarRows;
 		static string ToolBarLayoutFileName => Path.Combine(LayoutConfiguration.ConfigLayoutPath, "ToolBarLayout.xml");
 		
 		public WpfWorkbench()
@@ -409,10 +411,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (ToolBar tb in toolBars) {
 				ToolBarTray.SetIsLocked(tb, false);
 			}
-			var orderedToolBars = OrderToolBars(toolBars);
-			foreach (ToolBar tb in orderedToolBars) {
+			toolBarRows = new ToolBarRows(toolBars.Select(ToolBarId).OrderBy(ToolBarOrderIndex).ThenBy(id => id, StringComparer.OrdinalIgnoreCase), LoadToolBarLayout());
+			foreach (ToolBar tb in toolBars) {
+				tb.Visibility = toolBarRows.IsVisible(ToolBarId(tb)) ? Visibility.Visible : Visibility.Collapsed;
 				toolBarTray.ToolBars.Add(tb);
 			}
+			SetToolBarRows(toolBarRows.Wrap(double.PositiveInfinity, _ => 0));
+			toolBarTray.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnToolBarDragged), true);
 			BuildToolBarContextMenu();
 			// ToolBarTray puts every strip on band 0 unless told otherwise, so all strips compete for
 			// a single row's width and whatever doesn't fit disappears into each strip's overflow
@@ -600,14 +605,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			return int.MaxValue;
 		}
 
-		// A user-dragged strip arrangement wins over the preferred order; anything not covered by
-		// the saved layout (e.g. a new strip an addin contributed) appends in preferred order.
+		static string ToolBarId(ToolBar tb) => tb.Tag as string ?? tb.Name;
+
 		/// <summary>
 		/// Distributes the toolbar strips across as many <see cref="ToolBarTray"/> bands (rows) as it
 		/// takes for each strip to get its full desired width, so no strip's buttons end up hidden in
 		/// its overflow popup just because the strips ahead of it used up the row. Deliberately
 		/// generic rather than special-casing any one strip: the constraint is the tray's width, and
-		/// every strip is subject to it.
+		/// every strip is subject to it. The rows the user made stay.
 		/// </summary>
 		void AssignToolBarBands()
 		{
@@ -615,100 +620,73 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (available <= 0)
 				return;
 
-			int band = 0;
-			int indexInBand = 0;
-			double usedInBand = 0;
-			foreach (ToolBar tb in toolBarTray.ToolBars) {
+			var byId = toolBars.ToDictionary(ToolBarId, StringComparer.OrdinalIgnoreCase);
+			SetToolBarRows(toolBarRows.Wrap(available, id => {
 				// Measure unconstrained: a ToolBar asked to fit a narrow slot reports the *clipped*
 				// width it settled for, which is the very thing being corrected here.
-				tb.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-				double desired = tb.DesiredSize.Width;
+				byId[id].Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+				return byId[id].DesiredSize.Width;
+			}));
+		}
 
-				if (indexInBand > 0 && usedInBand + desired > available) {
-					band++;
-					indexInBand = 0;
-					usedInBand = 0;
+		void SetToolBarRows(IReadOnlyList<IReadOnlyList<string>> rows)
+		{
+			var byId = toolBars.ToDictionary(ToolBarId, StringComparer.OrdinalIgnoreCase);
+			for (int band = 0; band < rows.Count; band++) {
+				for (int index = 0; index < rows[band].Count; index++) {
+					byId[rows[band][index]].Band = band;
+					byId[rows[band][index]].BandIndex = index;
 				}
-				tb.Band = band;
-				tb.BandIndex = indexInBand;
-				indexInBand++;
-				usedInBand += desired;
 			}
 		}
 
-		ToolBar[] OrderToolBars(IEnumerable<ToolBar> toolBars)
+		// The tray moves a dragged strip by Band and BandIndex only; the order of its ToolBars stays.
+		void OnToolBarDragged(object sender, DragCompletedEventArgs e)
 		{
-			var saved = LoadToolBarLayout();
-			var byId = toolBars.ToDictionary(tb => tb.Tag as string ?? tb.Name, StringComparer.OrdinalIgnoreCase);
-			var result = new List<ToolBar>(toolBars.Count());
-			foreach (string id in saved) {
-				if (byId.TryGetValue(id, out ToolBar tb)) {
-					result.Add(tb);
-					byId.Remove(id);
-				}
-			}
-			result.AddRange(byId.Values.OrderBy(tb => ToolBarOrderIndex(tb.Tag as string))
-				.ThenBy(tb => tb.Tag as string, StringComparer.OrdinalIgnoreCase));
-			return result.ToArray();
+			if (e.OriginalSource is Thumb { TemplatedParent: ToolBar dragged } && toolBarTray.ToolBars.Contains(dragged))
+				toolBarRows.Moved(ToolBarId(dragged), toolBarTray.ToolBars.GroupBy(tb => tb.Band).OrderBy(row => row.Key).Select(row => row.OrderBy(tb => tb.BandIndex).Select(ToolBarId)));
 		}
 
 		internal void SaveToolBarLayout()
 		{
+			if (toolBarRows == null)
+				return;
 			try {
-				string fileName = ToolBarLayoutFileName;
-				Directory.CreateDirectory(Path.GetDirectoryName(fileName));
-				var doc = new XmlDocument();
-				XmlElement root = doc.CreateElement("ToolBarLayout");
-				foreach (ToolBar tb in toolBarTray.ToolBars) {
-					string id = tb.Tag as string ?? tb.Name;
-					if (string.IsNullOrWhiteSpace(id))
-						continue;
-					XmlElement strip = doc.CreateElement("Strip");
-					strip.SetAttribute("id", id);
-					root.AppendChild(strip);
-				}
-				doc.AppendChild(root);
-				doc.Save(fileName);
+				Directory.CreateDirectory(Path.GetDirectoryName(ToolBarLayoutFileName));
+				toolBarRows.Save().Save(ToolBarLayoutFileName);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not save toolbar strip layout.", ex);
 			}
 		}
 
-		string[] LoadToolBarLayout()
+		static XElement LoadToolBarLayout()
 		{
 			try {
-				var doc = new XmlDocument();
-				doc.Load(ToolBarLayoutFileName);
-				var nodes = doc.SelectNodes("//Strip");
-				if (nodes == null)
-					return Array.Empty<string>();
-				var ids = new List<string>();
-				foreach (XmlElement element in nodes) {
-					string id = element.GetAttribute("id");
-					if (!string.IsNullOrWhiteSpace(id))
-						ids.Add(id);
-				}
-				return ids.ToArray();
-			} catch {
-				return Array.Empty<string>();
+				return File.Exists(ToolBarLayoutFileName) ? XElement.Load(ToolBarLayoutFileName) : null;
+			} catch (Exception ex) {
+				LoggingService.Warn("Could not load toolbar strip layout.", ex);
+				return null;
 			}
 		}
+
+		/// <summary>The name of a strip in the user's language; that of an extension's own strip is its id.</summary>
+		static string ToolBarTitle(string id) => PreferredToolBarOrder.Contains(id) && id != "ILSpy" ? ResourceService.GetString("MainWindow.ToolBars." + id) : id.Replace("_", "__");
 
 		// VS-style right-click on the toolbar area: toggle each registered strip on/off.
 		void BuildToolBarContextMenu()
 		{
 			var menu = new ContextMenu();
 			foreach (ToolBar tb in toolBars) {
-				string category = tb.Tag as string ?? tb.Name;
-				if (string.IsNullOrWhiteSpace(category))
-					continue;
+				string id = ToolBarId(tb);
 				var item = new MenuItem {
-					Header = category,
+					Header = ToolBarTitle(id),
 					IsCheckable = true,
-					IsChecked = tb.Visibility == Visibility.Visible
+					IsChecked = toolBarRows.IsVisible(id)
 				};
 				item.Click += delegate {
+					toolBarRows.SetVisible(id, item.IsChecked);
 					tb.Visibility = item.IsChecked ? Visibility.Visible : Visibility.Collapsed;
+					AssignToolBarBands(); // a strip that comes back needs room
 				};
 				menu.Items.Add(item);
 			}
@@ -718,6 +696,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void OnLanguageChanged(object sender, EventArgs e)
 		{
 			MenuService.UpdateText(mainMenu.Items);
+			BuildToolBarContextMenu();
 			SetTitle(SD.ProjectService.CurrentProject);
 			UpdateFlowDirection();
 		}

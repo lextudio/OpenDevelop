@@ -2291,6 +2291,27 @@ You might want to upgrade it so that you can use new language or framework featu
     <value>Location</value>
     <comment>Column title for the bookmark location</comment>
   </data>
+  <data name="MainWindow.ToolBars.Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="MainWindow.ToolBars.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="MainWindow.ToolBars.Build" xml:space="preserve">
+    <value>Build</value>
+  </data>
+  <data name="MainWindow.ToolBars.Debug" xml:space="preserve">
+    <value>Debug</value>
+  </data>
+  <data name="MainWindow.ToolBars.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="MainWindow.ToolBars.Bookmarks" xml:space="preserve">
+    <value>Bookmarks</value>
+  </data>
+  <data name="MainWindow.ToolBars.Navigation" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
   <data name="MainWindow.Windows.BookmarksLabel" xml:space="preserve">
     <value>Bookmarks</value>
   </data>
