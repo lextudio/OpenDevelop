@@ -42,6 +42,8 @@ public sealed class DesktopItemTemplateTests : IDisposable
 		using var service = Open([]);
 		var templates = (await service.GetInstalledTemplatesAsync(TestContext.Current.CancellationToken)).Where(template => template.RequiredProperty != null).ToArray();
 		Assert.Equal(11, templates.Length);
+		// New Item shows every other parameter as an option.
+		Assert.All(templates, template => Assert.All(template.TemplateParameters, parameter => Assert.True(parameter.IsName || parameter.Name is "language" or "type", parameter.Name)));
 		var other = new TemplateSummary("class", "class", "Aa", null, new Dictionary<string, string> { ["language"] = "C#" }, null, [], []);
 
 		var offered = TemplateSummary.OrderItemsFor(language, templates.Append(other), name => name == property).ToArray();

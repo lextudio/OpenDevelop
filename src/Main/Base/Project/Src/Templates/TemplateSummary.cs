@@ -189,8 +189,10 @@ namespace ICSharpCode.SharpDevelop.Templates
                 .ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase);
         }
 
+        internal const string RequiresTag = "requires";
+
         /// <summary>The property that a project has to set to true for this template, such as UseWPF; null when it fits every project.</summary>
-        public string? RequiredProperty => Tags.TryGetValue("requires", out var property) ? property : null;
+        public string? RequiredProperty => Tags.TryGetValue(RequiresTag, out var property) ? property : null;
 
         /// <summary>
         /// How well the template fits a search: 0 when its name or short name was typed, 1 when they contain the text,
