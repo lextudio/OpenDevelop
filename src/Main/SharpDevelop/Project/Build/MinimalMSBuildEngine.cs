@@ -874,14 +874,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				var started = Stopwatch.StartNew();
 				var stdout = new StringBuilder();
 				var stderr = new StringBuilder();
-				// The output threads only queue lines; they are reported on the caller's thread (see the
-				// loop below). Reporting them straight from the output threads, a few hundred at a
-				// time, hung the IDE: the UI thread blocked for good on a lock in Visual.GetDpi.
-				var pending = new System.Collections.Concurrent.ConcurrentQueue<(string Line, StringBuilder Buffer)>();
 				void OnLine(string line, StringBuilder buffer)
 				{
-					lock (buffer)
-						buffer.AppendLine(line);
+					buffer.AppendLine(line);
 					reportLine(line);
 					var trimmed = line.Trim();
 					var match = BuildOutputDiagnostics.Match(trimmed);
@@ -901,18 +896,8 @@ namespace ICSharpCode.SharpDevelop.Project
 						reportError(project, error);
 					}
 				}
-				void Drain()
-				{
-					while (pending.TryDequeue(out var item))
-						OnLine(item.Line, item.Buffer);
-				}
 				using var process = command.Start();
-				var exited = process.ReadLinesAsync(line => pending.Enqueue((line, stdout)), line => pending.Enqueue((line, stderr)), cancellationToken);
-				// No token for the delay: a cancelled one ends at once, and this would spin until the process has ended.
-				while (await Task.WhenAny(exited, Task.Delay(200)) != exited)
-					Drain();
-				int exitCode = await exited;
-				Drain();
+				int exitCode = await process.ReadLinesInBatchesAsync(line => OnLine(line, stdout), line => OnLine(line, stderr), cancellationToken);
 				var results = ParseBuildResults(resultFile);
 				var trace = Environment.GetEnvironmentVariable("OD_ONE_PROCESS_TRACE");
 				if (!string.IsNullOrEmpty(trace)) {
@@ -1094,14 +1079,14 @@ namespace ICSharpCode.SharpDevelop.Project
 			var outputLines = new List<string>();
 			bool success;
 			try {
-				void Collect(string line)
+				void Report(string line)
 				{
-					lock (outputLines)
-						outputLines.Add(line);
+					outputLines.Add(line);
+					feedbackSink.ReportMessage(new RichText(line));
 				}
 				var started = Stopwatch.StartNew();
 				using (var process = command.Start()) {
-					success = await process.ReadLinesAsync(Collect, Collect, cancellationToken) == 0;
+					success = await process.ReadLinesInBatchesAsync(Report, Report, cancellationToken) == 0;
 					PerfTimeline.Mark(PerfTimeline.Build, "project-built",
 						project.Name + " " + started.ElapsedMilliseconds + "ms " + (success ? "ok" : "failed"));
 				}
@@ -1119,13 +1104,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				return false;
 			}
 
-			List<string> lines;
-			lock (outputLines)
-				lines = outputLines;
-
-			foreach (string line in lines)
-				feedbackSink.ReportMessage(new RichText(line));
-			var diagnostics = BuildOutputDiagnostics.Read(lines);
+			var diagnostics = BuildOutputDiagnostics.Read(outputLines);
 			foreach (var diagnostic in diagnostics)
 				feedbackSink.ReportError(diagnostic);
 

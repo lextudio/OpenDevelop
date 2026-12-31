@@ -17,6 +17,7 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.IO;
 using System.Text;
@@ -58,6 +59,30 @@ namespace ICSharpCode.SharpDevelop
 				throw;
 			}
 			return await program.Exit.ConfigureAwait(false);
+		}
+
+		/// <summary>
+		/// <see cref="ReadLinesAsync"/> for lines that are shown: reports them while the program runs, a few times a second, one after the
+		/// other in the caller's context. Reporting build output straight from the reading threads, a few hundred lines at a time, hung the
+		/// IDE: the UI thread blocked for good on a lock in Visual.GetDpi.
+		/// </summary>
+		/// <exception cref="OperationCanceledException">The wait was cancelled.</exception>
+		public static async Task<int> ReadLinesInBatchesAsync(this IProgramProcess program, Action<string> output, Action<string> error, CancellationToken cancellationToken)
+		{
+			var pending = new ConcurrentQueue<(string Line, Action<string> Report)>();
+			void Drain()
+			{
+				// Only what is there now: a program that prints faster than this reports must not keep the caller's thread.
+				for (int count = pending.Count; count > 0 && pending.TryDequeue(out var item); count--)
+					item.Report(item.Line);
+			}
+			var ended = program.ReadLinesAsync(line => pending.Enqueue((line, output)), line => pending.Enqueue((line, error)), cancellationToken);
+			// No token for the delay: a cancelled one ends at once, and this would spin until the process has ended.
+			while (await Task.WhenAny(ended, Task.Delay(200)) != ended)
+				Drain();
+			int exitCode = await ended;
+			Drain();
+			return exitCode;
 		}
 
 		static async Task ReadAsync(IProgramProcess program, Stream stream, Action<string> report)

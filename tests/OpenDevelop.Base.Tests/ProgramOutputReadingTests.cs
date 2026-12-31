@@ -70,6 +70,32 @@ public class ProgramOutputReadingTests
 		Assert.Equal(new[] { "problem" }, error);
 	}
 
+	/// <summary>F9 showed the output of a build only when it had ended.</summary>
+	[Fact]
+	public async Task Lines_to_show_are_reported_while_the_program_runs()
+	{
+		using var program = Shell("Write-Output first; Start-Sleep 60", "echo first; sleep 60 & wait");
+		using var cancellation = new CancellationTokenSource();
+		var shown = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var reading = program.ReadLinesInBatchesAsync(line => shown.TrySetResult(line), _ => { }, cancellation.Token);
+		Assert.Equal("first", await shown.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+		Assert.False(reading.IsCompleted);
+		cancellation.Cancel();
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reading);
+	}
+
+	/// <summary>The list has no lock: lines of both streams are reported one after the other.</summary>
+	[Fact]
+	public async Task Lines_to_show_are_all_reported_in_order_before_the_exit_code()
+	{
+		var numbers = Enumerable.Range(1, 5000).Select(i => i.ToString()).ToArray();
+		using var program = new Page(string.Join("\n", numbers), string.Join("\n", numbers.Select(n => "e" + n)));
+		program.End(3);
+		var lines = new System.Collections.Generic.List<string>();
+		Assert.Equal(3, await program.ReadLinesInBatchesAsync(lines.Add, lines.Add, TestContext.Current.CancellationToken));
+		Assert.Equal(numbers, lines.Where(line => line[0] != 'e'));
+		Assert.Equal(numbers, lines.Where(line => line[0] == 'e').Select(line => line[1..]));
+	}
 	/// <summary>Read one after the other, the program blocks on the second stream and the reader on the first.</summary>
 	[Fact]
 	public void Reading_to_the_end_takes_both_streams_at_once()
