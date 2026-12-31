@@ -361,6 +361,8 @@ internal sealed class PropertyPadViewModel : ToolPaneModel, IPropertyPadHost, ID
         if (activeContainer == pc)
             return;
         activeContainer = pc ?? emptyContainer;
+        // What was searched in one document often matches nothing in the next, whose pad would look empty.
+        propertyGrid.Filter = "";
         UpdateSelectedObjectIfActive(activeContainer);
         UpdateReplacementContent(activeContainer);
     }

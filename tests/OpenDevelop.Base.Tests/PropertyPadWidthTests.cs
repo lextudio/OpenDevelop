@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -21,6 +23,10 @@ public sealed class PropertyPadWidthTests
 	[Fact]
 	public void The_size_and_the_styles_of_a_font_have_room()
 		=> WpfTestChild.Run("-method", "*PropertyPadWidthChildTests.The_size_and_the_styles_of_a_font_have_room");
+
+	[Fact]
+	public void The_search_ends_with_the_document_and_not_with_the_selection()
+		=> WpfTestChild.Run("-method", "*PropertyPadWidthChildTests.The_search_ends_with_the_document_and_not_with_the_selection");
 }
 
 public sealed class PropertyPadWidthChildTests
@@ -106,5 +112,34 @@ public sealed class PropertyPadWidthChildTests
 		Assert.Equal("8.25", editor.Size.Text);
 		foreach (var style in editor.Styles)
 			Assert.InRange(style.TranslatePoint(new Point(style.ActualWidth, 0), editor).X, 10, end);
+	}
+
+	[UIFact]
+	public void The_search_ends_with_the_document_and_not_with_the_selection()
+	{
+		OnlyInChild();
+		ICSharpCode.SharpDevelop.SD.InitializeForUnitTests();
+		var type = typeof(PropertyPadLook).Assembly.GetType("ICSharpCode.SharpDevelop.Gui.PropertyPadViewModel", throwOnError: true)!;
+		// The pad without the workbench that its constructor needs.
+		var pad = RuntimeHelpers.GetUninitializedObject(type);
+		var grid = new PropertyGrid();
+		void Set(string field, object? value) => type.GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(pad, value);
+		Set("propertyGrid", grid);
+		Set("keys", type.Assembly.GetType("ICSharpCode.SharpDevelop.Gui.PropertyPadKeys", throwOnError: true)!.GetMethod("Attach", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)!.Invoke(null, [grid]));
+		Set("contentPresenter", new ContentPresenter());
+		Set("emptyContainer", new PropertyContainer(false));
+		Set("subscribed", true);
+		void Activate(PropertyContainer container) => type.GetMethod("SetActiveContainer", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(pad, [container]);
+
+		var (first, second) = (new PropertyContainer(false), new PropertyContainer(false));
+		Activate(first);
+		grid.Filter = "Font";
+		first.SelectedObject = new Element();
+		type.GetMethod("UpdateSelectedObjectIfActive")!.Invoke(pad, [first]);
+		Assert.Same(first.SelectedObject, grid.SelectedObject);
+		Activate(first);
+		Assert.Equal("Font", grid.Filter);
+		Activate(second);
+		Assert.Equal("", grid.Filter);
 	}
 }
