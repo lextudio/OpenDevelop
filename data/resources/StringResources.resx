@@ -2804,6 +2804,21 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
   <data name="SharpDevelop.Refactoring.RenameOverloads" xml:space="preserve">
     <value>Rename overloads</value>
   </data>
+  <data name="SharpDevelop.Refactoring.FindReferencesError" xml:space="preserve">
+    <value>The references could not be found.</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameNoChanges" xml:space="preserve">
+    <value>'{0}' was not renamed: the language service returned no changes.</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.CodeChanged" xml:space="preserve">
+    <value>The code has changed since this suggestion was made. Try again.</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.SuggestionNeedsMore" xml:space="preserve">
+    <value>'{0}' cannot be applied yet: it would create a new file or needs another choice.</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.SuggestionFailed" xml:space="preserve">
+    <value>'{0}' could not be applied.</value>
+  </data>
   <data name="SharpDevelop.SideBar.AsciiTable" xml:space="preserve">
     <value>ASCII Table</value>
   </data>
@@ -2844,6 +2859,9 @@ Message shown when Solution.Save() is called on a solution with the ReadOnly att
   </data>
   <data name="SharpDevelop.Solution.UnknownSolutionVersion" xml:space="preserve">
     <value>Can't read Microsoft Solution file format {0}.</value>
+  </data>
+  <data name="SharpDevelop.Solution.FilterMissingProjects" xml:space="preserve">
+    <value>The solution filter '{0}' lists projects that are not in the solution: {1}</value>
   </data>
   <data name="SharpReport.AddinName" xml:space="preserve">
     <value>SharpDevelop Reports</value>
@@ -5417,6 +5435,54 @@ Error while starting:
   </data>
   <data name="ProjectBrowser.Dependencies.Imports" xml:space="preserve">
     <value>Imports</value>
+  </data>
+  <data name="ProjectBrowser.AddItem.Failed" xml:space="preserve">
+    <value>The item could not be added.</value>
+  </data>
+  <data name="ProjectBrowser.AddProject.Failed" xml:space="preserve">
+    <value>The project could not be added.</value>
+  </data>
+  <data name="ProjectBrowser.AddReference.Failed" xml:space="preserve">
+    <value>The reference could not be added.</value>
+  </data>
+  <data name="ProjectBrowser.AddReference.NotAssemblies" xml:space="preserve">
+    <value>These files are not .NET assemblies and were not added:</value>
+  </data>
+  <data name="ProjectBrowser.AddSolutionItems.Failed" xml:space="preserve">
+    <value>The files could not be added to the solution.</value>
+  </data>
+  <data name="ProjectBrowser.OpenFile.Failed" xml:space="preserve">
+    <value>The file could not be opened.</value>
+  </data>
+  <data name="ProjectBrowser.OpenFolder.Failed" xml:space="preserve">
+    <value>The folder could not be opened.</value>
+  </data>
+  <data name="ProjectBrowser.ChangeProject.Failed" xml:space="preserve">
+    <value>The project file could not be changed.</value>
+  </data>
+  <data name="ProjectBrowser.Template.StepsFailed" xml:space="preserve">
+    <value>The project was created, but not all steps of its template were completed:</value>
+  </data>
+  <data name="ProjectBrowser.Template.CreatedSolution" xml:space="preserve">
+    <value>This template creates a solution. Close the open solution first, or choose a template for a project.</value>
+  </data>
+  <data name="ProjectBrowser.Template.NoProject" xml:space="preserve">
+    <value>The template '{0}' did not create a project.</value>
+  </data>
+  <data name="ProjectBrowser.RemoveSolutionFolder.Title" xml:space="preserve">
+    <value>Remove Solution Folder</value>
+  </data>
+  <data name="ProjectBrowser.RemoveSolutionFolder.Question" xml:space="preserve">
+    <value>Remove the solution folder '{0}'?</value>
+  </data>
+  <data name="ProjectBrowser.RemoveSolutionFolder.WithProjects" xml:space="preserve">
+    <value>Remove the solution folder '{0}' and the projects in it ({1}) from the solution? No files are deleted.</value>
+  </data>
+  <data name="ProjectBrowser.UnloadProject.Title" xml:space="preserve">
+    <value>Unload Project</value>
+  </data>
+  <data name="ProjectBrowser.UnloadProject.SaveFiles" xml:space="preserve">
+    <value>Save the open files of the project before it is unloaded?</value>
   </data>
   <data name="Build.Sdk.NoneSelected" xml:space="preserve">
     <value>No .NET SDK was selected for this build.</value>

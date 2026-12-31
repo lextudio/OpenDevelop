@@ -5476,6 +5476,36 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>重命名重载</target>
       </segment>
     </unit>
+    <unit id="u-7f078283f668" name="SharpDevelop.Refactoring.FindReferencesError" its:tool="Claude Opus 5.6" lx:written="753db2f5a6b3">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk> could not be found.</source>
+        <target>无法查找<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-d702a79a4b83" name="SharpDevelop.Refactoring.RenameNoChanges" its:tool="Claude Opus 5.6" lx:written="cc921bd61d25">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' was not renamed: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk> returned no changes.</source>
+        <target>“<mrk id="m1" translate="no">{0}</mrk>”未重命名：<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">服务</mrk>没有返回任何更改。</target>
+      </segment>
+    </unit>
+    <unit id="u-70ef078e72b8" name="SharpDevelop.Refactoring.CodeChanged" its:tool="Claude Opus 5.6" lx:written="80c41d128809">
+      <segment state="translated">
+        <source>The code has changed since this suggestion was made. Try again.</source>
+        <target>此建议给出之后代码已更改。请重试。</target>
+      </segment>
+    </unit>
+    <unit id="u-852397582db4" name="SharpDevelop.Refactoring.SuggestionNeedsMore" its:tool="Claude Opus 5.6" lx:written="a8de2c9f37f9">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' cannot be applied yet: it would create a new <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or needs another choice.</source>
+        <target>“<mrk id="m1" translate="no">{0}</mrk>”尚无法应用：它会创建新<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>，或需要进一步选择。</target>
+      </segment>
+    </unit>
+    <unit id="u-cfc2f3c883ae" name="SharpDevelop.Refactoring.SuggestionFailed" its:tool="Claude Opus 5.6" lx:written="87028e36828a">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be applied.</source>
+        <target>无法应用“<mrk id="m1" translate="no">{0}</mrk>”。</target>
+      </segment>
+    </unit>
     <unit id="u-d794b526eeb7" name="SharpDevelop.SideBar.AsciiTable" lx:written="2281fb441cc1" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>ASCII Table</source>
@@ -5542,6 +5572,12 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       <segment state="translated">
         <source>Can't read Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> format <mrk id="m3" translate="no">{0}</mrk>.</source>
         <target>不能读取微软的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>格式 <mrk id="m3" translate="no">{0}</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-a7e024c6f24b" name="SharpDevelop.Solution.FilterMissingProjects" its:tool="Claude Opus 5.6" lx:written="4114c8ac7be9">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> filter '<mrk id="m2" translate="no">{0}</mrk>' lists <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> that are not in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: <mrk id="m5" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>筛选器“<mrk id="m2" translate="no">{0}</mrk>”列出了不在<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>中的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>：<mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="7e33d225b908" its:person="SharpDevelop translators">
@@ -10849,6 +10885,102 @@ Do you want to stop debugging?</source>
       <segment state="reviewed">
         <source>Imports</source>
         <target>导入</target>
+      </segment>
+    </unit>
+    <unit id="u-ea730e028328" name="ProjectBrowser.AddItem.Failed" its:tool="Claude Opus 5.6" lx:written="3bcba1517179">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> could not be added.</source>
+        <target>无法添加该<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">项</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-d878e4ea1da0" name="ProjectBrowser.AddProject.Failed" its:tool="Claude Opus 5.6" lx:written="1589b1b2cf4e">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be added.</source>
+        <target>无法添加该<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-8a0452b4f755" name="ProjectBrowser.AddReference.Failed" its:tool="Claude Opus 5.6" lx:written="112dc2f50c9a">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be added.</source>
+        <target>无法添加该<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-cae7c70436f0" name="ProjectBrowser.AddReference.NotAssemblies" its:tool="Claude Opus 5.6" lx:written="01dad034dc43">
+      <segment state="translated">
+        <source>These <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are not <mrk id="m2" translate="no">.NET</mrk> assemblies and were not added:</source>
+        <target>以下<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>不是 <mrk id="m2" translate="no">.NET</mrk> 程序集，未添加：</target>
+      </segment>
+    </unit>
+    <unit id="u-468fe7adc9b5" name="ProjectBrowser.AddSolutionItems.Failed" its:tool="Claude Opus 5.6" lx:written="b4597b141106">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> could not be added to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>无法将<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>添加到<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-6ba0de34513e" name="ProjectBrowser.OpenFile.Failed" its:tool="Claude Opus 5.6" lx:written="8f64bb8b7f14">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be opened.</source>
+        <target>无法打开该<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-845db59b7f4a" name="ProjectBrowser.OpenFolder.Failed" its:tool="Claude Opus 5.6" lx:written="41c08b1e6d88">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> could not be opened.</source>
+        <target>无法打开该<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">文件夹</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-fb2a158c4069" name="ProjectBrowser.ChangeProject.Failed" its:tool="Claude Opus 5.6" lx:written="161c38554706">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be changed.</source>
+        <target>无法更改<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-ee4dbc53ba54" name="ProjectBrowser.Template.StepsFailed" its:tool="Claude Opus 5.6" lx:written="8ef2c66b7a15">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was created, but not all steps of its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> were completed:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>已创建，但其<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">模板</mrk>的部分步骤未完成：</target>
+      </segment>
+    </unit>
+    <unit id="u-1f97913e4352" name="ProjectBrowser.Template.CreatedSolution" its:tool="Claude Opus 5.6" lx:written="9c595c4235b4">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> creates a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. Close the open <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> first, or choose a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> for a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">模板</mrk>会创建<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>。请先关闭打开的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>，或选择<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk><mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">模板</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-59620bfb4f9d" name="ProjectBrowser.Template.NoProject" its:tool="Claude Opus 5.6" lx:written="797e2360dd1d">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> '<mrk id="m2" translate="no">{0}</mrk>' did not create a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">模板</mrk>“<mrk id="m2" translate="no">{0}</mrk>”没有创建<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-dc2a7d9b3dfb" name="ProjectBrowser.RemoveSolutionFolder.Title" its:tool="Claude Opus 5.6" lx:written="cdcde461cd04">
+      <segment state="translated">
+        <source>Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target>移除<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">文件夹</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-42d685b78952" name="ProjectBrowser.RemoveSolutionFolder.Question" its:tool="Claude Opus 5.6" lx:written="08c14c341114">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>'?</source>
+        <target>是否移除<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">文件夹</mrk>“<mrk id="m3" translate="no">{0}</mrk>”？</target>
+      </segment>
+    </unit>
+    <unit id="u-e437273afcfb" name="ProjectBrowser.RemoveSolutionFolder.WithProjects" its:tool="Claude Opus 5.6" lx:written="c0f5b9bd9fec">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>' and the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in it (<mrk id="m5" translate="no">{1}</mrk>) from the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>? No <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are deleted.</source>
+        <target>是否从<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk>中移除<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">解决方案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">文件夹</mrk>“<mrk id="m3" translate="no">{0}</mrk>”及其中的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>（<mrk id="m5" translate="no">{1}</mrk>）？不会删除任何<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-149524bbface" name="ProjectBrowser.UnloadProject.Title" its:tool="Claude Opus 5.6" lx:written="72ce33bea3c6">
+      <segment state="translated">
+        <source>Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <target>卸载<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e1118231522b" name="ProjectBrowser.UnloadProject.SaveFiles" its:tool="Claude Opus 5.6" lx:written="28520a2f7949">
+      <segment state="translated">
+        <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
+        <target>卸载<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk>之前，是否保存其打开的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>？</target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="b704159c6fd6" its:tool="AI (model unknown)">

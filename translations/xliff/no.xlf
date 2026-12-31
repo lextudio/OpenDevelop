@@ -5220,6 +5220,36 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Gi overlastinger nytt navn</target>
       </segment>
     </unit>
+    <unit id="u-7f078283f668" name="SharpDevelop.Refactoring.FindReferencesError" its:tool="Claude Opus 5.6" lx:written="c89c08986811">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk> could not be found.</source>
+        <target>Kunne ikke finne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referanse</mrk>ne.</target>
+      </segment>
+    </unit>
+    <unit id="u-d702a79a4b83" name="SharpDevelop.Refactoring.RenameNoChanges" its:tool="Claude Opus 5.6" lx:written="772722a00449">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' was not renamed: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk> returned no changes.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' fikk ikke nytt navn: <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>tjenesten returnerte ingen endringer.</target>
+      </segment>
+    </unit>
+    <unit id="u-70ef078e72b8" name="SharpDevelop.Refactoring.CodeChanged" its:tool="Claude Opus 5.6" lx:written="6e78556cc4da">
+      <segment state="translated">
+        <source>The code has changed since this suggestion was made. Try again.</source>
+        <target>Koden er endret siden dette forslaget ble laget. Prøv på nytt.</target>
+      </segment>
+    </unit>
+    <unit id="u-852397582db4" name="SharpDevelop.Refactoring.SuggestionNeedsMore" its:tool="Claude Opus 5.6" lx:written="23661408b6e4">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' cannot be applied yet: it would create a new <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or needs another choice.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' kan ikke brukes ennå: det ville opprette en ny <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk> eller trenger et valg til.</target>
+      </segment>
+    </unit>
+    <unit id="u-cfc2f3c883ae" name="SharpDevelop.Refactoring.SuggestionFailed" its:tool="Claude Opus 5.6" lx:written="3b0edc2da4a9">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be applied.</source>
+        <target>Kunne ikke bruke '<mrk id="m1" translate="no">{0}</mrk>'.</target>
+      </segment>
+    </unit>
     <unit id="u-d794b526eeb7" name="SharpDevelop.SideBar.AsciiTable" lx:written="d28789ef8ecc" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>ASCII Table</source>
@@ -5286,6 +5316,12 @@ Prøv å bruke SharpDevelop 3.2 til konverteringen, eller opprett et nytt <mrk i
       <segment state="translated">
         <source>Can't read Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> format <mrk id="m3" translate="no">{0}</mrk>.</source>
         <target>Kan ikke lese Microsofts <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>s<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>format <mrk id="m3" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-a7e024c6f24b" name="SharpDevelop.Solution.FilterMissingProjects" its:tool="Claude Opus 5.6" lx:written="ac17b94eb22c">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> filter '<mrk id="m2" translate="no">{0}</mrk>' lists <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> that are not in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: <mrk id="m5" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Løsning</mrk>sfilteret '<mrk id="m2" translate="no">{0}</mrk>' nevner <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>er som ikke er i <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>en: <mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="6825d78876f3" its:tool="Claude Opus 5.6">
@@ -10386,6 +10422,102 @@ Vil du stoppe feilsøkingen?</target>
       <segment state="translated">
         <source>Imports</source>
         <target>Importer</target>
+      </segment>
+    </unit>
+    <unit id="u-ea730e028328" name="ProjectBrowser.AddItem.Failed" its:tool="Claude Opus 5.6" lx:written="8ba013f16dc2">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> could not be added.</source>
+        <target>Kunne ikke legge til <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">element</mrk>et.</target>
+      </segment>
+    </unit>
+    <unit id="u-d878e4ea1da0" name="ProjectBrowser.AddProject.Failed" its:tool="Claude Opus 5.6" lx:written="90b9f5d6fe0a">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be added.</source>
+        <target>Kunne ikke legge til <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>et.</target>
+      </segment>
+    </unit>
+    <unit id="u-8a0452b4f755" name="ProjectBrowser.AddReference.Failed" its:tool="Claude Opus 5.6" lx:written="b58d26bc20ce">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be added.</source>
+        <target>Kunne ikke legge til <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">referanse</mrk>n.</target>
+      </segment>
+    </unit>
+    <unit id="u-cae7c70436f0" name="ProjectBrowser.AddReference.NotAssemblies" its:tool="Claude Opus 5.6" lx:written="535b8de5eaf2">
+      <segment state="translated">
+        <source>These <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are not <mrk id="m2" translate="no">.NET</mrk> assemblies and were not added:</source>
+        <target>Disse <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>ene er ikke <mrk id="m2" translate="no">.NET</mrk>-assemblyer og ble ikke lagt til:</target>
+      </segment>
+    </unit>
+    <unit id="u-468fe7adc9b5" name="ProjectBrowser.AddSolutionItems.Failed" its:tool="Claude Opus 5.6" lx:written="1e990f5c4141">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> could not be added to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>Kunne ikke legge til <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>ene i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>en.</target>
+      </segment>
+    </unit>
+    <unit id="u-6ba0de34513e" name="ProjectBrowser.OpenFile.Failed" its:tool="Claude Opus 5.6" lx:written="cf8b6f122fa0">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be opened.</source>
+        <target>Kunne ikke åpne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en.</target>
+      </segment>
+    </unit>
+    <unit id="u-845db59b7f4a" name="ProjectBrowser.OpenFolder.Failed" its:tool="Claude Opus 5.6" lx:written="6b5a2427d43e">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> could not be opened.</source>
+        <target>Kunne ikke åpne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n.</target>
+      </segment>
+    </unit>
+    <unit id="u-fb2a158c4069" name="ProjectBrowser.ChangeProject.Failed" its:tool="Claude Opus 5.6" lx:written="422ef09ef673">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be changed.</source>
+        <target>Kunne ikke endre <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en.</target>
+      </segment>
+    </unit>
+    <unit id="u-ee4dbc53ba54" name="ProjectBrowser.Template.StepsFailed" its:tool="Claude Opus 5.6" lx:written="0b8982fc4a7d">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was created, but not all steps of its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> were completed:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Prosjekt</mrk>et ble opprettet, men ikke alle trinnene i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">mal</mrk>en ble fullført:</target>
+      </segment>
+    </unit>
+    <unit id="u-1f97913e4352" name="ProjectBrowser.Template.CreatedSolution" its:tool="Claude Opus 5.6" lx:written="1a8d1266f6fd">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> creates a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. Close the open <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> first, or choose a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> for a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Denne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">mal</mrk>en oppretter en <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>. Lukk den åpne <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>en først, eller velg en <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk><mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">mal</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-59620bfb4f9d" name="ProjectBrowser.Template.NoProject" its:tool="Claude Opus 5.6" lx:written="a4346f8226c1">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> '<mrk id="m2" translate="no">{0}</mrk>' did not create a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Mal</mrk>en '<mrk id="m2" translate="no">{0}</mrk>' opprettet ikke noe <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-dc2a7d9b3dfb" name="ProjectBrowser.RemoveSolutionFolder.Title" its:tool="Claude Opus 5.6" lx:written="cf0ff4ec0141">
+      <segment state="translated">
+        <source>Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target>Fjern <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>s<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-42d685b78952" name="ProjectBrowser.RemoveSolutionFolder.Question" its:tool="Claude Opus 5.6" lx:written="ba5500e818dc">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>'?</source>
+        <target>Vil du fjerne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>s<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n '<mrk id="m3" translate="no">{0}</mrk>'?</target>
+      </segment>
+    </unit>
+    <unit id="u-e437273afcfb" name="ProjectBrowser.RemoveSolutionFolder.WithProjects" its:tool="Claude Opus 5.6" lx:written="5ee0991639f2">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>' and the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in it (<mrk id="m5" translate="no">{1}</mrk>) from the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>? No <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are deleted.</source>
+        <target>Vil du fjerne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>s<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n '<mrk id="m3" translate="no">{0}</mrk>' og <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>ene i den (<mrk id="m5" translate="no">{1}</mrk>) fra <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>en? Ingen <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er slettes.</target>
+      </segment>
+    </unit>
+    <unit id="u-149524bbface" name="ProjectBrowser.UnloadProject.Title" its:tool="Claude Opus 5.6" lx:written="32d26419547c">
+      <segment state="translated">
+        <source>Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <target>Last ut <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-e1118231522b" name="ProjectBrowser.UnloadProject.SaveFiles" its:tool="Claude Opus 5.6" lx:written="ebe5384605ae">
+      <segment state="translated">
+        <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
+        <target>Vil du lagre de åpne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>ene i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>et før det lastes ut?</target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="00bfc3ab29ee" its:tool="Claude Opus 5.5">

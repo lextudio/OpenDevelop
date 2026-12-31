@@ -5453,6 +5453,36 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>오버로드 이름 바꾸기</target>
       </segment>
     </unit>
+    <unit id="u-7f078283f668" name="SharpDevelop.Refactoring.FindReferencesError" its:tool="Claude Opus 5.6" lx:written="99fe9a1adeed">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk> could not be found.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk>를 찾을 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-d702a79a4b83" name="SharpDevelop.Refactoring.RenameNoChanges" its:tool="Claude Opus 5.6" lx:written="8fe0c14f535c">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' was not renamed: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk> returned no changes.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>'의 이름이 바뀌지 않았습니다. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">서비스</mrk>가 변경 내용을 반환하지 않았습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-70ef078e72b8" name="SharpDevelop.Refactoring.CodeChanged" its:tool="Claude Opus 5.6" lx:written="f6c7a59d6ad3">
+      <segment state="translated">
+        <source>The code has changed since this suggestion was made. Try again.</source>
+        <target>이 제안이 만들어진 후 코드가 변경되었습니다. 다시 시도하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-852397582db4" name="SharpDevelop.Refactoring.SuggestionNeedsMore" its:tool="Claude Opus 5.6" lx:written="43a2802fb83a">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' cannot be applied yet: it would create a new <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or needs another choice.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>'을(를) 아직 적용할 수 없습니다. 새 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 만들거나 추가 선택이 필요합니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-cfc2f3c883ae" name="SharpDevelop.Refactoring.SuggestionFailed" its:tool="Claude Opus 5.6" lx:written="68958773e862">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be applied.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>'을(를) 적용할 수 없습니다.</target>
+      </segment>
+    </unit>
     <unit id="u-d794b526eeb7" name="SharpDevelop.SideBar.AsciiTable" lx:written="f306de9d90c5" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>ASCII Table</source>
@@ -5519,6 +5549,12 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       <segment state="translated">
         <source>Can't read Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> format <mrk id="m3" translate="no">{0}</mrk>.</source>
         <target>Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 형식 <mrk id="m3" translate="no">{0}</mrk>을 읽을 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-a7e024c6f24b" name="SharpDevelop.Solution.FilterMissingProjects" its:tool="Claude Opus 5.6" lx:written="e7893af6741c">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> filter '<mrk id="m2" translate="no">{0}</mrk>' lists <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> that are not in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: <mrk id="m5" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> 필터 '<mrk id="m2" translate="no">{0}</mrk>'에 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>에 없는 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>가 있습니다: <mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="e18bbf709fa4" its:person="SharpDevelop translators">
@@ -10798,6 +10834,102 @@ Do you want to stop debugging?</source>
       <segment state="reviewed">
         <source>Imports</source>
         <target>가져오기</target>
+      </segment>
+    </unit>
+    <unit id="u-ea730e028328" name="ProjectBrowser.AddItem.Failed" its:tool="Claude Opus 5.6" lx:written="841eb90167bd">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>을 추가할 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-d878e4ea1da0" name="ProjectBrowser.AddProject.Failed" its:tool="Claude Opus 5.6" lx:written="046ba9a4653a">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 추가할 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-8a0452b4f755" name="ProjectBrowser.AddReference.Failed" its:tool="Claude Opus 5.6" lx:written="2cd174a4543a">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk>를 추가할 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-cae7c70436f0" name="ProjectBrowser.AddReference.NotAssemblies" its:tool="Claude Opus 5.6" lx:written="6b6da8e66e9e">
+      <segment state="translated">
+        <source>These <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are not <mrk id="m2" translate="no">.NET</mrk> assemblies and were not added:</source>
+        <target>다음 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>은 <mrk id="m2" translate="no">.NET</mrk> 어셈블리가 아니므로 추가되지 않았습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-468fe7adc9b5" name="ProjectBrowser.AddSolutionItems.Failed" its:tool="Claude Opus 5.6" lx:written="41020960eab2">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> could not be added to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>에 추가할 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-6ba0de34513e" name="ProjectBrowser.OpenFile.Failed" its:tool="Claude Opus 5.6" lx:written="2739c3b496ae">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be opened.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 열 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-845db59b7f4a" name="ProjectBrowser.OpenFolder.Failed" its:tool="Claude Opus 5.6" lx:written="2c941189d1bf">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> could not be opened.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>를 열 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-fb2a158c4069" name="ProjectBrowser.ChangeProject.Failed" its:tool="Claude Opus 5.6" lx:written="d4ef56882398">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be changed.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 변경할 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-ee4dbc53ba54" name="ProjectBrowser.Template.StepsFailed" its:tool="Claude Opus 5.6" lx:written="feb40534dad0">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was created, but not all steps of its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> were completed:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>가 만들어졌지만 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>의 일부 단계가 완료되지 않았습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-1f97913e4352" name="ProjectBrowser.Template.CreatedSolution" its:tool="Claude Opus 5.6" lx:written="e9fcd462f128">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> creates a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. Close the open <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> first, or choose a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> for a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>은 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 만듭니다. 먼저 열려 있는 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 닫거나 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>을 선택하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-59620bfb4f9d" name="ProjectBrowser.Template.NoProject" its:tool="Claude Opus 5.6" lx:written="a5478ea178e9">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> '<mrk id="m2" translate="no">{0}</mrk>' did not create a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk> '<mrk id="m2" translate="no">{0}</mrk>'이(가) <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 만들지 않았습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-dc2a7d9b3dfb" name="ProjectBrowser.RemoveSolutionFolder.Title" its:tool="Claude Opus 5.6" lx:written="0856e6d01b36">
+      <segment state="translated">
+        <source>Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk> 제거</target>
+      </segment>
+    </unit>
+    <unit id="u-42d685b78952" name="ProjectBrowser.RemoveSolutionFolder.Question" its:tool="Claude Opus 5.6" lx:written="d8320500fd23">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>'?</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk> '<mrk id="m3" translate="no">{0}</mrk>'을(를) 제거하시겠습니까?</target>
+      </segment>
+    </unit>
+    <unit id="u-e437273afcfb" name="ProjectBrowser.RemoveSolutionFolder.WithProjects" its:tool="Claude Opus 5.6" lx:written="6cd980a4c35f">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>' and the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in it (<mrk id="m5" translate="no">{1}</mrk>) from the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>? No <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are deleted.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>에서 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk> '<mrk id="m3" translate="no">{0}</mrk>'과(와) 그 안의 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>(<mrk id="m5" translate="no">{1}</mrk>)를 제거하시겠습니까? <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>은 삭제되지 않습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-149524bbface" name="ProjectBrowser.UnloadProject.Title" its:tool="Claude Opus 5.6" lx:written="3e3783f04bd7">
+      <segment state="translated">
+        <source>Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> 언로드</target>
+      </segment>
+    </unit>
+    <unit id="u-e1118231522b" name="ProjectBrowser.UnloadProject.SaveFiles" its:tool="Claude Opus 5.6" lx:written="b3fcd43fc477">
+      <segment state="translated">
+        <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 언로드하기 전에 열려 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 저장하시겠습니까?</target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="c9780faa003c" its:tool="Claude Opus 5.5">

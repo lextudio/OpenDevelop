@@ -129,7 +129,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				// The action id is bound to the text it was computed for, and its edits are line/column
 				// positions in that text. If the user typed since, applying would corrupt the file.
 				if (editor.Document.Text != context.TextSource.Text) {
-					SD.StatusBar.SetMessage("The code changed since this suggestion was computed. Try again.", highlighted: true);
+					SD.StatusBar.SetMessage(StringParser.Parse("${res:SharpDevelop.Refactoring.CodeChanged}"), highlighted: true);
 					return false;
 				}
 
@@ -143,7 +143,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				// file that is not on disk. Say so; a click that silently does nothing looks broken.
 				var editable = editsByFile?.Where(pair => pair.Value.Count > 0).ToList();
 				if (editable == null || editable.Count == 0 || editable.Any(pair => !IsCurrent(pair.Key) && !File.Exists(pair.Key))) {
-					SD.StatusBar.SetMessage("'" + info.Title + "' cannot be applied yet: it would create a new file or needs a further choice.", highlighted: true);
+					SD.StatusBar.SetMessage(StringParser.Format("${res:SharpDevelop.Refactoring.SuggestionNeedsMore}", info.Title), highlighted: true);
 					return false;
 				}
 
@@ -155,10 +155,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 				}
 				return true;
 			} catch (StaleCodeActionException) {
-				SD.StatusBar.SetMessage("The code changed since this suggestion was computed. Try again.", highlighted: true);
+				SD.StatusBar.SetMessage(StringParser.Parse("${res:SharpDevelop.Refactoring.CodeChanged}"), highlighted: true);
 				return false;
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Error applying '" + info.Title + "'.");
+				SD.MessageService.ShowException(ex, StringParser.Format("${res:SharpDevelop.Refactoring.SuggestionFailed}", info.Title));
 				return false;
 			}
 		}

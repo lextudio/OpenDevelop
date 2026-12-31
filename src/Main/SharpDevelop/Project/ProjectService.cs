@@ -433,8 +433,8 @@ namespace ICSharpCode.SharpDevelop.Project
 				// MSBuild refuses a filter that names a project the solution does not contain; loading
 				// the rest silently would hide a stale filter, so fail the open with that project named.
 				if (filter != null && solution.FilterMissingProjects.Count > 0) {
-					string message = "The solution filter '" + filter.FilterFileName + "' lists project(s) that are not in the solution: "
-						+ string.Join(", ", solution.FilterMissingProjects);
+					string message = StringParser.Format("${res:SharpDevelop.Solution.FilterMissingProjects}", filter.FilterFileName,
+						string.Join(", ", solution.FilterMissingProjects));
 					solution.Dispose();
 					throw new ProjectLoadException(message);
 				}
@@ -915,7 +915,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				bool save = documentPolicy switch {
 					UnloadDocumentPolicy.Save => true,
 					UnloadDocumentPolicy.Cancel => false,
-					_ => SD.MessageService.AskQuestion("Save the project's open files before unloading it?", "Unload Project")
+					_ => SD.MessageService.AskQuestion("${res:ProjectBrowser.UnloadProject.SaveFiles}", "${res:ProjectBrowser.UnloadProject.Title}")
 				};
 				if (!save)
 					return false;

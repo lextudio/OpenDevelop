@@ -5462,6 +5462,36 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>オーバーロードの名前を変更</target>
       </segment>
     </unit>
+    <unit id="u-7f078283f668" name="SharpDevelop.Refactoring.FindReferencesError" its:tool="Claude Opus 5.6" lx:written="116421459547">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk> could not be found.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">参照</mrk>を検索できませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-d702a79a4b83" name="SharpDevelop.Refactoring.RenameNoChanges" its:tool="Claude Opus 5.6" lx:written="70a20a85feaf">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' was not renamed: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk> returned no changes.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' の名前は変更されませんでした: <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">サービス</mrk>から変更が返されませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-70ef078e72b8" name="SharpDevelop.Refactoring.CodeChanged" its:tool="Claude Opus 5.6" lx:written="c0d38a771332">
+      <segment state="translated">
+        <source>The code has changed since this suggestion was made. Try again.</source>
+        <target>この提案が作成された後にコードが変更されました。もう一度お試しください。</target>
+      </segment>
+    </unit>
+    <unit id="u-852397582db4" name="SharpDevelop.Refactoring.SuggestionNeedsMore" its:tool="Claude Opus 5.6" lx:written="61f2b653edb0">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' cannot be applied yet: it would create a new <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or needs another choice.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' はまだ適用できません: 新しい<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>が作成されるか、さらに選択が必要です。</target>
+      </segment>
+    </unit>
+    <unit id="u-cfc2f3c883ae" name="SharpDevelop.Refactoring.SuggestionFailed" its:tool="Claude Opus 5.6" lx:written="4d2871d41d14">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be applied.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' を適用できませんでした。</target>
+      </segment>
+    </unit>
     <unit id="u-d794b526eeb7" name="SharpDevelop.SideBar.AsciiTable" lx:written="47ba070528a9" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>ASCII Table</source>
@@ -5528,6 +5558,12 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       <segment state="translated">
         <source>Can't read Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> format <mrk id="m3" translate="no">{0}</mrk>.</source>
         <target>Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>形式 <mrk id="m3" translate="no">{0}</mrk> を読み取れません。</target>
+      </segment>
+    </unit>
+    <unit id="u-a7e024c6f24b" name="SharpDevelop.Solution.FilterMissingProjects" its:tool="Claude Opus 5.6" lx:written="02fe3f7b67ea">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> filter '<mrk id="m2" translate="no">{0}</mrk>' lists <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> that are not in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: <mrk id="m5" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk> フィルター '<mrk id="m2" translate="no">{0}</mrk>' に、<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>にない<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>が含まれています: <mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="0b3db257bfdb" its:tool="Claude Opus 5.5">
@@ -10823,6 +10859,102 @@ Do you want to stop debugging?</source>
       <segment state="reviewed">
         <source>Imports</source>
         <target>インポート</target>
+      </segment>
+    </unit>
+    <unit id="u-ea730e028328" name="ProjectBrowser.AddItem.Failed" its:tool="Claude Opus 5.6" lx:written="743a0f220c81">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>を追加できませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-d878e4ea1da0" name="ProjectBrowser.AddProject.Failed" its:tool="Claude Opus 5.6" lx:written="92ea26c2c712">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を追加できませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-8a0452b4f755" name="ProjectBrowser.AddReference.Failed" its:tool="Claude Opus 5.6" lx:written="49316256a7bb">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">参照</mrk>を追加できませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-cae7c70436f0" name="ProjectBrowser.AddReference.NotAssemblies" its:tool="Claude Opus 5.6" lx:written="dab856c4083d">
+      <segment state="translated">
+        <source>These <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are not <mrk id="m2" translate="no">.NET</mrk> assemblies and were not added:</source>
+        <target>次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>は <mrk id="m2" translate="no">.NET</mrk> アセンブリではないため、追加されませんでした:</target>
+      </segment>
+    </unit>
+    <unit id="u-468fe7adc9b5" name="ProjectBrowser.AddSolutionItems.Failed" its:tool="Claude Opus 5.6" lx:written="ec16dcde5786">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> could not be added to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>に追加できませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-6ba0de34513e" name="ProjectBrowser.OpenFile.Failed" its:tool="Claude Opus 5.6" lx:written="f1036f65d963">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be opened.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を開けませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-845db59b7f4a" name="ProjectBrowser.OpenFolder.Failed" its:tool="Claude Opus 5.6" lx:written="bfeaaefa3f10">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> could not be opened.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>を開けませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-fb2a158c4069" name="ProjectBrowser.ChangeProject.Failed" its:tool="Claude Opus 5.6" lx:written="a5c3b4e84d96">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be changed.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を変更できませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-ee4dbc53ba54" name="ProjectBrowser.Template.StepsFailed" its:tool="Claude Opus 5.6" lx:written="e19d53e4da58">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was created, but not all steps of its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> were completed:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>は作成されましたが、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>の一部の手順が完了していません:</target>
+      </segment>
+    </unit>
+    <unit id="u-1f97913e4352" name="ProjectBrowser.Template.CreatedSolution" its:tool="Claude Opus 5.6" lx:written="f0e0a52019d9">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> creates a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. Close the open <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> first, or choose a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> for a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>は<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。先に開いている<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を閉じるか、<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk>を選択してください。</target>
+      </segment>
+    </unit>
+    <unit id="u-59620bfb4f9d" name="ProjectBrowser.Template.NoProject" its:tool="Claude Opus 5.6" lx:written="a3ab08a77ca6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> '<mrk id="m2" translate="no">{0}</mrk>' did not create a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">テンプレート</mrk> '<mrk id="m2" translate="no">{0}</mrk>' は<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を作成しませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-dc2a7d9b3dfb" name="ProjectBrowser.RemoveSolutionFolder.Title" its:tool="Claude Opus 5.6" lx:written="0f48c4356f09">
+      <segment state="translated">
+        <source>Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>の削除</target>
+      </segment>
+    </unit>
+    <unit id="u-42d685b78952" name="ProjectBrowser.RemoveSolutionFolder.Question" its:tool="Claude Opus 5.6" lx:written="d859ab3575be">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>'?</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk> '<mrk id="m3" translate="no">{0}</mrk>' を削除しますか?</target>
+      </segment>
+    </unit>
+    <unit id="u-e437273afcfb" name="ProjectBrowser.RemoveSolutionFolder.WithProjects" its:tool="Claude Opus 5.6" lx:written="7d91661bd120">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>' and the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in it (<mrk id="m5" translate="no">{1}</mrk>) from the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>? No <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are deleted.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk> '<mrk id="m3" translate="no">{0}</mrk>' とその中の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> (<mrk id="m5" translate="no">{1}</mrk>) を<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>から削除しますか? <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>は削除されません。</target>
+      </segment>
+    </unit>
+    <unit id="u-149524bbface" name="ProjectBrowser.UnloadProject.Title" its:tool="Claude Opus 5.6" lx:written="bf7b9fbd446d">
+      <segment state="translated">
+        <source>Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>のアンロード</target>
+      </segment>
+    </unit>
+    <unit id="u-e1118231522b" name="ProjectBrowser.UnloadProject.SaveFiles" its:tool="Claude Opus 5.6" lx:written="8a78d323cba3">
+      <segment state="translated">
+        <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
+        <target>アンロードする前に、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>の開いている<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を保存しますか?</target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="7d81289b627a" its:tool="Claude Opus 5.5">

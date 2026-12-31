@@ -5221,6 +5221,36 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Túlterhelések átnevezése</target>
       </segment>
     </unit>
+    <unit id="u-7f078283f668" name="SharpDevelop.Refactoring.FindReferencesError" its:tool="Claude Opus 5.6" lx:written="edb4cbb078f0">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk> could not be found.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">hivatkozás</mrk>ok nem kereshetők meg.</target>
+      </segment>
+    </unit>
+    <unit id="u-d702a79a4b83" name="SharpDevelop.Refactoring.RenameNoChanges" its:tool="Claude Opus 5.6" lx:written="cbad0b05be90">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' was not renamed: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk> returned no changes.</source>
+        <target>A(z) '<mrk id="m1" translate="no">{0}</mrk>' nem lett átnevezve: a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">nyelv</mrk>i szolgáltatás nem adott vissza módosítást.</target>
+      </segment>
+    </unit>
+    <unit id="u-70ef078e72b8" name="SharpDevelop.Refactoring.CodeChanged" its:tool="Claude Opus 5.6" lx:written="73485ec1374d">
+      <segment state="translated">
+        <source>The code has changed since this suggestion was made. Try again.</source>
+        <target>A kód megváltozott a javaslat elkészülte óta. Próbálja újra.</target>
+      </segment>
+    </unit>
+    <unit id="u-852397582db4" name="SharpDevelop.Refactoring.SuggestionNeedsMore" its:tool="Claude Opus 5.6" lx:written="eeedcb1236f9">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' cannot be applied yet: it would create a new <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or needs another choice.</source>
+        <target>A(z) '<mrk id="m1" translate="no">{0}</mrk>' még nem alkalmazható: új <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>t hozna létre, vagy további választás szükséges.</target>
+      </segment>
+    </unit>
+    <unit id="u-cfc2f3c883ae" name="SharpDevelop.Refactoring.SuggestionFailed" its:tool="Claude Opus 5.6" lx:written="03d9b4cc5444">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be applied.</source>
+        <target>A(z) '<mrk id="m1" translate="no">{0}</mrk>' nem alkalmazható.</target>
+      </segment>
+    </unit>
     <unit id="u-d794b526eeb7" name="SharpDevelop.SideBar.AsciiTable" lx:written="0e18359b2e6d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>ASCII Table</source>
@@ -5287,6 +5317,12 @@ Próbálja a SharpDevelop 3.2-t az átalakításhoz; vagy hozzon létre új <mrk
       <segment state="translated">
         <source>Can't read Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> format <mrk id="m3" translate="no">{0}</mrk>.</source>
         <target>A Microsoft-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> <mrk id="m3" translate="no">{0}</mrk> formátuma nem olvasható.</target>
+      </segment>
+    </unit>
+    <unit id="u-a7e024c6f24b" name="SharpDevelop.Solution.FilterMissingProjects" its:tool="Claude Opus 5.6" lx:written="5310c92da8df">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> filter '<mrk id="m2" translate="no">{0}</mrk>' lists <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> that are not in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: <mrk id="m5" translate="no">{1}</mrk></source>
+        <target>A(z) '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>szűrő olyan <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eket sorol fel, amelyek nincsenek a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>ban: <mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="7de9fa31d433" its:tool="Claude Opus 5.6">
@@ -10387,6 +10423,102 @@ Hiba az indításkor:
       <segment state="translated">
         <source>Imports</source>
         <target>Importálások</target>
+      </segment>
+    </unit>
+    <unit id="u-ea730e028328" name="ProjectBrowser.AddItem.Failed" its:tool="Claude Opus 5.6" lx:written="8e3e63baa8f0">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> could not be added.</source>
+        <target>Az elem nem adható hozzá.</target>
+      </segment>
+    </unit>
+    <unit id="u-d878e4ea1da0" name="ProjectBrowser.AddProject.Failed" its:tool="Claude Opus 5.6" lx:written="a1a076d557ad">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be added.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> nem adható hozzá.</target>
+      </segment>
+    </unit>
+    <unit id="u-8a0452b4f755" name="ProjectBrowser.AddReference.Failed" its:tool="Claude Opus 5.6" lx:written="11aa0bbf7d88">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be added.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">hivatkozás</mrk> nem adható hozzá.</target>
+      </segment>
+    </unit>
+    <unit id="u-cae7c70436f0" name="ProjectBrowser.AddReference.NotAssemblies" its:tool="Claude Opus 5.6" lx:written="ea8bce4b1fad">
+      <segment state="translated">
+        <source>These <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are not <mrk id="m2" translate="no">.NET</mrk> assemblies and were not added:</source>
+        <target>Ezek a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ok nem <mrk id="m2" translate="no">.NET</mrk>-szerelvények, ezért nem lettek hozzáadva:</target>
+      </segment>
+    </unit>
+    <unit id="u-468fe7adc9b5" name="ProjectBrowser.AddSolutionItems.Failed" its:tool="Claude Opus 5.6" lx:written="535d494ce02a">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> could not be added to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ok nem adhatók hozzá a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>hoz.</target>
+      </segment>
+    </unit>
+    <unit id="u-6ba0de34513e" name="ProjectBrowser.OpenFile.Failed" its:tool="Claude Opus 5.6" lx:written="6b339405fc43">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be opened.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> nem nyitható meg.</target>
+      </segment>
+    </unit>
+    <unit id="u-845db59b7f4a" name="ProjectBrowser.OpenFolder.Failed" its:tool="Claude Opus 5.6" lx:written="5452b146b194">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> could not be opened.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mappa</mrk> nem nyitható meg.</target>
+      </segment>
+    </unit>
+    <unit id="u-fb2a158c4069" name="ProjectBrowser.ChangeProject.Failed" its:tool="Claude Opus 5.6" lx:written="1151010046c8">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be changed.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> nem módosítható.</target>
+      </segment>
+    </unit>
+    <unit id="u-ee4dbc53ba54" name="ProjectBrowser.Template.StepsFailed" its:tool="Claude Opus 5.6" lx:written="a37485481614">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was created, but not all steps of its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> were completed:</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> létrejött, de a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">sablon</mrk>jának nem minden lépése fejeződött be:</target>
+      </segment>
+    </unit>
+    <unit id="u-1f97913e4352" name="ProjectBrowser.Template.CreatedSolution" its:tool="Claude Opus 5.6" lx:written="a35b4c64585f">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> creates a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. Close the open <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> first, or choose a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> for a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Ez a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">sablon</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>t hoz létre. Előbb zárja be a megnyitott <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>t, vagy válasszon <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk><mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">sablon</mrk>t.</target>
+      </segment>
+    </unit>
+    <unit id="u-59620bfb4f9d" name="ProjectBrowser.Template.NoProject" its:tool="Claude Opus 5.6" lx:written="d63d00ce5e53">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> '<mrk id="m2" translate="no">{0}</mrk>' did not create a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>A(z) '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">sablon</mrk> nem hozott létre <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et.</target>
+      </segment>
+    </unit>
+    <unit id="u-dc2a7d9b3dfb" name="ProjectBrowser.RemoveSolutionFolder.Title" its:tool="Claude Opus 5.6" lx:written="3b7442ed76b2">
+      <segment state="translated">
+        <source>Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Megoldás</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappa</mrk> eltávolítása</target>
+      </segment>
+    </unit>
+    <unit id="u-42d685b78952" name="ProjectBrowser.RemoveSolutionFolder.Question" its:tool="Claude Opus 5.6" lx:written="e7cca12a252a">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>'?</source>
+        <target>Eltávolítja a(z) '<mrk id="m3" translate="no">{0}</mrk>' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>át?</target>
+      </segment>
+    </unit>
+    <unit id="u-e437273afcfb" name="ProjectBrowser.RemoveSolutionFolder.WithProjects" its:tool="Claude Opus 5.6" lx:written="ea68b83520a8">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>' and the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in it (<mrk id="m5" translate="no">{1}</mrk>) from the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>? No <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are deleted.</source>
+        <target>Eltávolítja a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>ból a(z) '<mrk id="m3" translate="no">{0}</mrk>' <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>át és a benne lévő <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>eket (<mrk id="m5" translate="no">{1}</mrk>)? A <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ok nem törlődnek.</target>
+      </segment>
+    </unit>
+    <unit id="u-149524bbface" name="ProjectBrowser.UnloadProject.Title" its:tool="Claude Opus 5.6" lx:written="bc11a9334aa8">
+      <segment state="translated">
+        <source>Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> eltávolítása a memóriából</target>
+      </segment>
+    </unit>
+    <unit id="u-e1118231522b" name="ProjectBrowser.UnloadProject.SaveFiles" its:tool="Claude Opus 5.6" lx:written="6716b22c3588">
+      <segment state="translated">
+        <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
+        <target>Menti a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> megnyitott <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>jait, mielőtt a projekt kikerül a memóriából?</target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="53ee53737fa2" its:tool="Claude Opus 5.5">

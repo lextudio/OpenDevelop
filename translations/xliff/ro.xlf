@@ -5221,6 +5221,36 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Redenumește supraîncărcările</target>
       </segment>
     </unit>
+    <unit id="u-7f078283f668" name="SharpDevelop.Refactoring.FindReferencesError" its:tool="Claude Opus 5.6" lx:written="bc5689bdc6eb">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk> could not be found.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Referi</mrk>nțele nu au putut fi găsite.</target>
+      </segment>
+    </unit>
+    <unit id="u-d702a79a4b83" name="SharpDevelop.Refactoring.RenameNoChanges" its:tool="Claude Opus 5.6" lx:written="d068b0ba7ad1">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' was not renamed: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk> returned no changes.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' nu a fost redenumit: <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">serviciu</mrk>l de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>aj nu a returnat nicio modificare.</target>
+      </segment>
+    </unit>
+    <unit id="u-70ef078e72b8" name="SharpDevelop.Refactoring.CodeChanged" its:tool="Claude Opus 5.6" lx:written="a79aae5e10f6">
+      <segment state="translated">
+        <source>The code has changed since this suggestion was made. Try again.</source>
+        <target>Codul s-a modificat de când a fost făcută această sugestie. Încercați din nou.</target>
+      </segment>
+    </unit>
+    <unit id="u-852397582db4" name="SharpDevelop.Refactoring.SuggestionNeedsMore" its:tool="Claude Opus 5.6" lx:written="7d3c047564cd">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' cannot be applied yet: it would create a new <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or needs another choice.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' nu poate fi aplicat încă: ar crea un fișier nou sau necesită încă o alegere.</target>
+      </segment>
+    </unit>
+    <unit id="u-cfc2f3c883ae" name="SharpDevelop.Refactoring.SuggestionFailed" its:tool="Claude Opus 5.6" lx:written="38b1d7557c1e">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be applied.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' nu a putut fi aplicat.</target>
+      </segment>
+    </unit>
     <unit id="u-d794b526eeb7" name="SharpDevelop.SideBar.AsciiTable" lx:written="2790af72a861" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>ASCII Table</source>
@@ -5287,6 +5317,12 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
       <segment state="translated">
         <source>Can't read Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> format <mrk id="m3" translate="no">{0}</mrk>.</source>
         <target>Nu se poate citi formatul <mrk id="m3" translate="no">{0}</mrk> al fișierului de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> Microsoft.</target>
+      </segment>
+    </unit>
+    <unit id="u-a7e024c6f24b" name="SharpDevelop.Solution.FilterMissingProjects" its:tool="Claude Opus 5.6" lx:written="27626df09abc">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> filter '<mrk id="m2" translate="no">{0}</mrk>' lists <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> that are not in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: <mrk id="m5" translate="no">{1}</mrk></source>
+        <target>Filtrul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> '<mrk id="m2" translate="no">{0}</mrk>' enumeră <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>e care nu sunt în <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>: <mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="4758d9dc2cc9" its:tool="Claude Opus 5.6">
@@ -10387,6 +10423,102 @@ Doriți să opriți depanarea?</target>
       <segment state="translated">
         <source>Imports</source>
         <target>Importuri</target>
+      </segment>
+    </unit>
+    <unit id="u-ea730e028328" name="ProjectBrowser.AddItem.Failed" its:tool="Claude Opus 5.6" lx:written="353713d2d3f0">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> could not be added.</source>
+        <target>Elementul nu a putut fi adăugat.</target>
+      </segment>
+    </unit>
+    <unit id="u-d878e4ea1da0" name="ProjectBrowser.AddProject.Failed" its:tool="Claude Opus 5.6" lx:written="32b6eb75ef76">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>ul nu a putut fi adăugat.</target>
+      </segment>
+    </unit>
+    <unit id="u-8a0452b4f755" name="ProjectBrowser.AddReference.Failed" its:tool="Claude Opus 5.6" lx:written="16a74f3beb88">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Referi</mrk>nța nu a putut fi adăugată.</target>
+      </segment>
+    </unit>
+    <unit id="u-cae7c70436f0" name="ProjectBrowser.AddReference.NotAssemblies" its:tool="Claude Opus 5.6" lx:written="4fc7169b0ad4">
+      <segment state="translated">
+        <source>These <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are not <mrk id="m2" translate="no">.NET</mrk> assemblies and were not added:</source>
+        <target>Aceste fișiere nu sunt asamblări <mrk id="m2" translate="no">.NET</mrk> și nu au fost adăugate:</target>
+      </segment>
+    </unit>
+    <unit id="u-468fe7adc9b5" name="ProjectBrowser.AddSolutionItems.Failed" its:tool="Claude Opus 5.6" lx:written="69d0cb04e622">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> could not be added to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target>Fișierele nu au putut fi adăugate la <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-6ba0de34513e" name="ProjectBrowser.OpenFile.Failed" its:tool="Claude Opus 5.6" lx:written="86e8eadf8b10">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be opened.</source>
+        <target>Fișierul nu a putut fi deschis.</target>
+      </segment>
+    </unit>
+    <unit id="u-845db59b7f4a" name="ProjectBrowser.OpenFolder.Failed" its:tool="Claude Opus 5.6" lx:written="c47ed191e712">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> could not be opened.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk>ul nu a putut fi deschis.</target>
+      </segment>
+    </unit>
+    <unit id="u-fb2a158c4069" name="ProjectBrowser.ChangeProject.Failed" its:tool="Claude Opus 5.6" lx:written="a53524f0733c">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be changed.</source>
+        <target>Fișierul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> nu a putut fi modificat.</target>
+      </segment>
+    </unit>
+    <unit id="u-ee4dbc53ba54" name="ProjectBrowser.Template.StepsFailed" its:tool="Claude Opus 5.6" lx:written="049554fecfb1">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was created, but not all steps of its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> were completed:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>ul a fost creat, dar nu toți pașii <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">șablon</mrk>ului său au fost finalizați:</target>
+      </segment>
+    </unit>
+    <unit id="u-1f97913e4352" name="ProjectBrowser.Template.CreatedSolution" its:tool="Claude Opus 5.6" lx:written="5019475da575">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> creates a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. Close the open <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> first, or choose a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> for a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Acest <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">șablon</mrk> creează o <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>. Închideți mai întâi <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția deschisă sau alegeți un <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">șablon</mrk> de <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-59620bfb4f9d" name="ProjectBrowser.Template.NoProject" its:tool="Claude Opus 5.6" lx:written="b72dbcde0d80">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> '<mrk id="m2" translate="no">{0}</mrk>' did not create a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Șablon</mrk>ul '<mrk id="m2" translate="no">{0}</mrk>' nu a creat niciun <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-dc2a7d9b3dfb" name="ProjectBrowser.RemoveSolutionFolder.Title" its:tool="Claude Opus 5.6" lx:written="56a5b8591386">
+      <segment state="translated">
+        <source>Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target>Elimină <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-42d685b78952" name="ProjectBrowser.RemoveSolutionFolder.Question" its:tool="Claude Opus 5.6" lx:written="18679ae24a1f">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>'?</source>
+        <target>Eliminați <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> '<mrk id="m3" translate="no">{0}</mrk>'?</target>
+      </segment>
+    </unit>
+    <unit id="u-e437273afcfb" name="ProjectBrowser.RemoveSolutionFolder.WithProjects" its:tool="Claude Opus 5.6" lx:written="f4025ee14559">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>' and the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in it (<mrk id="m5" translate="no">{1}</mrk>) from the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>? No <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are deleted.</source>
+        <target>Eliminați din <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul de <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> '<mrk id="m3" translate="no">{0}</mrk>' și <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ele din el (<mrk id="m5" translate="no">{1}</mrk>)? Niciun fișier nu este șters.</target>
+      </segment>
+    </unit>
+    <unit id="u-149524bbface" name="ProjectBrowser.UnloadProject.Title" its:tool="Claude Opus 5.6" lx:written="1c825ed8ef5c">
+      <segment state="translated">
+        <source>Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <target>Descarcă <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul</target>
+      </segment>
+    </unit>
+    <unit id="u-e1118231522b" name="ProjectBrowser.UnloadProject.SaveFiles" its:tool="Claude Opus 5.6" lx:written="3c624bf37a0c">
+      <segment state="translated">
+        <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
+        <target>Salvați fișierele deschise ale <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ului înainte de descărcarea lui?</target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="b6767157dae6" its:tool="Claude Opus 5.5">

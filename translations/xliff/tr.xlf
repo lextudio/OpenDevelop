@@ -5407,6 +5407,36 @@ Eğer yükseltmek isterseniz, yeni bir <mrk id="m3" type="term" ref="../OpenDeve
         <target>Aşırı yüklemeleri yeniden adlandır</target>
       </segment>
     </unit>
+    <unit id="u-7f078283f668" name="SharpDevelop.Refactoring.FindReferencesError" its:tool="Claude Opus 5.6" lx:written="723e34ca3664">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk> could not be found.</source>
+        <target>Başvurular bulunamadı.</target>
+      </segment>
+    </unit>
+    <unit id="u-d702a79a4b83" name="SharpDevelop.Refactoring.RenameNoChanges" its:tool="Claude Opus 5.6" lx:written="fc2391c53df6">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' was not renamed: the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk> returned no changes.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' yeniden adlandırılmadı: <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk> hizmeti hiçbir değişiklik döndürmedi.</target>
+      </segment>
+    </unit>
+    <unit id="u-70ef078e72b8" name="SharpDevelop.Refactoring.CodeChanged" its:tool="Claude Opus 5.6" lx:written="cc0c55ddd4c2">
+      <segment state="translated">
+        <source>The code has changed since this suggestion was made. Try again.</source>
+        <target>Bu öneri yapıldığından beri kod değişti. Yeniden deneyin.</target>
+      </segment>
+    </unit>
+    <unit id="u-852397582db4" name="SharpDevelop.Refactoring.SuggestionNeedsMore" its:tool="Claude Opus 5.6" lx:written="3af431eb0277">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' cannot be applied yet: it would create a new <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or needs another choice.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' henüz uygulanamıyor: yeni bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk> oluşturacak veya başka bir seçim gerekiyor.</target>
+      </segment>
+    </unit>
+    <unit id="u-cfc2f3c883ae" name="SharpDevelop.Refactoring.SuggestionFailed" its:tool="Claude Opus 5.6" lx:written="fc0e25f7fd25">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be applied.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' uygulanamadı.</target>
+      </segment>
+    </unit>
     <unit id="u-d794b526eeb7" name="SharpDevelop.SideBar.AsciiTable" lx:written="62f1a8dc7a61" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>ASCII Table</source>
@@ -5473,6 +5503,12 @@ Dönüşüm için SharpDevelop 3.2 sürümünü kullanmayı deneyin veya varolan
       <segment state="translated">
         <source>Can't read Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> format <mrk id="m3" translate="no">{0}</mrk>.</source>
         <target>Microsoft <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>sı biçimi <mrk id="m3" translate="no">{0}</mrk> okunamıyor.</target>
+      </segment>
+    </unit>
+    <unit id="u-a7e024c6f24b" name="SharpDevelop.Solution.FilterMissingProjects" its:tool="Claude Opus 5.6" lx:written="1afc3abee30e">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> filter '<mrk id="m2" translate="no">{0}</mrk>' lists <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> that are not in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: <mrk id="m5" translate="no">{1}</mrk></source>
+        <target>'<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk> filtresi, <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>de bulunmayan <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>ler içeriyor: <mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="49c14a553419" its:person="SharpDevelop translators">
@@ -10723,6 +10759,102 @@ Başlatılırken <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">hata<
       <segment state="translated">
         <source>Imports</source>
         <target>İçeri Aktarmalar</target>
+      </segment>
+    </unit>
+    <unit id="u-ea730e028328" name="ProjectBrowser.AddItem.Failed" its:tool="Claude Opus 5.6" lx:written="cd00283f8e16">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Öğe</mrk> eklenemedi.</target>
+      </segment>
+    </unit>
+    <unit id="u-d878e4ea1da0" name="ProjectBrowser.AddProject.Failed" its:tool="Claude Opus 5.6" lx:written="03b0218bb000">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be added.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk> eklenemedi.</target>
+      </segment>
+    </unit>
+    <unit id="u-8a0452b4f755" name="ProjectBrowser.AddReference.Failed" its:tool="Claude Opus 5.6" lx:written="2f98f9654269">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be added.</source>
+        <target>Başvuru eklenemedi.</target>
+      </segment>
+    </unit>
+    <unit id="u-cae7c70436f0" name="ProjectBrowser.AddReference.NotAssemblies" its:tool="Claude Opus 5.6" lx:written="70c99fa24a47">
+      <segment state="translated">
+        <source>These <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are not <mrk id="m2" translate="no">.NET</mrk> assemblies and were not added:</source>
+        <target>Bu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>lar <mrk id="m2" translate="no">.NET</mrk> derlemesi olmadığından eklenmedi:</target>
+      </segment>
+    </unit>
+    <unit id="u-468fe7adc9b5" name="ProjectBrowser.AddSolutionItems.Failed" its:tool="Claude Opus 5.6" lx:written="080996c2202d">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> could not be added to the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk>lar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>e eklenemedi.</target>
+      </segment>
+    </unit>
+    <unit id="u-6ba0de34513e" name="ProjectBrowser.OpenFile.Failed" its:tool="Claude Opus 5.6" lx:written="0ef2127cbc08">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be opened.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> açılamadı.</target>
+      </segment>
+    </unit>
+    <unit id="u-845db59b7f4a" name="ProjectBrowser.OpenFolder.Failed" its:tool="Claude Opus 5.6" lx:written="59f18522be12">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> could not be opened.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Klasör</mrk> açılamadı.</target>
+      </segment>
+    </unit>
+    <unit id="u-fb2a158c4069" name="ProjectBrowser.ChangeProject.Failed" its:tool="Claude Opus 5.6" lx:written="0b11674a41c6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> could not be changed.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>sı değiştirilemedi.</target>
+      </segment>
+    </unit>
+    <unit id="u-ee4dbc53ba54" name="ProjectBrowser.Template.StepsFailed" its:tool="Claude Opus 5.6" lx:written="968a539171d2">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> was created, but not all steps of its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> were completed:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk> oluşturuldu, ancak <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-template">şablon</mrk>unun tüm adımları tamamlanmadı:</target>
+      </segment>
+    </unit>
+    <unit id="u-1f97913e4352" name="ProjectBrowser.Template.CreatedSolution" its:tool="Claude Opus 5.6" lx:written="1e1d22f61621">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> creates a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. Close the open <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> first, or choose a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> for a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Bu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">şablon</mrk> bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk> oluşturur. Önce açık <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>ü kapatın veya bir <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-template">şablon</mrk>u seçin.</target>
+      </segment>
+    </unit>
+    <unit id="u-59620bfb4f9d" name="ProjectBrowser.Template.NoProject" its:tool="Claude Opus 5.6" lx:written="6fd3e12331f9">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> '<mrk id="m2" translate="no">{0}</mrk>' did not create a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>'<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">şablon</mrk>u <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk> oluşturmadı.</target>
+      </segment>
+    </unit>
+    <unit id="u-dc2a7d9b3dfb" name="ProjectBrowser.RemoveSolutionFolder.Title" its:tool="Claude Opus 5.6" lx:written="a0cb570f1a2a">
+      <segment state="translated">
+        <source>Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Klasör</mrk>ünü Kaldır</target>
+      </segment>
+    </unit>
+    <unit id="u-42d685b78952" name="ProjectBrowser.RemoveSolutionFolder.Question" its:tool="Claude Opus 5.6" lx:written="f271bffb8162">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>'?</source>
+        <target>'<mrk id="m3" translate="no">{0}</mrk>' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">klasör</mrk>ü kaldırılsın mı?</target>
+      </segment>
+    </unit>
+    <unit id="u-e437273afcfb" name="ProjectBrowser.RemoveSolutionFolder.WithProjects" its:tool="Claude Opus 5.6" lx:written="52385a2cbb9c">
+      <segment state="translated">
+        <source>Remove the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> '<mrk id="m3" translate="no">{0}</mrk>' and the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk> in it (<mrk id="m5" translate="no">{1}</mrk>) from the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>? No <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> are deleted.</source>
+        <target>'<mrk id="m3" translate="no">{0}</mrk>' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">klasör</mrk>ü ve içindeki <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>ler (<mrk id="m5" translate="no">{1}</mrk>) <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk>den kaldırılsın mı? Hiçbir <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk> silinmez.</target>
+      </segment>
+    </unit>
+    <unit id="u-149524bbface" name="ProjectBrowser.UnloadProject.Title" its:tool="Claude Opus 5.6" lx:written="643844b145d3">
+      <segment state="translated">
+        <source>Unload <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>yi Kaldır</target>
+      </segment>
+    </unit>
+    <unit id="u-e1118231522b" name="ProjectBrowser.UnloadProject.SaveFiles" its:tool="Claude Opus 5.6" lx:written="126243d860d2">
+      <segment state="translated">
+        <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>nin açık <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>ları, proje kaldırılmadan önce kaydedilsin mi?</target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="ba68cad1ca74" its:tool="Claude Opus 5.5">

@@ -380,7 +380,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             if (!result.Success)
             {
                 ServiceSingleton.GetRequiredService<IMessageService>()
-                    .ShowError($"Failed to create '{itemName}': {result.ErrorMessage}");
+                    .ShowErrorFormatted("${res:Devices.CreateFailed}", itemName, result.ErrorMessage);
                 return;
             }
 
@@ -412,7 +412,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         catch (Exception ex)
         {
             ServiceSingleton.GetRequiredService<IMessageService>()
-                .ShowException(ex, "Failed to add new item.");
+                .ShowException(ex, "${res:ProjectBrowser.AddItem.Failed}");
         }
     }
 
@@ -473,7 +473,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             if (!result.Success)
             {
                 ServiceSingleton.GetRequiredService<IMessageService>()
-                    .ShowError($"Failed to create project '{projectName}': {result.ErrorMessage}");
+                    .ShowErrorFormatted("${res:Devices.CreateFailed}", projectName, result.ErrorMessage);
                 return;
             }
 
@@ -481,7 +481,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
             if (result.Warnings is { Count: > 0 })
                 ServiceSingleton.GetRequiredService<IMessageService>()
-                    .ShowWarning("The project was created, but its template steps did not all complete:" + Environment.NewLine + string.Join(Environment.NewLine, result.Warnings));
+                    .ShowWarning(StringParser.Parse("${res:ProjectBrowser.Template.StepsFailed}") + Environment.NewLine + string.Join(Environment.NewLine, result.Warnings));
 
             var generatedSolutionFile = FindGeneratedSolutionFile(result, solutionRoot);
             var generatedProjectFiles = FindGeneratedProjectFiles(result, projectDir);
@@ -504,12 +504,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                     if (generatedSolutionFile is not null)
                     {
                         ServiceSingleton.GetRequiredService<IMessageService>()
-                            .ShowError("The selected template created a solution file. Create it with no solution open, or use a project template when adding to an existing solution.");
+                            .ShowError("${res:ProjectBrowser.Template.CreatedSolution}");
                         return;
                     }
 
                     ServiceSingleton.GetRequiredService<IMessageService>()
-                        .ShowError($"Template '{template.Name}' did not generate a project file.");
+                        .ShowErrorFormatted("${res:ProjectBrowser.Template.NoProject}", template.Name);
                     return;
                 }
 
@@ -550,7 +550,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 if (generatedProjectFiles.Count == 0)
                 {
                     ServiceSingleton.GetRequiredService<IMessageService>()
-                        .ShowError($"Template '{template.Name}' did not generate a solution or project file.");
+                        .ShowErrorFormatted("${res:ProjectBrowser.Template.NoProject}", template.Name);
                     return;
                 }
 
@@ -576,7 +576,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         catch (Exception ex)
         {
             ServiceSingleton.GetRequiredService<IMessageService>()
-                .ShowException(ex, "Failed to add new project.");
+                .ShowException(ex, "${res:ProjectBrowser.AddProject.Failed}");
         }
     }
 
@@ -1065,7 +1065,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }
         catch (Exception ex)
         {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "Failed to open the file.");
+            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "${res:ProjectBrowser.OpenFile.Failed}");
         }
     }
 
@@ -1102,7 +1102,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }
         catch (Exception ex)
         {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "Failed to open folder.");
+            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "${res:ProjectBrowser.OpenFolder.Failed}");
         }
     }
 
@@ -1204,12 +1204,12 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             if (failed.Count > 0)
             {
                 ServiceSingleton.GetRequiredService<IMessageService>().ShowError(
-                    "These files are not .NET assemblies and were not added:\n" + string.Join("\n", failed));
+                    StringParser.Parse("${res:ProjectBrowser.AddReference.NotAssemblies}") + "\n" + string.Join("\n", failed));
             }
         }
         catch (Exception ex)
         {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "Failed to add reference.");
+            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "${res:ProjectBrowser.AddReference.Failed}");
         }
     }
 
@@ -1273,7 +1273,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }
         catch (Exception ex)
         {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "Failed to add the project to the solution.");
+            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "${res:ProjectBrowser.AddProject.Failed}");
         }
     }
 
@@ -1331,7 +1331,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         }
         catch (Exception ex)
         {
-            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "Failed to add solution items.");
+            ServiceSingleton.GetRequiredService<IMessageService>().ShowException(ex, "${res:ProjectBrowser.AddSolutionItems.Failed}");
         }
     }
 
@@ -1388,9 +1388,9 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         {
             var projectCount = CountProjects(folder);
             var question = projectCount == 0
-                ? "Remove the solution folder '" + folder.Name + "'?"
-                : "Remove the solution folder '" + folder.Name + "' and the " + projectCount + " project(s) in it from the solution?\n\nNo files are deleted.";
-            if (!ServiceSingleton.GetRequiredService<IMessageService>().AskQuestion(question, "Remove Solution Folder"))
+                ? StringParser.Format("${res:ProjectBrowser.RemoveSolutionFolder.Question}", folder.Name)
+                : StringParser.Format("${res:ProjectBrowser.RemoveSolutionFolder.WithProjects}", folder.Name, projectCount);
+            if (!ServiceSingleton.GetRequiredService<IMessageService>().AskQuestion(question, "${res:ProjectBrowser.RemoveSolutionFolder.Title}"))
             {
                 return;
             }

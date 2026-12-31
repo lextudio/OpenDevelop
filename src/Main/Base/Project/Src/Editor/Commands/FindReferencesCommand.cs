@@ -86,7 +86,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			} catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
 				return;
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Error finding references.");
+				SD.MessageService.ShowException(ex, "${res:SharpDevelop.Refactoring.FindReferencesError}");
 				return;
 			}
 			if (result == null)
@@ -230,7 +230,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 					id, editor.Caret.Offset, dialog.NewSymbolName, CancellationToken.None,
 					dialog.RenameOverloads, dialog.RenameInStrings, dialog.RenameInComments);
 				if (editsByFile.Count == 0)
-					SD.StatusBar.SetMessage("'" + oldName + "' was not renamed: the language service returned no changes.", highlighted: true);
+					SD.StatusBar.SetMessage(StringParser.Format("${res:SharpDevelop.Refactoring.RenameNoChanges}", oldName), highlighted: true);
 				foreach (var pair in editsByFile)
 					ApplyEdits(pair.Key, pair.Value);
 			} catch (Exception ex) {
