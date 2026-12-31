@@ -28192,10 +28192,13 @@ End Module
         <target>同时从远程仓库 "<mrk id="m1" translate="no">{0}</mrk>" 中删除，将影响所有使用者</target>
       </segment>
     </unit>
-    <unit id="u-4990e011dae2" name="AddIns.Git.Amend" lx:written="91e0f9fb72bc" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+    <unit id="u-4990e011dae2" name="AddIns.Git.Amend" lx:written="37090f456516" its:tool="Claude Opus 5.6">
+      <notes>
+        <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://learn.microsoft.com/zh-cn/visualstudio/version-control/git-manage-repository?view=vs-2022</note>
+      </notes>
+      <segment state="reviewed">
         <source>Amend</source>
-        <target>修补</target>
+        <target>修改</target>
       </segment>
     </unit>
     <unit id="u-290eb9d5056b" name="AddIns.Git.AmendToolTip" lx:written="3604a7d164a0" its:tool="Claude Opus 5.6">
