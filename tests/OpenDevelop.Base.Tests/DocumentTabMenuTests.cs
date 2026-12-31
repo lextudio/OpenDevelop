@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using AvalonDock;
+using AvalonDock.Themes;
 using ICSharpCode.SharpDevelop.Workbench;
 using Xunit;
 
@@ -37,6 +39,28 @@ public sealed class DocumentTabMenuTests
 			DocumentTabMenu.Join(menu, new[] { "Close", "Close All", "Close All But This", "Save" }.Select(header => new MenuItem { Header = header }).ToList());
 			Assert.Equal(expected, Shown(menu));
 		}
+	}
+
+	[UIFact]
+	public void AfterAChangeOfTheTheme_TheMenuOfTheNewThemeIsFollowed()
+	{
+		var manager = new DockingManager();
+		var opened = new List<object>();
+		DocumentTabMenu.WhenOpened(manager, (sender, _) => opened.Add(sender));
+		manager.BeginInit();
+		manager.Theme = new Vs2013LightTheme();
+		manager.EndInit();
+		var light = manager.DocumentContextMenu;
+		Assert.NotNull(light);
+
+		manager.Theme = new Vs2013DarkTheme();
+		var dark = manager.DocumentContextMenu;
+		// The fault: only the menu of the first theme was known.
+		Assert.NotSame(light, dark);
+
+		light.RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent));
+		dark.RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent));
+		Assert.Equal([dark], opened);
 	}
 
 	[UIFact]

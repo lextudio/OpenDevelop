@@ -294,7 +294,7 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     {
         dockingManager.SetBinding(DockingManager.AnchorablesSourceProperty, new Binding(nameof(ToolPanes)) { Source = this });
         dockingManager.SetBinding(DockingManager.DocumentsSourceProperty, new Binding(nameof(Documents)) { Source = this });
-        HookDocumentTabContextMenu();
+        DocumentTabMenu.WhenOpened(dockingManager, DocumentContextMenu_Opened);
     }
 
     /// <summary>Gives AvalonDock's menus, which it makes once, the texts of the present UI language.</summary>
@@ -317,24 +317,6 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     // by adding our addin items to the shared menu on every Opened, keyed off whichever
     // AvalonWorkbenchWindow the menu's DataContext resolves to for that click.
     const string DocumentTabContextMenuPath = "/SharpDevelop/Workbench/OpenFileTab/ContextMenu";
-
-    void HookDocumentTabContextMenu()
-    {
-        if (dockingManager.DocumentContextMenu is ContextMenu menu) {
-            menu.Opened += DocumentContextMenu_Opened;
-        } else {
-            // The default value comes from a Style Setter (AvalonDock's generic.xaml), which is
-            // only guaranteed to have been applied once the control has been through layout.
-            dockingManager.Loaded += DockingManager_LoadedForDocumentContextMenu;
-        }
-    }
-
-    void DockingManager_LoadedForDocumentContextMenu(object sender, RoutedEventArgs e)
-    {
-        dockingManager.Loaded -= DockingManager_LoadedForDocumentContextMenu;
-        if (dockingManager.DocumentContextMenu is ContextMenu menu)
-            menu.Opened += DocumentContextMenu_Opened;
-    }
 
     void DocumentContextMenu_Opened(object sender, RoutedEventArgs e)
     {
