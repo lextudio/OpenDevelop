@@ -6162,7 +6162,9 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				var parameters = new HwndSourceParameters("OpenDevelop WPF Design Render") {
 					PositionX = -32000, PositionY = -32000, Width = 4096, Height = 4096,
 					WindowStyle = unchecked((int)0x80000000), // WS_POPUP
-					ExtendedWindowStyle = 0x00000080 // WS_EX_TOOLWINDOW
+					// WS_EX_TOOLWINDOW, and WS_EX_NOACTIVATE: WPF gives no window with it the focus of the system. Without it a document
+					// that focuses a box (FocusManager.FocusedElement, Focus() in a constructor) takes the keyboard away from the IDE.
+					ExtendedWindowStyle = 0x00000080 | 0x08000000
 				};
 				renderPresentationSource = new HwndSource(parameters);
 			}
