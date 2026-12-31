@@ -46,4 +46,24 @@ public sealed class EditorMatchesTests
 	[InlineData("ab\ncd", "(?m)$", 2, 5)]
 	public void Next_StartsAtTheCaret(string text, string pattern, int caret, int expected)
 		=> Assert.Equal(expected, EditorMatches.Next(Strategy(pattern, SearchMode.RegEx), new StringTextSource(text), caret, text.Length)?.Offset ?? -1);
+
+	[Theory]
+	// In one document the first look goes to its end, so whatever is found after it comes from the beginning.
+	[InlineData(0, 0, true)]
+	// Several files: the ones after the first look are not passed the end yet, the ones before it are.
+	[InlineData(1, 2, false)]
+	[InlineData(1, 0, true)]
+	[InlineData(1, 1, true)]
+	// The active editor is none of the files: the search begins with the first one.
+	[InlineData(-1, 0, false)]
+	public void TheSearchContinuesFromTheBeginningAfterTheLastFile(int startFile, int matchFile, bool expected)
+		=> Assert.Equal(expected, EditorMatches.ContinuedFromBeginning(startFile, matchFile, null, 5, 3));
+
+	[Theory]
+	[InlineData(10, 20, false)] // all of it is selected: the first search
+	[InlineData(25, 3, true)]
+	[InlineData(10, 3, true)]
+	[InlineData(27, 3, true)]
+	public void TheFirstSearchInASelectionHasNotReachedItsEnd(int selectionStart, int selectionLength, bool expected)
+		=> Assert.Equal(expected, EditorMatches.ContinuedFromBeginning(0, 0, new TextSegment { StartOffset = 10, Length = 20 }, selectionStart, selectionLength));
 }

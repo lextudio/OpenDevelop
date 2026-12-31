@@ -26283,6 +26283,12 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>相符項目位於唯讀<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>中，未被取代。</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="3e37b80ae32e">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>搜尋已到達結尾，並從頭繼續。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="f7e540512d3c" its:tool="AI (model unknown)">

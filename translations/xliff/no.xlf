@@ -25688,6 +25688,12 @@ Oppbevar en kopi av denne <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-fil
         <target>Treffene er i skrivebeskyttede <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er og ble ikke erstattet.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="010136b350ca">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>Søket nådde slutten og fortsatte fra begynnelsen.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="a51bf5661ec5" its:person="SharpDevelop translators">

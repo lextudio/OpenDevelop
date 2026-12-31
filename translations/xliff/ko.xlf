@@ -26271,6 +26271,12 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>일치하는 항목이 읽기 전용 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에 있어 바꾸지 않았습니다.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="62385a6af049">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>검색이 끝에 도달하여 처음부터 계속했습니다.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="11348dc4ca7e" its:person="SharpDevelop translators">

@@ -26222,6 +26222,12 @@ Bewahren Sie eine Kopie dieser <mrk id="m2" type="term" ref="../OpenDevelop.tbx#
         <target>Die Treffer befinden sich in schreibgeschützten <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Datei</mrk>en und wurden nicht ersetzt.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="8385158ae46a">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>Die Suche hat das Ende erreicht und wurde am Anfang fortgesetzt.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="213c494d0226" its:person="SharpDevelop translators">

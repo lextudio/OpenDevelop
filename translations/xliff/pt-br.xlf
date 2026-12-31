@@ -26187,6 +26187,12 @@ Guarde uma cópia deste <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file"
         <target>As correspondências estão em <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">arquivo</mrk>s somente leitura e não foram substituídas.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="99ca75871e9f">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>A pesquisa chegou ao fim e continuou do início.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="aafb4fda9316" its:person="SharpDevelop translators">

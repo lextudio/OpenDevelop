@@ -26201,6 +26201,12 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>Совпадения находятся в <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>ах, доступных только для чтения, и не были заменены.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="9f1f7fadf1b1">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>Поиск достиг конца и продолжен с начала.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="04bbf3c0625b" its:person="SharpDevelop translators">

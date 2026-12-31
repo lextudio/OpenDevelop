@@ -26308,6 +26308,12 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>一致した箇所は読み取り専用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>内にあるため、置換されませんでした。</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="39be8359cba8">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>検索が末尾に達したため、先頭から続行しました。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="df26209803f5" its:tool="Claude Opus 5.5">

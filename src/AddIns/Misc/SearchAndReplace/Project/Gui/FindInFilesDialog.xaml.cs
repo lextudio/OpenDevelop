@@ -194,8 +194,7 @@ namespace SearchAndReplace
 				return;
 			if (replacesSelected)
 				SearchManager.Replace(SearchManager.GetSelectedMatch(strategy, location, lastMatch), SearchOptions.ReplacePattern);
-			lastMatch = SearchManager.FindNext(strategy, location);
-			SearchManager.SelectResult(lastMatch);
+			lastMatch = SearchManager.SelectNext(strategy, location);
 			// Going to a match in another file takes the focus there.
 			Activate();
 		}

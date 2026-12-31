@@ -26340,6 +26340,12 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>匹配项位于只读<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>中，未被替换。</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="a2e682005db9">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>搜索已到达末尾，并从头继续。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="682279bfae23" its:person="SharpDevelop translators">

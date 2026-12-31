@@ -24,5 +24,12 @@ namespace SearchAndReplace
 			}
 			return null;
 		}
+
+		/// <summary>Whether the search went past the last file, or the end of the only one, before it found the match in the file at
+		/// <paramref name="matchFile"/>. It began in the file at <paramref name="startFile"/>, -1 for none of them, whose rest it has searched first.</summary>
+		/// <param name="scope">The selection to search in, or null. While all of it is still selected, the search has only begun.</param>
+		public static bool ContinuedFromBeginning(int startFile, int matchFile, ISegment scope, int selectionStart, int selectionLength)
+			=> startFile >= 0 && matchFile <= startFile
+				&& (scope == null || selectionStart > scope.Offset || selectionStart + selectionLength < scope.EndOffset);
 	}
 }

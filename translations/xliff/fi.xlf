@@ -25689,6 +25689,12 @@ Säilytä tämän tiedoston kopio ja sen <mrk id="m3" type="term" ref="../OpenDe
         <target>Osumat ovat vain luku -<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>issa, eikä niitä korvattu.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="3f58e4d5548c">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>Haku saavutti lopun ja jatkui alusta.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="55cb95b9673f" its:person="SharpDevelop translators">

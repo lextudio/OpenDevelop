@@ -25689,6 +25689,12 @@ Förvara en kopia av <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fi
         <target>Träffarna finns i skrivskyddade <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er och ersattes inte.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="91c94a092098">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>Sökningen nådde slutet och fortsatte från början.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="874f9a7a9028" its:person="SharpDevelop translators">

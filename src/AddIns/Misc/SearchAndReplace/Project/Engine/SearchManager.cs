@@ -278,8 +278,22 @@ namespace SearchAndReplace
 		#region FindNext
 		static SearchRegion currentSearchRegion;
 		
-		public static SearchResultMatch FindNext(ISearchStrategy strategy, SearchLocation location)
+		/// <summary>Selects the next match, or says that there is none. The status bar says so when the search went on from the beginning.</summary>
+		public static SearchResultMatch SelectNext(ISearchStrategy strategy, SearchLocation location)
 		{
+			var result = FindNext(strategy, location, out bool continued);
+			var message = StringParser.Parse("${res:FindInFiles.ContinuedFromBeginning}");
+			if (!continued && SD.StatusBar.CurrentMessage == message)
+				SD.StatusBar.SetMessage("${res:MainWindow.StatusBar.ReadyMessage}");
+			SelectResult(result);
+			if (continued)
+				SD.StatusBar.SetMessage("${res:FindInFiles.ContinuedFromBeginning}");
+			return result;
+		}
+
+		static SearchResultMatch FindNext(ISearchStrategy strategy, SearchLocation location, out bool continued)
+		{
+			continued = false;
 			var files = location.GenerateFileList().ToArray();
 			if (files.Length == 0)
 				return null;
@@ -287,7 +301,7 @@ namespace SearchAndReplace
 				currentSearchRegion = SearchRegion.CreateSearchRegion(files, strategy, location);
 			if (currentSearchRegion == null)
 				return null;
-			var result = currentSearchRegion.FindNext();
+			var result = currentSearchRegion.FindNext(out continued);
 			if (result == null)
 				currentSearchRegion = null;
 			return result;
@@ -307,11 +321,15 @@ namespace SearchAndReplace
 			SearchLocation location;
 			ISearchStrategy strategy;
 			
-			public SearchResultMatch FindNext()
+			/// <param name="continued">The match was found after the search had reached the end and gone on from the beginning.</param>
+			public SearchResultMatch FindNext(out bool continued)
 			{
+				continued = false;
 				// Setup search inside current or first file.
 				SearchableFileContentFinder finder = new SearchableFileContentFinder();
 				int index = GetCurrentFileIndex();
+				int startFile = index;
+				int selectionStart = 0, selectionLength = 0;
 				int i = 0;
 				int searchOffset = 0;
 
@@ -319,6 +337,8 @@ namespace SearchAndReplace
 				
 				if (index > -1) {
 					ITextEditor editor = GetActiveTextEditor();
+					selectionStart = editor.SelectionStart;
+					selectionLength = editor.SelectionLength;
 					if (editor.SelectionLength > 0)
 						searchOffset = editor.SelectionStart + editor.SelectionLength;
 					else
@@ -360,6 +380,8 @@ namespace SearchAndReplace
 					
 					// try to find a result
 					result = Find(file, new ReadOnlyDocument(buffer, file), searchOffset, length);
+					continued = result != null
+						&& EditorMatches.ContinuedFromBeginning(startFile, index, location.Selection, selectionStart, selectionLength);
 					
 					i++;
 				}

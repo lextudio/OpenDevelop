@@ -26274,6 +26274,12 @@ Conserva una copia di questo <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-
         <target>Le corrispondenze si trovano in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> di sola lettura e non sono state sostituite.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="30c37cad6ba7">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>La ricerca ha raggiunto la fine ed è ripresa dall'inizio.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="8126a361e634" its:tool="Claude Opus 5.6">

@@ -25860,6 +25860,12 @@ Guarde una copia de este <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file
         <target>Las coincidencias están en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>s de solo lectura y no se reemplazaron.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="17140c5fc9c5">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>La búsqueda llegó al final y continuó desde el principio.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="b553c8fe2053" its:tool="Claude Opus 5.6">

@@ -25689,6 +25689,12 @@ Bewaar een kopie van dit <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file
         <target>De overeenkomsten staan in alleen-lezen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>en en zijn niet vervangen.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="9a22491511a1">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>Het einde is bereikt en het zoeken is vanaf het begin voortgezet.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="d7d7ad27ada1" its:tool="Claude Opus 5.6">

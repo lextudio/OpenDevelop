@@ -26169,6 +26169,12 @@ Bu <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>nın bir 
         <target>Eşleşmeler salt okunur <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>larda olduğu için değiştirilmedi.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="06fb3ba69a61">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>Arama sona ulaştı ve baştan devam etti.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="04b0ed59f2d0" its:person="SharpDevelop translators">

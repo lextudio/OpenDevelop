@@ -28,5 +28,6 @@
   "FindInFiles.Replace": "Replace",
   "FindInFiles.ReplaceWith": "Replace with:",
   "FindInFiles.ReplaceAll": "Replace All",
-  "FindInFiles.OnlyReadOnly": "The matches are in read-only files and were not replaced."
+  "FindInFiles.OnlyReadOnly": "The matches are in read-only files and were not replaced.",
+  "FindInFiles.ContinuedFromBeginning": "The search reached the end and continued from the beginning."
 }

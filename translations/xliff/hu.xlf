@@ -25689,6 +25689,12 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>A találatok írásvédett <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>okban vannak, ezért nem lettek lecserélve.</target>
       </segment>
     </unit>
+    <unit id="u-d1ca5130464c" name="FindInFiles.ContinuedFromBeginning" its:tool="Claude Opus 5.6" lx:written="1229bff4b3e6">
+      <segment state="translated">
+        <source>The search reached the end and continued from the beginning.</source>
+        <target>A keresés elérte a végét, és az elejétől folytatódott.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-35582fb10278" original="../../src/AddIns/Misc/StartPage/Project/.vsextension/string-resources.json">
     <unit id="u-5d27390bdea3" name="StartPage.StartMenu.BarNameName" lx:written="90c43afc9385" its:tool="Claude Opus 5.6">
