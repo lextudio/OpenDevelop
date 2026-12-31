@@ -267,8 +267,23 @@ public static class MarkdownRenderer
 				case HtmlInline html:
 					target.Add(new Run(html.Tag));
 					break;
-				default:
-					target.Add(new Run(inline.ToString()));
+				case HtmlEntityInline entity:
+					target.Add(new Run(entity.Transcoded.ToString()));
+					break;
+				case Markdig.Extensions.TaskLists.TaskList task:
+					target.Add(new Run(task.Checked ? "[x]" : "[ ]"));
+					break;
+				case Markdig.Extensions.Mathematics.MathInline math:
+					// Often no formula but two amounts of money in one line.
+					string dollars = new('$', math.DelimiterCount);
+					target.Add(new Run(dollars + math.Content + dollars));
+					break;
+				case ContainerInline other:
+					AddInlines(target, other);
+					break;
+				// Without a text of its own ToString gives the name of the type.
+				case var other when other.ToString() is { } text && text != other.GetType().ToString():
+					target.Add(new Run(text));
 					break;
 			}
 		}

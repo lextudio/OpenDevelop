@@ -39,6 +39,28 @@ public sealed class MarkdownRendererTests
 		Assert.Equal(["One"], Text(numbers));
 	}
 
+	[UITheory]
+	[InlineData("Syntax: &lt;color&gt; &amp; more", "Syntax: <color> & more")]
+	[InlineData("from $5 to $6$", "from $5 to $6$")]
+	[InlineData("a [^1]\n\n[^1]: note", null)]
+	public void ATextNeverShowsTheNameOfAType(string markdown, string? expected)
+	{
+		var document = ICSharpCode.SharpDevelop.MarkdownRenderer.Render(markdown);
+		string text = new TextRange(document.ContentStart, document.ContentEnd).Text.Trim();
+		Assert.DoesNotContain("Markdig", text);
+		if (expected != null)
+			Assert.Equal(expected, text);
+	}
+
+	[UIFact]
+	public void ATaskListKeepsItsMarks()
+	{
+		var document = ICSharpCode.SharpDevelop.MarkdownRenderer.Render("- [x] done\n- [ ] open");
+		string text = new TextRange(document.ContentStart, document.ContentEnd).Text;
+		Assert.Contains("[x] done", text);
+		Assert.Contains("[ ] open", text);
+	}
+
 	[UIFact]
 	public void MarkdownRendererBuildsHeadingsCodeAndTables()
 	{
