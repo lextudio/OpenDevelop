@@ -55,6 +55,17 @@ public class BuildOutputDiagnosticsTests
 		Assert.Equal(("/src/Bad.resx", "MSB3103", "Invalid Resx file. System.Xml.XmlException: Root element is missing."), (error.FileName, error.ErrorCode, error.ErrorText));
 	}
 
+	[Theory] // the output of the .NET SDK 11
+	[InlineData("The 'value' start tag on line 8 position 6 does not match the end tag of 'valu'. Line 8, position 17.", 8, 17)]
+	[InlineData("'B' is an unexpected token. The expected token is '\"' or '''. Line 7, position 14.", 7, 14)]
+	[InlineData("Root element is missing.", -1, -1)]
+	public void AnInvalidResx_HasThePositionInItsMessage(string message, int line, int column)
+	{
+		var error = Assert.Single(BuildOutputDiagnostics.Read(["/src/Bad.resx : error MSB3103: Invalid Resx file. System.Xml.XmlException: " + message + " [/src/App.csproj]"]));
+		Assert.Equal(("/src/Bad.resx", line, column), (error.FileName, error.Line, error.Column));
+		Assert.EndsWith(message, error.ErrorText);
+	}
+
 	[Fact]
 	public void DifferentDiagnostics_AtOnePosition_AreAllRead()
 	{

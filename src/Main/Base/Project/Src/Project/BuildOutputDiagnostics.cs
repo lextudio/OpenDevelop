@@ -46,6 +46,10 @@ namespace ICSharpCode.SharpDevelop.Project
 		//   /path/Bad.resx : error MSB3103:    at System.Xml.XmlTextReaderImpl.Throw(Exception e) [/path/Project.csproj]
 		static readonly Regex StackFrameLine = new Regex(@"^.*?\s:\s+(?:error|warning)\s+MSB\d+\s*:\s*at\s\S+\(", RegexOptions.Compiled);
 
+		// MSB3103 has the position only at the end of its message:
+		//   /path/Bad.resx : error MSB3103: Invalid Resx file. System.Xml.XmlException: 'B' is an unexpected token. Line 7, position 14. [/path/Project.csproj]
+		static readonly Regex InvalidResxPosition = new Regex(@"\bLine (?<line>\d+), position (?<column>\d+)\.$", RegexOptions.Compiled);
+
 		/// <summary>Reads one trimmed output line as a diagnostic.</summary>
 		public static Match Match(string line)
 		{
@@ -61,10 +65,12 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		public static BuildError CreateError(string fileName, Match match)
 		{
-			int line = match.Groups["line"].Success ? int.Parse(match.Groups["line"].Value) : -1;
-			int column = match.Groups["column"].Success
-				? VisualBasicErrorColumn.FromBuildOutput(fileName, line, int.Parse(match.Groups["column"].Value)) : -1;
-			return new BuildError(fileName, line, column, match.Groups["code"].Value, match.Groups["text"].Value.Trim()) {
+			string code = match.Groups["code"].Value, text = match.Groups["text"].Value.Trim();
+			var position = !match.Groups["line"].Success && code == "MSB3103" ? InvalidResxPosition.Match(text) : match;
+			int line = position.Groups["line"].Success ? int.Parse(position.Groups["line"].Value) : -1;
+			int column = position.Groups["column"].Success
+				? VisualBasicErrorColumn.FromBuildOutput(fileName, line, int.Parse(position.Groups["column"].Value)) : -1;
+			return new BuildError(fileName, line, column, code, text) {
 				IsWarning = match.Groups["severity"].Value == "warning"
 			};
 		}
