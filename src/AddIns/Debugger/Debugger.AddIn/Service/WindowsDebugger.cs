@@ -1728,6 +1728,13 @@ namespace ICSharpCode.SharpDevelop.Services
 					opener.OpenLink(start.FileName);
 					return;
 				}
+				// Off Windows a program gets no console window of its own: without this its output went to the IDE's own, which nobody sees.
+				if (!OperatingSystem.IsWindows() && !start.UseShellExecute && !start.CreateNoWindow && !start.RedirectStandardOutput
+					&& DebuggingOptions.Instance.RunConsoleProgramsInTerminal && IsConsoleProgram(program)
+					&& SD.GetService<ICSharpCode.SharpDevelop.Gui.ITerminalHost>() is { } terminal) {
+					StartInTerminalAsync(terminal, CreateTerminalRequest(start, Path.GetFileNameWithoutExtension(program))).FireAndForget();
+					return;
+				}
 				// A test has nobody to press the key.
 				if (OperatingSystem.IsWindows() && !TestMode.IsActive && !start.UseShellExecute && !start.CreateNoWindow && IsConsoleProgram(program))
 					start = KeepConsoleOpen(start);
@@ -1736,6 +1743,35 @@ namespace ICSharpCode.SharpDevelop.Services
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {
 				SD.MessageService.ShowError("Could not start " + processStartInfo.FileName + ": " + ex.Message);
 			}
+		}
+
+		async Task StartInTerminalAsync(ICSharpCode.SharpDevelop.Gui.ITerminalHost terminal, ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest request)
+		{
+			try {
+				if (await terminal.StartProgramAsync(request) is not { } processId)
+					return;
+				var process = Process.GetProcessById(processId);
+				LastProcessStartedWithoutDebugging = process;
+				StartupRun.Track(process);
+			} catch (ArgumentException) {
+				// It has ended already.
+			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is IOException) {
+				SD.MessageService.ShowError("Could not start " + request.Executable + ": " + ex.Message);
+			}
+		}
+
+		/// <summary>The same start in a new tab of the Terminal window, named after the program. The terminal has the IDE's environment, so only what differs is passed.</summary>
+		public static ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest CreateTerminalRequest(ProcessStartInfo start, string name)
+		{
+			var program = CreateProgramStart(start);
+			return new() {
+				Executable = program.Executable,
+				Arguments = program.Arguments,
+				WorkingDirectory = program.WorkingDirectory,
+				Environment = DapSession.TerminalEnvironment(start.Environment, Environment.GetEnvironmentVariables()),
+				Title = name,
+				SessionKey = "program:" + Guid.NewGuid().ToString("N")
+			};
 		}
 
 		/// <summary>

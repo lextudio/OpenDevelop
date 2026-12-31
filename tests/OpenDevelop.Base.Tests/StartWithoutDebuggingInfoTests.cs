@@ -38,6 +38,21 @@ public sealed class StartWithoutDebuggingInfoTests : IDisposable
 	}
 
 	[Fact]
+	public void InTheTerminal_ArgumentsAreSplit_AndOnlyTheOwnEnvironmentIsPassed()
+	{
+		var psi = new ProcessStartInfo("/work/App") { Arguments = "--name \"a b\" c", WorkingDirectory = "/work" };
+		psi.Environment["OD_TEST_OWN"] = "1";
+
+		var request = WindowsDebugger.CreateTerminalRequest(psi, "App");
+
+		Assert.Equal("/work/App", request.Executable);
+		Assert.Equal(["--name", "a b", "c"], request.Arguments);
+		Assert.Equal("/work", request.WorkingDirectory);
+		Assert.Equal("App", request.Title);
+		Assert.Equal("OD_TEST_OWN", Assert.Single(request.Environment).Key);
+	}
+
+	[Fact]
 	public void ManagedDll_RunsTheApphostBesideIt_WithTheEnvironmentKept()
 	{
 		string dll = Touch("App.dll");

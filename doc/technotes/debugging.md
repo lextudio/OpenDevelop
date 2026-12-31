@@ -220,7 +220,8 @@ Tests: `DebugFocusTests`, and `TwoPrograms_AreDebuggedAtOnce_AndTheWindowsFollow
   is started in a Terminal window instead, through `ITerminalHost.StartProgramAsync`, so it has a real terminal for its input; it waits
   suspended there as usual (`DOTNET_DefaultDiagnosticPortSuspend`) and the session attaches to the process id the terminal reports. The
   terminal starts with the IDE's environment, so `DapSession.TerminalEnvironment` passes what differs, and an empty value for variables the
-  program must not have.
+  program must not have. Run Without Debugging does the same on macOS and Linux (`WindowsDebugger.CreateTerminalRequest`), where a program
+  has no console window of its own; on Windows it keeps the console window, which waits for a key (`KeepConsoleOpen`).
 - **Without processes** (a browser): a registered `IProgramProcessStarter` runs the adapter. Its `IProgramProcess.ProcessId` is null, so F5
   sends `launch` instead of attaching to a program started suspended. If that object is an `ITerminalProcessStarter` too, a console program
   gets its Terminal window first (`TerminalLaunchRequest.Starter`), then `launch` is sent. Such an application turns the options on or off
