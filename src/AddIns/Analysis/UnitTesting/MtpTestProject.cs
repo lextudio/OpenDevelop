@@ -385,16 +385,16 @@ namespace ICSharpCode.UnitTesting
 
 		public override void UpdateTestResult(TestResult result)
 		{
-			// Match the incoming result back to the MtpTestMethod node it belongs to by display
-			// name (MtpTestRunner builds the SD TestResult's name from the same MtpTestNode.DisplayName
-			// that MtpTestMethod's own DisplayName came from at discovery time) and apply it.
+			// Match the incoming result back to the MtpTestMethod it belongs to: by the uid of the test
+			// host, else by the display name and the class (see MtpTestNode.IsSameTest).
 			var resultName = result is MtpTestResult mtpResult ? mtpResult.FullName : result.Name;
+			var node = (result as MtpTestResult)?.Node;
 			var separator = resultName.IndexOf('\0');
 			var targetFramework = separator >= 0 ? resultName.Substring(0, separator) : null;
 			var displayName = separator >= 0 ? resultName.Substring(separator + 1) : resultName;
 			var nestedTests = NestedTestCollection;
 			AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult name={displayName} tfm={targetFramework} nestedTestsInstance={nestedTests.GetHashCode()} discoveryInProgress={discoveryInProgress} t={DateTime.UtcNow:HH:mm:ss.fff}");
-			var method = FindTestMethod(nestedTests, targetFramework, displayName);
+			var method = FindTestMethod(nestedTests, targetFramework, displayName, node);
 			if (method != null) {
 				AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult MATCHED name={displayName} methodInstance={method.GetHashCode()} settingResult={result.ResultType} t={DateTime.UtcNow:HH:mm:ss.fff}");
 				method.SetResult(result.ResultType);
@@ -403,12 +403,12 @@ namespace ICSharpCode.UnitTesting
 				// A test the tree does not know yet: a data row of a theory, which the test host reports only once it has run
 				// (discovery lists the method alone). The discovery that follows the run adds the row; it gets this result then.
 				AddInLog.Log.Debug($"[StreamDiag] MtpTestProject.UpdateTestResult NO MATCH for name={displayName} tfm={targetFramework} - kept for the next discovery t={DateTime.UtcNow:HH:mm:ss.fff}");
-				pendingResults[(targetFramework, displayName)] = (result.ResultType, result.Duration);
+				pendingResults[(targetFramework, node?.Uid ?? string.Empty, displayName)] = (node, result.ResultType, result.Duration);
 			}
 		}
 
-		/// <summary>Results of tests the tree did not have yet, by target framework and display name, until a discovery adds them.</summary>
-		readonly Dictionary<(string? TargetFramework, string DisplayName), (TestResultType Result, TimeSpan? Duration)> pendingResults = new();
+		/// <summary>Results of tests the tree did not have yet, by target framework, uid and display name, until a discovery adds them.</summary>
+		readonly Dictionary<(string? TargetFramework, string Uid, string DisplayName), (MtpTestNode? Node, TestResultType Result, TimeSpan? Duration)> pendingResults = new();
 
 		/// <summary>Gives each result in <see cref="pendingResults"/> to the test the tree now has for it.</summary>
 		void ApplyPendingResults()
@@ -417,7 +417,7 @@ namespace ICSharpCode.UnitTesting
 				return;
 			var nestedTests = base.NestedTestCollection;
 			foreach (var pending in pendingResults.ToList()) {
-				var method = FindTestMethod(nestedTests, pending.Key.TargetFramework, pending.Key.DisplayName);
+				var method = FindTestMethod(nestedTests, pending.Key.TargetFramework, pending.Key.DisplayName, pending.Value.Node);
 				if (method == null)
 					continue;
 				method.SetResult(pending.Value.Result);
@@ -426,14 +426,19 @@ namespace ICSharpCode.UnitTesting
 			}
 		}
 
-		static MtpTestMethod? FindTestMethod(IEnumerable<ITest> tests, string? targetFramework, string name)
+		/// <summary>The test of a result: that with the uid of <paramref name="node"/>, else that with the name in the class of it.</summary>
+		internal static MtpTestMethod? FindTestMethod(IEnumerable<ITest> tests, string? targetFramework, string name, MtpTestNode? node)
+			=> (node is { Uid.Length: > 0 } ? FindTestMethod(tests, targetFramework, method => method.Uid == node.Uid) : null)
+				?? FindTestMethod(tests, targetFramework, method => method.DisplayName == name && node?.MayBelongTo(method.Node.DeclaringType) != false);
+
+		static MtpTestMethod? FindTestMethod(IEnumerable<ITest> tests, string? targetFramework, Func<MtpTestMethod, bool> isWanted)
 		{
 			foreach (var test in tests) {
-				if (test is MtpTestMethod method && method.DisplayName == name
+				if (test is MtpTestMethod method && isWanted(method)
 				    && (targetFramework == null || string.Equals(method.TargetFramework, targetFramework, StringComparison.OrdinalIgnoreCase)))
 					return method;
 				if (test.NestedTests != null) {
-					var found = FindTestMethod(test.NestedTests, targetFramework, name);
+					var found = FindTestMethod(test.NestedTests, targetFramework, isWanted);
 					if (found != null)
 						return found;
 				}
@@ -552,7 +557,7 @@ namespace ICSharpCode.UnitTesting
 			foreach (var method in requested) {
 				var match = current.FirstOrDefault(candidate =>
 					string.Equals(candidate.TargetFramework, method.TargetFramework, StringComparison.OrdinalIgnoreCase)
-					&& string.Equals(candidate.DisplayName, method.DisplayName, StringComparison.Ordinal));
+					&& candidate.Node.IsSameTest(method.Node));
 				match ??= current.FirstOrDefault(candidate =>
 					string.Equals(candidate.TargetFramework, method.TargetFramework, StringComparison.OrdinalIgnoreCase)
 					&& string.Equals(candidate.FullyQualifiedName, method.FullyQualifiedName, StringComparison.Ordinal));

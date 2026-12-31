@@ -80,7 +80,7 @@ namespace ICSharpCode.UnitTesting
 			// `dotnet exec`/`dotnet run` invocation behaves. See doc/technotes/altcover.md for why
 			// a persistent host was the leading suspect behind the AltCover zero-visits bug.
 			IReadOnlyList<MtpTestNode> results, discovered;
-			var liveReportedNames = new HashSet<string>(StringComparer.Ordinal);
+			var reported = new Dictionary<(string Uid, string DisplayName), MtpTestNode>();
 			try {
 				await using var server = await MtpServerProcess.StartAsync(assemblyPath, Path.GetDirectoryName(assemblyPath), cancellationToken);
 				await server.InitializeAsync(cancellationToken);
@@ -102,9 +102,7 @@ namespace ICSharpCode.UnitTesting
 						return;
 					if (selectedUids != null && !selectedUids.Contains(node.Uid))
 						return;
-					if (!liveReportedNames.Add(node.DisplayName))
-						return;
-					ReportTestNodeResult(targetFramework, node, output);
+					ReportOnce(reported, targetFramework, node, output);
 				};
 				// Discover the complete set on this same live host before running - the earliest
 				// point at which the authoritative test count (including every parameterized Theory
@@ -127,6 +125,7 @@ namespace ICSharpCode.UnitTesting
 				output.WriteLine(ex.Message);
 				foreach (var method in testMethods) {
 					OnTestFinished(new TestFinishedEventArgs(new MtpTestResult(targetFramework + "\0" + method.DisplayName) {
+						Node = method.Node,
 						Message = ex.Message,
 						ResultType = TestResultType.Failure
 					}));
@@ -134,15 +133,12 @@ namespace ICSharpCode.UnitTesting
 				return;
 			}
 
-			var reportedNames = new HashSet<string>(liveReportedNames, StringComparer.Ordinal);
-			foreach (var node in results.Where(n => n.NodeType == "action")) {
-				if (liveReportedNames.Contains(node.DisplayName))
-					continue;
-				reportedNames.Add(node.DisplayName);
-				ReportTestNodeResult(targetFramework, node, output);
-			}
+			foreach (var node in results.Where(n => n.NodeType == "action"))
+				ReportOnce(reported, targetFramework, node, output);
 
-			foreach (var method in testMethods.Where(method => !reportedNames.Contains(method.DisplayName) && !HasReportedCase(method.Node, results))) {
+			var reportedUids = reported.Keys.Select(key => key.Uid).ToHashSet(StringComparer.Ordinal);
+			foreach (var method in testMethods.Where(method => !(method.Uid.Length > 0 && reportedUids.Contains(method.Uid))
+				&& !reported.Values.Any(method.Node.IsSameTest) && !HasReportedCase(method.Node, results))) {
 				if (!IsKnown(method.Node, discovered)) {
 					// Removed from the code since the tree was filled; the discovery after the build takes it out.
 					output.WriteLine("{0} is no longer in the project.", method.DisplayName);
@@ -152,6 +148,7 @@ namespace ICSharpCode.UnitTesting
 				output.WriteLine("{0} {1}", method.DisplayName, TestResultType.Failure);
 				output.WriteLine(message);
 				OnTestFinished(new TestFinishedEventArgs(new MtpTestResult(targetFramework + "\0" + method.DisplayName) {
+					Node = method.Node,
 					Message = message,
 					ResultType = TestResultType.Failure
 				}));
@@ -169,7 +166,7 @@ namespace ICSharpCode.UnitTesting
 
 		static bool IsCaseOf(MtpTestNode node, MtpTestNode selected, string method) => node.LocationType != null
 			? node.LocationMethodName == method && node.LocationType.Replace('+', '.') == selected.LocationType?.Replace('+', '.')
-			: node.DisplayName.Split('(')[0].Split('.')[^1] == method; // NUnit reports no location
+			: node.DisplayName.Split('(')[0].Split('.')[^1] == method && node.MayBelongTo(selected.LocationType); // NUnit before version 6 reports no location
 
 		/// <summary>Whether the test host still has a test of the tree.</summary>
 		internal static bool IsKnown(MtpTestNode selected, IEnumerable<MtpTestNode> discovered)
@@ -240,6 +237,13 @@ namespace ICSharpCode.UnitTesting
 			}
 		}
 		
+		/// <summary>Reports a result while the tests run or after them, but not twice. The rows of a test may share its uid.</summary>
+		internal void ReportOnce(Dictionary<(string Uid, string DisplayName), MtpTestNode> reported, string targetFramework, MtpTestNode node, TextWriter output)
+		{
+			if (reported.TryAdd((node.Uid, node.DisplayName), node))
+				ReportTestNodeResult(targetFramework, node, output);
+		}
+
 		void ReportTestNodeResult(string targetFramework, MtpTestNode node, TextWriter output)
 		{
 			var converted = MtpTestResult.Create(targetFramework + "\0" + node.DisplayName, node, ToResultType(node.ExecutionState));

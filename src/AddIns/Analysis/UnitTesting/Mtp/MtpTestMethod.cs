@@ -50,7 +50,8 @@ namespace ICSharpCode.UnitTesting.Mtp
 				var method = node.LocationMethodName;
 				return !string.IsNullOrEmpty(type) && !string.IsNullOrEmpty(method)
 					? type + "." + method
-					: DisplayName;
+					// NUnit before version 6 has the class beside the name of the test.
+					: node.DeclaringType is { } owner && !DisplayName.StartsWith(owner + ".", StringComparison.Ordinal) ? owner + "." + DisplayName : DisplayName;
 			}
 		}
 

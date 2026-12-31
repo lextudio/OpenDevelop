@@ -45,6 +45,20 @@ namespace ICSharpCode.UnitTesting.Mtp
 		/// <summary>The full name of the class that declares the test, or null when the host does not tell.</summary>
 		public string? DeclaringType => string.IsNullOrEmpty(LocationType) ? DeclaringTypeOf(GetString("vstest.TestCase.FullyQualifiedName")) : LocationType;
 
+		/// <summary>
+		/// Whether both are the same test: by the uid, which a test host gives a test in the discovery and in the run. The display name does
+		/// not do alone, because NUnit gives that of the method: two classes may have the same.
+		/// </summary>
+		public bool IsSameTest(MtpTestNode other)
+			=> Uid.Length > 0 && Uid == other.Uid || DisplayName == other.DisplayName && MayBelongTo(other.DeclaringType);
+
+		/// <summary>Whether the test may be one of the class; true as well when either is not known.</summary>
+		internal bool MayBelongTo(string? type)
+			=> type is null || DeclaringType is not { } own || PlainType(own) == PlainType(type);
+
+		// "Gen`1" and "Gen<Int32>" are the class "Gen" of the source, and "Outer+Inner" is "Outer.Inner".
+		static string PlainType(string type) => (type.IndexOfAny(['`', '<', '(']) is >= 0 and var end ? type[..end] : type).Replace('+', '.');
+
 		// NUnit's adapter before version 6 names a test "Fails" and gives "Shop.Tests.Fails" beside it, without a location.
 		string? DeclaringTypeOf(string? fullName)
 		{

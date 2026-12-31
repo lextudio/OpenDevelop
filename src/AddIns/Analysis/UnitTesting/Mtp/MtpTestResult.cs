@@ -14,10 +14,14 @@ namespace ICSharpCode.UnitTesting.Mtp
 
 		public string FullName { get; }
 
+		/// <summary>The test as the test host or the tree has it: names are not unique.</summary>
+		public MtpTestNode Node { get; init; }
+
 		/// <summary>A result with the message and place that the test host reports.</summary>
 		public static MtpTestResult Create(string name, MtpTestNode node, TestResultType resultType)
 		{
 			var result = new MtpTestResult(name) {
+				Node = node,
 				Message = node.ErrorMessage ?? string.Empty,
 				ResultType = resultType,
 				StackTrace = node.ErrorStackTrace ?? string.Empty,

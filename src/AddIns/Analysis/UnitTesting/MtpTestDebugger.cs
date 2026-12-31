@@ -98,6 +98,7 @@ namespace ICSharpCode.UnitTesting
 				// A single test may have a name of its own that says nothing about its method.
 				var entry = TestHostOutput.Find(entries, method.FullyQualifiedName) ?? (debuggedMethods.Count == 1 && entries.Count == 1 ? entries[0] : null);
 				OnTestFinished(this, new TestFinishedEventArgs(new MtpTestResult(method.TargetFramework + "\0" + method.DisplayName) {
+					Node = method.Node,
 					Message = string.IsNullOrEmpty(entry?.Message) ? message : entry.Message,
 					ResultType = entry?.ResultType ?? (othersPassed ? TestResultType.Success : resultType),
 					StackTrace = entry?.StackTrace ?? string.Empty
