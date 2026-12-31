@@ -100,9 +100,13 @@ namespace ICSharpCode.UnitTesting
 		/// <summary>Raised on the main thread when a test tree view's selection changes.</summary>
 		internal static event Action<TestTreeView> SelectedTestsChanged;
 
+		/// <summary>Whether a test is selected in the pad's tree, for a command that is created after the selection was made.</summary>
+		internal static bool HasSelectedTests { get; private set; }
+
 		protected override void OnSelectionChanged(System.Windows.Controls.SelectionChangedEventArgs e)
 		{
 			base.OnSelectionChanged(e);
+			HasSelectedTests = SelectedTests.Any();
 			SelectedTestsChanged?.Invoke(this);
 		}
 

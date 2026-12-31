@@ -100,3 +100,46 @@ public sealed class DebugTestRunTests : IDisposable
 		Assert.DoesNotContain("Start", debuggerCalls);
 	}
 }
+
+/// <summary>In a child process, as for <see cref="BoxValueEditorTests"/>.</summary>
+public sealed class SelectedTestsCommandTests
+{
+	[Fact]
+	public void TheRunCommandsOfTheMenuFollowTheSelection()
+		=> WpfTestChild.Run("-method", "*SelectedTestsCommandChildTests.TheRunCommandsOfTheMenuFollowTheSelection");
+}
+
+public sealed class SelectedTestsCommandChildTests
+{
+	[UIFact]
+	public void TheRunCommandsOfTheMenuFollowTheSelection()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by SelectedTestsCommandTests in a fresh process.");
+		SD.InitializeForUnitTests();
+		bool running = false;
+		var service = StartKeyTests.Fake<ITestService>.Make(name => name == "get_IsRunningTests" ? running : null);
+		SelectedTestsCommand[] commands = [new RunSelectedTestCommand(), new RunSelectedTestWithDebuggerCommand()];
+		var update = typeof(TestRunStateCommand).GetMethod("UpdateState", BindingFlags.Instance | BindingFlags.NonPublic)!;
+		foreach (var command in commands)
+			typeof(TestRunStateCommand).GetField("testService", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(command, service);
+		void Expect(bool enabled)
+		{
+			foreach (var command in commands) {
+				update.Invoke(command, null);
+				Assert.Equal(enabled, command.IsEnabled);
+			}
+		}
+
+		var node = new UnitTestNode(new MtpTestClass(null!, "PriceTests"));
+		var tree = new TestTreeView { ShowRoot = true, Root = node };
+		Expect(false);
+		tree.SelectedItems.Add(node);
+		Expect(true);
+		running = true;
+		Expect(false);
+		running = false;
+		tree.SelectedItems.Clear();
+		Expect(false);
+	}
+}

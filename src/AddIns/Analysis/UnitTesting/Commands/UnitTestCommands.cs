@@ -55,7 +55,10 @@ namespace ICSharpCode.UnitTesting
 
 		void OnRunningTestsChanged(object sender, EventArgs e) => UpdateState();
 
-		void UpdateState() => SetEnabledState(testService.IsRunningTests == EnabledWhileRunning ? null : false);
+		private protected void UpdateState() => SetEnabledState(testService.IsRunningTests == EnabledWhileRunning && MayRun ? null : false);
+
+		/// <summary>What a derived command asks for besides.</summary>
+		private protected virtual bool MayRun => true;
 
 		protected override void Dispose(bool isDisposing)
 		{
@@ -113,9 +116,33 @@ namespace ICSharpCode.UnitTesting
 			});
 	}
 
+	/// <summary>A command of the pad's context menu for the selected tests: disabled while none is selected, as over the empty area below the rows.</summary>
+	public abstract class SelectedTestsCommand : TestRunStateCommand
+	{
+		private protected override bool MayRun => TestTreeView.HasSelectedTests;
+
+		public override async Task InitializeAsync(CancellationToken cancellationToken)
+		{
+			await base.InitializeAsync(cancellationToken).ConfigureAwait(false);
+			await SD.MainThread.InvokeAsync(() => {
+				TestTreeView.SelectedTestsChanged += OnSelectedTestsChanged;
+				UpdateState();
+			});
+		}
+
+		void OnSelectedTestsChanged(TestTreeView treeView) => UpdateState();
+
+		protected override void Dispose(bool isDisposing)
+		{
+			if (isDisposing)
+				TestTreeView.SelectedTestsChanged -= OnSelectedTestsChanged;
+			base.Dispose(isDisposing);
+		}
+	}
+
 	/// <summary>Run Tests, for the selected tests: the pad's context menu and a code entity's Unit Tests submenu.</summary>
 	[Contribution]
-	public sealed class RunSelectedTestCommand : TestRunStateCommand
+	public sealed class RunSelectedTestCommand : SelectedTestsCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:NUnitPad.NUnitPadContent.RunTestsContextMenuLabel}") {
 			Placements = [UnitTestingExtension.CommonTestCommands],
@@ -150,7 +177,7 @@ namespace ICSharpCode.UnitTesting
 
 	/// <summary>Run with Debugger, for the selected tests.</summary>
 	[Contribution]
-	public sealed class RunSelectedTestWithDebuggerCommand : TestRunStateCommand
+	public sealed class RunSelectedTestWithDebuggerCommand : SelectedTestsCommand
 	{
 		public override CommandConfiguration CommandConfiguration => new("${res:ICSharpCode.UnitTesting.RunWithDebugger}") {
 			Placements = [UnitTestingExtension.CommonTestCommands],
