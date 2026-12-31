@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 
+using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
@@ -52,7 +53,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 
 		static readonly ConditionalWeakTable<TextArea, EditorState> states = new ConditionalWeakTable<TextArea, EditorState>();
 		static readonly List<WeakReference<TextArea>> live = new List<WeakReference<TextArea>>();
-		static bool subscribed;
+		static KeyBindingService subscribedTo;
 		static Dictionary<string, ExternalCommand> described;
 
 		/// <summary>The key of a framework command (<c>editor:EditingCommands.Backspace</c>), null for anything else; what the DevFlow action reports.</summary>
@@ -76,7 +77,31 @@ namespace ICSharpCode.SharpDevelop.Editor
 		/// </summary>
 		public static IEnumerable<ExternalCommand> Describe()
 		{
-			return Described().Values.Append(new ExternalCommand(QuickActionsKey, QuickActionsName, Scope, Scope, QuickActionsGesture));
+			return Described().Values
+				.Append(new ExternalCommand(DeleteLineKey, ExternalCommand.Localize("Dialog.Options.IDEOptions.Keyboard.Editor.DeleteLine", "Delete Line"), Scope, Scope, DeleteLineGesture))
+				.Append(new ExternalCommand(QuickActionsKey, QuickActionsName, Scope, Scope, QuickActionsGesture));
+		}
+
+		public const string DeleteLineKey = KeyPrefix + "AvalonEditCommands.DeleteLine";
+		const string DeleteLineGesture = "Ctrl+D";
+
+		/// <summary>
+		/// AvalonEdit's commands that carry their key themselves (<see cref="RoutedCommand.InputGestures"/>), for all editors at once: the editor would run them before
+		/// the main window sees the key, whatever the Keyboard page says.
+		/// </summary>
+		static void ApplyToRoutedCommands()
+		{
+			SetGestures(AvalonEditCommands.DeleteLine, KeyBindingService.Default.ResolveStrokes(DeleteLineKey, DeleteLineGesture));
+			// The command of the editor's menu, which does the same, is the one on the page. It also matches keys with Alt itself, because of AltGr.
+			SetGestures(AvalonEditCommands.IndentSelection, KeyBindingService.Default.ResolveStrokes("class:ICSharpCode.SharpDevelop.Editor.Commands.IndentSelection", "Ctrl+I")
+				.Where(gesture => (gesture.Modifiers & ModifierKeys.Alt) == 0));
+		}
+
+		static void SetGestures(RoutedCommand command, IEnumerable<KeyGesture> gestures)
+		{
+			command.InputGestures.Clear();
+			foreach (KeyGesture gesture in gestures)
+				command.InputGestures.Add(gesture);
 		}
 
 		/// <summary>The command that opens the light bulb at the caret. The editor matches its key itself, because it is no routed command.</summary>
@@ -101,6 +126,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 			var key = e.Key switch { Key.System => e.SystemKey, Key.ImeProcessed => e.ImeProcessedKey, _ => e.Key };
 			return KeyBindingService.Default.Matches(QuickActionsKey, QuickActionsGesture, key, Keyboard.Modifiers);
 		}
+
 		static Dictionary<string, ExternalCommand> Described()
 		{
 			if (described != null)
@@ -140,15 +166,18 @@ namespace ICSharpCode.SharpDevelop.Editor
 				state.Lists.Add(new HandlerList { Bindings = list, Originals = list.OfType<InputBinding>().ToList() });
 			states.Add(textArea, state);
 			live.Add(new WeakReference<TextArea>(textArea));
-			if (!subscribed) {
-				subscribed = true;
-				KeyBindingService.Default.Changed += delegate { ApplyToAll(); };
+			var service = KeyBindingService.Default;
+			if (subscribedTo != service) { // another one only in tests
+				subscribedTo = service;
+				service.Changed += delegate { ApplyToAll(); };
 			}
+			ApplyToRoutedCommands();
 			Apply(textArea);
 		}
 
 		static void ApplyToAll()
 		{
+			ApplyToRoutedCommands();
 			live.RemoveAll(w => { TextArea t; return !w.TryGetTarget(out t); });
 			foreach (var weak in live.ToArray()) {
 				TextArea textArea;

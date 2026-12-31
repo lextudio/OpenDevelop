@@ -32,8 +32,13 @@ The page offers whole sets of shortcuts: Visual Studio (the default, also for a 
 - **AltGr** arrives as Ctrl+Alt on Windows. A menu command on Ctrl+Alt+letter therefore does not match while the right Alt key is down.
 - **The light bulb** is the command `editor:QuickActions`: Ctrl+T, in Visual Studio's scheme also Ctrl+., in Rider's Alt+Enter.
 - **Texts** that tell the reader a key write it as `` (`ShortcutTagProvider` has the names), so that they follow the scheme.
-- Not taken over: keys whose second stroke is a bare letter (`Ctrl+\, E`), which a gesture cannot express, and the keys of the editor's routed commands: Delete Line stays at Ctrl+D and Redo at Ctrl+Y
-  (Visual Studio has Ctrl+Shift+L, Rider Ctrl+Y for Delete Line).
+- Not taken over: keys whose second stroke is a bare letter (`Ctrl+\, E`), which a gesture cannot express, and Rider's Ctrl+Y for Delete Line (Redo is built in).
+- **The editor's own commands** run before the window sees the key. Delete Line and Indent carry their key in AvalonEdit's static `RoutedCommand`; `EditorKeyBindings` replaces it, so that
+  Ctrl+D deletes no line where people expect a duplicate.
+- **No key without an effect.** A command that is only in a context menu or in a pad's toolbar has its key only after that was built, so the tables leave it out (a test checks it). View Code (F7)
+  is matched by the Forms designer itself.
+- **macOS.** Ctrl is the Command key, and the Control key works too. `KeysOf(id, onMac)` gives other keys where Cmd would hide or minimize the IDE or start VoiceOver. The scheme SharpDevelop has
+  the keys of 6.0.0 there as well.
 
 Facts below were read from the code and from the `.addin` manifests on that date.
 The counts come from a script over the **57 product `.addin` files**: the 79 tracked ones minus the 15 under `samples/` and the 7 test fixtures

@@ -59,10 +59,15 @@ namespace ICSharpCode.Core.Presentation
 		/// <summary>The keys of a scheme of the IDE where they differ from the manifests (an empty text means "no shortcut"); null for another name.</summary>
 		public static IReadOnlyDictionary<string, string> KeysOf(string id)
 		{
+			return KeysOf(id, OperatingSystem.IsMacOS());
+		}
+
+		public static IReadOnlyDictionary<string, string> KeysOf(string id, bool onMac)
+		{
 			switch (id) {
-				case VisualStudio: return visualStudio;
+				case VisualStudio: return onMac ? visualStudioOnMac.Value : visualStudio;
 				case SharpDevelop: return sharpDevelop;
-				case Rider: return rider;
+				case Rider: return onMac ? riderOnMac.Value : rider;
 				default: return null;
 			}
 		}
@@ -74,9 +79,25 @@ namespace ICSharpCode.Core.Presentation
 		const string AvalonEdit = "class:ICSharpCode.AvalonEdit.AddIn.";
 		const string Debugger = "class:Debugger.AddIn.";
 		const string Search = "class:SearchAndReplace.";
+		const string FormsViewCode = "class:ICSharpCode.FormsDesigner.Commands.ViewCode";
 		const string DebuggerPads = "pad:ICSharpCode.SharpDevelop.Gui.Pads.";
 
 		static readonly Dictionary<string, string> sharpDevelop = new Dictionary<string, string>();
+
+		// On macOS Ctrl is the Command key (and also the Control key). These commands have another key there, because macOS would hide the IDE (Cmd+H, Cmd+Option+H),
+		// minimize it (Cmd+M), start VoiceOver (Cmd+F5), open the accessibility panel (Cmd+Option+F5) or hide the Dock (Cmd+Option+D).
+		static readonly Lazy<Dictionary<string, string>> visualStudioOnMac = new Lazy<Dictionary<string, string>>(() => new Dictionary<string, string>(visualStudio) {
+			[Search + "Replace"] = "Ctrl+Shift+H",
+			[Project + "ExecuteWithoutDebugger"] = "Alt+F5",
+			[AvalonEdit + "Commands.ToggleFolding"] = "Ctrl+Shift+M",
+			[AvalonEdit + "Commands.ToggleAllFoldings"] = "Ctrl+K, Ctrl+D0",
+			[AvalonEdit + "Commands.ShowDefinitionsOnly"] = "Ctrl+Shift+P",
+			[DebuggerPads + "ThreadsPad"] = "",
+			[DebuggerPads + "DisassemblyPad"] = "",
+		});
+		static readonly Lazy<Dictionary<string, string>> riderOnMac = new Lazy<Dictionary<string, string>>(() => new Dictionary<string, string>(rider) {
+			[Project + "AttachToProcessCommand"] = "",
+		});
 
 		// https://learn.microsoft.com/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio, the profile "General"
 		static readonly Dictionary<string, string> visualStudio = new Dictionary<string, string> {
@@ -94,6 +115,16 @@ namespace ICSharpCode.Core.Presentation
 			{ Editor + "ReformatSelection", "Ctrl+K, Ctrl+D; Ctrl+K, Ctrl+F" },
 			{ Editor + "CommentRegion", "Ctrl+K, Ctrl+C; Ctrl+K, Ctrl+U; Ctrl+OemQuestion" },
 			{ "editor:QuickActions", "Ctrl+OemPeriod; Ctrl+T" },
+			{ "editor:AvalonEditCommands.DeleteLine", "Ctrl+Shift+L" }, // Ctrl+D duplicates the line there
+			{ Editor + "OrganizeImports", "Ctrl+R, Ctrl+G" },
+			{ Editor + "FindCallersCommand", "Ctrl+K, Ctrl+T" },
+			{ Commands + "NavigateBack", "Ctrl+OemMinus" },
+			{ Commands + "NavigateForward", "Ctrl+Shift+OemMinus" },
+			{ Commands + "ToggleFullscreenCommand", "Alt+Shift+Return" },
+			{ FormsViewCode, "F7" },
+			{ "class:ICSharpCode.SharpDevelop.Project.HotReload.ApplyHotReloadCommand", "Alt+F10" },
+			{ Debugger + "SetCurrentStatementCommand", "Ctrl+Shift+F10" },
+			{ Debugger + "ShowNextStatementCommand", "Alt+Multiply" },
 			{ AvalonEdit + "Commands.SurroundWithCommand", "Ctrl+K, Ctrl+S" },
 			{ AvalonEdit + "Commands.ToggleFolding", "Ctrl+M, Ctrl+M" },
 			{ AvalonEdit + "Commands.ToggleAllFoldings", "Ctrl+M, Ctrl+L" },
@@ -120,10 +151,14 @@ namespace ICSharpCode.Core.Presentation
 			{ DebuggerPads + "CallStackPad", "Ctrl+Alt+C" },
 			{ DebuggerPads + "ThreadsPad", "Ctrl+Alt+H" },
 			{ DebuggerPads + "LoadedModulesPad", "Ctrl+Alt+U" },
+			{ DebuggerPads + "RegistersPad", "Ctrl+Alt+G" },
+			{ DebuggerPads + "DisassemblyPad", "Ctrl+Alt+D" },
+			{ DebuggerPads + "ProcessesPad", "Ctrl+Alt+Z" },
+			{ DebuggerPads + "ConsolePad", "Ctrl+Alt+I" },
 		};
 
-		// https://www.jetbrains.com/help/rider/Reference_Keyboard_Shortcuts_Index.html, the keymap "IntelliJ" on Windows and Linux.
-		// Not taken over: Ctrl+Y for Delete Line. That command and Redo are built in and keep Ctrl+D and Ctrl+Y.
+		// https://www.jetbrains.com/help/rider/Reference_Keyboard_Shortcuts_Index.html, Windows and Linux.
+		// Not taken over: Ctrl+Y for Delete Line. Redo is built in and keeps it.
 		static readonly Dictionary<string, string> rider = new Dictionary<string, string> {
 			{ Project + "Build", "Ctrl+F9" },
 			{ Project + "BuildProject", "" },
@@ -152,6 +187,9 @@ namespace ICSharpCode.Core.Presentation
 			{ Editor + "ReformatSelection", "Ctrl+Alt+L" },
 			{ Editor + "IndentSelection", "Ctrl+Alt+I" },
 			{ "editor:QuickActions", "Alt+Return" },
+			{ "editor:AvalonEditCommands.DeleteLine", "" }, // Ctrl+D duplicates the line there
+			{ Commands + "NavigateBack", "Ctrl+Alt+Left" },
+			{ Commands + "NavigateForward", "Ctrl+Alt+Right" },
 			{ "class:CSharpBinding.SendToCSharpInteractiveCommand", "Ctrl+OemPipe" },
 			{ "class:FSharpBinding.SendToFSharpInteractiveCommand", "Ctrl+OemPipe" },
 			{ AvalonEdit + "Commands.SurroundWithCommand", "Ctrl+Alt+T" },
@@ -171,6 +209,10 @@ namespace ICSharpCode.Core.Presentation
 			{ "class:OpenDevelop.Terminal.ShowTerminalCommand", "Alt+F12" },
 			{ "class:ICSharpCode.GitAddIn.ShowGitWorkbenchCommand", "Alt+D9" },
 			{ "pad:Bookmarks", "Shift+F11" },
+			{ "pad:SearchResults", "Alt+D3" },
+			{ "pad:OutputPad", "Alt+D4" },
+			{ "pad:ICSharpCode.GitAddIn.Workbench.ChangesToolWindow", "Alt+D0" },
+			{ DebuggerPads + "BreakPointsPad", "Ctrl+Shift+F8" },
 			{ "pad:ProjectBrowser", "Alt+D1" },
 			{ "pad:ErrorList", "Alt+D6" },
 			{ "pad:OutlinePad", "Alt+D7" },

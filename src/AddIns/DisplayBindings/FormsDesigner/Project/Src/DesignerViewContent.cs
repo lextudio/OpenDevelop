@@ -1540,6 +1540,7 @@ namespace ICSharpCode.FormsDesigner
 				remoteClient.Recovered += RemoteHostRecovered;
 				remoteControl = new RemoteFormsDesignerControl(remoteClient, FormsDesignerHostClient.GetBackendName(backend));
 				remoteControl.ToolboxDrop += RemoteToolboxDrop;
+				remoteControl.ViewCodeRequested += (_, _) => ShowSourceCode();
 				remoteControl.BoundsChanged += RemoteBoundsChanged;
 				remoteControl.TableLayoutTrackResizeRequested += (sender, e) => {
 					try { ResizeRemoteTableLayoutTrack(e.ComponentName, e.IsRow, e.Index, e.Size); }

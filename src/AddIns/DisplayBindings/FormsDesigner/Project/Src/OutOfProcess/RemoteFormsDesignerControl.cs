@@ -804,6 +804,7 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 		public DesignerSessionState State => state;
 		/// <summary>A state of the host was shown, whoever asked for it.</summary>
 		public event EventHandler StateShown;
+		public event EventHandler ViewCodeRequested;
 		/// <summary>The form or an open menu is shown with a replacement, because its real picture was not ready in time.</summary>
 		public bool ShowsTemporaryFrame => state?.Render?.IsTemporary == true || state?.Popups?.Any(popup => popup.Render?.IsTemporary == true) == true;
 		public event EventHandler SelectionChanged;
@@ -1697,6 +1698,12 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 					e.Handled = true;
 					return;
 				}
+			}
+			// View Code is a command of the context menu, which has its key only while it is open.
+			if (ICSharpCode.Core.Presentation.KeyBindingService.Default.Matches("class:" + typeof(Commands.ViewCode).FullName, null, e.Key, Keyboard.Modifiers)) {
+				ViewCodeRequested?.Invoke(this, EventArgs.Empty);
+				e.Handled = true;
+				return;
 			}
 			// The keys of the Keyboard page: Delete and F2 until the user changes them.
 			var shortcut = DesignerShortcuts.Match(e.Key, Keyboard.Modifiers, ICSharpCode.Core.Presentation.KeyBindingService.Default.Overrides);

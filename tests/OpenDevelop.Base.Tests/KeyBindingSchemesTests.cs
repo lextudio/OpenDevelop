@@ -214,12 +214,14 @@ public sealed class KeyBindingSchemesTests : IDisposable
 
 	/// <summary>The schemes against the commands that the add-ins of this build really have.</summary>
 	[UITheory]
-	[InlineData(KeyBindingSchemes.VisualStudio)]
-	[InlineData(KeyBindingSchemes.Rider)]
-	public void ASchemeFitsTheCommandsOfTheIde(string id)
+	[InlineData(KeyBindingSchemes.VisualStudio, false)]
+	[InlineData(KeyBindingSchemes.VisualStudio, true)]
+	[InlineData(KeyBindingSchemes.Rider, false)]
+	[InlineData(KeyBindingSchemes.Rider, true)]
+	public void ASchemeFitsTheCommandsOfTheIde(string id, bool onMac)
 	{
 		var catalog = CatalogOfTheIde();
-		var keys = KeyBindingSchemes.KeysOf(id);
+		var keys = KeyBindingSchemes.KeysOf(id, onMac);
 
 		var wrong = keys.Where(k => k.Value.Length > 0 && KeyboardShortcutsModel.Normalize(k.Value) == null).Select(k => k.Key + " " + k.Value).ToList();
 		wrong.AddRange(keys.Keys.Where(k => catalog.All(e => e.Key != k)).Select(k => k + " is no command"));
@@ -227,7 +229,57 @@ public sealed class KeyBindingSchemesTests : IDisposable
 		var model = new KeyboardShortcutsModel(catalog, null, null, keys);
 		wrong.AddRange(Clashes(model).Except(before));
 		wrong.AddRange(keys.Where(k => model.Find(k.Key) != null && !model.Check(k.Key, k.Value).IsValid).Select(k => k.Key + ": " + model.Check(k.Key, k.Value).Error));
+		// A key that does nothing before a context menu or a pad was opened
+		wrong.AddRange(keys.Where(k => k.Value.Length > 0 && k.Key != ViewCode && model.Find(k.Key) is { } row && !WorksAtAnyTime(row)).Select(k => k.Key + " has no key before its menu was opened"));
+		if (onMac)
+			wrong.AddRange(model.Rows.Where(r => r.Gesture != null && !r.IsRouted && TakenByMacOS.Any(taken => KeyboardShortcutsModel.Overlap(r.Gesture, taken))).Select(r => r.Key + ": macOS takes " + r.Gesture));
 		Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+	}
+
+	/// <summary>The Forms designer matches this one itself.</summary>
+	const string ViewCode = "class:ICSharpCode.FormsDesigner.Commands.ViewCode";
+
+	static bool WorksAtAnyTime(ShortcutRow row) => row.Scope is KeyboardShortcutsModel.WorkbenchScope or EditorKeyBindings.Scope
+		|| row.Locations.Any(l => l.StartsWith("/SharpDevelop/Workbench/") || l.StartsWith("/SharpDevelop/ViewContent/TextEditor/ContextMenu") || l.StartsWith("/SharpDevelop/ViewContent/AvalonEdit/ContextMenu"));
+
+	/// <summary>
+	/// Hide, Hide Others, Quit, Log Out, Minimize (all), VoiceOver, accessibility panel, Dock, screenshots. Not here: Cmd+Tab, Cmd+ and Cmd+Space, whose commands are
+	/// reached with the Control key, as in other programs on macOS.
+	/// </summary>
+	static readonly string[] TakenByMacOS = {
+		"Ctrl+H", "Ctrl+Alt+H", "Ctrl+Q", "Ctrl+Shift+Q", "Ctrl+M", "Ctrl+Alt+M", "Ctrl+F5", "Ctrl+Alt+F5", "Ctrl+Alt+D", "Ctrl+Shift+D3", "Ctrl+Shift+D4", "Ctrl+Shift+D5"
+	};
+
+	/// <summary>The editor runs its built-in commands before the main window sees the key.</summary>
+	[UITheory]
+	[InlineData(KeyBindingSchemes.VisualStudio)]
+	[InlineData(KeyBindingSchemes.Rider)]
+	public void NoKeyOfASchemeRunsAnotherCommandInTheEditor(string id)
+	{
+		var service = NewService();
+		service.ReplaceSchemes(id, new[] { new KeyBindingScheme(id) });
+		KeyBindingService.SetDefault(service);
+		try {
+			var editor = new ICSharpCode.AvalonEdit.TextEditor();
+			EditorKeyBindings.Attach(editor.TextArea);
+			ICSharpCode.AvalonEdit.Search.SearchPanel.Install(editor.TextArea);
+			var builtIn = editor.TextArea.CommandBindings.Cast<CommandBinding>().Select(b => b.Command).OfType<RoutedCommand>()
+				.Where(c => c != ICSharpCode.AvalonEdit.AvalonEditCommands.DeleteLine && c != ICSharpCode.AvalonEdit.AvalonEditCommands.IndentSelection)
+				.SelectMany(c => c.InputGestures.OfType<KeyGesture>().Select(g => (c.Name, Gesture: g))).ToList();
+			Assert.NotEmpty(builtIn);
+			Assert.Empty(from key in KeyBindingSchemes.KeysOf(id) where key.Value.Length > 0 from b in builtIn
+			             where KeyboardShortcutsModel.Overlap(key.Value, new KeyGestureConverter().ConvertToInvariantString(b.Gesture)) select key.Key + " and " + b.Name);
+
+			var deleteLine = ICSharpCode.AvalonEdit.AvalonEditCommands.DeleteLine.InputGestures;
+			Assert.DoesNotContain(deleteLine.OfType<KeyGesture>(), g => g.Key == Key.D);
+			Assert.Equal(id == KeyBindingSchemes.VisualStudio ? 1 : 0, deleteLine.Count);
+			Assert.Equal(id == KeyBindingSchemes.VisualStudio ? 1 : 0, ICSharpCode.AvalonEdit.AvalonEditCommands.IndentSelection.InputGestures.OfType<KeyGesture>().Count(g => g.Modifiers == ModifierKeys.Control));
+			service.ReplaceSchemes(KeyBindingSchemes.SharpDevelop, new[] { new KeyBindingScheme(KeyBindingSchemes.SharpDevelop) });
+			EditorKeyBindings.Attach(new ICSharpCode.AvalonEdit.TextEditor().TextArea);
+			Assert.Equal(Key.D, Assert.IsType<KeyGesture>(Assert.Single(deleteLine.Cast<InputGesture>())).Key);
+		} finally {
+			KeyBindingService.SetDefault(null);
+		}
 	}
 
 	/// <summary>Who chooses SharpDevelop gets exactly the keys of version 6.0.0.</summary>
