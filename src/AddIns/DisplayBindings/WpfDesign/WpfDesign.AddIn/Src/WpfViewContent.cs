@@ -145,6 +145,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 		(string Source, string Xaml, int Errors)? completeDesign;
 		// Why completeDesign is shown and not lastLoadedSourceText, or null. The design is not that of the file then, so nobody edits it.
 		string? sourceError;
+		// Why the text that is typed in the source, and not loaded yet, is not shown, or null.
+		string? typedError;
 		// The load that the running edit belongs to.
 		long editGeneration;
 		string? sourceLocationCacheText;
@@ -347,6 +349,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			lastLoadedSourceText = null;
 			completeDesign = null;
 			sourceError = null;
+			typedError = null;
 			propertyContainer.SelectedObject = null;
 			outline.SetRoot(null!);
 			UpdateTasks(new List<DesignerDiagnostic>());
@@ -467,6 +470,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					surfaceControl.DocumentCommitted = OnDocumentCommittedAsync;
 					surfaceControl.PrepareEdit = TakeOverFile;
 					surfaceControl.ActivateForEdit = ActivateForEdit;
+					surfaceControl.CanTypeText = CanTypeText;
 					surfaceControl.CreateEventMethod = CreateEventMethod;
 					surfaceControl.PrepareCodeRename = PrepareCodeRenameAsync;
 					surfaceControl.RenamedInCode += OnRenamedInCode;
@@ -588,14 +592,36 @@ namespace ICSharpCode.WpfDesign.AddIn
 			return true;
 		}
 
-		string SourceErrorText => string.Format(ResourceService.GetString("WpfDesign.Status.SourceUnfinished"), sourceError);
+		static string SourceErrorText(string reason) => string.Format(ResourceService.GetString("WpfDesign.Status.SourceUnfinished"), reason);
 
 		void ForgetSourceError()
 		{
-			// A refused edit has left it in the status bar.
-			if (sourceError != null && SD.StatusBar.CurrentMessage == SourceErrorText)
-				SD.StatusBar.SetMessage("");
+			ForgetInStatusBar(sourceError);
 			sourceError = null;
+			ForgetTypedError();
+		}
+
+		void ForgetTypedError()
+		{
+			ForgetInStatusBar(typedError);
+			typedError = null;
+		}
+
+		/// <summary>A refused edit has left the error in the status bar.</summary>
+		static void ForgetInStatusBar(string? reason)
+		{
+			if (reason != null && SD.StatusBar.CurrentMessage == SourceErrorText(reason))
+				SD.StatusBar.SetMessage("");
+		}
+
+		/// <summary>Whether a box for text may open on the surface. With an error in the source, loaded or just typed, the text would
+		/// be refused after the user has written it.</summary>
+		bool CanTypeText()
+		{
+			if ((IsSourceTyped() ? typedError ?? sourceError : sourceError) is not { } reason)
+				return true;
+			SD.StatusBar.SetMessage(SourceErrorText(reason));
+			return false;
 		}
 
 		/// <summary>In a split document, shows the design of the text that is being typed in the source. The source stays the active
@@ -616,6 +642,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 					return false;
 				if (string.Equals(text, wasChangedInDesigner ? lastKnownGoodXaml : lastLoadedSourceText, StringComparison.Ordinal)) {
 					// Back to what the design shows, or to the text it could not show.
+					ForgetTypedError();
 					if (sourceError != null)
 						control.ShowSourceIsUnfinished(sourceError);
 					else if (UserContent == control)
@@ -623,6 +650,8 @@ namespace ICSharpCode.WpfDesign.AddIn
 					return true;
 				}
 				if (TypedSource.WhyNotXml(text) is { } reason) {
+					ForgetTypedError();
+					typedError = reason;
 					control.ShowSourceIsUnfinished(reason);
 					return true;
 				}
@@ -644,8 +673,11 @@ namespace ICSharpCode.WpfDesign.AddIn
 					if (generation != loadGeneration || IsDisposed)
 						return true;
 					control.Show(state);
-					if (unfinished != null)
+					if (unfinished != null) {
+						ForgetTypedError();
+						typedError = unfinished;
 						control.ShowSourceIsUnfinished(unfinished);
+					}
 					return true;
 				}
 				var baseline = await FlushCurrentXamlAsync(client!);
@@ -1220,7 +1252,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			else if (generation != loadGeneration || (inFlightSourceText != null && !inFlightTextSent))
 				refusal = ResourceService.GetString("WpfDesign.Status.SourceTakenOver");
 			else if (sourceError != null)
-				refusal = SourceErrorText;
+				refusal = SourceErrorText(sourceError);
 			else if (lastLoadedSourceText == null)
 				// The load that this edit waited for has failed; the host may still have the design before it.
 				refusal = ResourceService.GetString("WpfDesign.Status.OperationRejected");

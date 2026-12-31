@@ -988,6 +988,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// returns null, or returns why the edit must not be made now.</summary>
 		internal Func<string?>? PrepareEdit { get; set; }
 
+		/// <summary>Asked before a box for text opens on the surface. False when the design is not that of the source, so that the
+		/// text would only be dropped; the view has said why.</summary>
+		internal Func<bool>? CanTypeText { get; set; }
+
 		/// <summary>Called when an edit is asked for, before it takes its place in the queue: what the view loads now comes first.</summary>
 		internal Action? ActivateForEdit { get; set; }
 
@@ -1399,6 +1403,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// <paramref name="text"/>.</summary>
 		void BeginInlineEdit(string elementId, string propertyName, Rect designRect, string? text)
 		{
+			if (CanTypeText?.Invoke() == false)
+				return;
 			textEditAcceptsNewlines = false;
 			textEditor.ToolTip = null;
 			textEditIsAnchored = false;
@@ -1424,6 +1430,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		void BeginRichTextEdit(string elementId, Rect designRect, IReadOnlyList<DesignerRichTextRun> runs)
 		{
+			if (CanTypeText?.Invoke() == false)
+				return;
 			if (textEditing)
 				EndInlineEdit(commit: true);
 			richTextEditing = true;
@@ -1574,7 +1582,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		void BeginContextMenuTrayTextEdit(DesignerElementNode item, FrameworkElement itemVisual)
 		{
 			var header = item.Properties.FirstOrDefault(p => p.Name == "Header" && !p.IsReadOnly && p.Kind == "String");
-			if (header == null)
+			if (header == null || CanTypeText?.Invoke() == false)
 				return;
 			AnchorTextEditor(itemVisual);
 			textEditNewItemParentId = null;
@@ -1592,6 +1600,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		/// StatusBar/ToolBar).</summary>
 		void BeginNewMenuItemEdit(string parentId, string containerType, FrameworkElement anchorVisual)
 		{
+			if (CanTypeText?.Invoke() == false)
+				return;
 			AnchorTextEditor(anchorVisual);
 			textEditElementId = null;
 			textEditNewItemParentId = parentId;
