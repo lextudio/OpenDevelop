@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Threading;
 using System.Xml;
 
 using AvalonDock;
@@ -175,6 +176,9 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     public void RemoveDocument(AvalonWorkbenchWindow document)
     {
         documents.Remove(document);
+        // Later, because several windows can close one after the other, and one that opens takes the place of the closed one.
+        if (dockingManager.ActiveContent == null && documents.Count > 0)
+            _ = dockingManager.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => DocumentAfterClosing.Activate(dockingManager)));
     }
 
     public bool ContainsToolPane(string contentId)

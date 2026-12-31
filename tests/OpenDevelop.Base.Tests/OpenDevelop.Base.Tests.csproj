@@ -56,6 +56,7 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\TextBoxMenuStyles.cs" Link="Workbench\TextBoxMenuStyles.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DockedPadSize.cs" Link="Workbench\DockedPadSize.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DockedPadPlace.cs" Link="Workbench\DockedPadPlace.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DocumentAfterClosing.cs" Link="Workbench\DocumentAfterClosing.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DocumentPlaces.cs" Link="Workbench\DocumentPlaces.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\ProjectFolders.cs" Link="Project\ProjectFolders.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Services\DependentFiles.cs" Link="Project\DependentFiles.cs" />
