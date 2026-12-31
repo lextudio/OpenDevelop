@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -89,6 +91,44 @@ public static class PropertyPadLook
 	{
 		rows.GroupStyle.Clear();
 		rows.GroupStyle.Add(new GroupStyle { ContainerStyleSelector = (StyleSelector)grid.FindResource("CategoryStyles") });
+	}
+
+	/// <summary>What the pad shows, for a grid whose template is applied: the name and then the class without its namespace, in one text,
+	/// so that the name is the last to be cut off. The grid's own head gives half of the width to the full name of the class. The tip has both in full.</summary>
+	public static void PrepareHead(PropertyGrid grid)
+	{
+		if (grid.Template.FindName("selectObjectNamePanel", grid) is not FrameworkElement { Parent: Grid parent } own) return;
+		own.Visibility = Visibility.Collapsed;
+		var (name, type) = (new Run { FontWeight = FontWeights.Bold }, new Run());
+		var head = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(6, 2, 6, 4), VerticalAlignment = VerticalAlignment.Center, Inlines = { name, type } };
+		head.SetResourceReference(TextBlock.ForegroundProperty, "Foreground");
+		Grid.SetRow(head, Grid.GetRow(own));
+		parent.Children.Add(head);
+		// The grid lives as long as the pad.
+		foreach (var property in new[] { PropertyGrid.SelectedObjectNameProperty, PropertyGrid.SelectedObjectTypeNameProperty })
+			DependencyPropertyDescriptor.FromProperty(property, typeof(PropertyGrid)).AddValueChanged(grid, (_, _) => Show());
+		Show();
+
+		void Show()
+		{
+			var (shownName, shownType) = HeadOf(grid.SelectedObjectName, grid.SelectedObjectTypeName);
+			name.Text = shownName;
+			type.Text = shownName.Length > 0 && shownType.Length > 0 ? "  " + shownType : shownType;
+			var full = string.Join(Environment.NewLine, new[] { shownName, grid.SelectedObjectTypeName }.Where(text => !string.IsNullOrEmpty(text)));
+			head.ToolTip = full.Length > 0 ? full : null;
+		}
+	}
+
+	/// <summary>The name without the place in the tree ("0,2,@header") that stands for an element without one, and the class without its
+	/// namespace and type arguments.</summary>
+	public static (string Name, string Type) HeadOf(string? name, string? type)
+	{
+		name ??= "";
+		type ??= "";
+		if (Regex.IsMatch(name, @"^(\d+|@[a-z-]+)(,(\d+|@[a-z-]+))*$")) name = "";
+		var arguments = type.IndexOfAny(['`', '[', '<']);
+		if (arguments > 0) type = type[..arguments];
+		return (name, type[(type.LastIndexOfAny(['.', '+']) + 1)..]);
 	}
 
 	/// <summary>The search box, for a grid whose template is applied: the grid's own look of the button has fixed colors of a light theme,

@@ -30,6 +30,7 @@ public sealed class PropertyCategoryPanel : Panel
 		if (grid.Template?.FindName("PART_PropertyItemsControl", grid) is not ItemsControl rows || rows.ItemsPanel?.VisualTree?.Type == typeof(PropertyCategoryPanel))
 			return;
 		PropertyPadLook.PrepareCategories(grid, rows);
+		PropertyPadLook.PrepareHead(grid);
 		PropertyPadLook.PrepareSearchBox(grid);
 		PropertyPadLook.PrepareGrip(grid);
 		if (grid.Template.FindName("PART_EventsControl", grid) is ItemsControl events) PropertyPadLook.PrepareEvents(grid, events);

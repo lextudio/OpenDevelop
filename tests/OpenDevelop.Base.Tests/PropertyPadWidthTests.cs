@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -23,6 +24,10 @@ public sealed class PropertyPadWidthTests
 	[Fact]
 	public void The_size_and_the_styles_of_a_font_have_room()
 		=> WpfTestChild.Run("-method", "*PropertyPadWidthChildTests.The_size_and_the_styles_of_a_font_have_room");
+
+	[Fact]
+	public void The_head_shows_the_name_and_then_the_short_class_name()
+		=> WpfTestChild.Run("-method", "*PropertyPadWidthChildTests.The_head_shows_the_name_and_then_the_short_class_name");
 
 	[Fact]
 	public void The_search_ends_with_the_document_and_not_with_the_selection()
@@ -112,6 +117,29 @@ public sealed class PropertyPadWidthChildTests
 		Assert.Equal("8.25", editor.Size.Text);
 		foreach (var style in editor.Styles)
 			Assert.InRange(style.TranslatePoint(new Point(style.ActualWidth, 0), editor).X, 10, end);
+	}
+
+	[UIFact]
+	public void The_head_shows_the_name_and_then_the_short_class_name()
+	{
+		OnlyInChild();
+		var (grid, wait) = Pad(new Element());
+		TextBlock Head() => All<TextBlock>(grid).Single(text => text.IsVisible && text.Inlines.Count == 2 && Text(text).EndsWith("Button"));
+		string Text(TextBlock text) => string.Concat(text.Inlines.OfType<Run>().Select(run => run.Text));
+		Assert.Equal("button1  Button", Text(Head()));
+		Assert.Equal("button1" + Environment.NewLine + "System.Windows.Forms.Button", Head().ToolTip);
+		Assert.DoesNotContain(All<TextBlock>(grid), text => text.IsVisible && text.Text == "System.Windows.Forms.Button");
+
+		// An element without a name, which its designer names by its place.
+		grid.SelectedObject = new Element { Name = "0,2,@header", Type = "Button" };
+		wait();
+		Assert.Equal("Button", Text(Head()));
+		Assert.Equal("Button", Head().ToolTip);
+
+		Assert.Equal(("", "3 selected objects"), PropertyPadLook.HeadOf("", "3 selected objects"));
+		Assert.Equal(("7zip.cs", "FileProjectItem"), PropertyPadLook.HeadOf("7zip.cs", "ICSharpCode.SharpDevelop.Project.FileProjectItem"));
+		Assert.Equal(("list", "List"), PropertyPadLook.HeadOf("list", "System.Collections.Generic.List`1[[System.String]]"));
+		Assert.Equal(("", ""), PropertyPadLook.HeadOf(null, null));
 	}
 
 	[UIFact]
