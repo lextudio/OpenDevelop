@@ -362,9 +362,19 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			return window;
 		}
 		
+		/// <summary>After a document was opened, closed or got another name: others of the same name show their folder, or no longer.</summary>
+		internal void UpdateDocumentTitles()
+		{
+			var windows = workbenchWindows.OfType<AvalonWorkbenchWindow>().Where(window => window.Document.Name != null).ToList();
+			var titles = DocumentTitles.Of(windows.Select(window => window.Document).ToList());
+			for (int i = 0; i < windows.Count; i++)
+				windows[i].ShowTitle(titles[i]);
+		}
+
 		void window_Closed(object sender, EventArgs e)
 		{
 			workbenchWindows.Remove((IWorkbenchWindow)sender);
+			UpdateDocumentTitles();
 			// While a pad is active the docking layer has nothing to tell: the pad stays the active one.
 			if (workbench.ForgetClosedWindow((IWorkbenchWindow)sender))
 				// Later, because several windows can close one after the other.

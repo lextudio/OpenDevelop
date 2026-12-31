@@ -1025,14 +1025,39 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			IViewContent content = ActiveViewContent;
 			if (content != null) {
-				string newTitle = DecompiledDocument.Find(content.PrimaryFileName) != null ? DecompiledDocument.Title(content.PrimaryFileName) : content.TitleName;
-				// Of any view: the design beside the code changes other files than the active code does.
-				if (this.IsDirty)
-					newTitle += "*";
-				if (newTitle != Title) {
-					Title = newTitle;
-					OnTitleChanged();
+				var document = (DecompiledDocument.Find(content.PrimaryFileName) != null ? DecompiledDocument.Title(content.PrimaryFileName) : content.TitleName,
+					(string)content.PrimaryFileName);
+				if (document != Document) {
+					Document = document;
+					titleOfDocument = null;
+					dockLayout.UpdateDocumentTitles();
 				}
+				ShowTitle();
+			}
+		}
+
+		/// <summary>The name of the shown document and its file; no name before there is a view.</summary>
+		internal (string Name, string File) Document { get; private set; }
+
+		// The name, and the folder when another document has the same name.
+		string titleOfDocument;
+
+		internal void ShowTitle(string ofDocument)
+		{
+			titleOfDocument = ofDocument;
+			ShowTitle();
+		}
+
+		void ShowTitle()
+		{
+			string name = Document.Name ?? "";
+			string newTitle = titleOfDocument ?? name;
+			// Of any view: the design beside the code changes other files than the active code does. The mark stands at the name.
+			if (this.IsDirty)
+				newTitle = newTitle.Insert(name.Length, "*");
+			if (newTitle != Title) {
+				Title = newTitle;
+				OnTitleChanged();
 			}
 		}
 
@@ -1150,7 +1175,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					: string.Equals(answer, "save", StringComparison.OrdinalIgnoreCase) ? MessageBoxResult.Yes : MessageBoxResult.No;
 				LoggingService.Info("OD_TEST_MODE: suppressed \"save changes?\" prompt for " + Title + ", answered " + dr);
 			} else {
-				string name = Title.EndsWith('*') ? Title[..^1] : Title;
+				string name = titleOfDocument ?? Title;
 				// Also in the message: the caption of a message box is cut where a long name differs, such as before its language.
 				dr = ((WpfMessageService)SD.MessageService).ShowBox(
 					name + "\n\n" + ResourceService.GetString("MainWindow.SaveChangesMessage"),
