@@ -68,6 +68,9 @@ namespace ICSharpCode.SharpDevelop.Gui
 		void SetMessage(string message, bool highlighted = false, IImage icon = null,
 			string actionText = null, Action action = null);
 
+		/// <summary>Shows a message that is made again after a change of the language, for one with counts or names in it.</summary>
+		void SetLocalizedMessage(Func<string> message) => SetMessage(message());
+
 		/// <summary>The text last set with <see cref="SetMessage"/>, as shown; null when the service does not keep it. Lets a component take down its own message
 		/// without clearing one another component has put there since.</summary>
 		string CurrentMessage => null;

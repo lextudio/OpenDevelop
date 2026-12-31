@@ -56,9 +56,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		MemoryPadViewModel()
 		{
-			var label = new Label { Content = StringParser.Parse("${res:MainWindow.Windows.Debug.MemoryPad.JumpTo}"), Target = address };
-			var previous = new Button { Content = "\u25B2", Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(6, 1, 6, 1), ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.MemoryPad.PreviousAddress}") };
-			var next = new Button { Content = "\u25BC", Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(6, 1, 6, 1), ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.MemoryPad.NextAddress}") };
+			var label = new Label { Target = address }.Localized(ContentControl.ContentProperty, "${res:MainWindow.Windows.Debug.MemoryPad.JumpTo}");
+			var previous = new Button { Content = "\u25B2", Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(6, 1, 6, 1) }.Localized(FrameworkElement.ToolTipProperty, "${res:MainWindow.Windows.Debug.MemoryPad.PreviousAddress}");
+			var next = new Button { Content = "\u25BC", Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(6, 1, 6, 1) }.Localized(FrameworkElement.ToolTipProperty, "${res:MainWindow.Windows.Debug.MemoryPad.NextAddress}");
 			previous.Click += (_, _) => MovePage(-PageLength);
 			next.Click += (_, _) => MovePage(PageLength);
 			address.KeyDown += (_, e) => {
@@ -113,9 +113,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			changed.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.Bold));
 			style.Triggers.Add(changed);
 			return new DataGridTextColumn {
-				Header = StringParser.Parse(header), IsReadOnly = readOnly, ElementStyle = style,
+				IsReadOnly = readOnly, ElementStyle = style,
 				Binding = new Binding(property) { Mode = readOnly ? BindingMode.OneWay : BindingMode.TwoWay },
-			};
+			}.Localized(DataGridColumn.HeaderProperty, header);
 		}
 
 		void MovePage(long by)

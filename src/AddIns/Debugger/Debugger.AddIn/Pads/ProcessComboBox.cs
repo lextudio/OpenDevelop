@@ -26,7 +26,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			Margin = new Thickness(4, 0, 4, 0);
 			VerticalAlignment = VerticalAlignment.Center;
 			DisplayMemberPath = nameof(ProcessItem.Label);
-			ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Processes.Choose}");
+			this.Localized(ToolTipProperty, "${res:MainWindow.Windows.Debug.Processes.Choose}");
 			Visibility = Visibility.Collapsed;
 			Loaded += (_, _) => {
 				// LibreWPF does not give a derived class the theme's ComboBox style.

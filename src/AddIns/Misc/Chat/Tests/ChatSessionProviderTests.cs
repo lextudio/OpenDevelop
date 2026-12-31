@@ -1056,18 +1056,34 @@ public sealed class ChatSessionProviderTests
 		Assert.Equal(new[] { "-m", "gpt-6.2-sol", "-c", "model_reasoning_effort=xhigh", "-c", "service_tier=fast", "-C", "/work" }, codex.CreateNewSessionLaunchInfo("/work").Arguments);
 	}
 
+	[Fact]
+	public async Task The_note_about_a_missing_agent_is_written_again_in_another_language()
+	{
+		var agent = new ModelStub { Available = false, InstallHint = "Install it." };
+		var registry = new ChatProviderRegistry();
+		registry.Register(agent);
+		using var browser = new ChatSessionBrowserViewModel(registry, _ => { }, _ => Task.CompletedTask);
+		await browser.RefreshAsync();
+		Assert.Equal("Install it.", browser.StatusText);
+		Assert.False(browser.IsBusy);
+
+		agent.InstallHint = "Installieren Sie es.";
+		browser.Relocalize();
+		Assert.Equal("Installieren Sie es.", browser.StatusText);
+	}
+
 	sealed class ModelStub(params ChatModelChoice[] models) : IChatSessionProvider, IChatModelProvider
 	{
 		public string Id => "stub";
 		public string DisplayName => "Stub";
-		public string InstallHint => "";
+		public string InstallHint { get; set; } = "";
+		public bool Available { get; init; } = true;
 		public ChatProviderCapabilities Capabilities => ChatProviderCapabilities.ListSessions;
 		public string? Model { get; set; }
 		public string? Effort { get; set; }
 		public bool Fast { get; set; }
 		public Task<IReadOnlyList<ChatModelChoice>> ListModelsAsync(CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<ChatModelChoice>>(models);
-		public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default) => Task.FromResult(true);
-		public Task<IReadOnlyList<ChatSessionSummary>> ListSessionsAsync(ChatSessionQuery query, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<ChatSessionSummary>>(Array.Empty<ChatSessionSummary>());
+		public Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default) => Task.FromResult(Available);		public Task<IReadOnlyList<ChatSessionSummary>> ListSessionsAsync(ChatSessionQuery query, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<ChatSessionSummary>>(Array.Empty<ChatSessionSummary>());
 		public Task<ChatTranscript> LoadTranscriptAsync(ChatSessionReference session, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public Task SendPromptAsync(ChatSessionReference session, string prompt, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 		public ChatSessionLaunchInfo CreateLaunchInfo(ChatSessionReference session) => throw new NotSupportedException();

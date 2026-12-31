@@ -131,14 +131,12 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				Height = 90,
 				VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
 				HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.StackTraceExplorer.Input}"),
-			};
+			}.Localized(FrameworkElement.ToolTipProperty, "${res:MainWindow.Windows.Debug.StackTraceExplorer.Input}");
 			input.TextChanged += (_, _) => Refresh();
 			var paste = new Button {
-				Content = StringParser.Parse("${res:MainWindow.Windows.Debug.StackTraceExplorer.Paste}"),
 				Padding = new Thickness(8, 1, 8, 1),
 				HorizontalAlignment = HorizontalAlignment.Left,
-			};
+			}.Localized(ContentControl.ContentProperty, "${res:MainWindow.Windows.Debug.StackTraceExplorer.Paste}");
 			paste.Click += (_, _) => {
 				if (SD.Clipboard.GetText() is { Length: > 0 } text)
 					input.Text = text;

@@ -117,21 +117,18 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				SelectedItem = VariableSearch.DefaultDepth,
 				Width = 48,
 				Margin = new Thickness(4, 0, 0, 0),
-				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Search.Depth}"),
-			};
+			}.Localized(FrameworkElement.ToolTipProperty, "${res:MainWindow.Windows.Debug.Search.Depth}");
 			var previous = new Button {
 				Content = "\u25B2", Padding = new Thickness(4, 0, 4, 0), Margin = new Thickness(4, 0, 0, 0),
-				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Search.Previous}"),
-			};
+			}.Localized(FrameworkElement.ToolTipProperty, "${res:MainWindow.Windows.Debug.Search.Previous}");
 			var next = new Button {
 				Content = "\u25BC", Padding = new Thickness(4, 0, 4, 0), Margin = new Thickness(2, 0, 0, 0),
-				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Search.Next}"),
-			};
+			}.Localized(FrameworkElement.ToolTipProperty, "${res:MainWindow.Windows.Debug.Search.Next}");
 			var close = new Button {
 				Content = "\u2715", Padding = new Thickness(4, 0, 4, 0), Margin = new Thickness(4, 0, 0, 0),
 				ToolTip = "Esc",
 			};
-			box = new TextBox { ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Search.ToolTip}") };
+			box = new TextBox().Localized(FrameworkElement.ToolTipProperty, "${res:MainWindow.Windows.Debug.Search.ToolTip}");
 
 			previous.Click += (_, _) => FindAsync(false).FireAndForget();
 			next.Click += (_, _) => FindAsync(true).FireAndForget();

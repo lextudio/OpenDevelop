@@ -66,9 +66,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "50;70;100%;75;75");
 
 			flaggedOnly = new CheckBox {
-				Content = StringParser.Parse("${res:MainWindow.Windows.Debug.Threads.ShowFlaggedOnly}"),
 				Margin = new Thickness(4, 2, 4, 2),
-			};
+			}.Localized(ContentControl.ContentProperty, "${res:MainWindow.Windows.Debug.Threads.ShowFlaggedOnly}");
 			flaggedOnly.Click += (_, _) => RefreshPad();
 			var panel = new DockPanel();
 			DockPanel.SetDock(flaggedOnly, Dock.Top);

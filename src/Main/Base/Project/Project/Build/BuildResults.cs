@@ -100,6 +100,21 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 
+		/// <summary>The end of the build in one line, in the present language.</summary>
+		internal string StatusText {
+			get {
+				if (Result == BuildResultCode.Cancelled)
+					return StringParser.Parse("${res:MainWindow.CompilerMessages.BuildCancelled}");
+				string text = StringParser.Parse(Result == BuildResultCode.Success
+					? "${res:MainWindow.CompilerMessages.BuildFinished}" : "${res:MainWindow.CompilerMessages.BuildFailed}") + NotBuiltRemark;
+				if (ErrorCount > 0)
+					text += " " + StringParser.FormatCount("MainWindow.CompilerMessages.ErrorCount", ErrorCount);
+				if (WarningCount > 0)
+					text += " " + StringParser.FormatCount("MainWindow.CompilerMessages.WarningCount", WarningCount);
+				return text;
+			}
+		}
+
 		public int ErrorCount {
 			get { return errorCount; }
 		}

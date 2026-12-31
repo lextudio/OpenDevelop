@@ -112,22 +112,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					var results = await BuildEngine.BuildAsync(buildable, options, sink, progressMonitor);
 					LoggingService.Debug($"[TimingDiag] BuildEngine.BuildAsync detection={options.BuildDetection} elapsedMs={buildSw.ElapsedMilliseconds} result={results.Result} projects={projectsList.Count}");
 
-					string message;
-					if (results.Result == BuildResultCode.Cancelled) {
-						message = "${res:MainWindow.CompilerMessages.BuildCancelled}";
-					} else {
-						if (results.Result == BuildResultCode.Success)
-							message = "${res:MainWindow.CompilerMessages.BuildFinished}";
-						else
-							message = "${res:MainWindow.CompilerMessages.BuildFailed}";
-						
-						message += results.NotBuiltRemark;
-						if (results.ErrorCount > 0)
-							message += " " + StringParser.FormatCount("MainWindow.CompilerMessages.ErrorCount", results.ErrorCount);
-						if (results.WarningCount > 0)
-							message += " " + StringParser.FormatCount("MainWindow.CompilerMessages.WarningCount", results.WarningCount);
-					}
-					SD.StatusBar.SetMessage(message);
+					SD.StatusBar.SetLocalizedMessage(() => results.StatusText);
 					trackedFeature.EndTracking();
 					if (BuildFinished != null)
 						BuildFinished(this, new BuildEventArgs(projectsList, options, results));

@@ -81,7 +81,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		ParallelWatchPadViewModel()
 		{
-			var label = new Label { Content = StringParser.Parse("${res:MainWindow.Windows.Debug.Watch.EnterExpression}"), Target = entry };
+			var label = new Label { Target = entry }.Localized(ContentControl.ContentProperty, "${res:MainWindow.Windows.Debug.Watch.EnterExpression}");
 			entry.KeyDown += (_, e) => {
 				if (e.Key == Key.Enter) {
 					AddAsync().FireAndForget();
@@ -98,8 +98,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			current.Setters.Add(new Setter(System.Windows.Controls.Control.FontWeightProperty, FontWeights.Bold));
 			rowStyle.Triggers.Add(current);
 			list.ItemContainerStyle = rowStyle;
-			view.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:MainWindow.Windows.Debug.Threads}"), Width = 140, DisplayMemberBinding = new Binding(nameof(Row.Thread)) });
-			view.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:Global.Location}"), Width = 140, DisplayMemberBinding = new Binding(nameof(Row.Location)) });
+			view.Columns.Add(new GridViewColumn { Width = 140, DisplayMemberBinding = new Binding(nameof(Row.Thread)) }.Localized(GridViewColumn.HeaderProperty, "${res:MainWindow.Windows.Debug.Threads}"));
+			view.Columns.Add(new GridViewColumn { Width = 140, DisplayMemberBinding = new Binding(nameof(Row.Location)) }.Localized(GridViewColumn.HeaderProperty, "${res:Global.Location}"));
 			list.View = view;
 			list.MouseDoubleClick += (_, e) => {
 				// Not on a header or the empty part of the list.

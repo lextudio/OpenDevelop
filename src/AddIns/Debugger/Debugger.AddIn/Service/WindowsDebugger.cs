@@ -249,6 +249,12 @@ namespace ICSharpCode.SharpDevelop.Services
 			HotReloadService.DebuggerDeltaApplierFactory = () => new SharpDbgDeltaApplier(() => Targets.FirstOrDefault(t => t.Session.EnableEditAndContinue)?.Session ?? CurrentSession);
 			if (SD.GetService<IPropertyService>() is { } properties)
 				properties.PropertyChanged += OnPropertyChanged;
+			// The windows read again what they show, with the states and notes in the new language.
+			if (SD.GetService<IResourceService>() is { } resources)
+				resources.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(() => {
+					TargetsChanged?.Invoke();
+					RefreshPads();
+				});
 			// A change of the function breakpoints reaches the running programs at once.
 			FunctionBreakpoints.Changed += (_, _) => SyncFunctionBreakpointsAsync().FireAndForget();
 			// However a breakpoint was removed (a pad, its line deleted, ...), the running programs must not stop at it any more, and

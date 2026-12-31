@@ -1007,10 +1007,15 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		suppressSessionLoad = false;
 		SetStatus(() => ChatStrings.Text("Status.LoadingSessions"));
 		try {
-			if (!provider.Capabilities.HasFlag(ChatProviderCapabilities.ListSessions))
-				throw new InvalidOperationException(ChatStrings.Format("Status.NoSessionList", provider.DisplayName));
-			if (!await provider.IsAvailableAsync(operationSource!.Token).ConfigureAwait(true))
-				throw new ChatProviderUnavailableException(provider.InstallHint);
+			if (!provider.Capabilities.HasFlag(ChatProviderCapabilities.ListSessions)) {
+				SetStatus(() => ChatStrings.Format("Status.NoSessionList", provider.DisplayName));
+				return;
+			}
+			if (!await provider.IsAvailableAsync(operationSource!.Token).ConfigureAwait(true)) {
+				if (version == requestVersion)
+					SetStatus(() => provider.InstallHint);
+				return;
+			}
 			var sessions = await provider.ListSessionsAsync(
 				new ChatSessionQuery(WorkspaceDirectory, AllProjects && CanListAllProjects),
 				operationSource!.Token).ConfigureAwait(true);

@@ -113,23 +113,20 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		LiveVisualTreeViewModel()
 		{
-			var refresh = new Button { Content = StringParser.Parse("${res:MainWindow.Windows.Debug.LiveVisualTree.Refresh}"), Margin = new Thickness(4, 2, 4, 2), Padding = new Thickness(6, 0, 6, 0) };
+			var refresh = new Button { Margin = new Thickness(4, 2, 4, 2), Padding = new Thickness(6, 0, 6, 0) }.Localized(ContentControl.ContentProperty, "${res:MainWindow.Windows.Debug.LiveVisualTree.Refresh}");
 			refresh.Click += (_, _) => RefreshAsync().FireAndForget();
 			justMyXaml = new CheckBox {
-				Content = StringParser.Parse("${res:MainWindow.Windows.Debug.LiveVisualTree.JustMyXaml}"),
 				IsChecked = SD.PropertyService.Get(JustMyXamlProperty, true),
 				VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 2, 4, 2),
-			};
+			}.Localized(ContentControl.ContentProperty, "${res:MainWindow.Windows.Debug.LiveVisualTree.JustMyXaml}");
 			justMyXaml.Click += (_, _) => {
 				SD.PropertyService.Set(JustMyXamlProperty, justMyXaml.IsChecked == true);
 				RefreshAsync().FireAndForget();
 			};
 			var toolbar = new StackPanel { Orientation = Orientation.Horizontal };
 			pick = new ToggleButton {
-				Content = StringParser.Parse("${res:MainWindow.Windows.Debug.LiveVisualTree.SelectElement}"),
-				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip}"),
 				Margin = new Thickness(4, 2, 4, 2), Padding = new Thickness(6, 0, 6, 0), IsEnabled = false,
-			};
+			}.Localized(ContentControl.ContentProperty, "${res:MainWindow.Windows.Debug.LiveVisualTree.SelectElement}").Localized(FrameworkElement.ToolTipProperty, "${res:MainWindow.Windows.Debug.LiveVisualTree.SelectElement.ToolTip}");
 			pick.Click += (_, _) => {
 				if (pick.IsChecked == true)
 					StartPickAsync().FireAndForget();
@@ -177,9 +174,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			TreeControl = treePanel;
 
 			var view = new GridView();
-			view.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:MainWindow.Windows.Debug.LivePropertyExplorer.Property}"), DisplayMemberBinding = new Binding(nameof(LiveProperty.DisplayName)), Width = 160 });
-			view.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:MainWindow.Windows.Debug.LivePropertyExplorer.Value}"), CellTemplate = ValueTemplate(), Width = 200 });
-			view.Columns.Add(new GridViewColumn { Header = StringParser.Parse("${res:MainWindow.Windows.Debug.LivePropertyExplorer.Source}"), DisplayMemberBinding = new Binding(nameof(LiveProperty.Source)), Width = 90 });
+			view.Columns.Add(new GridViewColumn { DisplayMemberBinding = new Binding(nameof(LiveProperty.DisplayName)), Width = 160 }.Localized(GridViewColumn.HeaderProperty, "${res:MainWindow.Windows.Debug.LivePropertyExplorer.Property}"));
+			view.Columns.Add(new GridViewColumn { CellTemplate = ValueTemplate(), Width = 200 }.Localized(GridViewColumn.HeaderProperty, "${res:MainWindow.Windows.Debug.LivePropertyExplorer.Value}"));
+			view.Columns.Add(new GridViewColumn { DisplayMemberBinding = new Binding(nameof(LiveProperty.Source)), Width = 90 }.Localized(GridViewColumn.HeaderProperty, "${res:MainWindow.Windows.Debug.LivePropertyExplorer.Source}"));
 			properties.View = view;
 			properties.ItemsSource = shownProperties;
 			var propertiesPanel = new DockPanel();

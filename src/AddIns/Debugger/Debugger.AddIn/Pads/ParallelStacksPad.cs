@@ -60,6 +60,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 		readonly ParallelStacksPanel panel = new ParallelStacksPanel();
 		readonly ComboBox viewBox;
+		bool namingViews;
 		IReadOnlyList<ParallelStackNode> roots = Array.Empty<ParallelStackNode>();
 		int refreshVersion;
 
@@ -82,10 +83,11 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			// Show External Code
 			scrollViewer.ContextMenuOpening += (_, e) => MenuService.ShowContextMenu(scrollViewer, this, DebuggerExtension.CallStackMenu.AddInTreePath, e);
 			viewBox = new ComboBox { Margin = new Thickness(4, 2, 4, 2), MinWidth = 100, HorizontalAlignment = HorizontalAlignment.Left };
-			viewBox.Items.Add(StringParser.Parse("${res:MainWindow.Windows.Debug.Threads}"));
-			viewBox.Items.Add(StringParser.Parse("${res:MainWindow.Windows.Debug.Tasks}"));
-			viewBox.SelectedIndex = SD.PropertyService.Get(ViewProperty, "Threads") == "Tasks" ? 1 : 0;
+			NameViews(SD.PropertyService.Get(ViewProperty, "Threads") == "Tasks" ? 1 : 0);
+			SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(() => NameViews(viewBox.SelectedIndex));
 			viewBox.SelectionChanged += (_, _) => {
+				if (namingViews)
+					return;
 				SD.PropertyService.Set(ViewProperty, TasksView ? "Tasks" : "Threads");
 				RefreshPad();
 			};
@@ -106,6 +108,17 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				if (Control.IsVisible)
 					RefreshPad();
 			};
+		}
+
+		// New items, because the closed box keeps the text that its item had when it was selected.
+		void NameViews(int selected)
+		{
+			namingViews = true;
+			viewBox.Items.Clear();
+			viewBox.Items.Add(StringParser.Parse("${res:MainWindow.Windows.Debug.Threads}"));
+			viewBox.Items.Add(StringParser.Parse("${res:MainWindow.Windows.Debug.Tasks}"));
+			viewBox.SelectedIndex = selected;
+			namingViews = false;
 		}
 
 		void RefreshPad() => _ = PadRefresh.LogFailureAsync(RefreshPadAsync(), "Parallel Stacks");

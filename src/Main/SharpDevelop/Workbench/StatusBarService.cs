@@ -136,6 +136,15 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				: null;
 			statusBar.SetMessage(StringParser.Parse(message), highlighted, StringParser.Parse(actionText), action);
 		}
+
+		public void SetLocalizedMessage(Func<string> message)
+		{
+			refreshMessage = () => {
+				CurrentMessageAndAction = (message(), null);
+				statusBar.SetMessage(CurrentMessageAndAction.Message, highlighted: false);
+			};
+			refreshMessage();
+		}
 		
 		#region Progress Monitor
 		Stack<ProgressCollector> waitingProgresses = new Stack<ProgressCollector>();
