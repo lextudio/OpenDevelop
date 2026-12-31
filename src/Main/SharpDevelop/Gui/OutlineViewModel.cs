@@ -28,7 +28,7 @@ internal sealed class OutlineViewModel : ToolPaneModel, IOutlinePadHost, IDispos
     public OutlineViewModel()
     {
         SetTitleFromResource("Pad.Outline.Title");
-        ContentId = ResourceService.GetString("Pad.Outline.Title");
+        ContentId = "Outline"; // The English title: up to 6.0.0 the id was the title, see DockWorkspace.FindSavedPane.
         IsVisible = false; // Matches the legacy Pad's `defaultPosition = "Left, Hidden"`.
         IsCloseable = true;
         PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Left;

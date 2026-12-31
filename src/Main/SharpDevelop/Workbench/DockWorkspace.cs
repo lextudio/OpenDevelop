@@ -466,6 +466,15 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         File.Move(temporary, fileName, overwrite: true);
     }
 
+    /// <summary>The pane that a layout file means by <paramref name="savedId"/>, also when an earlier version wrote the file.</summary>
+    internal static ToolPaneModel FindSavedPane(IEnumerable<ToolPaneModel> panes, string savedId)
+        => panes.FirstOrDefault(p => p.ContentId == savedId)
+            // Up to 6.0.0 the id of the Outline was its title in the language of the interface.
+            ?? panes.FirstOrDefault(p => p is ICSharpCode.SharpDevelop.Gui.OutlineViewModel && p.Title == savedId)
+            // A layout saved while the pad of an extension still had a short id of its own ("CallStackPad").
+            ?? panes.OfType<PadPaneModel>().FirstOrDefault(p => !string.IsNullOrEmpty(savedId)
+                && p.ContentId.EndsWith("." + (savedId == "UnitTestingPad" ? "UnitTestsPad" : savedId), StringComparison.Ordinal));
+
     private void LayoutSerializationCallback(object sender, LayoutSerializationCallbackEventArgs e)
     {
         if (e.Model is LayoutDocument) {
@@ -478,10 +487,7 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
             return;
         }
 
-        var pane = ToolPanes.FirstOrDefault(p => p.ContentId == anchorable.ContentId)
-            // A layout saved while the pad of an extension still had a short id of its own ("CallStackPad").
-            ?? ToolPanes.OfType<PadPaneModel>().FirstOrDefault(p => !string.IsNullOrEmpty(anchorable.ContentId)
-                && p.ContentId.EndsWith("." + (anchorable.ContentId == "UnitTestingPad" ? "UnitTestsPad" : anchorable.ContentId), StringComparison.Ordinal));
+        var pane = FindSavedPane(ToolPanes, anchorable.ContentId);
         if (pane == null) {
             e.Cancel = true;
             return;
