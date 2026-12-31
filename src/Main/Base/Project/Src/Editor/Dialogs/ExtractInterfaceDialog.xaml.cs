@@ -63,7 +63,22 @@ namespace ICSharpCode.SharpDevelop.Editor.Dialogs
 		string interfaceName = "";
 		public string InterfaceName {
 			get => interfaceName;
-			set { interfaceName = value; OnPropertyChanged(nameof(InterfaceName)); OnPropertyChanged(nameof(IsValid)); }
+			set { interfaceName = value; OnPropertyChanged(nameof(InterfaceName)); OnPropertyChanged(nameof(NameProblem)); OnPropertyChanged(nameof(IsValid)); }
+		}
+
+		/// <summary>The names in the namespace of the interface. Set it before the name.</summary>
+		public IReadOnlySet<string> TakenNames { get; init; } = new HashSet<string>();
+
+		/// <summary>What is wrong with the name, or null.</summary>
+		public string NameProblem => TakenNames.Contains(InterfaceName) ? StringParser.Format("${res:ProjectBrowser.Name.Exists}", InterfaceName) : null;
+
+		/// <summary>The name, or the first of name1, name2, ... that is not taken.</summary>
+		public static string FreeName(string name, IReadOnlySet<string> takenNames)
+		{
+			var free = name;
+			for (int i = 1; takenNames.Contains(free); i++)
+				free = name + i;
+			return free;
 		}
 
 		string newFileName = "";
@@ -78,6 +93,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Dialogs
 		public bool IsValid =>
 			!string.IsNullOrWhiteSpace(InterfaceName)
 			&& Microsoft.CodeAnalysis.CSharp.SyntaxFacts.IsValidIdentifier(InterfaceName)
+			&& NameProblem == null
 			&& !string.IsNullOrWhiteSpace(NewFileName);
 
 		public ExtractInterfaceDialog()
@@ -97,10 +113,11 @@ namespace ICSharpCode.SharpDevelop.Editor.Dialogs
 				SD.MessageService.ShowWarning("${res:SharpDevelop.Refactoring.ExtractInterface.Incomplete}");
 				return;
 			}
-			// The file is written at once, and nothing would bring back what was in it.
-			if (File.Exists(NewFileName) && !SD.MessageService.AskQuestion(
+			// The file is written at once, and nothing would bring back what was in it: No is the default.
+			if (File.Exists(NewFileName) && SD.MessageService.ShowCustomDialog(
+				"${res:ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title}",
 				StringParser.Parse("${res:ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile}", new StringTagPair("FileName", Path.GetFileName(NewFileName))),
-				"${res:ProjectComponent.ContextMenu.AddExistingFiles.ReplaceExistingFile.Title}"))
+				1, 1, "${res:Global.Yes}", "${res:Global.No}") != 0)
 				return;
 			DialogResult = true;
 		}

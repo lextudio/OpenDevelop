@@ -489,6 +489,7 @@ public class RoslynHostProcessTests
             await protocol.TextDocumentDidChangeAsync(document, text, token);
             var info = await protocol.RoslynExtractInterfaceInfoAsync(document, offset, token);
             Assert.NotNull(info.Value);
+            Assert.Equal(["Sample"], info.Value.TakenNames);
             memberIds = info.Value.Members.Select(member => member.Id).ToArray();
             Assert.Single(memberIds);
             originalProcessId = original.ProcessId;

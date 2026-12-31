@@ -40,7 +40,13 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                     : SymbolDisplayFormat.CSharpShortErrorMessageFormat)));
             }
 
-            return new ExtractInterfaceInfo(type.Name, members);
+            // The interface has no type parameters, so IFoo<T> leaves the name IFoo free.
+            var takenNames = type.ContainingNamespace.GetMembers()
+                .Where(m => m is INamespaceSymbol or INamedTypeSymbol { Arity: 0, IsFileLocal: false })
+                .Select(m => m.Name)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            return new ExtractInterfaceInfo(type.Name, members, takenNames);
         }
 
         public async Task<ExtractInterfaceResult?> ExtractInterfaceAsync(

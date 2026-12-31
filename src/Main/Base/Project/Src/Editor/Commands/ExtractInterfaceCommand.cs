@@ -23,6 +23,7 @@
 // migration) - see doc/technotes/csharp-roslyn.md.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -89,11 +90,15 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			}
 
 			var classFileDirectory = Path.GetDirectoryName(fileName)!;
-			var suggestedInterfaceName = "I" + info.TypeName;
+			var extension = Path.GetExtension(fileName);
+			var takenNames = new HashSet<string>(info.TakenNames,
+				extension.Equals(".vb", StringComparison.OrdinalIgnoreCase) ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+			var suggestedInterfaceName = ExtractInterfaceDialog.FreeName("I" + info.TypeName, takenNames);
 			var dialog = new ExtractInterfaceDialog {
 				Owner = SD.Workbench.MainWindow,
+				TakenNames = takenNames,
 				InterfaceName = suggestedInterfaceName,
-				NewFileName = Path.Combine(classFileDirectory, suggestedInterfaceName + ".cs"),
+				NewFileName = Path.Combine(classFileDirectory, suggestedInterfaceName + extension),
 			};
 			foreach (var member in info.Members)
 				dialog.Members.Add(new ExtractInterfaceDialog.MemberOption(member));

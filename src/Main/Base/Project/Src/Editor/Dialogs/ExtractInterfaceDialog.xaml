@@ -26,8 +26,22 @@
 		</Grid.RowDefinitions>
 
 		<TextBlock Grid.Row="0" Text="{sd:Localize Dialog.Refactoring.ExtractInterface.InterfaceName}" Margin="0,0,0,2" />
-		<TextBox Grid.Row="1" Name="interfaceNameTextBox" Margin="0,0,0,8"
-		         Text="{Binding Path=InterfaceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+		<StackPanel Grid.Row="1" Margin="0,0,0,8">
+			<TextBox Name="interfaceNameTextBox"
+			         Text="{Binding Path=InterfaceName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+			<TextBlock Name="nameProblemText" Text="{Binding NameProblem}" TextWrapping="Wrap" Margin="0,2,0,0"
+			           Foreground="{DynamicResource ErrorForeground}">
+				<TextBlock.Style>
+					<Style TargetType="{x:Type TextBlock}">
+						<Style.Triggers>
+							<DataTrigger Binding="{Binding NameProblem}" Value="{x:Null}">
+								<Setter Property="Visibility" Value="Collapsed" />
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</TextBlock.Style>
+			</TextBlock>
+		</StackPanel>
 
 		<TextBlock Grid.Row="2" Text="{sd:Localize Dialog.Refactoring.ExtractInterface.NewFileName}" Margin="0,0,0,2" />
 		<TextBox Grid.Row="3" Name="newFileNameTextBox" Margin="0,0,0,8"

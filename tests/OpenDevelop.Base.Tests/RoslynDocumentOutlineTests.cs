@@ -58,6 +58,22 @@ public class RoslynDocumentOutlineTests
         Assert.Equal(source.Replace(before, after), source.Insert(place, edit.NewText));
     }
 
+    /// <summary>A second interface of a name that the namespace has is an error at once.</summary>
+    [Theory]
+    [InlineData(".cs", "namespace N { class A { public void F() { } } interface IA { } interface IB<T> { } namespace IC { } }\nnamespace M { interface ID { } }\nfile class IE { }")]
+    [InlineData(".vb", "Namespace N\nClass A\nPublic Sub F()\nEnd Sub\nEnd Class\nInterface IA\nEnd Interface\nInterface IB(Of T)\nEnd Interface\nNamespace IC\nClass C\nEnd Class\nEnd Namespace\nEnd Namespace\nNamespace M\nInterface ID\nEnd Interface\nEnd Namespace")]
+    public async Task ExtractInterfaceNamesWhatTheNamespaceHas(string extension, string source)
+    {
+        var token = TestContext.Current.CancellationToken;
+        using var service = new CSharpVBLanguageService();
+        var id = new DocumentId(Path.Combine(Path.GetTempPath(), "RoslynExtract-" + Guid.NewGuid().ToString("N") + extension));
+        await service.UpsertDocumentAsync(id, source, token);
+
+        var info = await service.GetExtractInterfaceInfoAsync(id, source.IndexOf(" A", StringComparison.Ordinal) + 1, token);
+
+        Assert.Equal(["A", "IA", "IC"], info!.TakenNames.Order());
+    }
+
     /// <summary>The lens shows the number of places that Find References lists, and ends the search at the limit.</summary>
     [Theory]
     [InlineData(3)]

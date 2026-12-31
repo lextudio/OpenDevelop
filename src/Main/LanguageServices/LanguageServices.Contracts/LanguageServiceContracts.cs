@@ -375,14 +375,21 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 
     public sealed class ExtractInterfaceInfo
     {
-        public ExtractInterfaceInfo(string typeName, IReadOnlyList<ExtractInterfaceMember> members)
+        public ExtractInterfaceInfo(string typeName, IReadOnlyList<ExtractInterfaceMember> members) : this(typeName, members, null) { }
+
+        [System.Text.Json.Serialization.JsonConstructor]
+        public ExtractInterfaceInfo(string typeName, IReadOnlyList<ExtractInterfaceMember> members, IReadOnlyList<string>? takenNames)
         {
             TypeName = typeName ?? throw new ArgumentNullException(nameof(typeName));
             Members = members ?? throw new ArgumentNullException(nameof(members));
+            TakenNames = takenNames ?? Array.Empty<string>();
         }
 
         public string TypeName { get; }
         public IReadOnlyList<ExtractInterfaceMember> Members { get; }
+
+        /// <summary>The names that the interface cannot have, since the project has them in the same namespace.</summary>
+        public IReadOnlyList<string> TakenNames { get; }
     }
 
     public sealed class ExtractInterfaceResult
