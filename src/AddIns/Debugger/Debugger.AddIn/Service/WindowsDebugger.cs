@@ -1724,6 +1724,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		public override void StartWithoutDebugging(ProcessStartInfo processStartInfo)
 		{
 			if (IsDebugging && !StartupRun.IsStarting) {
+				HotReloadService.EndSessionOf(processStartInfo);
 				SD.MessageService.ShowMessage(errorDebugging);
 				return;
 			}
@@ -1733,6 +1734,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			LastProcessStartedWithoutDebugging = null;
 			// The lowest launch point, as in StartAsync: a caller may have forgotten to ask.
 			if (!WorkspaceTrust.Demand(TrustCapability.RunProgram)) {
+				HotReloadService.EndSessionOf(processStartInfo);
 				SD.MessageService.ShowWarning(WorkspaceTrust.DescribeDenial(TrustCapability.RunProgram));
 				return;
 			}
@@ -1765,6 +1767,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					HotReloadService.EndSessionWith(processStartInfo, LastProcessStartedWithoutDebugging);
 				StartupRun.Track(LastProcessStartedWithoutDebugging);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {
+				HotReloadService.EndSessionOf(processStartInfo);
 				SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.RunError}", processStartInfo.FileName, ex.Message);
 			}
 		}
@@ -1773,16 +1776,19 @@ namespace ICSharpCode.SharpDevelop.Services
 			ProcessStartInfo launch)
 		{
 			try {
-				if (await terminal.StartProgramAsync(request) is not { } processId)
+				if (await terminal.StartProgramAsync(request) is not { } processId) {
+					HotReloadService.EndSessionOf(launch);
 					return;
+				}
 				var process = Process.GetProcessById(processId);
 				LastProcessStartedWithoutDebugging = process;
 				HotReloadService.EndSessionWith(launch, process);
 				StartupRun.Track(process);
 			} catch (ArgumentException) {
 				// It has ended already.
-				HotReloadService.EndSessionWith(launch, Task.CompletedTask);
+				HotReloadService.EndSessionOf(launch);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is IOException) {
+				HotReloadService.EndSessionOf(launch);
 				SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.RunError}", request.Executable, ex.Message);
 			}
 		}

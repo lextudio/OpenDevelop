@@ -379,7 +379,7 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 				// One of its own: whoever started the program may dispose theirs, which then never reports the end
 				own = Process.GetProcessById(program.Id);
 			} catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException) {
-				EndSessionWith(launch, Task.CompletedTask); // It has ended already
+				EndSessionOf(launch); // It has ended already
 				return;
 			}
 			EndSessionWith(launch, WaitForExitAsync(own));
@@ -397,6 +397,9 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 			if (CurrentSession is { } session && launch != null && ReferenceEquals(launch, currentLaunch))
 				EndWithAsync(session, ended).FireAndForget();
 		}
+
+		/// <summary>Ends the session of <paramref name="launch"/> now: its program did not start, or has ended already.</summary>
+		public static void EndSessionOf(ProcessStartInfo launch) => EndSessionWith(launch, Task.CompletedTask);
 
 		static async Task EndWithAsync(IHotReloadSession session, Task ended)
 		{

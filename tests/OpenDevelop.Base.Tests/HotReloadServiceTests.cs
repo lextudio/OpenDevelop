@@ -9,10 +9,13 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.HotReload;
 using ICSharpCode.SharpDevelop.LanguageServices.Protocol;
+using ICSharpCode.SharpDevelop.Services;
 using ICSharpCode.SharpDevelop.Workbench;
 
 using Xunit;
@@ -127,6 +130,48 @@ public sealed class HotReloadServiceTests : IDisposable
 			void Ended(object? sender, EventArgs e) => ended.TrySetResult();
 		} finally {
 			HotReloadService.DisposeCurrentSession();
+			SD.TearDownForUnitTests();
+		}
+	}
+
+	/// <summary>The session exists before the program is started, so it must not stay when the start fails.</summary>
+	[Fact]
+	public void Session_Ends_WhenItsProgramDoesNotStart()
+	{
+		SD.InitializeForUnitTests();
+		try {
+			SD.Services.AddService(typeof(IMessageLoop), FileChangeWatcherTests.Answering<IMessageLoop>.Create((name, arguments) => {
+				if (name == nameof(IMessageLoop.InvokeAsyncAndForget))
+					((Action)arguments[0]!)();
+				return null;
+			}));
+			SD.Services.AddService(typeof(IProjectService), FileChangeWatcherTests.Answering<IProjectService>.Create((_, _) => null));
+			var messages = new List<string>();
+			SD.Services.AddService(typeof(IMessageService), FileChangeWatcherTests.Answering<IMessageService>.Create((name, _) => { messages.Add(name); return null; }));
+			bool tried = false;
+			SD.Services.AddService(typeof(IProgramProcessStarter), FileChangeWatcherTests.Answering<IProgramProcessStarter>.Create((_, _) => {
+				tried = true;
+				throw new InvalidOperationException("It does not start");
+			}));
+			HotReloadService.SetAdaptersForTesting(new[] { new FakeAdapter("WPF", canHandle: true) });
+			var launch = new ProcessStartInfo(Environment.ProcessPath!);
+			Assert.True(HotReloadService.TryConfigureLaunch(FileChangeWatcherTests.Answering<IProject>.Create((_, _) => null), launch, withDebugger: false));
+			var session = HotReloadService.CurrentSession;
+
+			new WindowsDebugger().StartWithoutDebugging(launch);
+
+			Assert.True(tried);
+			Assert.Single(messages);
+			Assert.Null(HotReloadService.CurrentSession);
+			Assert.Equal(HotReloadSessionState.Stopped, session.State);
+		} finally {
+			HotReloadService.DisposeCurrentSession();
+			// The debugger puts itself there
+			DebugAdapters.Starter = null;
+			DebugAdapters.DotNetStarter = null;
+			DebugAdapters.DotNetAttacher = null;
+			DebugAdapters.DotNetAdapterPreparer = null;
+			HotReloadService.DebuggerDeltaApplierFactory = null;
 			SD.TearDownForUnitTests();
 		}
 	}
