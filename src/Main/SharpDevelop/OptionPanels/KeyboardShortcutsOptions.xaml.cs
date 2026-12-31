@@ -91,7 +91,6 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			var addIns = SD.AddInTree.AddIns;
 			schemes = new KeySchemesModel(CommandCatalog.Build(addIns, ExternalCommands.All()), KeyBindingService.Default, GetGroupLabels(addIns));
 			schemeLabel.Content = SchemeText("Scheme", "Scheme:");
-			saveSchemeButton.Content = SchemeText("SaveScheme", "Save As...");
 			AutomationProperties.SetName(schemeBox, SchemeText("Scheme", "Scheme:"));
 			ShowSchemes();
 		}

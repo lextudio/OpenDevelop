@@ -22,6 +22,20 @@
                 </MultiTrigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="Icon" TargetType="Image">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+        </Style>
+        <!-- The buttons of the other pages, with an icon for the text. The tool tip says what each does. -->
+        <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </gui:OptionPanel.Resources>
     <Grid Margin="8">
         <Grid.RowDefinitions>
@@ -37,8 +51,14 @@
             <DockPanel Margin="0,6,0,0">
                 <Label x:Name="schemeLabel" Target="{Binding ElementName=schemeBox}" Padding="0,0,6,0" VerticalAlignment="Center" />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button x:Name="saveSchemeButton" Padding="8,2" Margin="6,0,0,0" Click="SaveSchemeClick" />
-                    <Button x:Name="deleteSchemeButton" Content="{core:Localize Global.Delete}" Padding="8,2" Margin="4,0,0,0" Click="DeleteSchemeClick" />
+                    <Button x:Name="saveSchemeButton" Style="{StaticResource IconButton}" Margin="6,0,0,0" Click="SaveSchemeClick"
+                            ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.SaveScheme}" AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.SaveScheme}">
+                        <Image Source="{core:GetBitmap KnownMonikers.Save}" Style="{StaticResource Icon}" />
+                    </Button>
+                    <Button x:Name="deleteSchemeButton" Style="{StaticResource IconButton}" Margin="4,0,0,0" Click="DeleteSchemeClick"
+                            ToolTip="{core:Localize Global.Delete}" AutomationProperties.Name="{core:Localize Global.Delete}">
+                        <Image Source="{core:GetBitmap KnownMonikers.Cancel}" Style="{StaticResource Icon}" />
+                    </Button>
                 </StackPanel>
                 <ComboBox x:Name="schemeBox" SelectionChanged="SchemeChanged" />
             </DockPanel>
@@ -136,37 +156,60 @@
         </Expander>
 
         <StackPanel Grid.Row="4" Margin="0,8,0,0">
-            <TextBlock x:Name="selectedText" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <Grid Margin="0,4,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBox x:Name="captureBox" Grid.Column="0" VerticalContentAlignment="Center" IsReadOnly="True" IsEnabled="False"
-                         AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Capture.Prompt}"
-                         PreviewKeyDown="CaptureKeyDown" TextChanged="CaptureTextChanged" GotKeyboardFocus="CaptureFocused" />
-                <TextBlock Grid.Column="0" Margin="5,0" Style="{StaticResource HintStyle}" Text="{core:Localize Dialog.Options.IDEOptions.Keyboard.Capture.Prompt}"
-                           Tag="{Binding Text, ElementName=captureBox}" IsEnabled="{Binding IsEnabled, ElementName=captureBox}" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0">
-                    <Button x:Name="assignButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Assign}" IsEnabled="False" Click="AssignClick" Margin="0,0,4,0" Padding="8,2" />
-                    <Button x:Name="addButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Add}" IsEnabled="False" Click="AddClick" Margin="0,0,4,0" Padding="8,2"
-                            ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.Add.Tooltip}" />
-                    <Button x:Name="removeButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Remove}" IsEnabled="False" Click="RemoveClick" Margin="0,0,4,0" Padding="8,2" />
-                    <Button x:Name="resetButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Reset}" IsEnabled="False" Click="ResetClick" Padding="8,2" />
+            <GroupBox Padding="4">
+                <GroupBox.Header>
+                    <TextBlock x:Name="selectedText" />
+                </GroupBox.Header>
+                <StackPanel>
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="captureBox" Grid.Column="0" VerticalContentAlignment="Center" IsReadOnly="True" IsEnabled="False"
+                                 AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Capture.Prompt}"
+                                 PreviewKeyDown="CaptureKeyDown" TextChanged="CaptureTextChanged" GotKeyboardFocus="CaptureFocused" />
+                        <TextBlock Grid.Column="0" Margin="5,0" Style="{StaticResource HintStyle}" Text="{core:Localize Dialog.Options.IDEOptions.Keyboard.Capture.Prompt}"
+                                   Tag="{Binding Text, ElementName=captureBox}" IsEnabled="{Binding IsEnabled, ElementName=captureBox}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0">
+                            <Button x:Name="assignButton" Style="{StaticResource IconButton}" IsEnabled="False" Click="AssignClick" Margin="0,0,4,0"
+                                    ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.Assign}" AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Assign}">
+                                <Image Source="{core:GetBitmap KnownMonikers.Checkmark}" Style="{StaticResource Icon}" />
+                            </Button>
+                            <Button x:Name="addButton" Style="{StaticResource IconButton}" IsEnabled="False" Click="AddClick" Margin="0,0,4,0"
+                                    ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.Add.Tooltip}" AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Add}">
+                                <Image Source="{core:GetBitmap KnownMonikers.AddNoColor}" Style="{StaticResource Icon}" />
+                            </Button>
+                            <Button x:Name="removeButton" Style="{StaticResource IconButton}" IsEnabled="False" Click="RemoveClick" Margin="0,0,4,0"
+                                    ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.Remove}" AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Remove}">
+                                <Image Source="{core:GetBitmap KnownMonikers.RemoveNoColor}" Style="{StaticResource Icon}" />
+                            </Button>
+                            <Button x:Name="resetButton" Style="{StaticResource IconButton}" IsEnabled="False" Click="ResetClick"
+                                    ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.Reset}" AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Reset}">
+                                <Image Source="{core:GetBitmap KnownMonikers.UndoNoColor}" Style="{StaticResource Icon}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <DockPanel>
+                        <Button x:Name="reassignButton" DockPanel.Dock="Right" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Reassign}" Visibility="Collapsed"
+                                VerticalAlignment="Top" Margin="6,4,0,0" Padding="8,2" Click="ReassignClick" />
+                        <TextBlock x:Name="messageText" Margin="0,4,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Visibility="Collapsed" />
+                    </DockPanel>
                 </StackPanel>
-            </Grid>
-            <DockPanel>
-                <Button x:Name="reassignButton" DockPanel.Dock="Right" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Reassign}" Visibility="Collapsed"
-                        VerticalAlignment="Top" Margin="6,4,0,0" Padding="8,2" Click="ReassignClick" />
-                <TextBlock x:Name="messageText" Margin="0,4,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Visibility="Collapsed" />
-            </DockPanel>
+            </GroupBox>
             <DockPanel LastChildFill="False" Margin="0,8,0,0">
-                <Button x:Name="importButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Import}"
-                        Padding="8,2" Margin="0,0,6,0" Click="ImportClick" />
-                <Button x:Name="exportButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Export}"
-                        Padding="8,2" Click="ExportClick" />
-                <Button x:Name="resetAllButton" DockPanel.Dock="Right" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.ResetAll}"
-                        Padding="8,2" Click="ResetAllClick" />
+                <Button x:Name="importButton" Style="{StaticResource IconButton}" Margin="0,0,6,0" Click="ImportClick"
+                        ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.Import}" AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Import}">
+                    <Image Source="{core:GetBitmap KnownMonikers.Import}" Style="{StaticResource Icon}" />
+                </Button>
+                <Button x:Name="exportButton" Style="{StaticResource IconButton}" Click="ExportClick"
+                        ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.Export}" AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Export}">
+                    <Image Source="{core:GetBitmap KnownMonikers.Export}" Style="{StaticResource Icon}" />
+                </Button>
+                <Button x:Name="resetAllButton" Style="{StaticResource IconButton}" DockPanel.Dock="Right" Click="ResetAllClick"
+                        ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.ResetAll}" AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.ResetAll}">
+                    <Image Source="{core:GetBitmap KnownMonikers.UndoNoColor}" Style="{StaticResource Icon}" />
+                </Button>
             </DockPanel>
         </StackPanel>
     </Grid>

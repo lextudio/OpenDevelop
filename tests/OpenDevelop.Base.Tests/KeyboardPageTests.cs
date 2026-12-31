@@ -28,6 +28,9 @@ public sealed class KeyboardPageTests : IDisposable
 		service = new KeyBindingService(Path.Combine(directory, "KeyBindings.xml")) { SchemeKeysProvider = KeyBindingSchemes.KeysOf };
 		KeyBindingService.SetDefault(service);
 		SD.InitializeForUnitTests();
+		// The page shows icons. Each test has a UI thread of its own, and a cached icon belongs to the thread that loaded it.
+		((System.Collections.IDictionary)typeof(ICSharpCode.Core.Presentation.PresentationResourceService)
+			.GetField("imageCache", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!).Clear();
 		var addIn = AddIn.Load(new AddInTreeImpl(null), new StringReader(@"
 <AddIn name='Page.Test'>
   <Manifest><Identity name='Page.Test'/></Manifest>
