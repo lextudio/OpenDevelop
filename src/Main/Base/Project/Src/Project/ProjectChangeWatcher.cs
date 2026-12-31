@@ -310,7 +310,15 @@ namespace ICSharpCode.SharpDevelop.Project
 
 		static bool wasChangedExternally;
 
-		void OnFileChangedEvent(object sender, FileSystemEventArgs e)
+		/// <summary>
+		/// Files that projects import may have changed while the window is active: a project file did, as in a checkout, or a
+		/// command of the IDE changed the working tree. These files are not watched. On the main thread.
+		/// </summary>
+		public static event Action ImportsMayHaveChanged;
+
+		public static void RaiseImportsMayHaveChanged() => ImportsMayHaveChanged?.Invoke();
+
+		internal void OnFileChangedEvent(object sender, FileSystemEventArgs e)
 		{
 			// Ignore this event, if LastWriteTime has changed to same value as before (= no real change in file)
 			if ((e.ChangeType == WatcherChangeTypes.Changed) && !LastWriteTimeHasChanged()) {
@@ -320,6 +328,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			
 			LoggingService.DebugFormatted("Project file {0} was changed externally: {1}", e.Name, e.ChangeType);
 			UpdateLastWriteTime();
+			RaiseImportsMayHaveChanged();
 
 			// SDK-style projects are routinely hand-edited - retargeting, package references - and the
 			// file is the project, with no designer state that a reload could lose. Asking "the solution

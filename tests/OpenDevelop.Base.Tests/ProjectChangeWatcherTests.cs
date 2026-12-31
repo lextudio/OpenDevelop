@@ -62,6 +62,29 @@ public sealed class ProjectChangeWatcherTests : IDisposable
 		Assert.False(watcher.LastWriteTimeHasChanged());
 	}
 
+	/// <summary>A checkout changes project files and the files they import, and only the former are watched.</summary>
+	[UIFact]
+	public void AChangedProjectFile_AsksForALookAtTheImports()
+	{
+		Write(1);
+		FileChangeWatcherTests.StartIdeWithAnActiveWindow();
+		using var watcher = new ProjectChangeWatcher(ProjectFile);
+		int asked = 0;
+		void Ask() => asked++;
+		ProjectChangeWatcher.ImportsMayHaveChanged += Ask;
+		try {
+			var change = new FileSystemEventArgs(WatcherChangeTypes.Changed, folder, "App.csproj");
+			watcher.OnFileChangedEvent(watcher, change);
+			Assert.Equal(0, asked); // only its attributes
+			Write(2);
+			watcher.OnFileChangedEvent(watcher, change);
+			watcher.OnFileChangedEvent(watcher, change);
+			Assert.Equal(1, asked);
+		} finally {
+			ProjectChangeWatcher.ImportsMayHaveChanged -= Ask;
+		}
+	}
+
 	[UIFact]
 	public void OwnSaveBeforeThePostponedStart_IsNotAChange()
 	{

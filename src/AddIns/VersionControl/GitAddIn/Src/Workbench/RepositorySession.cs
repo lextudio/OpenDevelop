@@ -337,6 +337,9 @@ public sealed partial class RepositorySession
             Busy = null;
             StateChanged?.Invoke();
         }
+        // Also after a failed one: a merge that stops at a conflict has changed files.
+        if (usesFiles)
+            ProjectChangeWatcher.RaiseImportsMayHaveChanged();
         if (problem != null)
             ShowProblem(problem);
         await RefreshAsync();

@@ -10,12 +10,13 @@ namespace ICSharpCode.SharpDevelop.Project
 {
 	/// <summary>
 	/// Reloads the projects that import a changed file, as <see cref="ProjectChangeWatcher"/> does for a changed project file.
-	/// Looks when the main window becomes active and when an editor saves such a file; the files themselves are not watched.
+	/// Looks when the main window becomes active when an editor saves such a file, and after
+	/// <see cref="ProjectChangeWatcher.ImportsMayHaveChanged"/>; the files themselves are not watched.
 	/// </summary>
 	sealed class ImportedFilesRefresh
 	{
 		readonly ImportedFileChanges changes = new();
-		bool checking, checkAgain;
+		bool checking, checkAgain, checkQueued;
 
 		public ImportedFilesRefresh()
 		{
@@ -27,6 +28,16 @@ namespace ICSharpCode.SharpDevelop.Project
 			FileUtility.FileSaved += (_, e) => {
 				if (changes.Has(e.FileName))
 					SD.MainThread.InvokeAsyncAndForget(Check, DispatcherPriority.Background);
+			};
+			ProjectChangeWatcher.ImportsMayHaveChanged += () => {
+				if (checkQueued)
+					return;
+				checkQueued = true;
+				// After the watchers of the project files, which wait half a second: what they reload is not reloaded again.
+				SD.MainThread.CallLater(TimeSpan.FromSeconds(1), () => {
+					checkQueued = false;
+					OnWindowActivated(null, EventArgs.Empty);
+				});
 			};
 		}
 
