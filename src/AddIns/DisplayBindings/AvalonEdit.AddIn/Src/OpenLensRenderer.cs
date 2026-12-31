@@ -167,6 +167,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			textView.BlockAdornmentGenerators.Add(this);
 			textView.VisualLinesChanged += VisualLinesChanged;
 			registry.RefreshRequested += OnRefreshRequested;
+			SD.ResourceService.LanguageChanged += OnLanguageChanged;
 			ScheduleAnchorRefresh();
 		}
 
@@ -216,6 +217,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 			ScheduleAnchorRefresh();
 		}
+
+		// The texts of the lenses are made once, in the language of the user interface.
+		void OnLanguageChanged(object sender, EventArgs e) => OnRefreshRequested(sender, new OpenLensRefreshEventArgs(documentId: documentId));
 
 		void CancelResolutions()
 		{
@@ -990,6 +994,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			textView.VisualLinesChanged -= VisualLinesChanged;
 			textView.BlockAdornmentGenerators.Remove(this);
 			registry.RefreshRequested -= OnRefreshRequested;
+			SD.ResourceService.LanguageChanged -= OnLanguageChanged;
 			unresolvedRetryTimer?.Stop();
 			refreshCancellation.Cancel();
 			refreshCancellation.Dispose();
