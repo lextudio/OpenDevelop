@@ -33,6 +33,8 @@ internal sealed class OutlineViewModel : ToolPaneModel, IOutlinePadHost, IDispos
         IsCloseable = true;
         PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Left;
         LegacyPadClass = typeof(OutlinePad).FullName;
+        // A saved layout brings the pad back without Show().
+        contentControl.Loaded += (_, _) => EnsureSubscribed();
         Content = contentControl;
 		SD.Services.AddService(typeof(IOutlinePadHost), this);
     }

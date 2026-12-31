@@ -50,6 +50,8 @@ internal sealed class DefinitionViewViewModel : ToolPaneModel, IDisposable
         ctl.IsReadOnly = true;
         ctl.MouseDoubleClick += OnDoubleClick;
         ctl.IsVisibleChanged += delegate { UpdateTick(null); };
+        // A saved layout brings the pad back without Show().
+        ctl.Loaded += (_, _) => EnsureSubscribed();
         Content = ctl;
     }
 

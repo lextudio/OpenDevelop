@@ -45,6 +45,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 			control.InitializeComponent();
 			// Bound rather than added to the list view: only a bound list can be grouped (the Breakpoints window's groups).
 			control.listView.ItemsSource = Rows;
+			control.Loaded += (_, _) => EnsureSubscribed();
 			Content = control;
 		}
 
@@ -65,9 +66,9 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 		/// Subscribes to <c>SD.BookmarkManager</c> and wires the list view on first real use rather
 		/// than in the constructor - same early-startup hazard already guarded against for every
 		/// other migrated pane in this effort. Both <c>Bookmarks</c> and <c>BreakPointsPad</c>
-		/// default hidden in the AddInTree, so (like <c>Outline</c>/<c>DefinitionView</c>) deferring
-		/// to <see cref="Show"/> alone is enough - nothing reaches this pane before a user/test
-		/// explicitly activates it.
+		/// default hidden in the AddInTree, so (like <c>Outline</c>/<c>DefinitionView</c>) this is
+		/// the first use, unless a saved layout brings the pad back: that calls no <see cref="Show"/>,
+		/// and the control subscribes when it is loaded.
 		/// </summary>
 		public override void Show()
 		{

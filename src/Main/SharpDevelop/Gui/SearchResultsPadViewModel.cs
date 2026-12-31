@@ -50,6 +50,8 @@ internal sealed class SearchResultsPadViewModel : ToolPaneModel, ISearchResultsH
         PreferredDockSide = ICSharpCode.ILSpy.ViewModels.PreferredDockSide.Bottom;
         LegacyPadClass = typeof(SearchResultsPad).FullName;
         PreferredDockSize = 188; // The default of a pad at the bottom; see DockWorkspace.AfterInsertAnchorable.
+        // A saved layout brings the pad back without Show().
+        contentPanel.Loaded += (_, _) => EnsureSubscribed();
         Content = contentPanel;
 
         // Registered eagerly, unlike the toolbar-building in EnsureSubscribed below: this is a
