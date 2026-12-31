@@ -937,7 +937,7 @@ namespace OpenDevelop.Terminal
 
 		/// <summary>
 		/// Sends a key to the shell if it is one the terminal owns: non-text keys always, text keys only
-		/// with Ctrl/Alt (plain typing arrives through <see cref="OnTextInput"/>). Cmd/Windows combinations
+		/// with Ctrl/Alt (plain typing and AltGr characters arrive through <see cref="OnTextInput"/>). Cmd/Windows combinations
 		/// stay with the IDE, and so do F5 and Ctrl+F5 (<see cref="TerminalShortcuts.IsLeftToIde"/>).
 		/// </summary>
 		public bool HandleKey(Key key, ModifierKeys modifiers)
@@ -1015,7 +1015,8 @@ namespace OpenDevelop.Terminal
 			if (command || !TerminalKeys.TryMap(key, out int ghosttyKey, out string text, out bool isText))
 				return false;
 			bool ctrlOrAlt = (modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) != 0;
-			if (isText && !ctrlOrAlt)
+			// Windows reports AltGr as Ctrl+Alt; its character arrives as text only if this key press is not handled.
+			if (isText && (!ctrlOrAlt || ICSharpCode.Core.Presentation.KeyBindingService.IsTypedWithAltGr(key, modifiers)))
 				return false;
 			session.ScrollToBottom();
 			ClearSelection();

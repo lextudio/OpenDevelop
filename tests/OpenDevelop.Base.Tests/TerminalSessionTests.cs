@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Text;
 using System.Threading.Channels;
+using System.Windows.Input;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Gui;
 using OpenDevelop.Terminal;
 using Xunit;
@@ -54,6 +56,40 @@ public sealed class TerminalSessionTests
 			Assert.Null(starter.Start!.Arguments);
 		else
 			Assert.Empty(starter.Start!.Arguments);
+	}
+
+	/// <summary>Windows reports AltGr as Ctrl+Alt: German AltGr+Q is @, AltGr+7 is {, Polish AltGr+Shift+L is &#x141;. The character comes as text input.</summary>
+	[UIFact]
+	public async Task ACharacterTypedWithAltGrReachesTheProgramOnce()
+	{
+		const ModifierKeys ctrlAlt = ModifierKeys.Control | ModifierKeys.Alt;
+		var starter = new FakeStarter();
+		using var session = await StartAsync(starter);
+		var view = new TerminalView { Session = session };
+		var original = KeyBindingService.IsAltGrDown;
+		string Press(Key key, ModifierKeys modifiers, string? typed)
+		{
+			int before = starter.Program.Input.Length;
+			bool handled = view.HandleKey(key, modifiers);
+			if (!handled && typed != null) // a key that is handled types no text
+				view.TypeText(typed);
+			return starter.Program.Input[before..];
+		}
+		try {
+			KeyBindingService.IsAltGrDown = () => true;
+			Assert.Equal("@", Press(Key.Q, ctrlAlt, "@"));
+			Assert.Equal("{", Press(Key.D7, ctrlAlt, "{"));
+			Assert.Equal("\\", Press(Key.Oem4, ctrlAlt, "\\"));
+			Assert.Equal("\u0141", Press(Key.L, ctrlAlt | ModifierKeys.Shift, "\u0141"));
+			Assert.Equal("\u001b[1;7A", Press(Key.Up, ctrlAlt, null)); // no character: the program gets the key
+			KeyBindingService.IsAltGrDown = () => false; // the left Ctrl and Alt keys, and every other system
+			Assert.Equal("\u001b\u0011", Press(Key.Q, ctrlAlt, null));
+			Assert.Equal("\u001bq", Press(Key.Q, ModifierKeys.Alt, null));
+			Assert.Equal("\u0011", Press(Key.Q, ModifierKeys.Control, null));
+		} finally {
+			KeyBindingService.IsAltGrDown = original;
+			view.Session = null;
+		}
 	}
 
 	[Fact]
