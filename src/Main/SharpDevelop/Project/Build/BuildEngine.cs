@@ -67,9 +67,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			} catch (CyclicDependencyException ex) {
 				BuildError error;
 				if (ex.Project1 != null && ex.Project2 != null)
-					error = new BuildError(null, "Cyclic dependency between " + ex.Project1.Name + " and " + ex.Project2.Name);
+					error = new BuildError(null, StringParser.Format("${res:MainWindow.CompilerMessages.CyclicDependency}", ex.Project1.Name, ex.Project2.Name));
 				else
-					error = new BuildError(null, "Cyclic dependency");
+					error = new BuildError(null, StringParser.Parse("${res:MainWindow.CompilerMessages.CyclicDependencyUnknown}"));
 				engine.results.Add(error);
 				if (engine.combinedBuildFeedbackSink != null) {
 					engine.combinedBuildFeedbackSink.ReportError(error);
@@ -352,7 +352,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				try {
 					name = project.Name;
 					if (failedUpFront) {
-						ReportMessage(new RichText(name + " failed in the one-process build; its errors are listed above."));
+						ReportMessage(new RichText(StringParser.Format("${res:MainWindow.CompilerMessages.ProjectFailedAbove}", name)));
 						Done(false);
 						return;
 					}
@@ -366,7 +366,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					Done(success);
 				} catch (ObjectDisposedException) {
 					// Handle ObjectDisposedException that occurs when trying to build a project that was unloaded.
-					ReportError(new BuildError(null, "The project '" + name + "' was unloaded."));
+					ReportError(new BuildError(null, StringParser.Format("${res:MainWindow.CompilerMessages.ProjectWasUnloaded}", name)));
 					Done(false);
 				}
 			}
@@ -519,7 +519,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			foreach (BuildNode node in skippedAfterFailure) {
 				// The root is the solution (or a wrapper of it), not a project: only projects are named.
 				if (node != rootNode && !string.IsNullOrEmpty(node.project.Name))
-					ReportMessage(node, new RichText(node.project.Name + " was not built because an earlier project failed."));
+					ReportMessage(node, new RichText(StringParser.Format("${res:MainWindow.CompilerMessages.ProjectAfterFailure}", node.project.Name)));
 				node.Done(false);
 			}
 		}

@@ -140,7 +140,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				} catch (Exception ex) {
 					// One failing project must not keep the others from starting.
 					SD.Log.Warn("Unable to start " + step.Project.Name + ": " + ex.Message);
-					SD.MessageService.ShowError("Unable to start " + step.Project.Name + ": " + ex.Message);
+					SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.RunError}", step.Project.Name, ex.Message);
 				}
 			}
 		}

@@ -89,7 +89,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				return;
 			}
 			if (enableHotReload && !HotReloadService.TryConfigureLaunch(Project, psi, withDebugging)) {
-				SD.MessageService.ShowError("Hot Reload could not be enabled for the selected project. See the application log for details.");
+				SD.MessageService.ShowError("${res:Debugger.HotReload.NotEnabled}");
 				return;
 			}
 			if (withDebugging) {

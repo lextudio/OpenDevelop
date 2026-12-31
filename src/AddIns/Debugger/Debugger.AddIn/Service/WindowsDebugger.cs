@@ -1191,7 +1191,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				using (var process = Process.GetProcessById(processId))
 					Attach(process);
 			} catch (ArgumentException) {
-				SD.MessageService.ShowMessage("The selected process is no longer running.");
+				SD.MessageService.ShowMessage("${res:Debugger.Attach.ProcessEnded}");
 			}
 		}
 
@@ -1765,7 +1765,7 @@ namespace ICSharpCode.SharpDevelop.Services
 					HotReloadService.EndSessionWith(processStartInfo, LastProcessStartedWithoutDebugging);
 				StartupRun.Track(LastProcessStartedWithoutDebugging);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {
-				SD.MessageService.ShowError("Could not start " + processStartInfo.FileName + ": " + ex.Message);
+				SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.RunError}", processStartInfo.FileName, ex.Message);
 			}
 		}
 
@@ -1783,7 +1783,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				// It has ended already.
 				HotReloadService.EndSessionWith(launch, Task.CompletedTask);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is IOException) {
-				SD.MessageService.ShowError("Could not start " + request.Executable + ": " + ex.Message);
+				SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.RunError}", request.Executable, ex.Message);
 			}
 		}
 

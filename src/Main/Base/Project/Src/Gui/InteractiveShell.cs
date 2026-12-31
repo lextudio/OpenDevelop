@@ -55,11 +55,11 @@ public abstract class InteractiveShell
 			return false;
 		}
 		if (SD.GetService<ITerminalHost>() is not { } terminal) {
-			SD.MessageService.ShowError($"{Name} runs in the Terminal, and the Terminal add-in is not available.");
+			SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.TerminalUnavailable}", Name);
 			return false;
 		}
 		if (DotNetSdkService.ResolveEffectiveSdk() is not { } sdk) {
-			SD.MessageService.ShowError($"No supported .NET SDK (10 or later) is selected in Tools > Options > .NET SDK, so {Name} cannot start.");
+			SD.MessageService.ShowErrorFormatted("${res:InteractiveShell.NoSdk}", Name);
 			return false;
 		}
 		try {
@@ -74,7 +74,7 @@ public abstract class InteractiveShell
 			});
 			return true;
 		} catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception) {
-			SD.MessageService.ShowError($"{Name} could not be started: {ex.Message}");
+			SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.RunError}", Name, ex.Message);
 			return false;
 		}
 	}

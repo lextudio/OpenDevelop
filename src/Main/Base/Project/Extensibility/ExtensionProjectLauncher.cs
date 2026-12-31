@@ -95,7 +95,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					start();
 			} catch (Exception ex) {
 				LoggingService.Warn("Unable to start " + project.Name, ex);
-				SD.MessageService.ShowError("Unable to start " + project.Name + ": " + ExtensionCustomTool.GetFailureMessage(ex));
+				SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.RunError}", project.Name, ExtensionCustomTool.GetFailureMessage(ex));
 			}
 		}
 

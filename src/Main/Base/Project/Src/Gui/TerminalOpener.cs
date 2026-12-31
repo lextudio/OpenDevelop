@@ -31,7 +31,7 @@ public static class TerminalOpener
 				}
 			}
 		} catch (Exception ex) {
-			SD.MessageService.ShowException(ex, "Failed to open a terminal.");
+			SD.MessageService.ShowException(ex, "${res:Terminal.OpenFailed}");
 		}
 	}
 

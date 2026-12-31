@@ -3763,6 +3763,24 @@ Error while starting:
   <data name="MainWindow.CompilerMessages.BuildingProjectIsNotSupported" xml:space="preserve">
     <value>Building project ${Name} is not supported.</value>
   </data>
+  <data name="MainWindow.CompilerMessages.CyclicDependency" xml:space="preserve">
+    <value>Cyclic dependency between {0} and {1}</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.CyclicDependencyUnknown" xml:space="preserve">
+    <value>Cyclic dependency between projects</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.ProjectFailedAbove" xml:space="preserve">
+    <value>{0} failed in the one-process build; its errors are listed above.</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.ProjectWasUnloaded" xml:space="preserve">
+    <value>The project '{0}' was unloaded.</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.ProjectAfterFailure" xml:space="preserve">
+    <value>{0} was not built because an earlier project failed.</value>
+  </data>
+  <data name="MainWindow.CompilerMessages.SdkNotFound" xml:space="preserve">
+    <value>The .NET SDK to build this project with could not be determined: {0}</value>
+  </data>
   <data name="SharpReport.Wizard.Welcome" xml:space="preserve">
     <value>Welcome to the SharpReport Wizard</value>
   </data>
@@ -8148,5 +8166,26 @@ when you choose OK.</value>
   </data>
   <data name="Xaml.Unavailable.ProjectUnreadable" xml:space="preserve">
     <value>Project parse failed: {0}</value>
+  </data>
+  <data name="Debugger.HotReload.NotEnabled" xml:space="preserve">
+    <value>Hot Reload could not be turned on for this project. The application log says why.</value>
+  </data>
+  <data name="Debugger.Attach.ProcessEnded" xml:space="preserve">
+    <value>The selected process is no longer running.</value>
+  </data>
+  <data name="Debugger.SessionActive" xml:space="preserve">
+    <value>A debug session is already running.</value>
+  </data>
+  <data name="NodeProject.NodeNotFound" xml:space="preserve">
+    <value>Node or the package manager ({0}) was not found. Add it to PATH or set OD_NODE_BIN.</value>
+  </data>
+  <data name="NodeProject.NothingToRun" xml:space="preserve">
+    <value>package.json has no "start" or "dev" script and no "main" file to run.</value>
+  </data>
+  <data name="InteractiveShell.NoSdk" xml:space="preserve">
+    <value>No supported .NET SDK (10 or later) is selected in the options, so {0} cannot start.</value>
+  </data>
+  <data name="Terminal.OpenFailed" xml:space="preserve">
+    <value>The terminal could not be opened.</value>
   </data>
 </root>

@@ -1046,7 +1046,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			} catch (ObjectDisposedException) {
 				throw;
 			} catch (Exception ex) {
-				feedbackSink.ReportError(new BuildError(project.FileName.ToString(), "Could not determine the .NET SDK to build this project with: " + ex.Message));
+				feedbackSink.ReportError(new BuildError(project.FileName.ToString(), StringParser.Format("${res:MainWindow.CompilerMessages.SdkNotFound}", ex.Message)));
 				return false;
 			}
 			// One line per project would bury the Output pad; the whole-solution paths report the

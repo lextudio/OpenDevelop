@@ -7077,6 +7077,42 @@ Hiba az indításkor:
         <target>A(z) <mrk id="m2" translate="no">${Name}</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> összeállítása nem támogatott.</target>
       </segment>
     </unit>
+    <unit id="u-00d351ba94ec" name="MainWindow.CompilerMessages.CyclicDependency" its:tool="Claude Opus 5.6" lx:written="12b93b567eac">
+      <segment state="translated">
+        <source>Cyclic dependency between <mrk id="m1" translate="no">{0}</mrk> and <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Körkörös függőség: <mrk id="m1" translate="no">{0}</mrk> és <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5b32c38edb8c" name="MainWindow.CompilerMessages.CyclicDependencyUnknown" its:tool="Claude Opus 5.6" lx:written="561000f490a6">
+      <segment state="translated">
+        <source>Cyclic dependency between <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>Körkörös függőség a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ek között</target>
+      </segment>
+    </unit>
+    <unit id="u-f34cdccc06ac" name="MainWindow.CompilerMessages.ProjectFailedAbove" its:tool="Claude Opus 5.6" lx:written="0f8e1eefe611">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> failed in the one-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> build; its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> are listed above.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> összeállítása az egy<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-process">folyamat</mrk>os összeállításban sikertelen; a hibák feljebb láthatók.</target>
+      </segment>
+    </unit>
+    <unit id="u-24e7de21c23a" name="MainWindow.CompilerMessages.ProjectWasUnloaded" its:tool="Claude Opus 5.6" lx:written="533385b1a5b4">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> '<mrk id="m2" translate="no">{0}</mrk>' was unloaded.</source>
+        <target>A(z) '<mrk id="m2" translate="no">{0}</mrk>' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> kikerült a memóriából.</target>
+      </segment>
+    </unit>
+    <unit id="u-e968c58c3c42" name="MainWindow.CompilerMessages.ProjectAfterFailure" its:tool="Claude Opus 5.6" lx:written="ae54faeceb83">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was not built because an earlier <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> failed.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nem lett összeállítva, mert egy korábbi <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> sikertelen volt.</target>
+      </segment>
+    </unit>
+    <unit id="u-c4af632b2a28" name="MainWindow.CompilerMessages.SdkNotFound" its:tool="Claude Opus 5.6" lx:written="b7d8aab8d2bd">
+      <segment state="translated">
+        <source>The <mrk id="m1" translate="no">.NET</mrk> SDK to build this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> with could not be determined: <mrk id="m3" translate="no">{0}</mrk></source>
+        <target>Nem állapítható meg, hogy melyik <mrk id="m1" translate="no">.NET</mrk> SDK állítsa össze ezt a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et: <mrk id="m3" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4bf124235824" name="SharpReport.Wizard.Welcome" lx:written="50fc3fe5c35f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Welcome to the SharpReport Wizard</source>
@@ -15861,6 +15897,48 @@ amikor az OK gombot választja.</target>
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> parse failed: <mrk id="m2" translate="no">{0}</mrk></source>
         <target>Nem sikerült beolvasni a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>fájlt: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-dbb24c138b8d" name="Debugger.HotReload.NotEnabled" its:tool="Claude Opus 5.6" lx:written="e5c47344f525">
+      <segment state="translated">
+        <source>Hot Reload could not be turned on for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>. The application log says why.</source>
+        <target>A Hot Reload nem kapcsolható be ehhez a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>hez. Az okot az alkalmazás naplója mutatja.</target>
+      </segment>
+    </unit>
+    <unit id="u-5bd7d8e33599" name="Debugger.Attach.ProcessEnded" its:tool="Claude Opus 5.6" lx:written="3e306a34c5ac">
+      <segment state="translated">
+        <source>The selected <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> is no longer running.</source>
+        <target>A kiválasztott <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">folyamat</mrk> már nem fut.</target>
+      </segment>
+    </unit>
+    <unit id="u-a1845fd1cff3" name="Debugger.SessionActive" its:tool="Claude Opus 5.6" lx:written="3a370ef8999e">
+      <segment state="translated">
+        <source>A debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk> is already running.</source>
+        <target>Már fut egy hibakeresési <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">munkamenet</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-44fe371a7082" name="NodeProject.NodeNotFound" its:tool="Claude Opus 5.6" lx:written="9e1ce2b962d0">
+      <segment state="translated">
+        <source>Node or the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> manager (<mrk id="m2" translate="no">{0}</mrk>) was not found. Add it to <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk> or set <mrk id="m4" translate="no">OD_NODE_BIN</mrk>.</source>
+        <target>A Node vagy a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">csomag</mrk>kezelő (<mrk id="m2" translate="no">{0}</mrk>) nem található. Adja hozzá a PATH változóhoz, vagy állítsa be az <mrk id="m4" translate="no">OD_NODE_BIN</mrk> változót.</target>
+      </segment>
+    </unit>
+    <unit id="u-aba9cd809e18" name="NodeProject.NothingToRun" its:tool="Claude Opus 5.6" lx:written="4823d067a97b">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">package.json</mrk> has no "<mrk id="m2" translate="no">start</mrk>" or "<mrk id="m3" translate="no">dev</mrk>" script and no "<mrk id="m4" translate="no">main</mrk>" <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> to run.</source>
+        <target>A <mrk id="m1" translate="no">package.json</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ban nincs "<mrk id="m2" translate="no">start</mrk>" vagy "<mrk id="m3" translate="no">dev</mrk>" parancsfájl, sem futtatható "<mrk id="m4" translate="no">main</mrk>" fájl.</target>
+      </segment>
+    </unit>
+    <unit id="u-38e65ffd94e6" name="InteractiveShell.NoSdk" its:tool="Claude Opus 5.6" lx:written="c94d1e1c5787">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>, so <mrk id="m3" translate="no">{0}</mrk> cannot start.</source>
+        <target>A <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>okban nincs kiválasztva támogatott <mrk id="m1" translate="no">.NET</mrk> SDK (10-es vagy újabb), ezért a(z) <mrk id="m3" translate="no">{0}</mrk> nem indítható el.</target>
+      </segment>
+    </unit>
+    <unit id="u-b34dc35b2eca" name="Terminal.OpenFailed" its:tool="Claude Opus 5.6" lx:written="7ef3d2323ad6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> could not be opened.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminál</mrk> nem nyitható meg.</target>
       </segment>
     </unit>
   </file>

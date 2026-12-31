@@ -7077,6 +7077,42 @@ Haluatko lopettaa virheenkorjauksen?</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>n <mrk id="m2" translate="no">${Name}</mrk> koostamista ei tueta.</target>
       </segment>
     </unit>
+    <unit id="u-00d351ba94ec" name="MainWindow.CompilerMessages.CyclicDependency" its:tool="Claude Opus 5.6" lx:written="0346e1a9389d">
+      <segment state="translated">
+        <source>Cyclic dependency between <mrk id="m1" translate="no">{0}</mrk> and <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Kehäriippuvuus: <mrk id="m1" translate="no">{0}</mrk> ja <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5b32c38edb8c" name="MainWindow.CompilerMessages.CyclicDependencyUnknown" its:tool="Claude Opus 5.6" lx:written="6352f044fbf6">
+      <segment state="translated">
+        <source>Cyclic dependency between <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>Kehäriippuvuus <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>en välillä</target>
+      </segment>
+    </unit>
+    <unit id="u-f34cdccc06ac" name="MainWindow.CompilerMessages.ProjectFailedAbove" its:tool="Claude Opus 5.6" lx:written="0f7685aba392">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> failed in the one-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> build; its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> are listed above.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> epäonnistui yhden <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-process">prosessi</mrk>n koonnissa; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">virhe</mrk>et on lueteltu yllä.</target>
+      </segment>
+    </unit>
+    <unit id="u-24e7de21c23a" name="MainWindow.CompilerMessages.ProjectWasUnloaded" its:tool="Claude Opus 5.6" lx:written="ef25c855a957">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> '<mrk id="m2" translate="no">{0}</mrk>' was unloaded.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk> '<mrk id="m2" translate="no">{0}</mrk>' poistettiin käytöstä.</target>
+      </segment>
+    </unit>
+    <unit id="u-e968c58c3c42" name="MainWindow.CompilerMessages.ProjectAfterFailure" its:tool="Claude Opus 5.6" lx:written="e4e420a417df">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was not built because an earlier <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> failed.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> jätettiin koontamatta, koska aiempi <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> epäonnistui.</target>
+      </segment>
+    </unit>
+    <unit id="u-c4af632b2a28" name="MainWindow.CompilerMessages.SdkNotFound" its:tool="Claude Opus 5.6" lx:written="28c1041be128">
+      <segment state="translated">
+        <source>The <mrk id="m1" translate="no">.NET</mrk> SDK to build this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> with could not be determined: <mrk id="m3" translate="no">{0}</mrk></source>
+        <target>Tämän <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n koontiin tarvittavaa <mrk id="m1" translate="no">.NET</mrk> SDK:ta ei voitu määrittää: <mrk id="m3" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4bf124235824" name="SharpReport.Wizard.Welcome" lx:written="b24f69067dc2" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Welcome to the SharpReport Wizard</source>
@@ -15861,6 +15897,48 @@ kun valitset OK.</target>
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> parse failed: <mrk id="m2" translate="no">{0}</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>tiedoston lukeminen epäonnistui: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-dbb24c138b8d" name="Debugger.HotReload.NotEnabled" its:tool="Claude Opus 5.6" lx:written="fc53bfd0ff8e">
+      <segment state="translated">
+        <source>Hot Reload could not be turned on for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>. The application log says why.</source>
+        <target>Hot Reload -toimintoa ei voitu ottaa käyttöön tässä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>ssa. Syy näkyy sovelluksen lokissa.</target>
+      </segment>
+    </unit>
+    <unit id="u-5bd7d8e33599" name="Debugger.Attach.ProcessEnded" its:tool="Claude Opus 5.6" lx:written="0a654234d344">
+      <segment state="translated">
+        <source>The selected <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> is no longer running.</source>
+        <target>Valittu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">prosessi</mrk> ei ole enää käynnissä.</target>
+      </segment>
+    </unit>
+    <unit id="u-a1845fd1cff3" name="Debugger.SessionActive" its:tool="Claude Opus 5.6" lx:written="0640d39338c5">
+      <segment state="translated">
+        <source>A debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk> is already running.</source>
+        <target>Virheenkorjaus<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">istunto</mrk> on jo käynnissä.</target>
+      </segment>
+    </unit>
+    <unit id="u-44fe371a7082" name="NodeProject.NodeNotFound" its:tool="Claude Opus 5.6" lx:written="0cdc0e74cb1d">
+      <segment state="translated">
+        <source>Node or the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> manager (<mrk id="m2" translate="no">{0}</mrk>) was not found. Add it to <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk> or set <mrk id="m4" translate="no">OD_NODE_BIN</mrk>.</source>
+        <target>Nodea tai <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paketti</mrk>enhallintaa (<mrk id="m2" translate="no">{0}</mrk>) ei löytynyt. Lisää se PATH-muuttujaan tai määritä <mrk id="m4" translate="no">OD_NODE_BIN</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-aba9cd809e18" name="NodeProject.NothingToRun" its:tool="Claude Opus 5.6" lx:written="868332a101c9">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">package.json</mrk> has no "<mrk id="m2" translate="no">start</mrk>" or "<mrk id="m3" translate="no">dev</mrk>" script and no "<mrk id="m4" translate="no">main</mrk>" <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> to run.</source>
+        <target><mrk id="m1" translate="no">package.json</mrk>-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>ssa ei ole "<mrk id="m2" translate="no">start</mrk>"- tai "<mrk id="m3" translate="no">dev</mrk>"-komentosarjaa eikä suoritettavaa "<mrk id="m4" translate="no">main</mrk>"-tiedostoa.</target>
+      </segment>
+    </unit>
+    <unit id="u-38e65ffd94e6" name="InteractiveShell.NoSdk" its:tool="Claude Opus 5.6" lx:written="b07d38688540">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>, so <mrk id="m3" translate="no">{0}</mrk> cannot start.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>ksissa ei ole valittu tuettua <mrk id="m1" translate="no">.NET</mrk> SDK:ta (10 tai uudempi), joten kohdetta <mrk id="m3" translate="no">{0}</mrk> ei voi käynnistää.</target>
+      </segment>
+    </unit>
+    <unit id="u-b34dc35b2eca" name="Terminal.OpenFailed" its:tool="Claude Opus 5.6" lx:written="e35347d18ca5">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> could not be opened.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Pääte</mrk>ttä ei voitu avata.</target>
       </segment>
     </unit>
   </file>

@@ -200,8 +200,8 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 			if (command == null) {
 				SD.MessageService.ShowError(scriptName != null || project.Scripts.Count > 0 || !string.IsNullOrEmpty(project.Main)
-					? "Node or the package manager (" + project.PackageManager + ") was not found. Put it on PATH or set OD_NODE_BIN."
-					: "package.json has no \"start\" or \"dev\" script and no \"main\" file to run.");
+					? StringParser.Format("${res:NodeProject.NodeNotFound}", project.PackageManager)
+					: "${res:NodeProject.NothingToRun}");
 				return false;
 			}
 			OutputChannel.ShowBuild();
@@ -240,7 +240,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				await starter(request).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not debug '" + request.Description + "'.", ex);
-				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not debug '" + request.Description + "': " + ex.Message)).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.DebugError}", request.Description, ex.Message)).FireAndForget();
 			}
 		}
 
@@ -250,7 +250,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				await RunAsync(command).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not run '" + command.Description + "'.", ex);
-				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not run '" + command.Description + "': " + ex.Message)).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.RunError}", command.Description, ex.Message)).FireAndForget();
 			}
 		}
 	}

@@ -78,8 +78,8 @@ namespace ICSharpCode.SharpDevelop.Debugging
 				await provider.StartAsync(configuration, root).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not debug '" + configuration.Name + "'.", ex);
-				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError("Could not debug '" + configuration.Name + "': "
-					+ Extensibility.ExtensionCustomTool.GetFailureMessage(ex))).FireAndForget();
+				SD.MainThread.InvokeAsync(() => SD.MessageService.ShowErrorFormatted("${res:FileBasedApp.DebugError}",
+					configuration.Name, Extensibility.ExtensionCustomTool.GetFailureMessage(ex))).FireAndForget();
 			}
 		}
 

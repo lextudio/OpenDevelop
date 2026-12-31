@@ -7416,6 +7416,42 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Sestavení <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u <mrk id="m2" translate="no">${Name}</mrk> není podporováno.</target>
       </segment>
     </unit>
+    <unit id="u-00d351ba94ec" name="MainWindow.CompilerMessages.CyclicDependency" its:tool="Claude Opus 5.6" lx:written="1efb22cd9a16">
+      <segment state="translated">
+        <source>Cyclic dependency between <mrk id="m1" translate="no">{0}</mrk> and <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Cyklická závislost mezi <mrk id="m1" translate="no">{0}</mrk> a <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5b32c38edb8c" name="MainWindow.CompilerMessages.CyclicDependencyUnknown" its:tool="Claude Opus 5.6" lx:written="36a113f6c26c">
+      <segment state="translated">
+        <source>Cyclic dependency between <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk></source>
+        <target>Cyklická závislost mezi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>y</target>
+      </segment>
+    </unit>
+    <unit id="u-f34cdccc06ac" name="MainWindow.CompilerMessages.ProjectFailedAbove" its:tool="Claude Opus 5.6" lx:written="529fc7b31616">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> failed in the one-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> build; its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">errors</mrk> are listed above.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>: sestavení v jednom procesu selhalo; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>y jsou uvedeny výše.</target>
+      </segment>
+    </unit>
+    <unit id="u-24e7de21c23a" name="MainWindow.CompilerMessages.ProjectWasUnloaded" its:tool="Claude Opus 5.6" lx:written="6e6c2cebc109">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> '<mrk id="m2" translate="no">{0}</mrk>' was unloaded.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk> '<mrk id="m2" translate="no">{0}</mrk>' byl uvolněn.</target>
+      </segment>
+    </unit>
+    <unit id="u-e968c58c3c42" name="MainWindow.CompilerMessages.ProjectAfterFailure" its:tool="Claude Opus 5.6" lx:written="ec545fad9d80">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was not built because an earlier <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> failed.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nebyl sestaven, protože předchozí <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> selhal.</target>
+      </segment>
+    </unit>
+    <unit id="u-c4af632b2a28" name="MainWindow.CompilerMessages.SdkNotFound" its:tool="Claude Opus 5.6" lx:written="c546391c4ed4">
+      <segment state="translated">
+        <source>The <mrk id="m1" translate="no">.NET</mrk> SDK to build this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> with could not be determined: <mrk id="m3" translate="no">{0}</mrk></source>
+        <target>Nepodařilo se určit sadu <mrk id="m1" translate="no">.NET</mrk> SDK pro sestavení tohoto <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u: <mrk id="m3" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4bf124235824" name="SharpReport.Wizard.Welcome" lx:written="004395fb5c0b" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Welcome to the SharpReport Wizard</source>
@@ -16332,6 +16368,48 @@ po stisknutí tlačítka OK.</target>
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk> parse failed: <mrk id="m2" translate="no">{0}</mrk></source>
         <target>Soubor <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u se nepodařilo přečíst: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-dbb24c138b8d" name="Debugger.HotReload.NotEnabled" its:tool="Claude Opus 5.6" lx:written="ac247414e66d">
+      <segment state="translated">
+        <source>Hot Reload could not be turned on for this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>. The application log says why.</source>
+        <target>Hot Reload se pro tento <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> nepodařilo zapnout. Důvod je v protokolu aplikace.</target>
+      </segment>
+    </unit>
+    <unit id="u-5bd7d8e33599" name="Debugger.Attach.ProcessEnded" its:tool="Claude Opus 5.6" lx:written="f4e31b622958">
+      <segment state="translated">
+        <source>The selected <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> is no longer running.</source>
+        <target>Vybraný proces již neběží.</target>
+      </segment>
+    </unit>
+    <unit id="u-a1845fd1cff3" name="Debugger.SessionActive" its:tool="Claude Opus 5.6" lx:written="673f3c054bfb">
+      <segment state="translated">
+        <source>A debug <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk> is already running.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">Relace</mrk> ladění již běží.</target>
+      </segment>
+    </unit>
+    <unit id="u-44fe371a7082" name="NodeProject.NodeNotFound" its:tool="Claude Opus 5.6" lx:written="c31ee0e6b470">
+      <segment state="translated">
+        <source>Node or the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> manager (<mrk id="m2" translate="no">{0}</mrk>) was not found. Add it to <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk> or set <mrk id="m4" translate="no">OD_NODE_BIN</mrk>.</source>
+        <target>Node nebo správce <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">balíč</mrk>ků (<mrk id="m2" translate="no">{0}</mrk>) nebyl nalezen. Přidejte ho do proměnné PATH nebo nastavte <mrk id="m4" translate="no">OD_NODE_BIN</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-aba9cd809e18" name="NodeProject.NothingToRun" its:tool="Claude Opus 5.6" lx:written="82534f792d27">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">package.json</mrk> has no "<mrk id="m2" translate="no">start</mrk>" or "<mrk id="m3" translate="no">dev</mrk>" script and no "<mrk id="m4" translate="no">main</mrk>" <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> to run.</source>
+        <target><mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> <mrk id="m1" translate="no">package.json</mrk> nemá skript "<mrk id="m2" translate="no">start</mrk>" ani "<mrk id="m3" translate="no">dev</mrk>" a ani soubor "<mrk id="m4" translate="no">main</mrk>", který by šlo spustit.</target>
+      </segment>
+    </unit>
+    <unit id="u-38e65ffd94e6" name="InteractiveShell.NoSdk" its:tool="Claude Opus 5.6" lx:written="92bb2397f1e4">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>, so <mrk id="m3" translate="no">{0}</mrk> cannot start.</source>
+        <target>V <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">možnost</mrk>ech není vybrána žádná podporovaná sada <mrk id="m1" translate="no">.NET</mrk> SDK (10 nebo novější), proto <mrk id="m3" translate="no">{0}</mrk> nelze spustit.</target>
+      </segment>
+    </unit>
+    <unit id="u-b34dc35b2eca" name="Terminal.OpenFailed" its:tool="Claude Opus 5.6" lx:written="8e2009c334b1">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> could not be opened.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk> se nepodařilo otevřít.</target>
       </segment>
     </unit>
   </file>
