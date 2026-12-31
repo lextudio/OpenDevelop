@@ -13403,10 +13403,10 @@ Then mark this step as done.</source>
 然後將此步驟標記為完成。</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="bfc4b77eff70" its:tool="Claude Sonnet 5.6">
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="40ac93eeb73b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
-        <target>按 F5。在文字方塊中輸入，下面的文字會隨之變化。清單顯示 Basil 和 Mint。完成最後三個步驟後，你還會看到星期幾和你的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">使用者</mrk>名稱，<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>會清空輸入框。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>。在文字方塊中輸入，下面的文字會隨之變化。清單顯示 Basil 和 Mint。完成最後三個步驟後，你還會看到星期幾和你的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">使用者</mrk>名稱，<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>會清空輸入框。</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="c97a9e34aa1e" its:tool="Claude Opus 5.6">
@@ -13455,10 +13455,10 @@ Then mark this step as done.</source>
         <target>建置專案</target>
       </segment>
     </unit>
-    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="534640ad6261" its:tool="Claude Opus 5.6">
+    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="c32f44876630" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
-        <target>按 F8。第一次建置會下載 OpenAvalon。您的 XAML 和程式碼保持不變。如果建置時回報<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>，請查閱最後一步中的指南。然後將此步驟標示為已完成。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Build}</mrk>。第一次建置會下載 OpenAvalon。您的 XAML 和程式碼保持不變。如果建置時回報<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>，請查閱最後一步中的指南。然後將此步驟標示為已完成。</target>
       </segment>
     </unit>
     <unit id="u-80c3f1e03c01" name="Walkthrough.Migrate.Design.Title" lx:written="ad9abfc125ab" its:tool="Claude Opus 5.6">
@@ -13473,10 +13473,10 @@ Then mark this step as done.</source>
         <target>開啟一個視窗或表單。設計檢視會顯示它，在 macOS 和 Linux 上也一樣。然後將此步驟標示為已完成。</target>
       </segment>
     </unit>
-    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="f0d3adf5e1eb" its:tool="Claude Opus 5.6">
+    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="cc7637ce05f5" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5 and try each window. If you can, try the program on a second system too.</source>
-        <target>按 F5，逐一試用每個視窗。如果可以，也在另一個系統上試一試。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk> and try each window. If you can, try the program on a second system too.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>，逐一試用每個視窗。如果可以，也在另一個系統上試一試。</target>
       </segment>
     </unit>
     <unit id="u-15c9d61ac182" name="Walkthrough.Migrate.More.Text" lx:written="099f5ba4c3a7" its:tool="Claude Opus 5.6">
@@ -13515,10 +13515,10 @@ Then mark this step as done.</source>
         <target>查看範例<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面</target>
       </segment>
     </unit>
-    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="a4823f46313a" its:tool="Claude Opus 5.6">
+    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="4a433edf3cc3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The app opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</source>
-        <target>按 F5，應用程式會在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中開啟。Counter <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面上的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>會執行 <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk> 中的 C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The app opens in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>，應用程式會在<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中開啟。Counter <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面上的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>會執行 <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk> 中的 C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-90596a2e94bf" name="Walkthrough.Blazor.Page.Title" lx:written="01a3bf101bbc" its:tool="Claude Opus 5.6">
@@ -13527,38 +13527,38 @@ Then mark this step as done.</source>
         <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面</target>
       </segment>
     </unit>
-    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="451c497b115c" its:tool="Claude Opus 5.6">
+    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="62e66b9e2b0f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. In the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">Components/Pages</mrk>, create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Greeting.razor</mrk> and write these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. In the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m3" translate="no">Components/Pages</mrk>, create an empty <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m5" translate="no">Greeting.razor</mrk> and write these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> connects the text box with the <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
-        <target>按 Shift+F5 停止程式。在 <mrk id="m2" translate="no">Components/Pages</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中建立一個名為 <mrk id="m4" translate="no">Greeting.razor</mrk> 的空<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，寫入下面這些<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+<mrk id="m21" translate="no">@bind</mrk> connects the text box with the <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Stop}</mrk> 停止程式。在 <mrk id="m3" translate="no">Components/Pages</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中建立一個名為 <mrk id="m5" translate="no">Greeting.razor</mrk> 的空<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>，寫入下面這些<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> 把文字方塊和<mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>雙向連接起來。</target>
+<mrk id="m21" translate="no">@bind</mrk> 把文字方塊和<mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>雙向連接起來。</target>
       </segment>
     </unit>
     <unit id="u-1f9cd63bee51" name="Walkthrough.Blazor.Link.Title" lx:written="f05712035512" its:tool="Claude Opus 5.6">
@@ -13567,7 +13567,7 @@ Then mark this step as done.</source>
         <target>新增指向它的連結</target>
       </segment>
     </unit>
-    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="99979bca2309" its:tool="Claude Opus 5.6">
+    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="d8f82762f9fe" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> and add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/nav&gt;:
 
@@ -13575,7 +13575,7 @@ Then mark this step as done.</source>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Press F5, choose Greeting and type a name. The text below changes with every key.
+Press <mrk id="m7" translate="no">${Key:Start}</mrk>, choose Greeting and type a name. The text below changes with every key.
 
 Then mark this step as done.</source>
         <target>開啟 <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk>，在 &lt;/nav&gt; 上方加入下面這些<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
@@ -13584,15 +13584,15 @@ Then mark this step as done.</source>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-按 F5，選擇 Greeting 並輸入一個名字。下面的文字會隨著每次按鍵改變。
+按 <mrk id="m7" translate="no">${Key:Start}</mrk>，選擇 Greeting 並輸入一個名字。下面的文字會隨著每次按鍵改變。
 
 然後將此步驟標示為已完成。</target>
       </segment>
     </unit>
-    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="26458cef10ae" its:tool="Claude Opus 5.6">
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="72e6cf1047a1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
-        <target>在 <mrk id="m1" translate="no">Counter.razor</mrk> 中，按一下 currentCount++ 那一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。按 F5，再按一下 Counter <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面上的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>：程式會停在這一<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。F5 繼續執行。</target>
+        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m8" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>在 <mrk id="m1" translate="no">Counter.razor</mrk> 中，按一下 currentCount++ 那一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。按 <mrk id="m4" translate="no">${Key:Start}</mrk>，再按一下 Counter <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面上的<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>：程式會停在這一<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。<mrk id="m8" translate="no">${Key:Continue}</mrk> 繼續執行。</target>
       </segment>
     </unit>
     <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="69f57b4db477" its:tool="Claude Opus 5.6">
@@ -13645,10 +13645,10 @@ The part in braces is taken from the address, and what you return becomes JSON.<
         <target>試一試</target>
       </segment>
     </unit>
-    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="5d95aeb95f8d" its:tool="Claude Opus 5.6">
+    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="5d09f1c11855" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as http://localhost:5241. Open it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m4" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
-        <target>按 F5。「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板顯示<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">伺服器</mrk>的位址，例如 http://localhost:5241。在結尾加上 /<mrk id="m4" translate="no">hello/Ada</mrk>，然後在<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中開啟。回應中有問候語和時間。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as http://localhost:5241. Open it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m5" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>。「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板顯示<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">伺服器</mrk>的位址，例如 http://localhost:5241。在結尾加上 /<mrk id="m5" translate="no">hello/Ada</mrk>，然後在<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中開啟。回應中有問候語和時間。</target>
       </segment>
     </unit>
     <unit id="u-94cf4442c577" name="Walkthrough.WebApi.Breakpoint.Title" lx:written="63856f6a38cd" its:tool="Claude Opus 5.6">
@@ -13657,10 +13657,10 @@ The part in braces is taken from the address, and what you return becomes JSON.<
         <target>偵錯一個要求</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="002d8e326bba" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="439bee068028" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>讓程式繼續執<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。按一下您那一行中的 new，按 F7 在那裡設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。在<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中重新載入該位址：程式會停下來，「區域<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>」面板顯示 name。F5 會送出回應。</target>
+        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. <mrk id="m6" translate="no">${Key:Continue}</mrk> sends the answer.</source>
+        <target>讓程式繼續執<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。按一下您那一行中的 new，按 <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> 在那裡設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。在<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中重新載入該位址：程式會停下來，「區域<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>」面板顯示 name。<mrk id="m6" translate="no">${Key:Continue}</mrk> 會送出回應。</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="b37f7e52a2b2" its:tool="Claude Opus 5.6">
@@ -13731,19 +13731,19 @@ Module Program
 End Module</target>
       </segment>
     </unit>
-    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="7206c2fa726a" its:tool="Claude Opus 5.6">
+    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="ff2dbb157d1a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop above End Sub and press F5 again:
+        <source>Add a loop above End Sub and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>在 End Sub 上方加上一個迴圈，再按 F5：
+        <target>在 End Sub 上方加上一個迴圈，再按 <mrk id="m1" translate="no">${Key:Start}</mrk>：
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 把 3 改成別的數字，看看有什麼變化。然後將此步驟標示為已完成。</target>
@@ -13755,10 +13755,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>建立有視窗的程式</target>
       </segment>
     </unit>
-    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="b8f7218048ec" its:tool="Claude Opus 5.6">
+    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="0cbe57b7d080" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. Then create another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
-        <target>按 Shift+F5 停止程式，然後再建立一個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>：選擇 OpenAvalon Windows Forms App，<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>設為 VB。它可以在 Windows、macOS 和 Linux 上執行。</target>
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. Then create another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Stop}</mrk> 停止程式，然後再建立一個<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>：選擇 OpenAvalon Windows Forms App，<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">語言</mrk>設為 VB。它可以在 Windows、macOS 和 Linux 上執行。</target>
       </segment>
     </unit>
     <unit id="u-0a9c88d8905a" name="Walkthrough.VisualBasic.Button.Title" lx:written="c5f64da0af7d" its:tool="Claude Opus 5.6">
@@ -13767,14 +13767,14 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>讓<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>做點事情</target>
       </segment>
     </unit>
-    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="bb0b842869cd" its:tool="Claude Opus 5.6">
+    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="c0669284fe70" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press F5 and click your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
+        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press <mrk id="m5" translate="no">${Key:Start}</mrk> and click your <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
-        <target>開啟 <mrk id="m1" translate="no">Form1.vb</mrk>，從「工具箱」面板把一個 Button 拖到表單上。按兩下它，編輯器會開啟處理按一下的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>。在 End Sub 上方寫下這一<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，按 F5 並按一下您的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>：
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</source>
+        <target>開啟 <mrk id="m1" translate="no">Form1.vb</mrk>，從「工具箱」面板把一個 Button 拖到表單上。按兩下它，編輯器會開啟處理按一下的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">方法</mrk>。在 End Sub 上方寫下這一<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，按 <mrk id="m5" translate="no">${Key:Start}</mrk> 並按一下您的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>：
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</target>
       </segment>
     </unit>
     <unit id="u-7b97b730503d" name="Walkthrough.VisualBasic.More.Text" lx:written="2b5c59c9609f" its:tool="Claude Opus 5.6">
@@ -13845,12 +13845,12 @@ Then mark this step as done.</source>
         <target>依名稱移至<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>或類型</target>
       </segment>
     </unit>
-    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="266fb25f954d" its:tool="Claude Opus 5.6">
+    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="8274c84d6dd8" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press Ctrl+G and type some letters of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
+        <source>Press <mrk id="m1" translate="no">${Key:GoTo}</mrk> and type some letters of a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
 
 Then mark this step as done.</source>
-        <target>按 Ctrl+G，輸入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>、類型或<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">成員</mrk>名稱中的幾個字母。按 Enter 開啟選取的那一項。
+        <target>按 <mrk id="m1" translate="no">${Key:GoTo}</mrk>，輸入<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>、類型或<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">成員</mrk>名稱中的幾個字母。按 Enter 開啟選取的那一項。
 
 然後將此步驟標示為已完成。</target>
       </segment>
@@ -13921,16 +13921,16 @@ Then mark this step as done.</source>
         <target>建置<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>時可能會執行<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>中的程式碼，所以 OpenDevelop 會先詢問。如果您知道程式碼的來源，選擇「信任此<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk>」。在受限模式下可以閱讀和編輯，但無法建置或執行。可以在「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; 工作區信任」中變更決定。然後將此步驟標示為已完成。</target>
       </segment>
     </unit>
-    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="5bfc6167e143" its:tool="Claude Opus 5.6">
+    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="c79132281b58" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. If something is wrong, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
-        <target>按 F8。如果有問題，「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>清單」面板會列出來，按兩下一項可以移至相應位置。如果缺少 .NET SDK 或版本不對，請在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk> &gt; .NET SDK」中另選一個。然後將此步驟標示為已完成。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. If something is wrong, the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Build}</mrk>。如果有問題，「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">錯誤</mrk>清單」面板會列出來，按兩下一項可以移至相應位置。如果缺少 .NET SDK 或版本不對，請在「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk> &gt; .NET SDK」中另選一個。然後將此步驟標示為已完成。</target>
       </segment>
     </unit>
-    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="4a2ef117aedb" its:tool="Claude Opus 5.6">
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="a379ee0e9ec4" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
-        <target>如果<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>中有多個程式，請在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板中對要啟動的那個按右鍵，選擇「設為啟動<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」。然後按 F5。</target>
+        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press <mrk id="m4" translate="no">${Key:Start}</mrk>.</source>
+        <target>如果<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>中有多個程式，請在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」面板中對要啟動的那個按右鍵，選擇「設為啟動<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」。然後按 <mrk id="m4" translate="no">${Key:Start}</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="5eacd52a3633" its:tool="Claude Opus 5.6">
@@ -14091,10 +14091,10 @@ End Module
 然後將此步驟標示為已完成。</target>
       </segment>
     </unit>
-    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="befc81cf5b7a" its:tool="Claude Opus 5.6">
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="35e0c4bf553b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
-        <target>按 F5。由於程式參考了 Greetings，OpenDevelop 會先建置 Greetings，再啟動程式。要啟動其他<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>，請在它上面按右鍵並選擇「設為啟動<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>。由於程式參考了 Greetings，OpenDevelop 會先建置 Greetings，再啟動程式。要啟動其他<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>，請在它上面按右鍵並選擇「設為啟動<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>」。</target>
       </segment>
     </unit>
     <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="4ef1535163a7" its:tool="Claude Opus 5.6">
@@ -14341,10 +14341,10 @@ Then mark this step as done.</source>
         <target>執行程式</target>
       </segment>
     </unit>
-    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="d4162704e14f" its:tool="Claude Opus 5.6">
+    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="c901154aa0ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for your name in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
-        <target>按 F5。程式會在「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板詢問您的名字。按一下那裡，輸入名字並按 Enter。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for your name in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>。程式會在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板詢問您的名字。按一下那裡，輸入名字並按 Enter。</target>
       </segment>
     </unit>
     <unit id="u-e99d4ec339ab" name="Walkthrough.CSharp.Loop.Title" lx:written="e4979518f300" its:tool="Claude Opus 5.6">
@@ -14353,18 +14353,18 @@ Then mark this step as done.</source>
         <target>重複執行</target>
       </segment>
     </unit>
-    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="4410082bfb63" its:tool="Claude Opus 5.6">
+    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="50684d9476eb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop at the end and press F5 again:
+        <source>Add a loop at the end and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>在結尾加上一個迴圈，再按 F5：
+        <target>在結尾加上一個迴圈，再按 <mrk id="m1" translate="no">${Key:Start}</mrk>：
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 把 3 改成別的數字，看看有什麼變化。然後將此步驟標示為已完成。</target>
       </segment>
@@ -14375,10 +14375,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>觀察程式的運作</target>
       </segment>
     </unit>
-    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="affe2e8ea992" its:tool="Claude Opus 5.6">
+    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="c18d65c93ae3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there. Point at i or name to see its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press F5 to continue.</source>
-        <target>按一下迴圈內那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界以設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 F5。程式會停在那裡。將滑鼠指向 i 或 name 可查看它的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>，按 F5 繼續執行。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program stops there. Point at i or name to see its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press <mrk id="m5" translate="no">${Key:Continue}</mrk> to continue.</source>
+        <target>按一下迴圈內那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界以設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 <mrk id="m3" translate="no">${Key:Start}</mrk>。程式會停在那裡。將滑鼠指向 i 或 name 可查看它的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">值</mrk>，按 <mrk id="m5" translate="no">${Key:Continue}</mrk> 繼續執行。</target>
       </segment>
     </unit>
     <unit id="u-5af568798e4d" name="Walkthrough.CSharp.More.Title" lx:written="2ce7040080bd" its:tool="Claude Opus 5.6">
@@ -14469,10 +14469,10 @@ Visual Basic:
         <target>執行程式</target>
       </segment>
     </unit>
-    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="e223b99ca012" its:tool="Claude Opus 5.6">
+    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="967cf5d13907" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5, and click your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
-        <target>按 F5，然後在開啟的視窗中按一下您的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>, and click your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>，然後在開啟的視窗中按一下您的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="e8125f2db163" its:tool="Claude Opus 5.6">
@@ -14481,10 +14481,10 @@ Visual Basic:
         <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>停下</target>
       </segment>
     </unit>
-    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="ea5e2c434dc9" its:tool="Claude Opus 5.6">
+    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="6be90a79b972" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues, F10 goes to the next <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>按一下 <mrk id="m2" translate="no">MessageBox.Show</mrk> 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界以設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。按 F5 並再次按一下<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>：程式會停在這一<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。F5 繼續執<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，F10 執行到下一行。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m7" translate="no">${Key:Continue}</mrk> continues, <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>按一下 <mrk id="m2" translate="no">MessageBox.Show</mrk> 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界以設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。按 <mrk id="m4" translate="no">${Key:Start}</mrk> 並再次按一下<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>：程式會停在這一<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。<mrk id="m7" translate="no">${Key:Continue}</mrk> 繼續執<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，<mrk id="m8" translate="no">${Key:StepOver}</mrk> 執行到下一行。</target>
       </segment>
     </unit>
     <unit id="u-ef309d3092e0" name="Walkthrough.Console.Title" lx:written="a702372d99a4" its:tool="Claude Opus 5.6">
@@ -14529,16 +14529,16 @@ Visual Basic:
 <mrk id="m11" translate="no">}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="11a944a0fa13" its:tool="Claude Opus 5.6">
+    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="2b8de1ff106c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for a number in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
-        <target>按 F5。程式會在「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板請您輸入一個數字。按一下那裡，輸入數字並按 Enter，直到猜對為止。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for a number in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>。程式會在「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>」面板請您輸入一個數字。按一下那裡，輸入數字並按 Enter，直到猜對為止。</target>
       </segment>
     </unit>
-    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="8453d4768415" its:tool="Claude Opus 5.6">
+    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="13e2553668f1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops at this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. F5 continues, F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>按一下 <mrk id="m2" translate="no">int.TryParse</mrk> 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界以設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 F5。程式會停在這一<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。將滑鼠指向 secret，還沒猜就能知道答案。F5 繼續執<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，F10 執行到下一行。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m4" translate="no">${Key:Start}</mrk>. The program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. <mrk id="m6" translate="no">${Key:Continue}</mrk> continues, <mrk id="m7" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>按一下 <mrk id="m2" translate="no">int.TryParse</mrk> 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界以設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後按 <mrk id="m4" translate="no">${Key:Start}</mrk>。程式會停在這一<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>。將滑鼠指向 secret，還沒猜就能知道答案。<mrk id="m6" translate="no">${Key:Continue}</mrk> 繼續執<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，<mrk id="m7" translate="no">${Key:StepOver}</mrk> 執行到下一行。</target>
       </segment>
     </unit>
     <unit id="u-6b1c92b811c8" name="Walkthrough.Forms.Title" lx:written="14258378ac1d" its:tool="Claude Opus 5.6">
@@ -14605,10 +14605,10 @@ Visual Basic:
 <mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/</mrk>", () =&gt; <mrk id="m7" translate="no">Results.Content</mrk>("<mrk id="m8" translate="no">&lt;h1&gt;Hello!&lt;/h1&gt;</mrk>", "<mrk id="m9" translate="no">text/html</mrk>; <mrk id="m10" translate="no">charset=utf</mrk>-8"));</target>
       </segment>
     </unit>
-    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="147137d3fb9f" its:tool="Claude Opus 5.6">
+    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="6e365f04ab73" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
-        <target>按 F5。Web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">伺服器</mrk>會啟動，您的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面會在<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中開啟。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>。Web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">伺服器</mrk>會啟動，您的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面會在<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>中開啟。</target>
       </segment>
     </unit>
     <unit id="u-854d8eecc4e4" name="Walkthrough.Web.Address.Title" lx:written="fc6b4d5d64f3" its:tool="Claude Opus 5.6">
@@ -14617,18 +14617,18 @@ Visual Basic:
         <target>新增第二個位址</target>
       </segment>
     </unit>
-    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="c002e1efc2d5" its:tool="Claude Opus 5.6">
+    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="1edf803bee56" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5 and add this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m2" translate="no">app.Run</mrk>:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk> and add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m3" translate="no">app.Run</mrk>:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
-        <target>按 Shift+F5 停止程式，在 <mrk id="m2" translate="no">app.Run</mrk> 上方加入這一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
+Press <mrk id="m7" translate="no">${Key:Start}</mrk> again and add /time to the address in the <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Stop}</mrk> 停止程式，在 <mrk id="m3" translate="no">app.Run</mrk> 上方加入這一<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>：
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-再按 F5，並在<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>的位址結尾加上 /time。每次載入<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面，都會顯示新的時間。然後將此步驟標示為已完成。</target>
+再按 <mrk id="m7" translate="no">${Key:Start}</mrk>，並在<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">瀏覽器</mrk>的位址結尾加上 /time。每次載入<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面，都會顯示新的時間。然後將此步驟標示為已完成。</target>
       </segment>
     </unit>
     <unit id="u-09ed2674f4dc" name="Walkthrough.File.Title" lx:written="a07f0d2d194d" its:tool="Claude Opus 5.6">
@@ -14699,10 +14699,10 @@ Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref=
         <target>在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>停下</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="90fa5f6e82ea" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="6b907f396797" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>按一下 <mrk id="m2" translate="no">Console.WriteLine</mrk> 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界以設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後用這個<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>啟動偵錯工具。程式停下後，在「區域<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>」面板（檢視 &gt; 偵錯 &gt; 區域<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>）查看 i 和 name。F10 移到下一<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，F5 繼續執行。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, <mrk id="m10" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>按一下 <mrk id="m2" translate="no">Console.WriteLine</mrk> 那一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>左側的邊界以設定<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>，然後用這個<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">按鈕</mrk>啟動偵錯工具。程式停下後，在「區域<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>」面板（檢視 &gt; 偵錯 &gt; 區域<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">變數</mrk>）查看 i 和 name。<mrk id="m8" translate="no">${Key:StepOver}</mrk> 移到下一<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>，<mrk id="m10" translate="no">${Key:Continue}</mrk> 繼續執行。</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="01315b5f38a4" its:tool="Claude Opus 5.6">
@@ -14813,10 +14813,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target>試用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk></target>
       </segment>
     </unit>
-    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="0943a58fb0e4" its:tool="Claude Opus 5.6">
+    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="e6936ca5bcd0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. A second OpenDevelop starts with your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
-        <target>按 F5。第二個 OpenDevelop 會啟動，其中載入您的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk>，並使用獨立的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk>。在它的「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>」功能表中選擇您的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. A second OpenDevelop starts with your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
+        <target>按 <mrk id="m1" translate="no">${Key:Start}</mrk>。第二個 OpenDevelop 會啟動，其中載入您的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">增益集</mrk>，並使用獨立的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk>。在它的「<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>」功能表中選擇您的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-50ba67394f6a" name="Walkthrough.Extension.Breakpoint.Title" lx:written="cf3959d06426" its:tool="Claude Opus 5.6">

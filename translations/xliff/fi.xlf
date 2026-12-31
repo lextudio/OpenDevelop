@@ -12995,10 +12995,10 @@ Lisää <mrk id="m5" translate="no">MainWindow.xaml</mrk>-tiedostoon nämä <mrk
 Merkitse sitten tämä vaihe valmiiksi.</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="55154fe39064" its:tool="Claude Sonnet 5.6">
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="53fd4a91f5d4" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
-        <target>Paina F5. Kirjoita ruutuun, niin alla oleva teksti seuraa mukana. Luettelossa näkyvät Basil ja Mint. Kolmen viimeisen vaiheen jälkeen näet myös viikonpäivän ja <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">käyttäjä</mrk>nimesi, ja <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk> tyhjentää ruudun.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk>. Kirjoita ruutuun, niin alla oleva teksti seuraa mukana. Luettelossa näkyvät Basil ja Mint. Kolmen viimeisen vaiheen jälkeen näet myös viikonpäivän ja <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">käyttäjä</mrk>nimesi, ja <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk> tyhjentää ruudun.</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="0b19f85fdd89" its:tool="Claude Opus 5.6">
@@ -13047,10 +13047,10 @@ Merkitse sitten tämä vaihe valmiiksi.</target>
         <target>Koosta se</target>
       </segment>
     </unit>
-    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="0782d0a5810b" its:tool="Claude Opus 5.6">
+    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="9bed46a3498f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
-        <target>Paina F8. Ensimmäinen koonti lataa OpenAvalonin. XAML ja koodi pysyvät ennallaan. Jos koonti ilmoittaa <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">virhe</mrk>estä, etsi se viimeisen vaiheen oppaasta. Merkitse sitten tämä vaihe tehdyksi.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Build}</mrk>. Ensimmäinen koonti lataa OpenAvalonin. XAML ja koodi pysyvät ennallaan. Jos koonti ilmoittaa <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">virhe</mrk>estä, etsi se viimeisen vaiheen oppaasta. Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
     </unit>
     <unit id="u-80c3f1e03c01" name="Walkthrough.Migrate.Design.Title" lx:written="4d380570ad37" its:tool="Claude Opus 5.6">
@@ -13065,10 +13065,10 @@ Merkitse sitten tämä vaihe valmiiksi.</target>
         <target>Avaa ikkuna tai lomake. Suunnittelunäkymä näyttää sen myös macOS:ssä ja Linuxissa. Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
     </unit>
-    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="e27634ca52f9" its:tool="Claude Opus 5.6">
+    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="168147055963" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5 and try each window. If you can, try the program on a second system too.</source>
-        <target>Paina F5 ja kokeile jokaista ikkunaa. Jos voit, kokeile ohjelmaa myös toisessa järjestelmässä.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk> and try each window. If you can, try the program on a second system too.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk> ja kokeile jokaista ikkunaa. Jos voit, kokeile ohjelmaa myös toisessa järjestelmässä.</target>
       </segment>
     </unit>
     <unit id="u-15c9d61ac182" name="Walkthrough.Migrate.More.Text" lx:written="04e3686f50b2" its:tool="Claude Opus 5.6">
@@ -13107,10 +13107,10 @@ Merkitse sitten tämä vaihe valmiiksi.</target>
         <target>Katso esimerkki<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>ja</target>
       </segment>
     </unit>
-    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="6ef4019edeb9" its:tool="Claude Opus 5.6">
+    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="dfa1bf0d15dd" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The app opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</source>
-        <target>Paina F5. Sovellus avautuu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>meen. Counter-<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk> suorittaa C#-<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">metodi</mrk>n, joka on tiedostossa <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The app opens in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk>. Sovellus avautuu <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>meen. Counter-<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk> suorittaa C#-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">metodi</mrk>n, joka on tiedostossa <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-90596a2e94bf" name="Walkthrough.Blazor.Page.Title" lx:written="67f914e5e3c6" its:tool="Claude Opus 5.6">
@@ -13119,38 +13119,38 @@ Merkitse sitten tämä vaihe valmiiksi.</target>
         <target>Lisää <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk></target>
       </segment>
     </unit>
-    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="499d1e9ba353" its:tool="Claude Opus 5.6">
+    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="62bd85031e42" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. In the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">Components/Pages</mrk>, create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Greeting.razor</mrk> and write these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. In the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m3" translate="no">Components/Pages</mrk>, create an empty <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m5" translate="no">Greeting.razor</mrk> and write these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> connects the text box with the <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
-        <target>Pysäytä ohjelma painamalla Vaihto+F5. Luo <mrk id="m2" translate="no">Components/Pages</mrk>-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on tyhjä <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk> nimeltä <mrk id="m4" translate="no">Greeting.razor</mrk> ja kirjoita siihen nämä <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>t:
+<mrk id="m21" translate="no">@bind</mrk> connects the text box with the <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
+        <target>Pysäytä ohjelma painamalla <mrk id="m1" translate="no">${Key:Stop}</mrk>. Luo <mrk id="m3" translate="no">Components/Pages</mrk>-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on tyhjä <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk> nimeltä <mrk id="m5" translate="no">Greeting.razor</mrk> ja kirjoita siihen nämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>t:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> yhdistää tekstiruudun <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>an molempiin suuntiin.</target>
+<mrk id="m21" translate="no">@bind</mrk> yhdistää tekstiruudun <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>an molempiin suuntiin.</target>
       </segment>
     </unit>
     <unit id="u-1f9cd63bee51" name="Walkthrough.Blazor.Link.Title" lx:written="a811d4f94b68" its:tool="Claude Opus 5.6">
@@ -13159,7 +13159,7 @@ Merkitse sitten tämä vaihe valmiiksi.</target>
         <target>Lisää linkki sivulle</target>
       </segment>
     </unit>
-    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="a155456da51a" its:tool="Claude Opus 5.6">
+    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="76fae518e8af" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> and add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/nav&gt;:
 
@@ -13167,7 +13167,7 @@ Merkitse sitten tämä vaihe valmiiksi.</target>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Press F5, choose Greeting and type a name. The text below changes with every key.
+Press <mrk id="m7" translate="no">${Key:Start}</mrk>, choose Greeting and type a name. The text below changes with every key.
 
 Then mark this step as done.</source>
         <target>Avaa <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> ja lisää nämä <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>t &lt;/nav&gt;-rivin yläpuolelle:
@@ -13176,15 +13176,15 @@ Then mark this step as done.</source>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Paina F5, valitse Greeting ja kirjoita nimi. Alla oleva teksti muuttuu jokaisella näppäimellä.
+Paina <mrk id="m7" translate="no">${Key:Start}</mrk>, valitse Greeting ja kirjoita nimi. Alla oleva teksti muuttuu jokaisella näppäimellä.
 
 Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
     </unit>
-    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="d010a66cd42c" its:tool="Claude Opus 5.6">
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="0f80b775c31c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
-        <target>Aseta <mrk id="m1" translate="no">Counter.razor</mrk>-tiedostossa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia currentCount++-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella. Paina F5 ja napsauta Counter-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>tta: ohjelma pysähtyy tälle <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle. F5 jatkaa.</target>
+        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m8" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>Aseta <mrk id="m1" translate="no">Counter.razor</mrk>-tiedostossa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia currentCount++-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella. Paina <mrk id="m4" translate="no">${Key:Start}</mrk> ja napsauta Counter-<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>tta: ohjelma pysähtyy tälle <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle. <mrk id="m8" translate="no">${Key:Continue}</mrk> jatkaa.</target>
       </segment>
     </unit>
     <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="294ac4e7272f" its:tool="Claude Opus 5.6">
@@ -13237,10 +13237,10 @@ Aaltosulkeissa oleva osa otetaan osoitteesta, ja palauttamastasi arvosta tulee J
         <target>Kokeile sitä</target>
       </segment>
     </unit>
-    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="2c3f330f8404" its:tool="Claude Opus 5.6">
+    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="16cab995b117" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m3" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m5" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
-        <target>Paina F5. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminaali</mrk>-paneeli näyttää <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">palvelim</mrk>en osoitteen, esimerkiksi <mrk id="m3" translate="no">http://localhost:5241.</mrk> Avaa se <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>messa niin, että lopussa on /<mrk id="m5" translate="no">hello/Ada</mrk>. Vastauksessa on tervehdys ja kellonaika.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m4" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m6" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk>. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminaali</mrk>-paneeli näyttää <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">palvelim</mrk>en osoitteen, esimerkiksi <mrk id="m4" translate="no">http://localhost:5241.</mrk> Avaa se <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>messa niin, että lopussa on /<mrk id="m6" translate="no">hello/Ada</mrk>. Vastauksessa on tervehdys ja kellonaika.</target>
       </segment>
     </unit>
     <unit id="u-94cf4442c577" name="Walkthrough.WebApi.Breakpoint.Title" lx:written="7f02b26bc198" its:tool="Claude Opus 5.6">
@@ -13249,10 +13249,10 @@ Aaltosulkeissa oleva osa otetaan osoitteesta, ja palauttamastasi arvosta tulee J
         <target>Tutki pyyntöä virheenkorjaimella</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="89dc40075e1c" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="f2a2eaa70be7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>Jätä ohjelma käyntiin. Napsauta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lläsi sanaa new ja aseta siihen <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> painamalla F7. Lataa osoite <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>messa uudelleen: ohjelma pysähtyy, ja Paikalliset <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t -paneeli näyttää nimen. F5 lähettää vastauksen.</target>
+        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. <mrk id="m6" translate="no">${Key:Continue}</mrk> sends the answer.</source>
+        <target>Jätä ohjelma käyntiin. Napsauta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lläsi sanaa new ja aseta siihen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> painamalla <mrk id="m2" translate="no">${Key:Breakpoint}</mrk>. Lataa osoite <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>messa uudelleen: ohjelma pysähtyy, ja Paikalliset <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t -paneeli näyttää nimen. <mrk id="m6" translate="no">${Key:Continue}</mrk> lähettää vastauksen.</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="8daae1932ffb" its:tool="Claude Opus 5.6">
@@ -13323,19 +13323,19 @@ End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk></sou
 End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Modu</mrk>le</target>
       </segment>
     </unit>
-    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="8b7128990129" its:tool="Claude Opus 5.6">
+    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="aba8e5ff100e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop above End Sub and press F5 again:
+        <source>Add a loop above End Sub and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>Lisää silmukka End Sub -rivin yläpuolelle ja paina uudelleen F5:
+        <target>Lisää silmukka End Sub -rivin yläpuolelle ja paina uudelleen <mrk id="m1" translate="no">${Key:Start}</mrk>:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Vaihda 3 toiseksi luvuksi ja katso, mitä tapahtuu. Merkitse sitten tämä vaihe tehdyksi.</target>
@@ -13347,10 +13347,10 @@ Vaihda 3 toiseksi luvuksi ja katso, mitä tapahtuu. Merkitse sitten tämä vaihe
         <target>Luo ohjelma, jossa on ikkuna</target>
       </segment>
     </unit>
-    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="488c77c2cf0b" its:tool="Claude Opus 5.6">
+    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="bc268b3f68da" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. Then create another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
-        <target>Pysäytä ohjelma painamalla Vaihto+F5. Luo sitten toinen ratkaisu: valitse "OpenAvalon Windows Forms App" ja <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">kiel</mrk>eksi VB. Se toimii Windowsissa, macOS:ssä ja Linuxissa.</target>
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. Then create another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
+        <target>Pysäytä ohjelma painamalla <mrk id="m1" translate="no">${Key:Stop}</mrk>. Luo sitten toinen ratkaisu: valitse "OpenAvalon Windows Forms App" ja <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">kiel</mrk>eksi VB. Se toimii Windowsissa, macOS:ssä ja Linuxissa.</target>
       </segment>
     </unit>
     <unit id="u-0a9c88d8905a" name="Walkthrough.VisualBasic.Button.Title" lx:written="f74078ec6c15" its:tool="Claude Opus 5.6">
@@ -13359,14 +13359,14 @@ Vaihda 3 toiseksi luvuksi ja katso, mitä tapahtuu. Merkitse sitten tämä vaihe
         <target>Pane <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk> tekemään jotakin</target>
       </segment>
     </unit>
-    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="7bccb4b7281d" its:tool="Claude Opus 5.6">
+    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="bb2750ee5b1b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press F5 and click your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
+        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press <mrk id="m5" translate="no">${Key:Start}</mrk> and click your <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
-        <target>Avaa <mrk id="m1" translate="no">Form1.vb</mrk> ja vedä Button Työkalupakki-paneelista lomakkeelle. Kaksoisnapsauta sitä: editori avaa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metodi</mrk>n sen napsautukselle. Kirjoita tämä <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk> End Sub -rivin yläpuolelle, paina F5 ja napsauta <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>ttasi:
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</source>
+        <target>Avaa <mrk id="m1" translate="no">Form1.vb</mrk> ja vedä Button Työkalupakki-paneelista lomakkeelle. Kaksoisnapsauta sitä: editori avaa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metodi</mrk>n sen napsautukselle. Kirjoita tämä <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk> End Sub -rivin yläpuolelle, paina <mrk id="m5" translate="no">${Key:Start}</mrk> ja napsauta <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>ttasi:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</target>
       </segment>
     </unit>
     <unit id="u-7b97b730503d" name="Walkthrough.VisualBasic.More.Text" lx:written="af6af76d1cf4" its:tool="Claude Opus 5.6">
@@ -13437,12 +13437,12 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Siirry <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>on tai tyyppiin nimen perusteella</target>
       </segment>
     </unit>
-    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="012c3c9471ab" its:tool="Claude Opus 5.6">
+    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="b74b379d16d5" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press Ctrl+G and type some letters of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
+        <source>Press <mrk id="m1" translate="no">${Key:GoTo}</mrk> and type some letters of a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
 
 Then mark this step as done.</source>
-        <target>Paina Ctrl+G ja kirjoita muutama kirjain <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>n, tyypin tai <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">jäsen</mrk>en nimestä. Avaa valittu kohde painamalla Enter.
+        <target>Paina <mrk id="m1" translate="no">${Key:GoTo}</mrk> ja kirjoita muutama kirjain <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>n, tyypin tai <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">jäsen</mrk>en nimestä. Avaa valittu kohde painamalla Enter.
 
 Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
@@ -13513,16 +13513,16 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>n koonti voi suorittaa koodia sen <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>sta, joten OpenDevelop kysyy ensin. Valitse "Luota <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on", jos tiedät, mistä koodi on peräisin. Rajoitetussa tilassa voit lukea ja muokata mutta et koostaa tai suorittaa. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; Työtilan luottamus muuttaa päätöksesi. Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
     </unit>
-    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="7d67ef4d06d3" its:tool="Claude Opus 5.6">
+    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="42a9cacb97c3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. If something is wrong, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
-        <target>Paina F8. Jos jokin on vialla, <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Virhe</mrk>luettelo-paneeli luettelee sen; siirry paikkaan kaksoisnapsauttamalla riviä. Jos .NET SDK puuttuu tai on väärä, valitse toinen kohdassa <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>kset &gt; .NET SDK. Merkitse sitten tämä vaihe tehdyksi.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. If something is wrong, the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Build}</mrk>. Jos jokin on vialla, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Virhe</mrk>luettelo-paneeli luettelee sen; siirry paikkaan kaksoisnapsauttamalla riviä. Jos .NET SDK puuttuu tai on väärä, valitse toinen kohdassa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Asetu</mrk>kset &gt; .NET SDK. Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
     </unit>
-    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="77903b0d9bb7" its:tool="Claude Opus 5.6">
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="43b4f868726a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
-        <target>Jos ratkaisussa on useita ohjelmia, napsauta käynnistettävää <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>t-paneelissa hiiren kakkospainikkeella ja valitse "Aseta käynnistys<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>ksi". Paina sitten F5.</target>
+        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press <mrk id="m4" translate="no">${Key:Start}</mrk>.</source>
+        <target>Jos ratkaisussa on useita ohjelmia, napsauta käynnistettävää <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekti</mrk>t-paneelissa hiiren kakkospainikkeella ja valitse "Aseta käynnistys<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>ksi". Paina sitten <mrk id="m4" translate="no">${Key:Start}</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="d8647bbb4c07" its:tool="Claude Opus 5.6">
@@ -13683,10 +13683,10 @@ End <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-module">Modu</mrk>le
 Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
     </unit>
-    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="a42b0088206f" its:tool="Claude Opus 5.6">
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="c64a74015f70" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
-        <target>Paina F5. OpenDevelop koostaa ensin Greetings-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n, koska ohjelma viittaa siihen, ja käynnistää sitten ohjelman. Jos haluat käynnistää toisen <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n, napsauta sitä hiiren kakkospainikkeella ja valitse "Aseta käynnistysprojektiksi".</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop koostaa ensin Greetings-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n, koska ohjelma viittaa siihen, ja käynnistää sitten ohjelman. Jos haluat käynnistää toisen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>n, napsauta sitä hiiren kakkospainikkeella ja valitse "Aseta käynnistysprojektiksi".</target>
       </segment>
     </unit>
     <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="5369ffde2ecc" its:tool="Claude Opus 5.6">
@@ -13933,10 +13933,10 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Suorita ohjelma</target>
       </segment>
     </unit>
-    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="0014bd39968b" its:tool="Claude Opus 5.6">
+    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="e132f1cb31de" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for your name in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
-        <target>Paina F5. Ohjelma kysyy nimeäsi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminaali</mrk>-paneelissa. Napsauta sitä, kirjoita nimesi ja paina Enter.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for your name in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk>. Ohjelma kysyy nimeäsi <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminaali</mrk>-paneelissa. Napsauta sitä, kirjoita nimesi ja paina Enter.</target>
       </segment>
     </unit>
     <unit id="u-e99d4ec339ab" name="Walkthrough.CSharp.Loop.Title" lx:written="3871b14ed3fb" its:tool="Claude Opus 5.6">
@@ -13945,18 +13945,18 @@ Merkitse sitten tämä vaihe tehdyksi.</target>
         <target>Toista jotakin</target>
       </segment>
     </unit>
-    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="e8abc890223c" its:tool="Claude Opus 5.6">
+    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="4a32153e723a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop at the end and press F5 again:
+        <source>Add a loop at the end and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>Lisää loppuun silmukka ja paina uudelleen F5:
+        <target>Lisää loppuun silmukka ja paina uudelleen <mrk id="m1" translate="no">${Key:Start}</mrk>:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Vaihda 3 toiseksi luvuksi ja katso, mitä tapahtuu. Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
@@ -13967,10 +13967,10 @@ Vaihda 3 toiseksi luvuksi ja katso, mitä tapahtuu. Merkitse sitten tämä vaihe
         <target>Seuraa ohjelman toimintaa</target>
       </segment>
     </unit>
-    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="e66b8a00964a" its:tool="Claude Opus 5.6">
+    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="c97ca70672ad" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there. Point at i or name to see its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press F5 to continue.</source>
-        <target>Aseta <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia silmukan <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella ja paina F5. Ohjelma pysähtyy siihen. Vie osoitin kohtaan i tai name nähdäksesi sen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>n ja jatka painamalla F5.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program stops there. Point at i or name to see its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press <mrk id="m5" translate="no">${Key:Continue}</mrk> to continue.</source>
+        <target>Aseta <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia silmukan <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella ja paina <mrk id="m3" translate="no">${Key:Start}</mrk>. Ohjelma pysähtyy siihen. Vie osoitin kohtaan i tai name nähdäksesi sen <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">arvo</mrk>n ja jatka painamalla <mrk id="m5" translate="no">${Key:Continue}</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-5af568798e4d" name="Walkthrough.CSharp.More.Title" lx:written="81299c203fc9" its:tool="Claude Opus 5.6">
@@ -14061,10 +14061,10 @@ Visual Basic:
         <target>Suorita ohjelma</target>
       </segment>
     </unit>
-    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="d036aca1a004" its:tool="Claude Opus 5.6">
+    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="a5a8e8c8859b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5, and click your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
-        <target>Paina F5 ja napsauta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>ttasi avautuvassa ikkunassa.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>, and click your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk> ja napsauta <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>ttasi avautuvassa ikkunassa.</target>
       </segment>
     </unit>
     <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="a301ecd1ae9d" its:tool="Claude Opus 5.6">
@@ -14073,10 +14073,10 @@ Visual Basic:
         <target>Pysähdy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk>an</target>
       </segment>
     </unit>
-    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="a0991ba890c0" its:tool="Claude Opus 5.6">
+    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="65c5fb44354a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues, F10 goes to the next <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Aseta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia sen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella, jossa on <mrk id="m2" translate="no">MessageBox.Show</mrk>. Paina F5 ja napsauta <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>tta uudelleen: ohjelma pysähtyy tälle <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle. F5 jatkaa, F10 siirtyy seuraavalle <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m7" translate="no">${Key:Continue}</mrk> continues, <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>Aseta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia sen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella, jossa on <mrk id="m2" translate="no">MessageBox.Show</mrk>. Paina <mrk id="m4" translate="no">${Key:Start}</mrk> ja napsauta <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">painike</mrk>tta uudelleen: ohjelma pysähtyy tälle <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle. <mrk id="m7" translate="no">${Key:Continue}</mrk> jatkaa, <mrk id="m8" translate="no">${Key:StepOver}</mrk> siirtyy seuraavalle <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle.</target>
       </segment>
     </unit>
     <unit id="u-ef309d3092e0" name="Walkthrough.Console.Title" lx:written="19e7e8c5223e" its:tool="Claude Opus 5.6">
@@ -14121,16 +14121,16 @@ Visual Basic:
 <mrk id="m11" translate="no">}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="4361eef0a5b4" its:tool="Claude Opus 5.6">
+    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="3cf9d8a31260" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for a number in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
-        <target>Paina F5. Ohjelma kysyy lukua <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminaali</mrk>-paneelissa. Napsauta sitä, kirjoita luku ja paina Enter, kunnes luku on oikea.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for a number in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk>. Ohjelma kysyy lukua <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminaali</mrk>-paneelissa. Napsauta sitä, kirjoita luku ja paina Enter, kunnes luku on oikea.</target>
       </segment>
     </unit>
-    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="4551ae4ee850" its:tool="Claude Opus 5.6">
+    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="461a7d7b2bd3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops at this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. F5 continues, F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Aseta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia sen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella, jossa on <mrk id="m2" translate="no">int.TryParse</mrk>, ja paina F5. Ohjelma pysähtyy tälle <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle. Vie osoitin kohtaan secret, niin tiedät luvun ennen arvaamista. F5 jatkaa, F10 siirtyy seuraavalle <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m4" translate="no">${Key:Start}</mrk>. The program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. <mrk id="m6" translate="no">${Key:Continue}</mrk> continues, <mrk id="m7" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>Aseta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia sen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella, jossa on <mrk id="m2" translate="no">int.TryParse</mrk>, ja paina <mrk id="m4" translate="no">${Key:Start}</mrk>. Ohjelma pysähtyy tälle <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle. Vie osoitin kohtaan secret, niin tiedät luvun ennen arvaamista. <mrk id="m6" translate="no">${Key:Continue}</mrk> jatkaa, <mrk id="m7" translate="no">${Key:StepOver}</mrk> siirtyy seuraavalle <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle.</target>
       </segment>
     </unit>
     <unit id="u-6b1c92b811c8" name="Walkthrough.Forms.Title" lx:written="52869a9d54c6" its:tool="Claude Opus 5.6">
@@ -14197,10 +14197,10 @@ Visual Basic:
 <mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/</mrk>", () =&gt; <mrk id="m7" translate="no">Results.Content</mrk>("<mrk id="m8" translate="no">&lt;h1&gt;Hello!&lt;/h1&gt;</mrk>", "<mrk id="m9" translate="no">text/html</mrk>; <mrk id="m10" translate="no">charset=utf</mrk>-8"));</target>
       </segment>
     </unit>
-    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="a3f3af5a6693" its:tool="Claude Opus 5.6">
+    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="1701a17cb89d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
-        <target>Paina F5. Verkko<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">palvelin</mrk> käynnistyy, ja <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>si avautuu <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>messa.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk>. Verkko<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">palvelin</mrk> käynnistyy, ja <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>si avautuu <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>messa.</target>
       </segment>
     </unit>
     <unit id="u-854d8eecc4e4" name="Walkthrough.Web.Address.Title" lx:written="7d55c570b896" its:tool="Claude Opus 5.6">
@@ -14209,18 +14209,18 @@ Visual Basic:
         <target>Lisää toinen osoite</target>
       </segment>
     </unit>
-    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="aea287de76d0" its:tool="Claude Opus 5.6">
+    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="9761c20c0465" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5 and add this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m2" translate="no">app.Run</mrk>:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk> and add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m3" translate="no">app.Run</mrk>:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
-        <target>Pysäytä ohjelma painamalla Vaihto+F5 ja lisää tämä <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk> <mrk id="m2" translate="no">app.Run</mrk>-rivin yläpuolelle:
+Press <mrk id="m7" translate="no">${Key:Start}</mrk> again and add /time to the address in the <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
+        <target>Pysäytä ohjelma painamalla <mrk id="m1" translate="no">${Key:Stop}</mrk> ja lisää tämä <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk> <mrk id="m3" translate="no">app.Run</mrk>-rivin yläpuolelle:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Paina uudelleen F5 ja lisää <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>men osoitteen loppuun /time. Joka kerta kun lataat <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n, se näyttää uuden kellonajan. Merkitse sitten tämä vaihe tehdyksi.</target>
+Paina uudelleen <mrk id="m7" translate="no">${Key:Start}</mrk> ja lisää <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">selai</mrk>men osoitteen loppuun /time. Joka kerta kun lataat <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">sivu</mrk>n, se näyttää uuden kellonajan. Merkitse sitten tämä vaihe tehdyksi.</target>
       </segment>
     </unit>
     <unit id="u-09ed2674f4dc" name="Walkthrough.File.Title" lx:written="4e7e6d5d2031" its:tool="Claude Opus 5.6">
@@ -14291,10 +14291,10 @@ Paina uudelleen F5 ja lisää <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c
         <target>Pysähdy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk>an</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="cea330d33957" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="0ac56198d375" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Aseta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia <mrk id="m2" translate="no">Console.WriteLine</mrk>-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella ja käynnistä sitten virheenkorjain tällä <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">painik</mrk>keella. Kun ohjelma pysähtyy, katso i- ja name-muuttujia Paikalliset <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t -paneelista (Näytä &gt; Virheenkorjaus &gt; Paikalliset <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t). F10 siirtyy seuraavalle <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle, F5 jatkaa.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, <mrk id="m10" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>Aseta <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">keskeytyskohta</mrk> napsauttamalla marginaalia <mrk id="m2" translate="no">Console.WriteLine</mrk>-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>n vasemmalla puolella ja käynnistä sitten virheenkorjain tällä <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">painik</mrk>keella. Kun ohjelma pysähtyy, katso i- ja name-muuttujia Paikalliset <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t -paneelista (Näytä &gt; Virheenkorjaus &gt; Paikalliset <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">muuttuja</mrk>t). <mrk id="m8" translate="no">${Key:StepOver}</mrk> siirtyy seuraavalle <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mrk>lle, <mrk id="m10" translate="no">${Key:Continue}</mrk> jatkaa.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="f4570ff78fb8" its:tool="Claude Opus 5.6">
@@ -14405,10 +14405,10 @@ Lisää tämä <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">rivi</mr
         <target>Kokeile apuohjelmaa</target>
       </segment>
     </unit>
-    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="55ef1ff718d4" its:tool="Claude Opus 5.6">
+    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="008190d195bf" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. A second OpenDevelop starts with your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
-        <target>Paina F5. Toinen OpenDevelop käynnistyy apuohjelmasi ja omien asetustensa kanssa. Valitse <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">komento</mrk>si sen <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t-valikosta.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. A second OpenDevelop starts with your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
+        <target>Paina <mrk id="m1" translate="no">${Key:Start}</mrk>. Toinen OpenDevelop käynnistyy apuohjelmasi ja omien asetustensa kanssa. Valitse <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">komento</mrk>si sen <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Työkalu</mrk>t-valikosta.</target>
       </segment>
     </unit>
     <unit id="u-50ba67394f6a" name="Walkthrough.Extension.Breakpoint.Title" lx:written="74e3b6caafd7" its:tool="Claude Opus 5.6">

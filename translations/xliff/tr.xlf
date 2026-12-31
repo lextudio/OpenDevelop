@@ -13340,10 +13340,10 @@ Then mark this step as done.</source>
 Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="a6ba6d6d8997" its:tool="Claude Sonnet 5.6">
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="42c1af1bb1de" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
-        <target>F5 tuşuna basın. Kutuya yazın; alttaki metin de değişir. Listede Basil ve Mint görünür. Son üç adımla haftanın gününü ve <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">kullanıcı</mrk> adınızı da görürsünüz, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk> de kutuyu boşaltır.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın. Kutuya yazın; alttaki metin de değişir. Listede Basil ve Mint görünür. Son üç adımla haftanın gününü ve <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">kullanıcı</mrk> adınızı da görürsünüz, <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk> de kutuyu boşaltır.</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="06264e40ec82" its:tool="Claude Opus 5.6">
@@ -13392,10 +13392,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Derleyin</target>
       </segment>
     </unit>
-    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="59c8ed5c1305" its:tool="Claude Opus 5.6">
+    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="c2f7fde40978" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
-        <target>F8 tuşuna basın. İlk derleme OpenAvalon'u indirir. XAML'niz ve kodunuz olduğu gibi kalır. Derleme bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">hata</mrk> bildirirse hatayı son adımdaki kılavuzda arayın. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">${Key:Build}</mrk> tuşuna basın. İlk derleme OpenAvalon'u indirir. XAML'niz ve kodunuz olduğu gibi kalır. Derleme bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">hata</mrk> bildirirse hatayı son adımdaki kılavuzda arayın. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
     <unit id="u-80c3f1e03c01" name="Walkthrough.Migrate.Design.Title" lx:written="90e92957bec7" its:tool="Claude Opus 5.6">
@@ -13410,10 +13410,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bir pencere veya form açın. Tasarım görünümü onu macOS ve Linux'ta da gösterir. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
-    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="fd4bb1080483" its:tool="Claude Opus 5.6">
+    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="f62d53dacfba" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5 and try each window. If you can, try the program on a second system too.</source>
-        <target>F5 tuşuna basın ve her pencereyi deneyin. Mümkünse programı ikinci bir sistemde de deneyin.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk> and try each window. If you can, try the program on a second system too.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın ve her pencereyi deneyin. Mümkünse programı ikinci bir sistemde de deneyin.</target>
       </segment>
     </unit>
     <unit id="u-15c9d61ac182" name="Walkthrough.Migrate.More.Text" lx:written="604571e5bf73" its:tool="Claude Opus 5.6">
@@ -13452,10 +13452,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Örnek <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk>lara bakın</target>
       </segment>
     </unit>
-    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="c9c0a90097c0" its:tool="Claude Opus 5.6">
+    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="d5e6e67a2260" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The app opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</source>
-        <target>F5 tuşuna basın. Uygulama <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>da açılır. Counter <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk>sındaki <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>, <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk> içindeki C# yöntemini çalıştırır.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The app opens in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın. Uygulama <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>da açılır. Counter <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk>sındaki <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>, <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk> içindeki C# yöntemini çalıştırır.</target>
       </segment>
     </unit>
     <unit id="u-90596a2e94bf" name="Walkthrough.Blazor.Page.Title" lx:written="d922457549c1" its:tool="Claude Opus 5.6">
@@ -13464,38 +13464,38 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk> ekleyin</target>
       </segment>
     </unit>
-    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="252949160e0f" its:tool="Claude Opus 5.6">
+    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="43d401e6b25f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. In the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">Components/Pages</mrk>, create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Greeting.razor</mrk> and write these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. In the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m3" translate="no">Components/Pages</mrk>, create an empty <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m5" translate="no">Greeting.razor</mrk> and write these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> connects the text box with the <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
-        <target>Programı Shift+F5 ile durdurun. <mrk id="m2" translate="no">Components/Pages</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">klasör</mrk>ünde <mrk id="m4" translate="no">Greeting.razor</mrk> adlı boş bir <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk> oluşturun ve içine bu <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ları yazın:
+<mrk id="m21" translate="no">@bind</mrk> connects the text box with the <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
+        <target>Programı <mrk id="m1" translate="no">${Key:Stop}</mrk> ile durdurun. <mrk id="m3" translate="no">Components/Pages</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">klasör</mrk>ünde <mrk id="m5" translate="no">Greeting.razor</mrk> adlı boş bir <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk> oluşturun ve içine bu <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ları yazın:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk>, metin kutusunu <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">değişken</mrk>e iki yönde bağlar.</target>
+<mrk id="m21" translate="no">@bind</mrk>, metin kutusunu <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">değişken</mrk>e iki yönde bağlar.</target>
       </segment>
     </unit>
     <unit id="u-1f9cd63bee51" name="Walkthrough.Blazor.Link.Title" lx:written="c50b5a1401fd" its:tool="Claude Opus 5.6">
@@ -13504,7 +13504,7 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Sayfaya bir bağlantı ekleyin</target>
       </segment>
     </unit>
-    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="ae65b46ef34b" its:tool="Claude Opus 5.6">
+    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="52897f2e546d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> and add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/nav&gt;:
 
@@ -13512,7 +13512,7 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Press F5, choose Greeting and type a name. The text below changes with every key.
+Press <mrk id="m7" translate="no">${Key:Start}</mrk>, choose Greeting and type a name. The text below changes with every key.
 
 Then mark this step as done.</source>
         <target><mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> dosyasını açın ve bu <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ları &lt;/nav&gt; üstüne ekleyin:
@@ -13521,15 +13521,15 @@ Then mark this step as done.</source>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-F5 tuşuna basın, Greeting sayfasını seçin ve bir ad yazın. Alttaki metin bastığınız her tuşla değişir.
+<mrk id="m7" translate="no">${Key:Start}</mrk> tuşuna basın, Greeting sayfasını seçin ve bir ad yazın. Alttaki metin bastığınız her tuşla değişir.
 
 Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
-    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="6ab9fee437a2" its:tool="Claude Opus 5.6">
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="8e059855b35b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
-        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için <mrk id="m1" translate="no">Counter.razor</mrk> dosyasında currentCount++ bulunan <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ın solundaki kenar boşluğuna tıklayın. F5 tuşuna basın ve Counter <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk>sındaki <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>ye tıklayın: program bu <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>da durur. F5 devam eder.</target>
+        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m8" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için <mrk id="m1" translate="no">Counter.razor</mrk> dosyasında currentCount++ bulunan <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ın solundaki kenar boşluğuna tıklayın. <mrk id="m4" translate="no">${Key:Start}</mrk> tuşuna basın ve Counter <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk>sındaki <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>ye tıklayın: program bu <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>da durur. <mrk id="m8" translate="no">${Key:Continue}</mrk> devam eder.</target>
       </segment>
     </unit>
     <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="927d5d5b7f10" its:tool="Claude Opus 5.6">
@@ -13582,10 +13582,10 @@ Süslü ayraç içindeki bölüm adresten alınır, döndürdüğünüz değer i
         <target>Deneyin</target>
       </segment>
     </unit>
-    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="032445a6b8ae" its:tool="Claude Opus 5.6">
+    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="4ac1db8763a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m3" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m5" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
-        <target>F5 tuşuna basın. "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>" paneli <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">sunucu</mrk>nun adresini gösterir, örneğin <mrk id="m3" translate="no">http://localhost:5241.</mrk> Adresi, sonuna /<mrk id="m5" translate="no">hello/Ada</mrk> ekleyerek <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>da açın. Yanıtta bir selamlama ve saat vardır.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m4" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m6" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın. "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>" paneli <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">sunucu</mrk>nun adresini gösterir, örneğin <mrk id="m4" translate="no">http://localhost:5241.</mrk> Adresi, sonuna /<mrk id="m6" translate="no">hello/Ada</mrk> ekleyerek <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>da açın. Yanıtta bir selamlama ve saat vardır.</target>
       </segment>
     </unit>
     <unit id="u-94cf4442c577" name="Walkthrough.WebApi.Breakpoint.Title" lx:written="2dbf7efde999" its:tool="Claude Opus 5.6">
@@ -13594,10 +13594,10 @@ Süslü ayraç içindeki bölüm adresten alınır, döndürdüğünüz değer i
         <target>Bir istekte hata ayıklayın</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="b3c61fb340ea" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="e5ba107c6d54" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>Programı çalışır durumda bırakın. Kendi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ınızda new sözcüğüne tıklayın ve oraya bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">kesme noktası</mrk> koymak için F7 tuşuna basın. Adresi <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>da yeniden yükleyin: program durur ve "Yerel <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Değişken</mrk>ler" paneli adı gösterir. F5 yanıtı gönderir.</target>
+        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. <mrk id="m6" translate="no">${Key:Continue}</mrk> sends the answer.</source>
+        <target>Programı çalışır durumda bırakın. Kendi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ınızda new sözcüğüne tıklayın ve oraya bir <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">kesme noktası</mrk> koymak için <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> tuşuna basın. Adresi <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>da yeniden yükleyin: program durur ve "Yerel <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">Değişken</mrk>ler" paneli adı gösterir. <mrk id="m6" translate="no">${Key:Continue}</mrk> yanıtı gönderir.</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="074ba3ec9103" its:tool="Claude Opus 5.6">
@@ -13668,19 +13668,19 @@ Module Program
 End Module</target>
       </segment>
     </unit>
-    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="d310174f6cdf" its:tool="Claude Opus 5.6">
+    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="e46f1d1e5b40" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop above End Sub and press F5 again:
+        <source>Add a loop above End Sub and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>End Sub üstüne bir döngü ekleyin ve F5 tuşuna yeniden basın:
+        <target>End Sub üstüne bir döngü ekleyin ve <mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna yeniden basın:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 3 sayısını başka bir sayıyla değiştirin ve ne olduğunu görün. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
@@ -13692,10 +13692,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>Penceresi olan bir program oluşturun</target>
       </segment>
     </unit>
-    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="2741d3da2ecc" its:tool="Claude Opus 5.6">
+    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="f92516dde7ee" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. Then create another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
-        <target>Programı Shift+F5 ile durdurun. Sonra başka bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk> oluşturun: "OpenAvalon Windows Forms App" seçeneğini ve VB <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>ini belirleyin. Program Windows, macOS ve Linux'ta çalışır.</target>
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. Then create another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
+        <target>Programı <mrk id="m1" translate="no">${Key:Stop}</mrk> ile durdurun. Sonra başka bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">çözüm</mrk> oluşturun: "OpenAvalon Windows Forms App" seçeneğini ve VB <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">dil</mrk>ini belirleyin. Program Windows, macOS ve Linux'ta çalışır.</target>
       </segment>
     </unit>
     <unit id="u-0a9c88d8905a" name="Walkthrough.VisualBasic.Button.Title" lx:written="39f707ea37e5" its:tool="Claude Opus 5.6">
@@ -13704,14 +13704,14 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>ye iş yaptırın</target>
       </segment>
     </unit>
-    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="b1d62b783d50" its:tool="Claude Opus 5.6">
+    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="f3eb327eef50" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press F5 and click your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
+        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press <mrk id="m5" translate="no">${Key:Start}</mrk> and click your <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
-        <target><mrk id="m1" translate="no">Form1.vb</mrk> dosyasını açın ve "Araç Kutusu" panelinden forma bir Button sürükleyin. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Düğme</mrk>ye çift tıklayın: düzenleyici, tıklamayı işleyen yöntemi açar. Bu <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ı End Sub üstüne yazın, F5 tuşuna basın ve <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>nize tıklayın:
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</source>
+        <target><mrk id="m1" translate="no">Form1.vb</mrk> dosyasını açın ve "Araç Kutusu" panelinden forma bir Button sürükleyin. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Düğme</mrk>ye çift tıklayın: düzenleyici, tıklamayı işleyen yöntemi açar. Bu <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ı End Sub üstüne yazın, <mrk id="m5" translate="no">${Key:Start}</mrk> tuşuna basın ve <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>nize tıklayın:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</target>
       </segment>
     </unit>
     <unit id="u-7b97b730503d" name="Walkthrough.VisualBasic.More.Text" lx:written="552c5c289d5e" its:tool="Claude Opus 5.6">
@@ -13782,12 +13782,12 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>ya veya türe adıyla gidin</target>
       </segment>
     </unit>
-    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="8ecfbb8cab94" its:tool="Claude Opus 5.6">
+    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="eefac427e128" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press Ctrl+G and type some letters of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
+        <source>Press <mrk id="m1" translate="no">${Key:GoTo}</mrk> and type some letters of a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
 
 Then mark this step as done.</source>
-        <target>Ctrl+G tuşlarına basın ve bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>nın, türün veya <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">üye</mrk>nin adından birkaç harf yazın. Seçili olanı açmak için Enter tuşuna basın.
+        <target><mrk id="m1" translate="no">${Key:GoTo}</mrk> tuşlarına basın ve bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>nın, türün veya <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">üye</mrk>nin adından birkaç harf yazın. Seçili olanı açmak için Enter tuşuna basın.
 
 Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
@@ -13858,16 +13858,16 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>yi derlemek, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">klasör</mrk>ündeki kodu çalıştırabilir; bu yüzden OpenDevelop önce sorar. Kodun nereden geldiğini biliyorsanız "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">Klasör</mrk>e Güven" seçeneğini belirleyin. Kısıtlı Mod'da okuyabilir ve düzenleyebilirsiniz, ancak derleyemez veya çalıştıramazsınız. Kararınızı "<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Araç</mrk>lar &gt; Çalışma Alanı Güveni" ile değiştirebilirsiniz. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
-    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="ff1a0125eb36" its:tool="Claude Opus 5.6">
+    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="f8e82c577446" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. If something is wrong, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
-        <target>F8 tuşuna basın. Bir sorun varsa "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Hata</mrk> Listesi" panelinde görünür; ilgili yere gitmek için girdiye çift tıklayın. .NET SDK eksikse veya yanlışsa "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Araç</mrk>lar &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Seçenek</mrk>ler &gt; .NET SDK" altında başka birini seçin. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. If something is wrong, the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">${Key:Build}</mrk> tuşuna basın. Bir sorun varsa "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Hata</mrk> Listesi" panelinde görünür; ilgili yere gitmek için girdiye çift tıklayın. .NET SDK eksikse veya yanlışsa "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Araç</mrk>lar &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Seçenek</mrk>ler &gt; .NET SDK" altında başka birini seçin. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
-    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="aa8ae51426bb" its:tool="Claude Opus 5.6">
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="91f76e94b34a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>de birkaç program varsa "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ler" panelinde başlatılacak olana sağ tıklayın ve "Başlangıç <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>si Olarak Ata" seçeneğini belirleyin. Sonra F5 tuşuna basın.</target>
+        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press <mrk id="m4" translate="no">${Key:Start}</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Çözüm</mrk>de birkaç program varsa "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>ler" panelinde başlatılacak olana sağ tıklayın ve "Başlangıç <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proje</mrk>si Olarak Ata" seçeneğini belirleyin. Sonra <mrk id="m4" translate="no">${Key:Start}</mrk> tuşuna basın.</target>
       </segment>
     </unit>
     <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="e380eaf24c23" its:tool="Claude Opus 5.6">
@@ -14028,10 +14028,10 @@ End Module
 Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
-    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="20c9ebe68f78" its:tool="Claude Opus 5.6">
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="639d251718ee" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
-        <target>F5 tuşuna basın. Program Greetings <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>sine başvurduğu için OpenDevelop önce onu derler, sonra programı başlatır. Başka bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>yi başlatmak için ona sağ tıklayın ve "Başlangıç Projesi Olarak Ata" seçeneğini belirleyin.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın. Program Greetings <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>sine başvurduğu için OpenDevelop önce onu derler, sonra programı başlatır. Başka bir <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>yi başlatmak için ona sağ tıklayın ve "Başlangıç Projesi Olarak Ata" seçeneğini belirleyin.</target>
       </segment>
     </unit>
     <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="708157ea674c" its:tool="Claude Opus 5.6">
@@ -14278,10 +14278,10 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Programı çalıştırın</target>
       </segment>
     </unit>
-    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="b59d30b69166" its:tool="Claude Opus 5.6">
+    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="6e73cfeb454d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for your name in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
-        <target>F5 tuşuna basın. Program "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>" panelinde adınızı sorar. Oraya tıklayın, adınızı yazın ve Enter tuşuna basın.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for your name in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın. Program "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>" panelinde adınızı sorar. Oraya tıklayın, adınızı yazın ve Enter tuşuna basın.</target>
       </segment>
     </unit>
     <unit id="u-e99d4ec339ab" name="Walkthrough.CSharp.Loop.Title" lx:written="42037c01f402" its:tool="Claude Opus 5.6">
@@ -14290,18 +14290,18 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bir şeyi tekrarlayın</target>
       </segment>
     </unit>
-    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="5a32d5f2d722" its:tool="Claude Opus 5.6">
+    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="3b808d77ec03" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop at the end and press F5 again:
+        <source>Add a loop at the end and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>Sona bir döngü ekleyin ve F5 tuşuna yeniden basın:
+        <target>Sona bir döngü ekleyin ve <mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna yeniden basın:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 3 sayısını başka bir sayıyla değiştirin ve ne olduğunu görün. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
@@ -14312,10 +14312,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>Programı çalışırken izleyin</target>
       </segment>
     </unit>
-    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="58c3d0acb63c" its:tool="Claude Opus 5.6">
+    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="52f1686b8517" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there. Point at i or name to see its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press F5 to continue.</source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için döngüdeki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ın solundaki kenar boşluğuna tıklayın ve F5 tuşuna basın. Program orada durur. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">Değer</mrk>ini görmek için i veya name üzerine gelin, devam etmek için F5 tuşuna basın.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program stops there. Point at i or name to see its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press <mrk id="m5" translate="no">${Key:Continue}</mrk> to continue.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için döngüdeki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ın solundaki kenar boşluğuna tıklayın ve <mrk id="m3" translate="no">${Key:Start}</mrk> tuşuna basın. Program orada durur. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">Değer</mrk>ini görmek için i veya name üzerine gelin, devam etmek için <mrk id="m5" translate="no">${Key:Continue}</mrk> tuşuna basın.</target>
       </segment>
     </unit>
     <unit id="u-5af568798e4d" name="Walkthrough.CSharp.More.Title" lx:written="c3cad6616ceb" its:tool="Claude Opus 5.6">
@@ -14406,10 +14406,10 @@ Visual Basic:
         <target>Programı çalıştırın</target>
       </segment>
     </unit>
-    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="edad34d8771d" its:tool="Claude Opus 5.6">
+    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="62d4d7caef81" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5, and click your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
-        <target>F5 tuşuna basın ve açılan pencerede <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>nize tıklayın.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>, and click your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın ve açılan pencerede <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>nize tıklayın.</target>
       </segment>
     </unit>
     <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="f2a8d5d6d57f" its:tool="Claude Opus 5.6">
@@ -14418,10 +14418,10 @@ Visual Basic:
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk>nda durun</target>
       </segment>
     </unit>
-    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="565146ac283d" its:tool="Claude Opus 5.6">
+    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="6e14315318b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues, F10 goes to the next <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için <mrk id="m2" translate="no">MessageBox.Show</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ının solundaki kenar boşluğuna tıklayın. F5 tuşuna basın ve <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>ye yeniden tıklayın: program bu <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>da durur. F5 devam eder, F10 sonraki <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>a geçer.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m7" translate="no">${Key:Continue}</mrk> continues, <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için <mrk id="m2" translate="no">MessageBox.Show</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ının solundaki kenar boşluğuna tıklayın. <mrk id="m4" translate="no">${Key:Start}</mrk> tuşuna basın ve <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>ye yeniden tıklayın: program bu <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>da durur. <mrk id="m7" translate="no">${Key:Continue}</mrk> devam eder, <mrk id="m8" translate="no">${Key:StepOver}</mrk> sonraki <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>a geçer.</target>
       </segment>
     </unit>
     <unit id="u-ef309d3092e0" name="Walkthrough.Console.Title" lx:written="eaebc5e51cb0" its:tool="Claude Opus 5.6">
@@ -14466,16 +14466,16 @@ Visual Basic:
 <mrk id="m11" translate="no">}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="8d08db4a12fe" its:tool="Claude Opus 5.6">
+    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="a30538f207a7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for a number in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
-        <target>F5 tuşuna basın. Program "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>" panelinde bir sayı sorar. Oraya tıklayın, bir sayı yazıp Enter tuşuna basın ve doğrusunu bulana kadar sürdürün.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for a number in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın. Program "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>" panelinde bir sayı sorar. Oraya tıklayın, bir sayı yazıp Enter tuşuna basın ve doğrusunu bulana kadar sürdürün.</target>
       </segment>
     </unit>
-    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="292788403cbc" its:tool="Claude Opus 5.6">
+    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="070328a43b7b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops at this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. F5 continues, F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için <mrk id="m2" translate="no">int.TryParse</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ının solundaki kenar boşluğuna tıklayın ve F5 tuşuna basın. Program bu <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>da durur. secret üzerine gelin; tahmin etmeden önce sayıyı öğrenirsiniz. F5 devam eder, F10 sonraki <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>a geçer.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m4" translate="no">${Key:Start}</mrk>. The program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. <mrk id="m6" translate="no">${Key:Continue}</mrk> continues, <mrk id="m7" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için <mrk id="m2" translate="no">int.TryParse</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ının solundaki kenar boşluğuna tıklayın ve <mrk id="m4" translate="no">${Key:Start}</mrk> tuşuna basın. Program bu <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>da durur. secret üzerine gelin; tahmin etmeden önce sayıyı öğrenirsiniz. <mrk id="m6" translate="no">${Key:Continue}</mrk> devam eder, <mrk id="m7" translate="no">${Key:StepOver}</mrk> sonraki <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>a geçer.</target>
       </segment>
     </unit>
     <unit id="u-6b1c92b811c8" name="Walkthrough.Forms.Title" lx:written="30aeb95bf7c6" its:tool="Claude Opus 5.6">
@@ -14542,10 +14542,10 @@ Visual Basic:
 <mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/</mrk>", () =&gt; <mrk id="m7" translate="no">Results.Content</mrk>("<mrk id="m8" translate="no">&lt;h1&gt;Hello!&lt;/h1&gt;</mrk>", "<mrk id="m9" translate="no">text/html</mrk>; <mrk id="m10" translate="no">charset=utf</mrk>-8"));</target>
       </segment>
     </unit>
-    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="42cb1a378458" its:tool="Claude Opus 5.6">
+    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="8d3f7f8e9a30" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
-        <target>F5 tuşuna basın. Web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">sunucu</mrk>su başlar ve <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk>nız <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>da açılır.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın. Web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">sunucu</mrk>su başlar ve <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk>nız <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>da açılır.</target>
       </segment>
     </unit>
     <unit id="u-854d8eecc4e4" name="Walkthrough.Web.Address.Title" lx:written="c877690774b9" its:tool="Claude Opus 5.6">
@@ -14554,18 +14554,18 @@ Visual Basic:
         <target>İkinci bir adres ekleyin</target>
       </segment>
     </unit>
-    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="c8a0a871afe9" its:tool="Claude Opus 5.6">
+    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="1acb8344c3a3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5 and add this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m2" translate="no">app.Run</mrk>:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk> and add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m3" translate="no">app.Run</mrk>:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
-        <target>Programı Shift+F5 ile durdurun ve <mrk id="m2" translate="no">app.Run</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ının üstüne bu satırı ekleyin:
+Press <mrk id="m7" translate="no">${Key:Start}</mrk> again and add /time to the address in the <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
+        <target>Programı <mrk id="m1" translate="no">${Key:Stop}</mrk> ile durdurun ve <mrk id="m3" translate="no">app.Run</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ının üstüne bu satırı ekleyin:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-F5 tuşuna yeniden basın ve <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>daki adresin sonuna /time ekleyin. <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">Sayfa</mrk> her yüklendiğinde yeni saati gösterir. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
+<mrk id="m7" translate="no">${Key:Start}</mrk> tuşuna yeniden basın ve <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">tarayıcı</mrk>daki adresin sonuna /time ekleyin. <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">Sayfa</mrk> her yüklendiğinde yeni saati gösterir. Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       </segment>
     </unit>
     <unit id="u-09ed2674f4dc" name="Walkthrough.File.Title" lx:written="bdefc557fea3" its:tool="Claude Opus 5.6">
@@ -14636,10 +14636,10 @@ F5 tuşuna yeniden basın ve <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk>nda durun</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="5d37f7124937" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="1fc38dc9a17e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için <mrk id="m2" translate="no">Console.WriteLine</mrk> bulunan <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ın solundaki kenar boşluğuna tıklayın, ardından bu <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>yle <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">hata ayıklayıcı</mrk>yı başlatın. Program durunca "Yerel <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">Değişken</mrk>ler" panelinde (Görünüm &gt; Hata Ayıklama &gt; Yerel <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">Değişken</mrk>ler) i ve name değerlerine bakın. F10 sonraki <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>a geçer, F5 devam eder.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, <mrk id="m10" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> koymak için <mrk id="m2" translate="no">Console.WriteLine</mrk> bulunan <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>ın solundaki kenar boşluğuna tıklayın, ardından bu <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">düğme</mrk>yle <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">hata ayıklayıcı</mrk>yı başlatın. Program durunca "Yerel <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">Değişken</mrk>ler" panelinde (Görünüm &gt; Hata Ayıklama &gt; Yerel <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">Değişken</mrk>ler) i ve name değerlerine bakın. <mrk id="m8" translate="no">${Key:StepOver}</mrk> sonraki <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>a geçer, <mrk id="m10" translate="no">${Key:Continue}</mrk> devam eder.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="5db0e7152a8e" its:tool="Claude Opus 5.6">
@@ -14750,10 +14750,10 @@ Sonuna bu <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">satır</mrk>�
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">Eklenti</mrk>yi deneyin</target>
       </segment>
     </unit>
-    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="191f86912e97" its:tool="Claude Opus 5.6">
+    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="bca6ce686c34" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. A second OpenDevelop starts with your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
-        <target>F5 tuşuna basın. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">Eklenti</mrk>nizi içeren ve kendi <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">ayar</mrk>ları olan ikinci bir OpenDevelop başlar. Onun "<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Araç</mrk>lar" menüsünden <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">komut</mrk>unuzu seçin.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. A second OpenDevelop starts with your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> tuşuna basın. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">Eklenti</mrk>nizi içeren ve kendi <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">ayar</mrk>ları olan ikinci bir OpenDevelop başlar. Onun "<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Araç</mrk>lar" menüsünden <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">komut</mrk>unuzu seçin.</target>
       </segment>
     </unit>
     <unit id="u-50ba67394f6a" name="Walkthrough.Extension.Breakpoint.Title" lx:written="de4b2318e120" its:tool="Claude Opus 5.6">

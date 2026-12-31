@@ -12994,10 +12994,10 @@ Legg til disse <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</m
 Merk deretter dette trinnet som fullført.</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="85264b853423" its:tool="Claude Sonnet 5.6">
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="441f2ed0d4b4" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
-        <target>Trykk på F5. Skriv i boksen, så følger teksten under med. Listen viser Basil og Mint. Med de tre siste trinnene ser du også ukedagen og brukernavnet ditt, og <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en tømmer boksen.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk>. Skriv i boksen, så følger teksten under med. Listen viser Basil og Mint. Med de tre siste trinnene ser du også ukedagen og brukernavnet ditt, og <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en tømmer boksen.</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="f93d4e4feb5d" its:tool="Claude Opus 5.6">
@@ -13046,10 +13046,10 @@ Merk deretter dette trinnet som fullført.</target>
         <target>Bygg prosjektet</target>
       </segment>
     </unit>
-    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="ca7a465d6504" its:tool="Claude Opus 5.6">
+    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="5d895528d54c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
-        <target>Trykk på F8. Den første byggingen laster ned OpenAvalon. XAML-en og koden din blir som de er. Hvis byggingen melder om en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">feil</mrk>, kan du slå den opp i veiledningen i det siste trinnet. Merk deretter trinnet som fullført.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Build}</mrk>. Den første byggingen laster ned OpenAvalon. XAML-en og koden din blir som de er. Hvis byggingen melder om en <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">feil</mrk>, kan du slå den opp i veiledningen i det siste trinnet. Merk deretter trinnet som fullført.</target>
       </segment>
     </unit>
     <unit id="u-80c3f1e03c01" name="Walkthrough.Migrate.Design.Title" lx:written="eb43f6b88094" its:tool="Claude Opus 5.6">
@@ -13064,10 +13064,10 @@ Merk deretter dette trinnet som fullført.</target>
         <target>Åpne et vindu eller et skjema. Designvisningen viser det, også på macOS og Linux. Merk deretter trinnet som fullført.</target>
       </segment>
     </unit>
-    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="1311e93bdebd" its:tool="Claude Opus 5.6">
+    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="c95772419bad" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5 and try each window. If you can, try the program on a second system too.</source>
-        <target>Trykk på F5 og prøv hvert vindu. Prøv også programmet på et annet system hvis du kan.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk> and try each window. If you can, try the program on a second system too.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk> og prøv hvert vindu. Prøv også programmet på et annet system hvis du kan.</target>
       </segment>
     </unit>
     <unit id="u-15c9d61ac182" name="Walkthrough.Migrate.More.Text" lx:written="78d791957990" its:tool="Claude Opus 5.6">
@@ -13106,10 +13106,10 @@ Merk deretter dette trinnet som fullført.</target>
         <target>Se på eksempel<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>ne</target>
       </segment>
     </unit>
-    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="9403d8c03562" its:tool="Claude Opus 5.6">
+    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="7981b512feb1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The app opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</source>
-        <target>Trykk på F5. Appen åpnes i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Knapp</mrk>en på <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n Counter kjører C#-<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">metode</mrk>n i <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The app opens in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk>. Appen åpnes i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">Knapp</mrk>en på <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n Counter kjører C#-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">metode</mrk>n i <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-90596a2e94bf" name="Walkthrough.Blazor.Page.Title" lx:written="1d3a46ad7b41" its:tool="Claude Opus 5.6">
@@ -13118,38 +13118,38 @@ Merk deretter dette trinnet som fullført.</target>
         <target>Legg til en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk></target>
       </segment>
     </unit>
-    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="ae510142b6c2" its:tool="Claude Opus 5.6">
+    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="91a1c1970fec" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. In the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">Components/Pages</mrk>, create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Greeting.razor</mrk> and write these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. In the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m3" translate="no">Components/Pages</mrk>, create an empty <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m5" translate="no">Greeting.razor</mrk> and write these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> connects the text box with the <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
-        <target>Stopp programmet med Shift+F5. Opprett en tom <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk> med navnet <mrk id="m4" translate="no">Greeting.razor</mrk> i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n <mrk id="m2" translate="no">Components/Pages</mrk> og skriv disse <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>ne i den:
+<mrk id="m21" translate="no">@bind</mrk> connects the text box with the <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
+        <target>Stopp programmet med <mrk id="m1" translate="no">${Key:Stop}</mrk>. Opprett en tom <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk> med navnet <mrk id="m5" translate="no">Greeting.razor</mrk> i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n <mrk id="m3" translate="no">Components/Pages</mrk> og skriv disse <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>ne i den:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> knytter tekstboksen til <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variabel</mrk>en i begge retninger.</target>
+<mrk id="m21" translate="no">@bind</mrk> knytter tekstboksen til <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">variabel</mrk>en i begge retninger.</target>
       </segment>
     </unit>
     <unit id="u-1f9cd63bee51" name="Walkthrough.Blazor.Link.Title" lx:written="ef5d1f3572db" its:tool="Claude Opus 5.6">
@@ -13158,7 +13158,7 @@ Merk deretter dette trinnet som fullført.</target>
         <target>Legg til en lenke til siden</target>
       </segment>
     </unit>
-    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="d79f9bfd4d99" its:tool="Claude Opus 5.6">
+    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="be37150ddcd6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> and add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/nav&gt;:
 
@@ -13166,7 +13166,7 @@ Merk deretter dette trinnet som fullført.</target>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Press F5, choose Greeting and type a name. The text below changes with every key.
+Press <mrk id="m7" translate="no">${Key:Start}</mrk>, choose Greeting and type a name. The text below changes with every key.
 
 Then mark this step as done.</source>
         <target>Åpne <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> og legg til disse <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>ne over &lt;/nav&gt;:
@@ -13175,15 +13175,15 @@ Then mark this step as done.</source>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Trykk på F5, velg Greeting og skriv et navn. Teksten under endres for hvert tastetrykk.
+Trykk på <mrk id="m7" translate="no">${Key:Start}</mrk>, velg Greeting og skriv et navn. Teksten under endres for hvert tastetrykk.
 
 Merk deretter trinnet som fullført.</target>
       </segment>
     </unit>
-    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="bf0f957fa04d" its:tool="Claude Opus 5.6">
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="0acb5c9b8e07" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
-        <target>I <mrk id="m1" translate="no">Counter.razor</mrk> klikker du i margen til venstre for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med currentCount++ for å sette et stoppunkt. Trykk på F5 og klikk på <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en på <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n Counter: programmet stopper på denne <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. F5 fortsetter.</target>
+        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m8" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>I <mrk id="m1" translate="no">Counter.razor</mrk> klikker du i margen til venstre for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med currentCount++ for å sette et stoppunkt. Trykk på <mrk id="m4" translate="no">${Key:Start}</mrk> og klikk på <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en på <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n Counter: programmet stopper på denne <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. <mrk id="m8" translate="no">${Key:Continue}</mrk> fortsetter.</target>
       </segment>
     </unit>
     <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="3dc6492357ba" its:tool="Claude Opus 5.6">
@@ -13236,10 +13236,10 @@ Delen i klammeparenteser hentes fra adressen, og det du returnerer, blir til JSO
         <target>Prøv API-et</target>
       </segment>
     </unit>
-    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="454dfe205256" its:tool="Claude Opus 5.6">
+    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="d3662eeaa54e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m3" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m5" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
-        <target>Trykk på F5. Panelet "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>" viser adressen til <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>en, for eksempel <mrk id="m3" translate="no">http://localhost:5241.</mrk> Åpne den i <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en med /<mrk id="m5" translate="no">hello/Ada</mrk> til slutt. Svaret inneholder en hilsen og klokkeslettet.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m4" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m6" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk>. Panelet "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>" viser adressen til <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>en, for eksempel <mrk id="m4" translate="no">http://localhost:5241.</mrk> Åpne den i <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en med /<mrk id="m6" translate="no">hello/Ada</mrk> til slutt. Svaret inneholder en hilsen og klokkeslettet.</target>
       </segment>
     </unit>
     <unit id="u-94cf4442c577" name="Walkthrough.WebApi.Breakpoint.Title" lx:written="fc879d6c0a54" its:tool="Claude Opus 5.6">
@@ -13248,10 +13248,10 @@ Delen i klammeparenteser hentes fra adressen, og det du returnerer, blir til JSO
         <target>Feilsøk en forespørsel</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="d4c44715c97a" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="c4bf87c49b92" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>La programmet kjøre. Klikk på new i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n din, og trykk på F7 for å sette et stoppunkt der. Last inn adressen i <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en igjen: programmet stopper, og panelet "Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" viser navnet. F5 sender svaret.</target>
+        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. <mrk id="m6" translate="no">${Key:Continue}</mrk> sends the answer.</source>
+        <target>La programmet kjøre. Klikk på new i <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n din, og trykk på <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> for å sette et stoppunkt der. Last inn adressen i <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en igjen: programmet stopper, og panelet "Lokale <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" viser navnet. <mrk id="m6" translate="no">${Key:Continue}</mrk> sender svaret.</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="5e4f8a43e172" its:tool="Claude Opus 5.6">
@@ -13322,19 +13322,19 @@ End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk></sou
 End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Modul</mrk>e</target>
       </segment>
     </unit>
-    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="10c005247765" its:tool="Claude Opus 5.6">
+    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="dd0c6c5e5eb1" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop above End Sub and press F5 again:
+        <source>Add a loop above End Sub and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>Legg til en løkke over End Sub og trykk på F5 igjen:
+        <target>Legg til en løkke over End Sub og trykk på <mrk id="m1" translate="no">${Key:Start}</mrk> igjen:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Endre 3 til et annet tall og se hva som skjer. Merk deretter trinnet som fullført.</target>
@@ -13346,10 +13346,10 @@ Endre 3 til et annet tall og se hva som skjer. Merk deretter trinnet som fullfø
         <target>Opprett et program med et vindu</target>
       </segment>
     </unit>
-    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="24ae7b226645" its:tool="Claude Opus 5.6">
+    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="266d08fb5402" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. Then create another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
-        <target>Stopp programmet med Shift+F5. Opprett deretter en ny <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>: velg "OpenAvalon Windows Forms App" og <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>et VB. Programmet virker på Windows, macOS og Linux.</target>
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. Then create another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
+        <target>Stopp programmet med <mrk id="m1" translate="no">${Key:Stop}</mrk>. Opprett deretter en ny <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>: velg "OpenAvalon Windows Forms App" og <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">språk</mrk>et VB. Programmet virker på Windows, macOS og Linux.</target>
       </segment>
     </unit>
     <unit id="u-0a9c88d8905a" name="Walkthrough.VisualBasic.Button.Title" lx:written="67ba21d4cd99" its:tool="Claude Opus 5.6">
@@ -13358,14 +13358,14 @@ Endre 3 til et annet tall og se hva som skjer. Merk deretter trinnet som fullfø
         <target>La en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk> gjøre noe</target>
       </segment>
     </unit>
-    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="a423e7c18f72" its:tool="Claude Opus 5.6">
+    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="9c1ba1c331ad" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press F5 and click your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
+        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press <mrk id="m5" translate="no">${Key:Start}</mrk> and click your <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
-        <target>Åpne <mrk id="m1" translate="no">Form1.vb</mrk> og dra en Button fra panelet "Verktøykasse" til skjemaet. Dobbeltklikk på den: redigeringsprogrammet åpner <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metode</mrk>n for klikket. Skriv denne <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n over End Sub, trykk på F5 og klikk på <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en din:
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</source>
+        <target>Åpne <mrk id="m1" translate="no">Form1.vb</mrk> og dra en Button fra panelet "Verktøykasse" til skjemaet. Dobbeltklikk på den: redigeringsprogrammet åpner <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metode</mrk>n for klikket. Skriv denne <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n over End Sub, trykk på <mrk id="m5" translate="no">${Key:Start}</mrk> og klikk på <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en din:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</target>
       </segment>
     </unit>
     <unit id="u-7b97b730503d" name="Walkthrough.VisualBasic.More.Text" lx:written="85e2fc88e06e" its:tool="Claude Opus 5.6">
@@ -13436,12 +13436,12 @@ Merk deretter trinnet som fullført.</target>
         <target>Gå til en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk> eller type etter navn</target>
       </segment>
     </unit>
-    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="cf02571be7f7" its:tool="Claude Opus 5.6">
+    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="ce53afd35383" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press Ctrl+G and type some letters of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
+        <source>Press <mrk id="m1" translate="no">${Key:GoTo}</mrk> and type some letters of a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
 
 Then mark this step as done.</source>
-        <target>Trykk på Ctrl+G og skriv noen bokstaver fra navnet på en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>, en type eller et <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">medlem</mrk>. Trykk på Enter for å åpne det som er valgt.
+        <target>Trykk på <mrk id="m1" translate="no">${Key:GoTo}</mrk> og skriv noen bokstaver fra navnet på en <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>, en type eller et <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">medlem</mrk>. Trykk på Enter for å åpne det som er valgt.
 
 Merk deretter trinnet som fullført.</target>
       </segment>
@@ -13512,16 +13512,16 @@ Merk deretter trinnet som fullført.</target>
         <target>Når du bygger et <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>, kan det kjøre kode fra <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n, derfor spør OpenDevelop først. Velg "Stol på <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n" hvis du vet hvor koden kommer fra. I "Begrenset modus" kan du lese og redigere, men ikke bygge eller kjøre. Med "<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk> &gt; Arbeidsområdetillit" endrer du avgjørelsen. Merk deretter trinnet som fullført.</target>
       </segment>
     </unit>
-    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="eb952e9f95e9" its:tool="Claude Opus 5.6">
+    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="4254ad43d9d5" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. If something is wrong, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
-        <target>Trykk på F8. Hvis noe er galt, står det i panelet "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Feil</mrk>liste". Dobbeltklikk på en oppføring for å gå til stedet. Hvis .NET SDK mangler eller er feil, velger du en annen i "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Alternativ</mrk>er &gt; .NET SDK". Merk deretter trinnet som fullført.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. If something is wrong, the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Build}</mrk>. Hvis noe er galt, står det i panelet "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Feil</mrk>liste". Dobbeltklikk på en oppføring for å gå til stedet. Hvis .NET SDK mangler eller er feil, velger du en annen i "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Alternativ</mrk>er &gt; .NET SDK". Merk deretter trinnet som fullført.</target>
       </segment>
     </unit>
-    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="f5cfb5ef2633" its:tool="Claude Opus 5.6">
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="9e11e7f64de7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
-        <target>Hvis <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>en har flere programmer, høyreklikker du på det som skal startes, i panelet "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Prosjekt</mrk>er" og velger "Sett som oppstarts<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>". Trykk deretter på F5.</target>
+        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press <mrk id="m4" translate="no">${Key:Start}</mrk>.</source>
+        <target>Hvis <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>en har flere programmer, høyreklikker du på det som skal startes, i panelet "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Prosjekt</mrk>er" og velger "Sett som oppstarts<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>". Trykk deretter på <mrk id="m4" translate="no">${Key:Start}</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="82e2e2271bd9" its:tool="Claude Opus 5.6">
@@ -13682,10 +13682,10 @@ End <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-module">Modul</mrk>e
 Merk deretter trinnet som fullført.</target>
       </segment>
     </unit>
-    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="dfb3e0fe415c" its:tool="Claude Opus 5.6">
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="4c4b5ba22f8a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
-        <target>Trykk på F5. OpenDevelop bygger Greetings først, fordi programmet refererer til det, og starter deretter programmet. Hvis du vil starte et annet <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>, høyreklikker du på det og velger "Sett som oppstarts<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>".</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop bygger Greetings først, fordi programmet refererer til det, og starter deretter programmet. Hvis du vil starte et annet <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>, høyreklikker du på det og velger "Sett som oppstarts<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>".</target>
       </segment>
     </unit>
     <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="f39fcc5210c6" its:tool="Claude Opus 5.6">
@@ -13932,10 +13932,10 @@ Merk deretter trinnet som fullført.</target>
         <target>Kjør programmet</target>
       </segment>
     </unit>
-    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="3f7c4f706468" its:tool="Claude Opus 5.6">
+    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="99c1c9bc6e4f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for your name in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
-        <target>Trykk på F5. Programmet spør etter navnet ditt i panelet "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>". Klikk der, skriv navnet ditt og trykk på Enter.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for your name in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk>. Programmet spør etter navnet ditt i panelet "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>". Klikk der, skriv navnet ditt og trykk på Enter.</target>
       </segment>
     </unit>
     <unit id="u-e99d4ec339ab" name="Walkthrough.CSharp.Loop.Title" lx:written="196a39d8cfef" its:tool="Claude Opus 5.6">
@@ -13944,18 +13944,18 @@ Merk deretter trinnet som fullført.</target>
         <target>Gjenta noe</target>
       </segment>
     </unit>
-    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="38c0081a4077" its:tool="Claude Opus 5.6">
+    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="4e1c73e5de19" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop at the end and press F5 again:
+        <source>Add a loop at the end and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>Legg til en løkke på slutten og trykk på F5 igjen:
+        <target>Legg til en løkke på slutten og trykk på <mrk id="m1" translate="no">${Key:Start}</mrk> igjen:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Endre 3 til et annet tall og se hva som skjer. Merk deretter trinnet som fullført.</target>
       </segment>
@@ -13966,10 +13966,10 @@ Endre 3 til et annet tall og se hva som skjer. Merk deretter trinnet som fullfø
         <target>Se programmet i arbeid</target>
       </segment>
     </unit>
-    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="200cf3806214" its:tool="Claude Opus 5.6">
+    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="f8b9381ff749" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there. Point at i or name to see its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press F5 to continue.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n i løkken for å sette et stoppunkt, og trykk på F5. Programmet stopper der. Pek på i eller name for å se <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>en, og trykk på F5 for å fortsette.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program stops there. Point at i or name to see its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press <mrk id="m5" translate="no">${Key:Continue}</mrk> to continue.</source>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n i løkken for å sette et stoppunkt, og trykk på <mrk id="m3" translate="no">${Key:Start}</mrk>. Programmet stopper der. Pek på i eller name for å se <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">verdi</mrk>en, og trykk på <mrk id="m5" translate="no">${Key:Continue}</mrk> for å fortsette.</target>
       </segment>
     </unit>
     <unit id="u-5af568798e4d" name="Walkthrough.CSharp.More.Title" lx:written="c8cfddad8706" its:tool="Claude Opus 5.6">
@@ -14060,10 +14060,10 @@ Visual Basic:
         <target>Kjør programmet</target>
       </segment>
     </unit>
-    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="a7e2a5bdc30b" its:tool="Claude Opus 5.6">
+    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="8933449ecfe7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5, and click your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
-        <target>Trykk på F5, og klikk på <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en din i vinduet som åpnes.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>, and click your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk>, og klikk på <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en din i vinduet som åpnes.</target>
       </segment>
     </unit>
     <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="0d8f636e50f0" its:tool="Claude Opus 5.6">
@@ -14072,10 +14072,10 @@ Visual Basic:
         <target>Stopp ved et stoppunkt</target>
       </segment>
     </unit>
-    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="91b98314190d" its:tool="Claude Opus 5.6">
+    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="4686030b9b0a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues, F10 goes to the next <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">MessageBox.Show</mrk> for å sette et stoppunkt. Trykk på F5 og klikk på <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en igjen: programmet stopper på denne <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. F5 fortsetter, F10 går til neste <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m7" translate="no">${Key:Continue}</mrk> continues, <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">MessageBox.Show</mrk> for å sette et stoppunkt. Trykk på <mrk id="m4" translate="no">${Key:Start}</mrk> og klikk på <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en igjen: programmet stopper på denne <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. <mrk id="m7" translate="no">${Key:Continue}</mrk> fortsetter, <mrk id="m8" translate="no">${Key:StepOver}</mrk> går til neste <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-ef309d3092e0" name="Walkthrough.Console.Title" lx:written="cdad4b890967" its:tool="Claude Opus 5.6">
@@ -14120,16 +14120,16 @@ Visual Basic:
 <mrk id="m11" translate="no">}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="8d637de0b581" its:tool="Claude Opus 5.6">
+    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="dec97eee539a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for a number in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
-        <target>Trykk på F5. Programmet spør etter et tall i panelet "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>". Klikk der, skriv et tall og trykk på Enter til det er riktig.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for a number in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk>. Programmet spør etter et tall i panelet "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>". Klikk der, skriv et tall og trykk på Enter til det er riktig.</target>
       </segment>
     </unit>
-    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="121751178e9f" its:tool="Claude Opus 5.6">
+    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="d0200ee59304" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops at this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. F5 continues, F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">int.TryParse</mrk> for å sette et stoppunkt, og trykk på F5. Programmet stopper på denne <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. Pek på secret, så vet du tallet før du gjetter. F5 fortsetter, F10 går til neste <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m4" translate="no">${Key:Start}</mrk>. The program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. <mrk id="m6" translate="no">${Key:Continue}</mrk> continues, <mrk id="m7" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">int.TryParse</mrk> for å sette et stoppunkt, og trykk på <mrk id="m4" translate="no">${Key:Start}</mrk>. Programmet stopper på denne <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n. Pek på secret, så vet du tallet før du gjetter. <mrk id="m6" translate="no">${Key:Continue}</mrk> fortsetter, <mrk id="m7" translate="no">${Key:StepOver}</mrk> går til neste <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-6b1c92b811c8" name="Walkthrough.Forms.Title" lx:written="e7dce4fdb35e" its:tool="Claude Opus 5.6">
@@ -14196,10 +14196,10 @@ Visual Basic:
 <mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/</mrk>", () =&gt; <mrk id="m7" translate="no">Results.Content</mrk>("<mrk id="m8" translate="no">&lt;h1&gt;Hello!&lt;/h1&gt;</mrk>", "<mrk id="m9" translate="no">text/html</mrk>; <mrk id="m10" translate="no">charset=utf</mrk>-8"));</target>
       </segment>
     </unit>
-    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="9947978d891c" its:tool="Claude Opus 5.6">
+    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="ee3fdbbf41fc" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
-        <target>Trykk på F5. Web<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>en starter, og <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n din åpnes i <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk>. Web<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>en starter, og <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n din åpnes i <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en.</target>
       </segment>
     </unit>
     <unit id="u-854d8eecc4e4" name="Walkthrough.Web.Address.Title" lx:written="ff47710092d7" its:tool="Claude Opus 5.6">
@@ -14208,18 +14208,18 @@ Visual Basic:
         <target>Legg til en adresse til</target>
       </segment>
     </unit>
-    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="f0806baa2860" its:tool="Claude Opus 5.6">
+    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="a69c84e44d3d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5 and add this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m2" translate="no">app.Run</mrk>:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk> and add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m3" translate="no">app.Run</mrk>:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
-        <target>Stopp programmet med Shift+F5, og legg til denne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n over <mrk id="m2" translate="no">app.Run</mrk>:
+Press <mrk id="m7" translate="no">${Key:Start}</mrk> again and add /time to the address in the <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
+        <target>Stopp programmet med <mrk id="m1" translate="no">${Key:Stop}</mrk>, og legg til denne <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n over <mrk id="m3" translate="no">app.Run</mrk>:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Trykk på F5 igjen, og legg til /time i adressen i <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en. Hver gang du laster <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n, viser den det nye klokkeslettet. Merk deretter trinnet som fullført.</target>
+Trykk på <mrk id="m7" translate="no">${Key:Start}</mrk> igjen, og legg til /time i adressen i <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">nettleser</mrk>en. Hver gang du laster <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk>n, viser den det nye klokkeslettet. Merk deretter trinnet som fullført.</target>
       </segment>
     </unit>
     <unit id="u-09ed2674f4dc" name="Walkthrough.File.Title" lx:written="078cf6a0306e" its:tool="Claude Opus 5.6">
@@ -14290,10 +14290,10 @@ Trykk på F5 igjen, og legg til /time i adressen i <mrk id="m6" type="term" ref=
         <target>Stopp ved et stoppunkt</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="f2199439f106" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="7708cab651ec" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">Console.WriteLine</mrk> for å sette et stoppunkt, og start <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">feilsøker</mrk>en med denne <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en. Når programmet stopper, kan du se på i og name i panelet "Lokale <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" (Vis &gt; Feilsøking &gt; Lokale <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er). F10 går til neste <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>, F5 fortsetter.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, <mrk id="m10" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>Klikk i margen til venstre for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med <mrk id="m2" translate="no">Console.WriteLine</mrk> for å sette et stoppunkt, og start <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">feilsøker</mrk>en med denne <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">knapp</mrk>en. Når programmet stopper, kan du se på i og name i panelet "Lokale <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er" (Vis &gt; Feilsøking &gt; Lokale <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variabl</mrk>er). <mrk id="m8" translate="no">${Key:StepOver}</mrk> går til neste <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>, <mrk id="m10" translate="no">${Key:Continue}</mrk> fortsetter.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="aa246af03164" its:tool="Claude Opus 5.6">
@@ -14404,10 +14404,10 @@ Legg til denne <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linje</m
         <target>Prøv <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">tillegg</mrk>et</target>
       </segment>
     </unit>
-    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="a279ae6b02bd" its:tool="Claude Opus 5.6">
+    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="9ab37cb95848" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. A second OpenDevelop starts with your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
-        <target>Trykk på F5. Et nytt OpenDevelop starter med <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">tillegg</mrk>et ditt og med egne <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">innstilling</mrk>er. Velg <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">kommando</mrk>en din i menyen "<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk>" der.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. A second OpenDevelop starts with your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
+        <target>Trykk på <mrk id="m1" translate="no">${Key:Start}</mrk>. Et nytt OpenDevelop starter med <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">tillegg</mrk>et ditt og med egne <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">innstilling</mrk>er. Velg <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">kommando</mrk>en din i menyen "<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Verktøy</mrk>" der.</target>
       </segment>
     </unit>
     <unit id="u-50ba67394f6a" name="Walkthrough.Extension.Breakpoint.Title" lx:written="a9652cbacd20" its:tool="Claude Opus 5.6">

@@ -12995,10 +12995,10 @@ Az <mrk id="m12" translate="no">x:Bind</mrk> magából az ablakból olvas, nem a
 Ezután jelölje ezt a lépést késznek.</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="728ea31cc5f3" its:tool="Claude Sonnet 5.6">
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="32d0b7956065" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
-        <target>Nyomja le az F5 billentyűt. Írjon a mezőbe, és az alatta lévő szöveg követi. A lista ezt mutatja: Basil és Mint. Az utolsó három lépéssel a hét napja és a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">felhasználó</mrk>neve is megjelenik, a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk> pedig kiüríti a mezőt.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt. Írjon a mezőbe, és az alatta lévő szöveg követi. A lista ezt mutatja: Basil és Mint. Az utolsó három lépéssel a hét napja és a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">felhasználó</mrk>neve is megjelenik, a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk> pedig kiüríti a mezőt.</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="1e6c84c43c5d" its:tool="Claude Opus 5.6">
@@ -13047,10 +13047,10 @@ Ezután jelölje ezt a lépést késznek.</target>
         <target>Összeállítás</target>
       </segment>
     </unit>
-    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="157391c52438" its:tool="Claude Opus 5.6">
+    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="d26035d0559c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
-        <target>Nyomja le az F8 billentyűt. Az első összeállítás letölti az OpenAvalont. Az XAML és a kód változatlan marad. Ha az összeállítás hibát jelez, keresse meg az utolsó lépés útmutatójában. Ezután jelölje késznek ezt a lépést.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Build}</mrk> billentyűt. Az első összeállítás letölti az OpenAvalont. Az XAML és a kód változatlan marad. Ha az összeállítás hibát jelez, keresse meg az utolsó lépés útmutatójában. Ezután jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
     <unit id="u-80c3f1e03c01" name="Walkthrough.Migrate.Design.Title" lx:written="9839b448a575" its:tool="Claude Opus 5.6">
@@ -13065,10 +13065,10 @@ Ezután jelölje ezt a lépést késznek.</target>
         <target>Nyisson meg egy ablakot vagy űrlapot. A tervezőnézet macOS-en és Linuxon is megjeleníti. Ezután jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
-    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="22abb0e3cfed" its:tool="Claude Opus 5.6">
+    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="1e74003ec7bb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5 and try each window. If you can, try the program on a second system too.</source>
-        <target>Nyomja le az F5 billentyűt, és próbáljon ki minden ablakot. Ha teheti, próbálja ki a programot egy második rendszeren is.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk> and try each window. If you can, try the program on a second system too.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt, és próbáljon ki minden ablakot. Ha teheti, próbálja ki a programot egy második rendszeren is.</target>
       </segment>
     </unit>
     <unit id="u-15c9d61ac182" name="Walkthrough.Migrate.More.Text" lx:written="3b0a8ed69960" its:tool="Claude Opus 5.6">
@@ -13107,10 +13107,10 @@ Ezután jelölje ezt a lépést késznek.</target>
         <target>A minta<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk>ak megtekintése</target>
       </segment>
     </unit>
-    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="b162c5df8998" its:tool="Claude Opus 5.6">
+    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="58455ca93ba3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The app opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</source>
-        <target>Nyomja le az F5 billentyűt. Az alkalmazás megnyílik a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben. A Counter <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>ja a <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk> fájlban lévő C#-<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>t futtatja.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The app opens in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt. Az alkalmazás megnyílik a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben. A Counter <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>ja a <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk> fájlban lévő C#-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>t futtatja.</target>
       </segment>
     </unit>
     <unit id="u-90596a2e94bf" name="Walkthrough.Blazor.Page.Title" lx:written="dd2c390ae6ab" its:tool="Claude Opus 5.6">
@@ -13119,38 +13119,38 @@ Ezután jelölje ezt a lépést késznek.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Oldal</mrk> hozzáadása</target>
       </segment>
     </unit>
-    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="809d28f88bce" its:tool="Claude Opus 5.6">
+    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="60b597dea01a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. In the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">Components/Pages</mrk>, create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Greeting.razor</mrk> and write these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. In the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m3" translate="no">Components/Pages</mrk>, create an empty <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m5" translate="no">Greeting.razor</mrk> and write these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> connects the text box with the <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
-        <target>Állítsa le a programot a Shift+F5 billentyűkkel. A <mrk id="m2" translate="no">Components/Pages</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ában hozzon létre egy üres <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>t <mrk id="m4" translate="no">Greeting.razor</mrk> néven, és írja bele ezeket a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>okat:
+<mrk id="m21" translate="no">@bind</mrk> connects the text box with the <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
+        <target>Állítsa le a programot a <mrk id="m1" translate="no">${Key:Stop}</mrk> billentyűkkel. A <mrk id="m3" translate="no">Components/Pages</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ában hozzon létre egy üres <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>t <mrk id="m5" translate="no">Greeting.razor</mrk> néven, és írja bele ezeket a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>okat:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-A <mrk id="m20" translate="no">@bind</mrk> mindkét irányban összeköti a szövegmezőt a <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>val.</target>
+A <mrk id="m21" translate="no">@bind</mrk> mindkét irányban összeköti a szövegmezőt a <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>val.</target>
       </segment>
     </unit>
     <unit id="u-1f9cd63bee51" name="Walkthrough.Blazor.Link.Title" lx:written="32e6100dd026" its:tool="Claude Opus 5.6">
@@ -13159,7 +13159,7 @@ A <mrk id="m20" translate="no">@bind</mrk> mindkét irányban összeköti a szö
         <target>Hivatkozás az oldalra</target>
       </segment>
     </unit>
-    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="ca4254f9b206" its:tool="Claude Opus 5.6">
+    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="b6bf9f0e1853" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> and add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/nav&gt;:
 
@@ -13167,7 +13167,7 @@ A <mrk id="m20" translate="no">@bind</mrk> mindkét irányban összeköti a szö
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Press F5, choose Greeting and type a name. The text below changes with every key.
+Press <mrk id="m7" translate="no">${Key:Start}</mrk>, choose Greeting and type a name. The text below changes with every key.
 
 Then mark this step as done.</source>
         <target>Nyissa meg a <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> fájlt, és írja be ezeket a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>okat a &lt;/nav&gt; fölé:
@@ -13176,15 +13176,15 @@ Then mark this step as done.</source>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Nyomja le az F5 billentyűt, válassza a Greeting pontot, és írjon be egy nevet. Az alatta lévő szöveg minden billentyűre változik.
+Nyomja le az <mrk id="m7" translate="no">${Key:Start}</mrk> billentyűt, válassza a Greeting pontot, és írjon be egy nevet. Az alatta lévő szöveg minden billentyűre változik.
 
 Ezután jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
-    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="45cfa46c53e2" its:tool="Claude Opus 5.6">
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="ef6d23bddd49" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
-        <target>A <mrk id="m1" translate="no">Counter.razor</mrk> fájlban kattintson a margóra a currentCount++ <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be. Nyomja le az F5 billentyűt, és kattintson a Counter <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>jára: a program ennél a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>nál megáll. Az F5 folytatja.</target>
+        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m8" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>A <mrk id="m1" translate="no">Counter.razor</mrk> fájlban kattintson a margóra a currentCount++ <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be. Nyomja le az <mrk id="m4" translate="no">${Key:Start}</mrk> billentyűt, és kattintson a Counter <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>jára: a program ennél a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>nál megáll. Az <mrk id="m8" translate="no">${Key:Continue}</mrk> folytatja.</target>
       </segment>
     </unit>
     <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="5f84584ec9e0" its:tool="Claude Opus 5.6">
@@ -13237,10 +13237,10 @@ A kapcsos zárójelben lévő rész a címből származik, és amit visszaad, ab
         <target>Kipróbálás</target>
       </segment>
     </unit>
-    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="b7fbb5d3633f" its:tool="Claude Opus 5.6">
+    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="3a58a60bc860" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m3" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m5" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
-        <target>Nyomja le az F5 billentyűt. A „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk>” panel mutatja a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">kiszolgáló</mrk> címét, például: <mrk id="m3" translate="no">http://localhost:5241.</mrk> Nyissa meg a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben úgy, hogy a végén ez áll: /<mrk id="m5" translate="no">hello/Ada</mrk>. A válaszban egy üdvözlés és az idő szerepel.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m4" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m6" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt. A „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk>” panel mutatja a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">kiszolgáló</mrk> címét, például: <mrk id="m4" translate="no">http://localhost:5241.</mrk> Nyissa meg a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben úgy, hogy a végén ez áll: /<mrk id="m6" translate="no">hello/Ada</mrk>. A válaszban egy üdvözlés és az idő szerepel.</target>
       </segment>
     </unit>
     <unit id="u-94cf4442c577" name="Walkthrough.WebApi.Breakpoint.Title" lx:written="363bd7d9242c" its:tool="Claude Opus 5.6">
@@ -13249,10 +13249,10 @@ A kapcsos zárójelben lévő rész a címből származik, és amit visszaad, ab
         <target>Hibakeresés egy kérésben</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="b641c1178dde" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="54d201aa15c6" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>Hagyja futni a programot. A saját <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ában kattintson a new szóra, és állítson be ott <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot az F7 billentyűvel. Töltse be újra a címet a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben: a program megáll, és a „Helyi <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>k” panel mutatja a nevet. Az F5 elküldi a választ.</target>
+        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. <mrk id="m6" translate="no">${Key:Continue}</mrk> sends the answer.</source>
+        <target>Hagyja futni a programot. A saját <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ában kattintson a new szóra, és állítson be ott <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot az <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> billentyűvel. Töltse be újra a címet a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben: a program megáll, és a „Helyi <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>k” panel mutatja a nevet. Az <mrk id="m6" translate="no">${Key:Continue}</mrk> elküldi a választ.</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="b5a320fec1ed" its:tool="Claude Opus 5.6">
@@ -13323,19 +13323,19 @@ End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk></sou
 End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Modul</mrk>e</target>
       </segment>
     </unit>
-    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="3a3f1285db52" its:tool="Claude Opus 5.6">
+    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="5dac058f78e7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop above End Sub and press F5 again:
+        <source>Add a loop above End Sub and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>Írjon egy ciklust az End Sub fölé, és nyomja le újra az F5 billentyűt:
+        <target>Írjon egy ciklust az End Sub fölé, és nyomja le újra az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Írja át a 3-at más számra, és nézze meg, mi történik. Ezután jelölje késznek ezt a lépést.</target>
@@ -13347,10 +13347,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>Ablakos program létrehozása</target>
       </segment>
     </unit>
-    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="bd420312a961" its:tool="Claude Opus 5.6">
+    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="7279e9e3315e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. Then create another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
-        <target>Állítsa le a programot a Shift+F5 billentyűkkel. Ezután hozzon létre egy másik <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>t: válassza az „OpenAvalon Windows Forms App” sablont és a VB <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">nyelv</mrk>et. Windowson, macOS-en és Linuxon is fut.</target>
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. Then create another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
+        <target>Állítsa le a programot a <mrk id="m1" translate="no">${Key:Stop}</mrk> billentyűkkel. Ezután hozzon létre egy másik <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>t: válassza az „OpenAvalon Windows Forms App” sablont és a VB <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">nyelv</mrk>et. Windowson, macOS-en és Linuxon is fut.</target>
       </segment>
     </unit>
     <unit id="u-0a9c88d8905a" name="Walkthrough.VisualBasic.Button.Title" lx:written="e85d1b7713fb" its:tool="Claude Opus 5.6">
@@ -13359,14 +13359,14 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>Művelet egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>hoz</target>
       </segment>
     </unit>
-    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="85937801f577" its:tool="Claude Opus 5.6">
+    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="6ce61053a735" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press F5 and click your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
+        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press <mrk id="m5" translate="no">${Key:Start}</mrk> and click your <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
-        <target>Nyissa meg a <mrk id="m1" translate="no">Form1.vb</mrk> fájlt, és húzzon egy Button elemet az „Eszközkészlet” panelről az űrlapra. Kattintson rá duplán: a szerkesztő megnyitja a kattintásához tartozó <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>t. Írja ezt a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>t az End Sub fölé, nyomja le az F5 billentyűt, és kattintson a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>jára:
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</source>
+        <target>Nyissa meg a <mrk id="m1" translate="no">Form1.vb</mrk> fájlt, és húzzon egy Button elemet az „Eszközkészlet” panelről az űrlapra. Kattintson rá duplán: a szerkesztő megnyitja a kattintásához tartozó <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metódus</mrk>t. Írja ezt a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>t az End Sub fölé, nyomja le az <mrk id="m5" translate="no">${Key:Start}</mrk> billentyűt, és kattintson a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>jára:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</target>
       </segment>
     </unit>
     <unit id="u-7b97b730503d" name="Walkthrough.VisualBasic.More.Text" lx:written="371caffa37ca" its:tool="Claude Opus 5.6">
@@ -13437,12 +13437,12 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Ugrás <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>hoz vagy típushoz a neve alapján</target>
       </segment>
     </unit>
-    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="62ee2346024c" its:tool="Claude Opus 5.6">
+    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="1145663bb171" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press Ctrl+G and type some letters of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
+        <source>Press <mrk id="m1" translate="no">${Key:GoTo}</mrk> and type some letters of a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
 
 Then mark this step as done.</source>
-        <target>Nyomja le a Ctrl+G billentyűkombinációt, és írja be egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>, típus vagy tag nevének néhány betűjét. Az Enter megnyitja a kijelöltet.
+        <target>Nyomja le a <mrk id="m1" translate="no">${Key:GoTo}</mrk> billentyűkombinációt, és írja be egy <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>, típus vagy tag nevének néhány betűjét. Az Enter megnyitja a kijelöltet.
 
 Ezután jelölje késznek ezt a lépést.</target>
       </segment>
@@ -13513,16 +13513,16 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> összeállítása kódot futtathat a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ájából, ezért az OpenDevelop előbb kérdez. Ha tudja, honnan származik a kód, válassza a „Megbízás a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ában” gombot. Korlátozott módban olvashat és szerkeszthet, de nem állíthat össze és nem futtathat. A döntését az <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök &gt; Munkaterület-megbízhatóság paranccsal módosíthatja. Ezután jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
-    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="3046a7db641c" its:tool="Claude Opus 5.6">
+    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="f8979cb30e1f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. If something is wrong, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
-        <target>Nyomja le az F8 billentyűt. Ha valami nincs rendben, a „Hibalista” panel felsorolja; egy bejegyzésre duplán kattintva a megfelelő helyre jut. Ha a .NET SDK hiányzik vagy nem a megfelelő, válasszon másikat itt: <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Beállítás</mrk>ok &gt; .NET SDK. Ezután jelölje késznek ezt a lépést.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. If something is wrong, the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Build}</mrk> billentyűt. Ha valami nincs rendben, a „Hibalista” panel felsorolja; egy bejegyzésre duplán kattintva a megfelelő helyre jut. Ha a .NET SDK hiányzik vagy nem a megfelelő, válasszon másikat itt: <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Beállítás</mrk>ok &gt; .NET SDK. Ezután jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
-    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="62e835ba27e6" its:tool="Claude Opus 5.6">
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="9b926d6cdcdb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
-        <target>Ha a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>ban több program van, kattintson a „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek” panelen a jobb gombbal az indítandóra, és válassza a „Beállítás indítási <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ként” parancsot. Ezután nyomja le az F5 billentyűt.</target>
+        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press <mrk id="m4" translate="no">${Key:Start}</mrk>.</source>
+        <target>Ha a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>ban több program van, kattintson a „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>ek” panelen a jobb gombbal az indítandóra, és válassza a „Beállítás indítási <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ként” parancsot. Ezután nyomja le az <mrk id="m4" translate="no">${Key:Start}</mrk> billentyűt.</target>
       </segment>
     </unit>
     <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="817960cbf644" its:tool="Claude Opus 5.6">
@@ -13683,10 +13683,10 @@ End <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-module">Modul</mrk>e
 Ezután jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
-    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="0526e29e2a2b" its:tool="Claude Opus 5.6">
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="e1edb8c90678" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
-        <target>Nyomja le az F5 billentyűt. Az OpenDevelop előbb a Greetings <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et állítja össze, mert a program hivatkozik rá, majd elindítja a programot. Másik <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> indításához kattintson arra a jobb gombbal, és válassza a „Beállítás indítási projektként” parancsot.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt. Az OpenDevelop előbb a Greetings <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et állítja össze, mert a program hivatkozik rá, majd elindítja a programot. Másik <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> indításához kattintson arra a jobb gombbal, és válassza a „Beállítás indítási projektként” parancsot.</target>
       </segment>
     </unit>
     <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="35a59e18252e" its:tool="Claude Opus 5.6">
@@ -13933,10 +13933,10 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>A program futtatása</target>
       </segment>
     </unit>
-    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="f0ecce085892" its:tool="Claude Opus 5.6">
+    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="0e6ba18a30cc" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for your name in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
-        <target>Nyomja le az F5 billentyűt. A program a „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk>” panelen megkérdezi a nevét. Kattintson oda, írja be a nevét, és nyomja le az Entert.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for your name in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt. A program a „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk>” panelen megkérdezi a nevét. Kattintson oda, írja be a nevét, és nyomja le az Entert.</target>
       </segment>
     </unit>
     <unit id="u-e99d4ec339ab" name="Walkthrough.CSharp.Loop.Title" lx:written="f89ab1bc76f1" its:tool="Claude Opus 5.6">
@@ -13945,18 +13945,18 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Ismétlés</target>
       </segment>
     </unit>
-    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="a7050267d031" its:tool="Claude Opus 5.6">
+    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="4ee942dab369" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop at the end and press F5 again:
+        <source>Add a loop at the end and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>Adjon a végére egy ciklust, és nyomja le újra az F5 billentyűt:
+        <target>Adjon a végére egy ciklust, és nyomja le újra az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Írja át a 3-at más számra, és nézze meg, mi történik. Ezután jelölje késznek ezt a lépést.</target>
       </segment>
@@ -13967,10 +13967,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>A program működésének követése</target>
       </segment>
     </unit>
-    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="d4cc75fdaf3f" its:tool="Claude Opus 5.6">
+    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="f70ced1cf029" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there. Point at i or name to see its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press F5 to continue.</source>
-        <target>Kattintson a margóra a ciklus <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be, és nyomja le az F5 billentyűt. A program ott megáll. Mutasson az i vagy a name változóra az <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">érték</mrk>éhez, és folytassa az F5 billentyűvel.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program stops there. Point at i or name to see its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press <mrk id="m5" translate="no">${Key:Continue}</mrk> to continue.</source>
+        <target>Kattintson a margóra a ciklus <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be, és nyomja le az <mrk id="m3" translate="no">${Key:Start}</mrk> billentyűt. A program ott megáll. Mutasson az i vagy a name változóra az <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">érték</mrk>éhez, és folytassa az <mrk id="m5" translate="no">${Key:Continue}</mrk> billentyűvel.</target>
       </segment>
     </unit>
     <unit id="u-5af568798e4d" name="Walkthrough.CSharp.More.Title" lx:written="9885fd07baeb" its:tool="Claude Opus 5.6">
@@ -14061,10 +14061,10 @@ Visual Basic:
         <target>A program futtatása</target>
       </segment>
     </unit>
-    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="ed017f966db4" its:tool="Claude Opus 5.6">
+    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="b3096f0ab1cb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5, and click your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
-        <target>Nyomja le az F5 billentyűt, és kattintson a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>ra a megnyíló ablakban.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>, and click your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt, és kattintson a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>ra a megnyíló ablakban.</target>
       </segment>
     </unit>
     <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="ea3f5cb68a4f" its:tool="Claude Opus 5.6">
@@ -14073,10 +14073,10 @@ Visual Basic:
         <target>Álljon meg egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>nál</target>
       </segment>
     </unit>
-    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="948f3816ccb9" its:tool="Claude Opus 5.6">
+    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="1f668e76cb38" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues, F10 goes to the next <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Kattintson a margóra a <mrk id="m2" translate="no">MessageBox.Show</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be. Nyomja le az F5 billentyűt, és kattintson újra a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>ra: a program ennél a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>nál megáll. Az F5 folytatja, az F10 a következő <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ra lép.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m7" translate="no">${Key:Continue}</mrk> continues, <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>Kattintson a margóra a <mrk id="m2" translate="no">MessageBox.Show</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be. Nyomja le az <mrk id="m4" translate="no">${Key:Start}</mrk> billentyűt, és kattintson újra a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>ra: a program ennél a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>nál megáll. Az <mrk id="m7" translate="no">${Key:Continue}</mrk> folytatja, az <mrk id="m8" translate="no">${Key:StepOver}</mrk> a következő <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ra lép.</target>
       </segment>
     </unit>
     <unit id="u-ef309d3092e0" name="Walkthrough.Console.Title" lx:written="fa40de1b22be" its:tool="Claude Opus 5.6">
@@ -14121,16 +14121,16 @@ Visual Basic:
 <mrk id="m11" translate="no">}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="4c1a20200404" its:tool="Claude Opus 5.6">
+    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="70c45a68ba77" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for a number in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
-        <target>Nyomja le az F5 billentyűt. A program a „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk>” panelen egy számot kér. Kattintson oda, írjon be egy számot, és nyomja le az Entert, amíg el nem találja.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for a number in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt. A program a „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk>” panelen egy számot kér. Kattintson oda, írjon be egy számot, és nyomja le az Entert, amíg el nem találja.</target>
       </segment>
     </unit>
-    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="bfa5b8038efa" its:tool="Claude Opus 5.6">
+    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="b60dd93df3cd" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops at this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. F5 continues, F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Kattintson a margóra az <mrk id="m2" translate="no">int.TryParse</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be, és nyomja le az F5 billentyűt. A program ennél a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>nál megáll. Mutasson a secret változóra, és még a tippelés előtt megtudja a számot. Az F5 folytatja, az F10 a következő <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ra lép.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m4" translate="no">${Key:Start}</mrk>. The program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. <mrk id="m6" translate="no">${Key:Continue}</mrk> continues, <mrk id="m7" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>Kattintson a margóra az <mrk id="m2" translate="no">int.TryParse</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be, és nyomja le az <mrk id="m4" translate="no">${Key:Start}</mrk> billentyűt. A program ennél a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>nál megáll. Mutasson a secret változóra, és még a tippelés előtt megtudja a számot. Az <mrk id="m6" translate="no">${Key:Continue}</mrk> folytatja, az <mrk id="m7" translate="no">${Key:StepOver}</mrk> a következő <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ra lép.</target>
       </segment>
     </unit>
     <unit id="u-6b1c92b811c8" name="Walkthrough.Forms.Title" lx:written="3d811bd695a5" its:tool="Claude Opus 5.6">
@@ -14197,10 +14197,10 @@ Visual Basic:
 <mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/</mrk>", () =&gt; <mrk id="m7" translate="no">Results.Content</mrk>("<mrk id="m8" translate="no">&lt;h1&gt;Hello!&lt;/h1&gt;</mrk>", "<mrk id="m9" translate="no">text/html</mrk>; <mrk id="m10" translate="no">charset=utf</mrk>-8"));</target>
       </segment>
     </unit>
-    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="0102220e52ba" its:tool="Claude Opus 5.6">
+    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="bd1b391c233a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
-        <target>Nyomja le az F5 billentyűt. A web<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">kiszolgáló</mrk> elindul, és az <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk> megnyílik a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt. A web<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">kiszolgáló</mrk> elindul, és az <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk> megnyílik a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben.</target>
       </segment>
     </unit>
     <unit id="u-854d8eecc4e4" name="Walkthrough.Web.Address.Title" lx:written="9f1cebfda590" its:tool="Claude Opus 5.6">
@@ -14209,18 +14209,18 @@ Visual Basic:
         <target>Második cím hozzáadása</target>
       </segment>
     </unit>
-    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="74bed7fd38f7" its:tool="Claude Opus 5.6">
+    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="5348cd5489ef" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5 and add this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m2" translate="no">app.Run</mrk>:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk> and add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m3" translate="no">app.Run</mrk>:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
-        <target>Állítsa le a programot a Shift+F5 billentyűkkel, és írja be ezt a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>t az <mrk id="m2" translate="no">app.Run</mrk> fölé:
+Press <mrk id="m7" translate="no">${Key:Start}</mrk> again and add /time to the address in the <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
+        <target>Állítsa le a programot a <mrk id="m1" translate="no">${Key:Stop}</mrk> billentyűkkel, és írja be ezt a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>t az <mrk id="m3" translate="no">app.Run</mrk> fölé:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Nyomja le újra az F5 billentyűt, és írja a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben a cím végére: /time. Az <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk> minden betöltéskor az új időt mutatja. Ezután jelölje késznek ezt a lépést.</target>
+Nyomja le újra az <mrk id="m7" translate="no">${Key:Start}</mrk> billentyűt, és írja a <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">böngésző</mrk>ben a cím végére: /time. Az <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk> minden betöltéskor az új időt mutatja. Ezután jelölje késznek ezt a lépést.</target>
       </segment>
     </unit>
     <unit id="u-09ed2674f4dc" name="Walkthrough.File.Title" lx:written="fb7c3914b854" its:tool="Claude Opus 5.6">
@@ -14291,10 +14291,10 @@ Nyomja le újra az F5 billentyűt, és írja a <mrk id="m6" type="term" ref="../
         <target>Álljon meg egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>nál</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="1d0b97c57563" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="d524298ce8c5" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Kattintson a margóra a <mrk id="m2" translate="no">Console.WriteLine</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be, majd indítsa el a hibakeresőt ezzel a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>bal. Amikor a program megáll, nézze meg az i és a name <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>t a „Helyi <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>k” panelen (Nézet &gt; Hibakeresés &gt; Helyi változók). Az F10 a következő <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ra lép, az F5 folytatja.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, <mrk id="m10" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>Kattintson a margóra a <mrk id="m2" translate="no">Console.WriteLine</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ától balra, hogy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">töréspont</mrk>ot állítson be, majd indítsa el a hibakeresőt ezzel a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">gomb</mrk>bal. Amikor a program megáll, nézze meg az i és a name <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>t a „Helyi <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">változó</mrk>k” panelen (Nézet &gt; Hibakeresés &gt; Helyi változók). Az <mrk id="m8" translate="no">${Key:StepOver}</mrk> a következő <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">sor</mrk>ra lép, az <mrk id="m10" translate="no">${Key:Continue}</mrk> folytatja.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="7aea4ddf81c8" its:tool="Claude Opus 5.6">
@@ -14405,10 +14405,10 @@ Adja hozzá ezt a <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">sor</
         <target>Próbálja ki a kiegészítőt</target>
       </segment>
     </unit>
-    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="4e41359e9e76" its:tool="Claude Opus 5.6">
+    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="e5902427bb61" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. A second OpenDevelop starts with your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
-        <target>Nyomja le az F5 billentyűt. Elindul egy második OpenDevelop a kiegészítőjével és saját <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">beállítás</mrk>okkal. Válassza ki a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">parancs</mrk>át annak <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök menüjében.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. A second OpenDevelop starts with your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
+        <target>Nyomja le az <mrk id="m1" translate="no">${Key:Start}</mrk> billentyűt. Elindul egy második OpenDevelop a kiegészítőjével és saját <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">beállítás</mrk>okkal. Válassza ki a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">parancs</mrk>át annak <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Eszköz</mrk>ök menüjében.</target>
       </segment>
     </unit>
     <unit id="u-50ba67394f6a" name="Walkthrough.Extension.Breakpoint.Title" lx:written="e3d4920c95cd" its:tool="Claude Opus 5.6">

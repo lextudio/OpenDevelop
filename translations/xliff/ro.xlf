@@ -12995,10 +12995,10 @@ Then mark this step as done.</source>
 Apoi marcați acest pas ca finalizat.</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="d8dddfc68aff" its:tool="Claude Sonnet 5.6">
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="61cd45d9ba7a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
-        <target>Apăsați F5. Scrieți în casetă, iar textul de dedesubt se schimbă odată cu ea. Lista arată Basil și Mint. Cu ultimii trei pași vedeți și ziua și numele dvs. de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">utilizator</mrk>, iar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>ul golește caseta.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk>. Scrieți în casetă, iar textul de dedesubt se schimbă odată cu ea. Lista arată Basil și Mint. Cu ultimii trei pași vedeți și ziua și numele dvs. de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">utilizator</mrk>, iar <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>ul golește caseta.</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="879e07d92550" its:tool="Claude Opus 5.6">
@@ -13047,10 +13047,10 @@ Apoi marcați acest pas ca finalizat.</target>
         <target>Compilați</target>
       </segment>
     </unit>
-    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="edaeeb4e68c1" its:tool="Claude Opus 5.6">
+    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="fd9dd3abe9f4" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
-        <target>Apăsați F8. Prima compilare descarcă OpenAvalon. XAML-ul și codul rămân așa cum sunt. Dacă la compilare apare o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">eroare</mrk>, căutați-o în ghidul de la ultimul pas. Apoi marcați acest pas ca terminat.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Build}</mrk>. Prima compilare descarcă OpenAvalon. XAML-ul și codul rămân așa cum sunt. Dacă la compilare apare o <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">eroare</mrk>, căutați-o în ghidul de la ultimul pas. Apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
     <unit id="u-80c3f1e03c01" name="Walkthrough.Migrate.Design.Title" lx:written="c0f3e9711d74" its:tool="Claude Opus 5.6">
@@ -13065,10 +13065,10 @@ Apoi marcați acest pas ca finalizat.</target>
         <target>Deschideți o fereastră sau un formular. Vizualizarea de design îl arată, și pe macOS și Linux. Apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
-    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="2b94945e8d2f" its:tool="Claude Opus 5.6">
+    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="a257fec19c0f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5 and try each window. If you can, try the program on a second system too.</source>
-        <target>Apăsați F5 și încercați fiecare fereastră. Dacă puteți, încercați programul și pe un al doilea sistem.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk> and try each window. If you can, try the program on a second system too.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk> și încercați fiecare fereastră. Dacă puteți, încercați programul și pe un al doilea sistem.</target>
       </segment>
     </unit>
     <unit id="u-15c9d61ac182" name="Walkthrough.Migrate.More.Text" lx:written="30eeb774994c" its:tool="Claude Opus 5.6">
@@ -13107,10 +13107,10 @@ Apoi marcați acest pas ca finalizat.</target>
         <target>Priviți <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>ile de exemplu</target>
       </segment>
     </unit>
-    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="0b0c38449049" its:tool="Claude Opus 5.6">
+    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="538f2ca2e4ac" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The app opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</source>
-        <target>Apăsați F5. Aplicația se deschide în <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Buton</mrk>ul de pe <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a Counter rulează <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk>a C# din <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The app opens in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk>. Aplicația se deschide în <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">Buton</mrk>ul de pe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a Counter rulează <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk>a C# din <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-90596a2e94bf" name="Walkthrough.Blazor.Page.Title" lx:written="171af3c1713e" its:tool="Claude Opus 5.6">
@@ -13119,38 +13119,38 @@ Apoi marcați acest pas ca finalizat.</target>
         <target>Adăugați o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagină</mrk></target>
       </segment>
     </unit>
-    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="48a3d06d94f8" its:tool="Claude Opus 5.6">
+    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="f7b581faa9d3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. In the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">Components/Pages</mrk>, create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Greeting.razor</mrk> and write these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. In the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m3" translate="no">Components/Pages</mrk>, create an empty <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m5" translate="no">Greeting.razor</mrk> and write these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> connects the text box with the <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
-        <target>Opriți programul cu Shift+F5. În <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul <mrk id="m2" translate="no">Components/Pages</mrk>, creați un fișier gol cu numele <mrk id="m4" translate="no">Greeting.razor</mrk> și scrieți în el aceste <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i:
+<mrk id="m21" translate="no">@bind</mrk> connects the text box with the <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
+        <target>Opriți programul cu <mrk id="m1" translate="no">${Key:Stop}</mrk>. În <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul <mrk id="m3" translate="no">Components/Pages</mrk>, creați un fișier gol cu numele <mrk id="m5" translate="no">Greeting.razor</mrk> și scrieți în el aceste <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> leagă caseta de text de <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variabilă</mrk> în ambele sensuri.</target>
+<mrk id="m21" translate="no">@bind</mrk> leagă caseta de text de <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">variabilă</mrk> în ambele sensuri.</target>
       </segment>
     </unit>
     <unit id="u-1f9cd63bee51" name="Walkthrough.Blazor.Link.Title" lx:written="d233bcc852dd" its:tool="Claude Opus 5.6">
@@ -13159,7 +13159,7 @@ Apoi marcați acest pas ca finalizat.</target>
         <target>Adăugați un link către pagină</target>
       </segment>
     </unit>
-    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="f754aa1c3d81" its:tool="Claude Opus 5.6">
+    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="1aa7c1c382b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> and add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/nav&gt;:
 
@@ -13167,7 +13167,7 @@ Apoi marcați acest pas ca finalizat.</target>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Press F5, choose Greeting and type a name. The text below changes with every key.
+Press <mrk id="m7" translate="no">${Key:Start}</mrk>, choose Greeting and type a name. The text below changes with every key.
 
 Then mark this step as done.</source>
         <target>Deschideți <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> și adăugați aceste <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>i deasupra lui &lt;/nav&gt;:
@@ -13176,15 +13176,15 @@ Then mark this step as done.</source>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Apăsați F5, alegeți Greeting și scrieți un nume. Textul de dedesubt se schimbă la fiecare tastă.
+Apăsați <mrk id="m7" translate="no">${Key:Start}</mrk>, alegeți Greeting și scrieți un nume. Textul de dedesubt se schimbă la fiecare tastă.
 
 Apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
-    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="357d4cd15735" its:tool="Claude Opus 5.6">
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="d3895f25a3e6" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
-        <target>În <mrk id="m1" translate="no">Counter.razor</mrk>, faceți clic pe marginea din stânga <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu currentCount++ pentru a pune un punct de întrerupere. Apăsați F5 și faceți clic pe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>ul <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>ii Counter: programul se oprește la această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>. F5 continuă.</target>
+        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m8" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>În <mrk id="m1" translate="no">Counter.razor</mrk>, faceți clic pe marginea din stânga <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu currentCount++ pentru a pune un punct de întrerupere. Apăsați <mrk id="m4" translate="no">${Key:Start}</mrk> și faceți clic pe <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>ul <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>ii Counter: programul se oprește la această <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>. <mrk id="m8" translate="no">${Key:Continue}</mrk> continuă.</target>
       </segment>
     </unit>
     <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="b3ff8f738eef" its:tool="Claude Opus 5.6">
@@ -13237,10 +13237,10 @@ Partea dintre acolade este luată din adresă, iar ceea ce returnați devine JSO
         <target>Încercați API-ul</target>
       </segment>
     </unit>
-    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="9955cd8ff903" its:tool="Claude Opus 5.6">
+    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="a7cb9292470c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m3" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m5" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
-        <target>Apăsați F5. Panoul „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>” arată adresa <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>ului, de exemplu <mrk id="m3" translate="no">http://localhost:5241.</mrk> Deschideți-o în <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> cu /<mrk id="m5" translate="no">hello/Ada</mrk> la sfârșit. Răspunsul conține un salut și ora.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as <mrk id="m4" translate="no">http://localhost:5241.</mrk> Open it in the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m6" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk>. Panoul „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>” arată adresa <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>ului, de exemplu <mrk id="m4" translate="no">http://localhost:5241.</mrk> Deschideți-o în <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> cu /<mrk id="m6" translate="no">hello/Ada</mrk> la sfârșit. Răspunsul conține un salut și ora.</target>
       </segment>
     </unit>
     <unit id="u-94cf4442c577" name="Walkthrough.WebApi.Breakpoint.Title" lx:written="d738e452aaf2" its:tool="Claude Opus 5.6">
@@ -13249,10 +13249,10 @@ Partea dintre acolade este luată din adresă, iar ceea ce returnați devine JSO
         <target>Depanați o cerere</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="f45561ab779b" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="6965f7f3f0f3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>Lăsați programul să ruleze. Faceți clic pe new în <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a dumneavoastră și apăsați F7 pentru a pune acolo un punct de întrerupere. Încărcați din nou adresa în <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>: programul se oprește, iar panoul „<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale” arată numele. F5 trimite răspunsul.</target>
+        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. <mrk id="m6" translate="no">${Key:Continue}</mrk> sends the answer.</source>
+        <target>Lăsați programul să ruleze. Faceți clic pe new în <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a dumneavoastră și apăsați <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> pentru a pune acolo un punct de întrerupere. Încărcați din nou adresa în <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>: programul se oprește, iar panoul „<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale” arată numele. <mrk id="m6" translate="no">${Key:Continue}</mrk> trimite răspunsul.</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="9d3c568e1ad1" its:tool="Claude Opus 5.6">
@@ -13323,19 +13323,19 @@ End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk></sou
 End <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-module">Modul</mrk>e</target>
       </segment>
     </unit>
-    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="2c6334b6ded5" its:tool="Claude Opus 5.6">
+    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="f89e2821b97f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop above End Sub and press F5 again:
+        <source>Add a loop above End Sub and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>Adăugați o buclă deasupra lui End Sub și apăsați din nou F5:
+        <target>Adăugați o buclă deasupra lui End Sub și apăsați din nou <mrk id="m1" translate="no">${Key:Start}</mrk>:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Schimbați 3 cu alt număr și vedeți ce se întâmplă. Apoi marcați acest pas ca terminat.</target>
@@ -13347,10 +13347,10 @@ Schimbați 3 cu alt număr și vedeți ce se întâmplă. Apoi marcați acest pa
         <target>Creați un program cu o fereastră</target>
       </segment>
     </unit>
-    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="cf9c797f0f09" its:tool="Claude Opus 5.6">
+    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="747ca84c6f5d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. Then create another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
-        <target>Opriți programul cu Shift+F5. Apoi creați altă <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>: alegeți „OpenAvalon Windows Forms App” și <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul VB. Programul rulează pe Windows, macOS și Linux.</target>
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. Then create another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
+        <target>Opriți programul cu <mrk id="m1" translate="no">${Key:Stop}</mrk>. Apoi creați altă <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>: alegeți „OpenAvalon Windows Forms App” și <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">limb</mrk>ajul VB. Programul rulează pe Windows, macOS și Linux.</target>
       </segment>
     </unit>
     <unit id="u-0a9c88d8905a" name="Walkthrough.VisualBasic.Button.Title" lx:written="02ee815d6437" its:tool="Claude Opus 5.6">
@@ -13359,14 +13359,14 @@ Schimbați 3 cu alt număr și vedeți ce se întâmplă. Apoi marcați acest pa
         <target>Faceți un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk> să acționeze</target>
       </segment>
     </unit>
-    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="b360f2e746aa" its:tool="Claude Opus 5.6">
+    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="825498f97f60" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press F5 and click your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
+        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press <mrk id="m5" translate="no">${Key:Start}</mrk> and click your <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
-        <target>Deschideți <mrk id="m1" translate="no">Form1.vb</mrk> și trageți un Button din panoul „Casetă de instrumente” pe formular. Faceți dublu clic pe el: editorul deschide <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk>a care răspunde la clic. Scrieți această <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> deasupra lui End Sub, apăsați F5 și faceți clic pe <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>:
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</source>
+        <target>Deschideți <mrk id="m1" translate="no">Form1.vb</mrk> și trageți un Button din panoul „Casetă de instrumente” pe formular. Faceți dublu clic pe el: editorul deschide <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">metod</mrk>a care răspunde la clic. Scrieți această <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> deasupra lui End Sub, apăsați <mrk id="m5" translate="no">${Key:Start}</mrk> și faceți clic pe <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</target>
       </segment>
     </unit>
     <unit id="u-7b97b730503d" name="Walkthrough.VisualBasic.More.Text" lx:written="be69ffe53550" its:tool="Claude Opus 5.6">
@@ -13437,12 +13437,12 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Mergeți la un fișier sau la un tip după nume</target>
       </segment>
     </unit>
-    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="5a4475473165" its:tool="Claude Opus 5.6">
+    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="a885955d4d6b" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press Ctrl+G and type some letters of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
+        <source>Press <mrk id="m1" translate="no">${Key:GoTo}</mrk> and type some letters of a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
 
 Then mark this step as done.</source>
-        <target>Apăsați Ctrl+G și scrieți câteva litere din numele unui fișier, al unui tip sau al unui <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">membru</mrk>. Apăsați Enter pentru a deschide elementul selectat.
+        <target>Apăsați <mrk id="m1" translate="no">${Key:GoTo}</mrk> și scrieți câteva litere din numele unui fișier, al unui tip sau al unui <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">membru</mrk>. Apăsați Enter pentru a deschide elementul selectat.
 
 Apoi marcați acest pas ca terminat.</target>
       </segment>
@@ -13513,16 +13513,16 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Compilarea unui <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> poate rula cod din <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul lui, așa că OpenDevelop întreabă întâi. Alegeți „Acordă încredere <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ului” dacă știți de unde vine codul. În „Mod restricționat” puteți citi și edita, dar nu puteți compila sau rula. Din „Instrumente &gt; Încredere în spațiul de lucru” vă puteți schimba decizia. Apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
-    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="e2438663f4b7" its:tool="Claude Opus 5.6">
+    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="663ddab42984" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. If something is wrong, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
-        <target>Apăsați F8. Dacă ceva este greșit, apare în panoul „Lista <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">eror</mrk>ilor”; faceți dublu clic pe o intrare pentru a merge la locul respectiv. Dacă .NET SDK lipsește sau nu este cel potrivit, alegeți altul în „Instrumente &gt; Opțiuni &gt; .NET SDK”. Apoi marcați acest pas ca terminat.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. If something is wrong, the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Build}</mrk>. Dacă ceva este greșit, apare în panoul „Lista <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">eror</mrk>ilor”; faceți dublu clic pe o intrare pentru a merge la locul respectiv. Dacă .NET SDK lipsește sau nu este cel potrivit, alegeți altul în „Instrumente &gt; Opțiuni &gt; .NET SDK”. Apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
-    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="ac7f04f53f62" its:tool="Claude Opus 5.6">
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="085ab78a9c46" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
-        <target>Dacă <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția are mai multe programe, faceți clic dreapta pe cel care trebuie pornit, în panoul „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e”, și alegeți „Setează ca <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> de pornire”. Apoi apăsați F5.</target>
+        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press <mrk id="m4" translate="no">${Key:Start}</mrk>.</source>
+        <target>Dacă <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solu</mrk>ția are mai multe programe, faceți clic dreapta pe cel care trebuie pornit, în panoul „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>e”, și alegeți „Setează ca <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> de pornire”. Apoi apăsați <mrk id="m4" translate="no">${Key:Start}</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="0e4e59ddf50b" its:tool="Claude Opus 5.6">
@@ -13683,10 +13683,10 @@ End <mrk id="m11" type="term" ref="../OpenDevelop.tbx#c-module">Modul</mrk>e
 Apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
-    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="f3226ea7dcdd" its:tool="Claude Opus 5.6">
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="aabd1e3d10c3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
-        <target>Apăsați F5. OpenDevelop compilează întâi Greetings, pentru că programul are o referință la el, apoi pornește programul. Pentru a porni alt <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>, faceți clic dreapta pe el și alegeți „Setează ca <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> de pornire”.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop compilează întâi Greetings, pentru că programul are o referință la el, apoi pornește programul. Pentru a porni alt <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>, faceți clic dreapta pe el și alegeți „Setează ca <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> de pornire”.</target>
       </segment>
     </unit>
     <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="8ac7b6d5c563" its:tool="Claude Opus 5.6">
@@ -13933,10 +13933,10 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Rulați programul</target>
       </segment>
     </unit>
-    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="caabf7e41420" its:tool="Claude Opus 5.6">
+    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="7e01aebe0a89" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for your name in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
-        <target>Apăsați F5. Programul vă cere numele în panoul „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>”. Faceți clic acolo, scrieți numele și apăsați Enter.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for your name in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk>. Programul vă cere numele în panoul „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>”. Faceți clic acolo, scrieți numele și apăsați Enter.</target>
       </segment>
     </unit>
     <unit id="u-e99d4ec339ab" name="Walkthrough.CSharp.Loop.Title" lx:written="7362d9026389" its:tool="Claude Opus 5.6">
@@ -13945,18 +13945,18 @@ Apoi marcați acest pas ca terminat.</target>
         <target>Repetați ceva</target>
       </segment>
     </unit>
-    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="0eb717cd5225" its:tool="Claude Opus 5.6">
+    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="e7679b6c9627" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop at the end and press F5 again:
+        <source>Add a loop at the end and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>Adăugați o buclă la sfârșit și apăsați din nou F5:
+        <target>Adăugați o buclă la sfârșit și apăsați din nou <mrk id="m1" translate="no">${Key:Start}</mrk>:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Schimbați 3 cu alt număr și vedeți ce se întâmplă. Apoi marcați acest pas ca terminat.</target>
       </segment>
@@ -13967,10 +13967,10 @@ Schimbați 3 cu alt număr și vedeți ce se întâmplă. Apoi marcați acest pa
         <target>Urmăriți programul la lucru</target>
       </segment>
     </unit>
-    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="f63c41eecc89" its:tool="Claude Opus 5.6">
+    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="5199487484b7" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there. Point at i or name to see its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press F5 to continue.</source>
-        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i din buclă pentru a pune un punct de întrerupere și apăsați F5. Programul se oprește acolo. Indicați i sau name pentru a vedea <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">valoare</mrk>a și apăsați F5 pentru a continua.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program stops there. Point at i or name to see its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press <mrk id="m5" translate="no">${Key:Continue}</mrk> to continue.</source>
+        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i din buclă pentru a pune un punct de întrerupere și apăsați <mrk id="m3" translate="no">${Key:Start}</mrk>. Programul se oprește acolo. Indicați i sau name pentru a vedea <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">valoare</mrk>a și apăsați <mrk id="m5" translate="no">${Key:Continue}</mrk> pentru a continua.</target>
       </segment>
     </unit>
     <unit id="u-5af568798e4d" name="Walkthrough.CSharp.More.Title" lx:written="7fbcc10b46c7" its:tool="Claude Opus 5.6">
@@ -14061,10 +14061,10 @@ Visual Basic:
         <target>Rulați programul</target>
       </segment>
     </unit>
-    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="a2d6bc845133" its:tool="Claude Opus 5.6">
+    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="b027dafb2fcf" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5, and click your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
-        <target>Apăsați F5 și faceți clic pe <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk> în fereastra care se deschide.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>, and click your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk> și faceți clic pe <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk> în fereastra care se deschide.</target>
       </segment>
     </unit>
     <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="8f645aa0705b" its:tool="Claude Opus 5.6">
@@ -14073,10 +14073,10 @@ Visual Basic:
         <target>Opriți-vă la un punct de întrerupere</target>
       </segment>
     </unit>
-    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="e1718aff1405" its:tool="Claude Opus 5.6">
+    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="e060d81057bd" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues, F10 goes to the next <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu <mrk id="m2" translate="no">MessageBox.Show</mrk> pentru a pune un punct de întrerupere. Apăsați F5 și faceți din nou clic pe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>: programul se oprește la această <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>. F5 continuă, F10 trece la <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a următoare.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m7" translate="no">${Key:Continue}</mrk> continues, <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu <mrk id="m2" translate="no">MessageBox.Show</mrk> pentru a pune un punct de întrerupere. Apăsați <mrk id="m4" translate="no">${Key:Start}</mrk> și faceți din nou clic pe <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>: programul se oprește la această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>. <mrk id="m7" translate="no">${Key:Continue}</mrk> continuă, <mrk id="m8" translate="no">${Key:StepOver}</mrk> trece la <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a următoare.</target>
       </segment>
     </unit>
     <unit id="u-ef309d3092e0" name="Walkthrough.Console.Title" lx:written="4f116846a429" its:tool="Claude Opus 5.6">
@@ -14121,16 +14121,16 @@ Visual Basic:
 <mrk id="m11" translate="no">}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="3e8cd721f6e3" its:tool="Claude Opus 5.6">
+    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="8770b8d35e70" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for a number in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
-        <target>Apăsați F5. Programul cere un număr în panoul „<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>”. Faceți clic acolo, scrieți un număr și apăsați Enter, până când este cel corect.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for a number in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk>. Programul cere un număr în panoul „<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>”. Faceți clic acolo, scrieți un număr și apăsați Enter, până când este cel corect.</target>
       </segment>
     </unit>
-    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="a105dc9b4383" its:tool="Claude Opus 5.6">
+    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="ce150acf94d3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops at this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. F5 continues, F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu <mrk id="m2" translate="no">int.TryParse</mrk> pentru a pune un punct de întrerupere și apăsați F5. Programul se oprește la această <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>. Indicați secret și veți ști numărul înainte de a ghici. F5 continuă, F10 trece la <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a următoare.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m4" translate="no">${Key:Start}</mrk>. The program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. <mrk id="m6" translate="no">${Key:Continue}</mrk> continues, <mrk id="m7" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu <mrk id="m2" translate="no">int.TryParse</mrk> pentru a pune un punct de întrerupere și apăsați <mrk id="m4" translate="no">${Key:Start}</mrk>. Programul se oprește la această <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>. Indicați secret și veți ști numărul înainte de a ghici. <mrk id="m6" translate="no">${Key:Continue}</mrk> continuă, <mrk id="m7" translate="no">${Key:StepOver}</mrk> trece la <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a următoare.</target>
       </segment>
     </unit>
     <unit id="u-6b1c92b811c8" name="Walkthrough.Forms.Title" lx:written="cf96e9bf9b4c" its:tool="Claude Opus 5.6">
@@ -14197,10 +14197,10 @@ Visual Basic:
 <mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/</mrk>", () =&gt; <mrk id="m7" translate="no">Results.Content</mrk>("<mrk id="m8" translate="no">&lt;h1&gt;Hello!&lt;/h1&gt;</mrk>", "<mrk id="m9" translate="no">text/html</mrk>; <mrk id="m10" translate="no">charset=utf</mrk>-8"));</target>
       </segment>
     </unit>
-    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="80fc36ff604e" its:tool="Claude Opus 5.6">
+    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="437f445ed57a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
-        <target>Apăsați F5. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">Server</mrk>ul web pornește, iar <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a se deschide în <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk>. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">Server</mrk>ul web pornește, iar <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a se deschide în <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-854d8eecc4e4" name="Walkthrough.Web.Address.Title" lx:written="4f0d0733ffaf" its:tool="Claude Opus 5.6">
@@ -14209,18 +14209,18 @@ Visual Basic:
         <target>Adăugați o a doua adresă</target>
       </segment>
     </unit>
-    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="47d2a3d25a1b" its:tool="Claude Opus 5.6">
+    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="30fe0ee7a398" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5 and add this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m2" translate="no">app.Run</mrk>:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk> and add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m3" translate="no">app.Run</mrk>:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
-        <target>Opriți programul cu Shift+F5 și adăugați această <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> deasupra <mrk id="m2" translate="no">app.Run</mrk>:
+Press <mrk id="m7" translate="no">${Key:Start}</mrk> again and add /time to the address in the <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
+        <target>Opriți programul cu <mrk id="m1" translate="no">${Key:Stop}</mrk> și adăugați această <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk> deasupra <mrk id="m3" translate="no">app.Run</mrk>:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Apăsați din nou F5 și adăugați /time la adresa din <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. De fiecare dată când încărcați <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a, ea arată noua oră. Apoi marcați acest pas ca terminat.</target>
+Apăsați din nou <mrk id="m7" translate="no">${Key:Start}</mrk> și adăugați /time la adresa din <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. De fiecare dată când încărcați <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">pagin</mrk>a, ea arată noua oră. Apoi marcați acest pas ca terminat.</target>
       </segment>
     </unit>
     <unit id="u-09ed2674f4dc" name="Walkthrough.File.Title" lx:written="e18e2dcaf422" its:tool="Claude Opus 5.6">
@@ -14291,10 +14291,10 @@ Apăsați din nou F5 și adăugați /time la adresa din <mrk id="m6" type="term"
         <target>Opriți la un punct de întrerupere</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="6f3ce6626591" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="3dac50e2739f" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu <mrk id="m2" translate="no">Console.WriteLine</mrk> pentru a pune un punct de întrerupere, apoi porniți <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">depanator</mrk>ul cu acest <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>. Când programul se oprește, uitați-vă la i și name în panoul „<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale” (Vizualizare &gt; Depanare &gt; <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale). F10 trece la <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a următoare, F5 continuă.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, <mrk id="m10" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>Faceți clic pe marginea din stânga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linie</mrk>i cu <mrk id="m2" translate="no">Console.WriteLine</mrk> pentru a pune un punct de întrerupere, apoi porniți <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">depanator</mrk>ul cu acest <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">buton</mrk>. Când programul se oprește, uitați-vă la i și name în panoul „<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale” (Vizualizare &gt; Depanare &gt; <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">Variabil</mrk>e locale). <mrk id="m8" translate="no">${Key:StepOver}</mrk> trece la <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a următoare, <mrk id="m10" translate="no">${Key:Continue}</mrk> continuă.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="8fd8a359de36" its:tool="Claude Opus 5.6">
@@ -14405,10 +14405,10 @@ Adăugați această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lin
         <target>Încercați suplimentul</target>
       </segment>
     </unit>
-    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="ddd51c1cc013" its:tool="Claude Opus 5.6">
+    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="a653834e59ce" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. A second OpenDevelop starts with your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
-        <target>Apăsați F5. Pornește un al doilea OpenDevelop, cu suplimentul dumneavoastră și cu setări proprii. Alegeți <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">comanda</mrk> din meniul lui, „Instrumente”.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. A second OpenDevelop starts with your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
+        <target>Apăsați <mrk id="m1" translate="no">${Key:Start}</mrk>. Pornește un al doilea OpenDevelop, cu suplimentul dumneavoastră și cu setări proprii. Alegeți <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">comanda</mrk> din meniul lui, „Instrumente”.</target>
       </segment>
     </unit>
     <unit id="u-50ba67394f6a" name="Walkthrough.Extension.Breakpoint.Title" lx:written="de161e795f01" its:tool="Claude Opus 5.6">

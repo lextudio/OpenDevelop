@@ -13443,10 +13443,10 @@ Then mark this step as done.</source>
 そのあと、この手順を完了にします。</target>
       </segment>
     </unit>
-    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="01c6270c180c" its:tool="Claude Sonnet 5.6">
+    <unit id="u-23be07e36cd5" name="Walkthrough.WpfData.Run.Text" lx:written="e725eb65df5e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
-        <target>F5 キーを押します。ボックスに入力すると、下のテキストが追従します。リストには Basil と Mint が表示されます。最後の 3 つの手順を行うと、曜日とユーザー名も表示され、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>で入力欄が空になります。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-user">user</mrk> name, and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> empties the box.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します。ボックスに入力すると、下のテキストが追従します。リストには Basil と Mint が表示されます。最後の 3 つの手順を行うと、曜日とユーザー名も表示され、<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>で入力欄が空になります。</target>
       </segment>
     </unit>
     <unit id="u-5a95253f153f" name="Walkthrough.Migrate.Title" lx:written="d185131bb1c2" its:tool="Claude Opus 5.6">
@@ -13495,10 +13495,10 @@ Then mark this step as done.</source>
         <target>ビルドする</target>
       </segment>
     </unit>
-    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="6be863df4884" its:tool="Claude Opus 5.6">
+    <unit id="u-6f23984ee7c3" name="Walkthrough.Migrate.Build.Text" lx:written="2b97b7354f56" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
-        <target>F8 キーを押します。最初のビルドで OpenAvalon がダウンロードされます。XAML とコードはそのままです。ビルドで<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>が報告されたら、最後のステップのガイドで調べてください。その後、このステップを完了にしてください。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">error</mrk>, look it up in the guide of the last step. Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">${Key:Build}</mrk> キーを押します。最初のビルドで OpenAvalon がダウンロードされます。XAML とコードはそのままです。ビルドで<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>が報告されたら、最後のステップのガイドで調べてください。その後、このステップを完了にしてください。</target>
       </segment>
     </unit>
     <unit id="u-80c3f1e03c01" name="Walkthrough.Migrate.Design.Title" lx:written="64336e694b79" its:tool="Claude Opus 5.6">
@@ -13513,10 +13513,10 @@ Then mark this step as done.</source>
         <target>ウィンドウまたはフォームを開きます。macOS や Linux でもデザイン ビューに表示されます。その後、このステップを完了にしてください。</target>
       </segment>
     </unit>
-    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="ff7c3d0869ee" its:tool="Claude Opus 5.6">
+    <unit id="u-37a989fe9d51" name="Walkthrough.Migrate.Run.Text" lx:written="68b1f1041215" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5 and try each window. If you can, try the program on a second system too.</source>
-        <target>F5 キーを押し、各ウィンドウを試します。できれば、別のシステムでもプログラムを試してください。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk> and try each window. If you can, try the program on a second system too.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押し、各ウィンドウを試します。できれば、別のシステムでもプログラムを試してください。</target>
       </segment>
     </unit>
     <unit id="u-15c9d61ac182" name="Walkthrough.Migrate.More.Text" lx:written="ab3140a2638f" its:tool="Claude Opus 5.6">
@@ -13555,10 +13555,10 @@ Then mark this step as done.</source>
         <target>サンプル <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を見る</target>
       </segment>
     </unit>
-    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="c73f1bdb8b32" its:tool="Claude Opus 5.6">
+    <unit id="u-78193cf217b8" name="Walkthrough.Blazor.Run.Text" lx:written="0aaf77dc1a8a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The app opens in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk>.</source>
-        <target>F5 キーを押します。アプリが<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>で開きます。Counter <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>は、<mrk id="m5" translate="no">Components/Pages/Counter.razor</mrk> にある C# <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>を実行します。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The app opens in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. The <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> on the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter runs the C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> in <mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk>.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します。アプリが<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>で開きます。Counter <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>は、<mrk id="m6" translate="no">Components/Pages/Counter.razor</mrk> にある C# <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>を実行します。</target>
       </segment>
     </unit>
     <unit id="u-90596a2e94bf" name="Walkthrough.Blazor.Page.Title" lx:written="e81000caf02a" its:tool="Claude Opus 5.6">
@@ -13567,38 +13567,38 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を追加する</target>
       </segment>
     </unit>
-    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="ba7c1a0d1081" its:tool="Claude Opus 5.6">
+    <unit id="u-5249588882b3" name="Walkthrough.Blazor.Page.Text" lx:written="a15f6be93318" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. In the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m2" translate="no">Components/Pages</mrk>, create an empty <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m4" translate="no">Greeting.razor</mrk> and write these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. In the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> <mrk id="m3" translate="no">Components/Pages</mrk>, create an empty <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> named <mrk id="m5" translate="no">Greeting.razor</mrk> and write these <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> into it:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> connects the text box with the <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
-        <target>Shift+F5 キーでプログラムを停止します。<mrk id="m2" translate="no">Components/Pages</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>に <mrk id="m4" translate="no">Greeting.razor</mrk> という空の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を作成し、次の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書きます:
+<mrk id="m21" translate="no">@bind</mrk> connects the text box with the <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">variable</mrk> in both directions.</source>
+        <target><mrk id="m1" translate="no">${Key:Stop}</mrk> キーでプログラムを停止します。<mrk id="m3" translate="no">Components/Pages</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>に <mrk id="m5" translate="no">Greeting.razor</mrk> という空の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を作成し、次の<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書きます:
 
-<mrk id="m6" translate="no">@page</mrk> "<mrk id="m7" translate="no">/greeting</mrk>"
-<mrk id="m8" translate="no">@rendermode</mrk> InteractiveServer
+<mrk id="m7" translate="no">@page</mrk> "<mrk id="m8" translate="no">/greeting</mrk>"
+<mrk id="m9" translate="no">@rendermode</mrk> InteractiveServer
 
-<mrk id="m9" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
+<mrk id="m10" translate="no">&lt;h1&gt;Greeting&lt;/h1</mrk>&gt;
 
-<mrk id="m10" translate="no">&lt;input</mrk> <mrk id="m11" translate="no">@bind</mrk>="<mrk id="m12" translate="no">name</mrk>" <mrk id="m13" translate="no">@bind:event</mrk>="<mrk id="m14" translate="no">oninput</mrk>" /&gt;
-<mrk id="m15" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m16" translate="no">@name</mrk>!&lt;/p&gt;
+<mrk id="m11" translate="no">&lt;input</mrk> <mrk id="m12" translate="no">@bind</mrk>="<mrk id="m13" translate="no">name</mrk>" <mrk id="m14" translate="no">@bind:event</mrk>="<mrk id="m15" translate="no">oninput</mrk>" /&gt;
+<mrk id="m16" translate="no">&lt;p&gt;Hello</mrk>, <mrk id="m17" translate="no">@name</mrk>!&lt;/p&gt;
 
-<mrk id="m17" translate="no">@code</mrk> {
-    <mrk id="m18" translate="no">string name = "world";</mrk>
-<mrk id="m19" translate="no">}</mrk>
+<mrk id="m18" translate="no">@code</mrk> {
+    <mrk id="m19" translate="no">string name = "world";</mrk>
+<mrk id="m20" translate="no">}</mrk>
 
-<mrk id="m20" translate="no">@bind</mrk> は、テキスト ボックスと<mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>を双方向に結び付けます。</target>
+<mrk id="m21" translate="no">@bind</mrk> は、テキスト ボックスと<mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>を双方向に結び付けます。</target>
       </segment>
     </unit>
     <unit id="u-1f9cd63bee51" name="Walkthrough.Blazor.Link.Title" lx:written="4d9516e62ffe" its:tool="Claude Opus 5.6">
@@ -13607,7 +13607,7 @@ Then mark this step as done.</source>
         <target>ページへのリンクを追加する</target>
       </segment>
     </unit>
-    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="412356ba1c31" its:tool="Claude Opus 5.6">
+    <unit id="u-1245e017e0ef" name="Walkthrough.Blazor.Link.Text" lx:written="fdb34ddb2274" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Open <mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> and add these <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above &lt;/nav&gt;:
 
@@ -13615,7 +13615,7 @@ Then mark this step as done.</source>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-Press F5, choose Greeting and type a name. The text below changes with every key.
+Press <mrk id="m7" translate="no">${Key:Start}</mrk>, choose Greeting and type a name. The text below changes with every key.
 
 Then mark this step as done.</source>
         <target><mrk id="m1" translate="no">Components/Layout/NavMenu.razor</mrk> を開き、&lt;/nav&gt; の上に次の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
@@ -13624,15 +13624,15 @@ Then mark this step as done.</source>
     <mrk id="m6" translate="no">&lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;</mrk>
 &lt;/div&gt;
 
-F5 キーを押し、Greeting を選んで名前を入力します。キーを押すたびに下のテキストが変わります。
+<mrk id="m7" translate="no">${Key:Start}</mrk> キーを押し、Greeting を選んで名前を入力します。キーを押すたびに下のテキストが変わります。
 
 その後、このステップを完了にしてください。</target>
       </segment>
     </unit>
-    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="e35c6ddb7fe7" its:tool="Claude Opus 5.6">
+    <unit id="u-867c22509bd5" name="Walkthrough.Blazor.Breakpoint.Text" lx:written="9cacc9fbceef" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues.</source>
-        <target><mrk id="m1" translate="no">Counter.razor</mrk> で、currentCount++ のある<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定します。F5 キーを押し、Counter <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックすると、プログラムがこの<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>で停止します。F5 キーで続行します。</target>
+        <source>In <mrk id="m1" translate="no">Counter.razor</mrk>, click in the margin to the left of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with currentCount++ to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> of the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> Counter: the program stops at this <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m8" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target><mrk id="m1" translate="no">Counter.razor</mrk> で、currentCount++ のある<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定します。<mrk id="m4" translate="no">${Key:Start}</mrk> キーを押し、Counter <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>の<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックすると、プログラムがこの<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>で停止します。<mrk id="m8" translate="no">${Key:Continue}</mrk> キーで続行します。</target>
       </segment>
     </unit>
     <unit id="u-c192a8e0aac3" name="Walkthrough.WebApi.Title" lx:written="bfaeac0498ec" its:tool="Claude Opus 5.6">
@@ -13685,10 +13685,10 @@ The part in braces is taken from the address, and what you return becomes JSON.<
         <target>試してみる</target>
       </segment>
     </unit>
-    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="fce229399a37" its:tool="Claude Opus 5.6">
+    <unit id="u-989c2d4164a2" name="Walkthrough.WebApi.Run.Text" lx:written="efe448b45a83" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as http://localhost:5241. Open it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m4" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
-        <target>F5 キーを押します。「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドに http://localhost:5241 のような<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">サーバー</mrk>のアドレスが表示されます。末尾に /<mrk id="m4" translate="no">hello/Ada</mrk> を付けて<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>で開きます。応答にはあいさつと時刻が含まれています。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the address of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk>, such as http://localhost:5241. Open it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> with /<mrk id="m5" translate="no">hello/Ada</mrk> at its end. The answer has a greeting and the time.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します。「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドに http://localhost:5241 のような<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-server">サーバー</mrk>のアドレスが表示されます。末尾に /<mrk id="m5" translate="no">hello/Ada</mrk> を付けて<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>で開きます。応答にはあいさつと時刻が含まれています。</target>
       </segment>
     </unit>
     <unit id="u-94cf4442c577" name="Walkthrough.WebApi.Breakpoint.Title" lx:written="8ed10bc19d57" its:tool="Claude Opus 5.6">
@@ -13697,10 +13697,10 @@ The part in braces is taken from the address, and what you return becomes JSON.<
         <target>要求をデバッグする</target>
       </segment>
     </unit>
-    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="4fd633dbf163" its:tool="Claude Opus 5.6">
+    <unit id="u-273859b05942" name="Walkthrough.WebApi.Breakpoint.Text" lx:written="21314f9913ac" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F7 to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. F5 sends the answer.</source>
-        <target>プログラムは実<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>したままにします。追加した行の new をクリックし、F7 キーを押して<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定します。<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>でアドレスを読み込み直すと、プログラムが停止し、「ローカル<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>」パッドに名前が表示されます。F5 キーで応答が送信されます。</target>
+        <source>Leave the program running. Click new in your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press <mrk id="m2" translate="no">${Key:Breakpoint}</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> there. Load the address in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk> again: the program stops, and the Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad shows the name. <mrk id="m6" translate="no">${Key:Continue}</mrk> sends the answer.</source>
+        <target>プログラムは実<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>したままにします。追加した行の new をクリックし、<mrk id="m2" translate="no">${Key:Breakpoint}</mrk> キーを押して<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定します。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>でアドレスを読み込み直すと、プログラムが停止し、「ローカル<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>」パッドに名前が表示されます。<mrk id="m6" translate="no">${Key:Continue}</mrk> キーで応答が送信されます。</target>
       </segment>
     </unit>
     <unit id="u-8b239ceef396" name="Walkthrough.WebApi.Openapi.Title" lx:written="164268f4e77a" its:tool="Claude Opus 5.6">
@@ -13771,19 +13771,19 @@ Module Program
 End Module</target>
       </segment>
     </unit>
-    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="59e9ecb8f2b4" its:tool="Claude Opus 5.6">
+    <unit id="u-d51514325f55" name="Walkthrough.VisualBasic.Loop.Text" lx:written="88eaa1b58feb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop above End Sub and press F5 again:
+        <source>Add a loop above End Sub and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>End Sub の上にループを追加し、もう一度 F5 キーを押します:
+        <target>End Sub の上にループを追加し、もう一度 <mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します:
 
-        <mrk id="m1" translate="no">For i = 1 To 3</mrk>
-            <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
+        <mrk id="m2" translate="no">For i = 1 To 3</mrk>
+            <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}")</mrk>
         Next
 
 3 を別の数に変えて、結果を見てみましょう。その後、このステップを完了にしてください。</target>
@@ -13795,10 +13795,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>ウィンドウのあるプログラムを作成する</target>
       </segment>
     </unit>
-    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="16a11b4182c1" its:tool="Claude Opus 5.6">
+    <unit id="u-fe44d97dbf97" name="Walkthrough.VisualBasic.Window.Text" lx:written="49452ea092f9" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5. Then create another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
-        <target>Shift+F5 キーでプログラムを停止します。次に、別の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。「OpenAvalon Windows Forms App」と<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk> VB を選びます。Windows、macOS、Linux で動作します。</target>
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk>. Then create another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>: choose OpenAvalon Windows Forms App and the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> VB. It runs on Windows, macOS and Linux.</source>
+        <target><mrk id="m1" translate="no">${Key:Stop}</mrk> キーでプログラムを停止します。次に、別の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を作成します。「OpenAvalon Windows Forms App」と<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-language">言語</mrk> VB を選びます。Windows、macOS、Linux で動作します。</target>
       </segment>
     </unit>
     <unit id="u-0a9c88d8905a" name="Walkthrough.VisualBasic.Button.Title" lx:written="b6e59b7b5aad" its:tool="Claude Opus 5.6">
@@ -13807,14 +13807,14 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>に動作を付ける</target>
       </segment>
     </unit>
-    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="8699df4c3904" its:tool="Claude Opus 5.6">
+    <unit id="u-8fd2c5700f48" name="Walkthrough.VisualBasic.Button.Text" lx:written="ad7d2f409860" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press F5 and click your <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
+        <source>Open <mrk id="m1" translate="no">Form1.vb</mrk> and drag a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">Button</mrk> from the Toolbox pad to the form. Double-click it: the editor opens the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> for its click. Write this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above End Sub, press <mrk id="m5" translate="no">${Key:Start}</mrk> and click your <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</source>
-        <target><mrk id="m1" translate="no">Form1.vb</mrk> を開き、「ツールボックス」パッドから Button をフォームにドラッグします。ダブルクリックすると、クリック時の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>がエディターで開きます。End Sub の上に次の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書き、F5 キーを押して<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックします:
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</source>
+        <target><mrk id="m1" translate="no">Form1.vb</mrk> を開き、「ツールボックス」パッドから Button をフォームにドラッグします。ダブルクリックすると、クリック時の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">メソッド</mrk>がエディターで開きます。End Sub の上に次の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を書き、<mrk id="m5" translate="no">${Key:Start}</mrk> キーを押して<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックします:
 
-        <mrk id="m6" translate="no">MessageBox.Show</mrk>("<mrk id="m7" translate="no">Hello!</mrk>")</target>
+        <mrk id="m7" translate="no">MessageBox.Show</mrk>("<mrk id="m8" translate="no">Hello!</mrk>")</target>
       </segment>
     </unit>
     <unit id="u-7b97b730503d" name="Walkthrough.VisualBasic.More.Text" lx:written="5e0002456038" its:tool="Claude Opus 5.6">
@@ -13885,12 +13885,12 @@ Then mark this step as done.</source>
         <target>名前で<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>や型に移動する</target>
       </segment>
     </unit>
-    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="fd8b0812129b" its:tool="Claude Opus 5.6">
+    <unit id="u-eb0791199b27" name="Walkthrough.Ide.Goto.Text" lx:written="7175e10bc6a2" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press Ctrl+G and type some letters of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
+        <source>Press <mrk id="m1" translate="no">${Key:GoTo}</mrk> and type some letters of a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, a type or a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>. Press Enter to open the selected one.
 
 Then mark this step as done.</source>
-        <target>Ctrl+G キーを押し、<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>、型、または<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">メンバー</mrk>の名前の一部を入力します。Enter キーを押すと、選択したものが開きます。
+        <target><mrk id="m1" translate="no">${Key:GoTo}</mrk> キーを押し、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>、型、または<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-member">メンバー</mrk>の名前の一部を入力します。Enter キーを押すと、選択したものが開きます。
 
 その後、このステップを完了にしてください。</target>
       </segment>
@@ -13961,16 +13961,16 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>をビルドすると、その<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>のコードが実行されることがあるため、OpenDevelop は先に確認します。コードの入手元がわかっている場合は「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>を信頼」を選びます。制限モードでは、読み取りと編集はできますが、ビルドと実行はできません。この決定は「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; ワークスペースの信頼」で変更できます。その後、このステップを完了にしてください。</target>
       </segment>
     </unit>
-    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="51b975f7ee6c" its:tool="Claude Opus 5.6">
+    <unit id="u-b0c1cdd413fa" name="Walkthrough.Existing.Build.Text" lx:written="12eeb89d9574" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F8. If something is wrong, the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
-        <target>F8 キーを押します。問題があると「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>一覧」パッドに表示されます。項目をダブルクリックすると、その場所に移動します。.NET SDK がない場合や適切でない場合は、「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk> &gt; .NET SDK」で別の SDK を選びます。その後、このステップを完了にしてください。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Build}</mrk>. If something is wrong, the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">Error</mrk> List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; .NET SDK. Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">${Key:Build}</mrk> キーを押します。問題があると「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-error">エラー</mrk>一覧」パッドに表示されます。項目をダブルクリックすると、その場所に移動します。.NET SDK がない場合や適切でない場合は、「<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk> &gt; .NET SDK」で別の SDK を選びます。その後、このステップを完了にしてください。</target>
       </segment>
     </unit>
-    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="aed0c66b74f1" its:tool="Claude Opus 5.6">
+    <unit id="u-d1cc00bdaa59" name="Walkthrough.Existing.Run.Text" lx:written="ff12aea89698" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press F5.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>に複数のプログラムがある場合は、「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドで開始するものを右クリックし、「スタートアップ <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>に設定」を選びます。次に F5 キーを押します。</target>
+        <source>If the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> has several programs, right-click the one to start in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> pad and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>. Then press <mrk id="m4" translate="no">${Key:Start}</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>に複数のプログラムがある場合は、「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>」パッドで開始するものを右クリックし、「スタートアップ <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>に設定」を選びます。次に <mrk id="m4" translate="no">${Key:Start}</mrk> キーを押します。</target>
       </segment>
     </unit>
     <unit id="u-c60e3be90a42" name="Walkthrough.Existing.Folder.Title" lx:written="181ec6a552f0" its:tool="Claude Opus 5.6">
@@ -14131,10 +14131,10 @@ End Module
 その後、このステップを完了にしてください。</target>
       </segment>
     </unit>
-    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="1a256a9ec6cc" its:tool="Claude Opus 5.6">
+    <unit id="u-2cf968425443" name="Walkthrough.Projects.Run.Text" lx:written="4075c8f4b926" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
-        <target>F5 キーを押します。プログラムが Greetings を参照しているため、OpenDevelop は先に Greetings をビルドしてからプログラムを開始します。別の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を開始するには、右クリックして「スタートアップ <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>に設定」を選びます。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, right-click it and choose Set as StartUp <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Project</mrk>.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します。プログラムが Greetings を参照しているため、OpenDevelop は先に Greetings をビルドしてからプログラムを開始します。別の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>を開始するには、右クリックして「スタートアップ <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>に設定」を選びます。</target>
       </segment>
     </unit>
     <unit id="u-0aa7526c7285" name="Walkthrough.PublishExtension.Title" lx:written="185e54b0806a" its:tool="Claude Opus 5.6">
@@ -14381,10 +14381,10 @@ Then mark this step as done.</source>
         <target>プログラムを実行する</target>
       </segment>
     </unit>
-    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="d204914a7f3c" its:tool="Claude Opus 5.6">
+    <unit id="u-d5e6a07f75b1" name="Walkthrough.CSharp.Run.Text" lx:written="d1f29b5a6c19" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for your name in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
-        <target>F5 キーを押します。プログラムが「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドで名前を尋ねます。そこをクリックし、名前を入力して Enter キーを押します。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for your name in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type your name and press Enter.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します。プログラムが「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドで名前を尋ねます。そこをクリックし、名前を入力して Enter キーを押します。</target>
       </segment>
     </unit>
     <unit id="u-e99d4ec339ab" name="Walkthrough.CSharp.Loop.Title" lx:written="4d2686c5246b" its:tool="Claude Opus 5.6">
@@ -14393,18 +14393,18 @@ Then mark this step as done.</source>
         <target>繰り返す</target>
       </segment>
     </unit>
-    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="d4ac921b625e" its:tool="Claude Opus 5.6">
+    <unit id="u-aeb43f5d60b0" name="Walkthrough.CSharp.Loop.Text" lx:written="c1885d747848" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Add a loop at the end and press F5 again:
+        <source>Add a loop at the end and press <mrk id="m1" translate="no">${Key:Start}</mrk> again:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 Change the 3 to another number and see what happens. Then mark this step as done.</source>
-        <target>末尾にループを追加し、もう一度 F5 キーを押します:
+        <target>末尾にループを追加し、もう一度 <mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します:
 
-<mrk id="m1" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
-    <mrk id="m2" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
+<mrk id="m2" translate="no">for (int i = 1; i &lt;= 3; i++)</mrk>
+    <mrk id="m3" translate="no">Console.WriteLine($"{i}: {name}");</mrk>
 
 3 を別の数に変えて、結果を見てみましょう。その後、このステップを完了にしてください。</target>
       </segment>
@@ -14415,10 +14415,10 @@ Change the 3 to another number and see what happens. Then mark this step as done
         <target>プログラムの動きを見る</target>
       </segment>
     </unit>
-    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="72b21b4f37f7" its:tool="Claude Opus 5.6">
+    <unit id="u-b5f3a486be4e" name="Walkthrough.CSharp.Breakpoint.Text" lx:written="573f2e12fdd5" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there. Point at i or name to see its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press F5 to continue.</source>
-        <target>ループ内の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、F5 キーを押します。プログラムはそこで停止します。i や name をポイントすると<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>が表示されます。F5 キーで続行します。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> in the loop to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program stops there. Point at i or name to see its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>, and press <mrk id="m5" translate="no">${Key:Continue}</mrk> to continue.</source>
+        <target>ループ内の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、<mrk id="m3" translate="no">${Key:Start}</mrk> キーを押します。プログラムはそこで停止します。i や name をポイントすると<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>が表示されます。<mrk id="m5" translate="no">${Key:Continue}</mrk> キーで続行します。</target>
       </segment>
     </unit>
     <unit id="u-5af568798e4d" name="Walkthrough.CSharp.More.Title" lx:written="74efb991da97" its:tool="Claude Opus 5.6">
@@ -14509,10 +14509,10 @@ Visual Basic:
         <target>プログラムを実行する</target>
       </segment>
     </unit>
-    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="5b4339421a5f" its:tool="Claude Opus 5.6">
+    <unit id="u-3add25cb6a9f" name="Walkthrough.Wpf.Run.Text" lx:written="dbbb060c12e3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5, and click your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
-        <target>F5 キーを押し、開いたウィンドウで<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックします。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>, and click your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> in the window that opens.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押し、開いたウィンドウで<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックします。</target>
       </segment>
     </unit>
     <unit id="u-1f2be6985642" name="Walkthrough.Wpf.Breakpoint.Title" lx:written="95605e29f072" its:tool="Claude Opus 5.6">
@@ -14521,10 +14521,10 @@ Visual Basic:
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>で停止する</target>
       </segment>
     </unit>
-    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="f72b8f71b753" its:tool="Claude Opus 5.6">
+    <unit id="u-f0e9beb9869d" name="Walkthrough.Wpf.Breakpoint.Text" lx:written="4d4033d10b21" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press F5 and click the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. F5 continues, F10 goes to the next <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target><mrk id="m2" translate="no">MessageBox.Show</mrk> の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定します。F5 キーを押してもう一度<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックすると、この<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>で停止します。F5 キーで続<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>、F10 キーで次の行に進みます。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">MessageBox.Show</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>. Press <mrk id="m4" translate="no">${Key:Start}</mrk> and click the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk> again: the program stops at this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. <mrk id="m7" translate="no">${Key:Continue}</mrk> continues, <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target><mrk id="m2" translate="no">MessageBox.Show</mrk> の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定します。<mrk id="m4" translate="no">${Key:Start}</mrk> キーを押してもう一度<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>をクリックすると、この<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>で停止します。<mrk id="m7" translate="no">${Key:Continue}</mrk> キーで続<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>、<mrk id="m8" translate="no">${Key:StepOver}</mrk> キーで次の行に進みます。</target>
       </segment>
     </unit>
     <unit id="u-ef309d3092e0" name="Walkthrough.Console.Title" lx:written="b093f8f0d97e" its:tool="Claude Opus 5.6">
@@ -14569,16 +14569,16 @@ Visual Basic:
 <mrk id="m11" translate="no">}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="ee15eb7da25c" its:tool="Claude Opus 5.6">
+    <unit id="u-b69af9b75b85" name="Walkthrough.Console.Run.Text" lx:written="f30945b188ba" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program asks for a number in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
-        <target>F5 キーを押します。プログラムが「<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドで数を尋ねます。そこをクリックし、数を入力して Enter キーを押します。当たるまで続けます。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program asks for a number in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad. Click there, type a number and press Enter, until it is the right one.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します。プログラムが「<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドで数を尋ねます。そこをクリックし、数を入力して Enter キーを押します。当たるまで続けます。</target>
       </segment>
     </unit>
-    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="7a6c02810885" its:tool="Claude Opus 5.6">
+    <unit id="u-7339a942e5b7" name="Walkthrough.Console.Breakpoint.Text" lx:written="ca0152a0fbe8" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops at this <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. F5 continues, F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
-        <target><mrk id="m2" translate="no">int.TryParse</mrk> の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、F5 キーを押します。プログラムはこの<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>で停止します。secret をポイントすると、当てる前に答えが分かります。F5 キーで続<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>、F10 キーで次の行に進みます。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">int.TryParse</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m4" translate="no">${Key:Start}</mrk>. The program stops at this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>. Point at secret, and you know the number before you guess. <mrk id="m6" translate="no">${Key:Continue}</mrk> continues, <mrk id="m7" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>.</source>
+        <target><mrk id="m2" translate="no">int.TryParse</mrk> の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、<mrk id="m4" translate="no">${Key:Start}</mrk> キーを押します。プログラムはこの<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>で停止します。secret をポイントすると、当てる前に答えが分かります。<mrk id="m6" translate="no">${Key:Continue}</mrk> キーで続<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>、<mrk id="m7" translate="no">${Key:StepOver}</mrk> キーで次の行に進みます。</target>
       </segment>
     </unit>
     <unit id="u-6b1c92b811c8" name="Walkthrough.Forms.Title" lx:written="c160b4b06e52" its:tool="Claude Opus 5.6">
@@ -14645,10 +14645,10 @@ Visual Basic:
 <mrk id="m5" translate="no">app.MapGet</mrk>("<mrk id="m6" translate="no">/</mrk>", () =&gt; <mrk id="m7" translate="no">Results.Content</mrk>("<mrk id="m8" translate="no">&lt;h1&gt;Hello!&lt;/h1&gt;</mrk>", "<mrk id="m9" translate="no">text/html</mrk>; <mrk id="m10" translate="no">charset=utf</mrk>-8"));</target>
       </segment>
     </unit>
-    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="d53c28ca24f9" its:tool="Claude Opus 5.6">
+    <unit id="u-d61e6697d625" name="Walkthrough.Web.Run.Text" lx:written="a295af1bde24" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
-        <target>F5 キーを押します。Web <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-server">サーバー</mrk>が起動し、<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>が<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>で開きます。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">server</mrk> starts, and your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> opens in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します。Web <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-server">サーバー</mrk>が起動し、<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>が<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>で開きます。</target>
       </segment>
     </unit>
     <unit id="u-854d8eecc4e4" name="Walkthrough.Web.Address.Title" lx:written="d0ef7dff230e" its:tool="Claude Opus 5.6">
@@ -14657,18 +14657,18 @@ Visual Basic:
         <target>2 つ目のアドレスを追加する</target>
       </segment>
     </unit>
-    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="dc5bfed0de16" its:tool="Claude Opus 5.6">
+    <unit id="u-cfbb69ee3ec6" name="Walkthrough.Web.Address.Text" lx:written="1848bcc9f5bf" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Stop the program with Shift+F5 and add this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m2" translate="no">app.Run</mrk>:
+        <source>Stop the program with <mrk id="m1" translate="no">${Key:Stop}</mrk> and add this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> above <mrk id="m3" translate="no">app.Run</mrk>:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
-        <target>Shift+F5 キーでプログラムを停止し、<mrk id="m2" translate="no">app.Run</mrk> の上に次の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
+Press <mrk id="m7" translate="no">${Key:Start}</mrk> again and add /time to the address in the <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">browser</mrk>. Each time you load the <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk>, it shows the new time. Then mark this step as done.</source>
+        <target><mrk id="m1" translate="no">${Key:Stop}</mrk> キーでプログラムを停止し、<mrk id="m3" translate="no">app.Run</mrk> の上に次の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>を追加します:
 
-<mrk id="m3" translate="no">app.MapGet</mrk>("<mrk id="m4" translate="no">/time</mrk>", () =&gt; <mrk id="m5" translate="no">DateTime.Now.ToString</mrk>());
+<mrk id="m4" translate="no">app.MapGet</mrk>("<mrk id="m5" translate="no">/time</mrk>", () =&gt; <mrk id="m6" translate="no">DateTime.Now.ToString</mrk>());
 
-もう一度 F5 キーを押し、<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>のアドレスの末尾に /time を付けます。<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を読み込むたびに新しい時刻が表示されます。その後、このステップを完了にしてください。</target>
+もう一度 <mrk id="m7" translate="no">${Key:Start}</mrk> キーを押し、<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-browser">ブラウザー</mrk>のアドレスの末尾に /time を付けます。<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>を読み込むたびに新しい時刻が表示されます。その後、このステップを完了にしてください。</target>
       </segment>
     </unit>
     <unit id="u-09ed2674f4dc" name="Walkthrough.File.Title" lx:written="a12fdf366f9d" its:tool="Claude Opus 5.6">
@@ -14739,10 +14739,10 @@ Press F5 again and add /time to the address in the <mrk id="m6" type="term" ref=
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>で停止する</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="3b631794aff2" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="e2a74f2d242c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target><mrk id="m2" translate="no">Console.WriteLine</mrk> のある<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、この<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>で<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">デバッガー</mrk>を開始します。プログラムが停止したら、「ローカル<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>」パッド（表示 &gt; デバッグ &gt; ローカル<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>）で i と name を確認します。F10 キーで次の<mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に進み、F5 キーで続行します。</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). <mrk id="m8" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, <mrk id="m10" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target><mrk id="m2" translate="no">Console.WriteLine</mrk> のある<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>の左の余白をクリックして<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ブレークポイント</mrk>を設定し、この<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">ボタン</mrk>で<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">デバッガー</mrk>を開始します。プログラムが停止したら、「ローカル<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>」パッド（表示 &gt; デバッグ &gt; ローカル<mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">変数</mrk>）で i と name を確認します。<mrk id="m8" translate="no">${Key:StepOver}</mrk> キーで次の<mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>に進み、<mrk id="m10" translate="no">${Key:Continue}</mrk> キーで続行します。</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="1c8139340af2" its:tool="Claude Opus 5.6">
@@ -14853,10 +14853,10 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>を試す</target>
       </segment>
     </unit>
-    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="9a75f9ee41ab" its:tool="Claude Opus 5.6">
+    <unit id="u-69125df68523" name="Walkthrough.Extension.Run.Text" lx:written="8f662215d944" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. A second OpenDevelop starts with your <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
-        <target>F5 キーを押します。<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>を組み込み、独自の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk>を持つ 2 つ目の OpenDevelop が起動します。その「<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk>」メニューで自分の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>を選びます。</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. A second OpenDevelop starts with your <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">add-in</mrk> and with <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> of its own. Choose your <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> in its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> menu.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> キーを押します。<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-add-in">アドイン</mrk>を組み込み、独自の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk>を持つ 2 つ目の OpenDevelop が起動します。その「<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk>」メニューで自分の<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>を選びます。</target>
       </segment>
     </unit>
     <unit id="u-50ba67394f6a" name="Walkthrough.Extension.Breakpoint.Title" lx:written="714b6b3822e4" its:tool="Claude Opus 5.6">

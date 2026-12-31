@@ -6714,7 +6714,7 @@ x:Bind reads from the window itself, not from its DataContext, and can call a me
 Then mark this step as done.</value>
   </data>
   <data name="Walkthrough.WpfData.Run.Text" xml:space="preserve">
-    <value>Press F5. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your user name, and the button empties the box.</value>
+    <value>Press ${Key:Start}. Type in the box, and the text below follows. The list shows Basil and Mint. With the last three steps, you also see the day and your user name, and the button empties the box.</value>
   </data>
   <data name="Walkthrough.Migrate.Title" xml:space="preserve">
     <value>Run a WPF or Windows Forms program on every system</value>
@@ -6740,7 +6740,7 @@ Then mark this step as done.</value>
     <value>Build it</value>
   </data>
   <data name="Walkthrough.Migrate.Build.Text" xml:space="preserve">
-    <value>Press F8. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an error, look it up in the guide of the last step. Then mark this step as done.</value>
+    <value>Press ${Key:Build}. The first build downloads OpenAvalon. Your XAML and code stay as they are. If the build reports an error, look it up in the guide of the last step. Then mark this step as done.</value>
   </data>
   <data name="Walkthrough.Migrate.Design.Title" xml:space="preserve">
     <value>Look at the design</value>
@@ -6749,7 +6749,7 @@ Then mark this step as done.</value>
     <value>Open a window or a form. The design view shows it, also on macOS and Linux. Then mark this step as done.</value>
   </data>
   <data name="Walkthrough.Migrate.Run.Text" xml:space="preserve">
-    <value>Press F5 and try each window. If you can, try the program on a second system too.</value>
+    <value>Press ${Key:Start} and try each window. If you can, try the program on a second system too.</value>
   </data>
   <data name="Walkthrough.Migrate.More.Text" xml:space="preserve">
     <value>The guide lists what needs more work, such as calls to Windows itself and controls of other companies.</value>
@@ -6770,13 +6770,13 @@ Then mark this step as done.</value>
     <value>Look at the sample pages</value>
   </data>
   <data name="Walkthrough.Blazor.Run.Text" xml:space="preserve">
-    <value>Press F5. The app opens in the browser. The button on the page Counter runs the C# method in Components/Pages/Counter.razor.</value>
+    <value>Press ${Key:Start}. The app opens in the browser. The button on the page Counter runs the C# method in Components/Pages/Counter.razor.</value>
   </data>
   <data name="Walkthrough.Blazor.Page.Title" xml:space="preserve">
     <value>Add a page</value>
   </data>
   <data name="Walkthrough.Blazor.Page.Text" xml:space="preserve">
-    <value>Stop the program with Shift+F5. In the folder Components/Pages, create an empty file named Greeting.razor and write these lines into it:
+    <value>Stop the program with ${Key:Stop}. In the folder Components/Pages, create an empty file named Greeting.razor and write these lines into it:
 
 @page "/greeting"
 @rendermode InteractiveServer
@@ -6802,12 +6802,12 @@ Then mark this step as done.</value>
     &lt;NavLink class="nav-link" href="greeting"&gt;Greeting&lt;/NavLink&gt;
 &lt;/div&gt;
 
-Press F5, choose Greeting and type a name. The text below changes with every key.
+Press ${Key:Start}, choose Greeting and type a name. The text below changes with every key.
 
 Then mark this step as done.</value>
   </data>
   <data name="Walkthrough.Blazor.Breakpoint.Text" xml:space="preserve">
-    <value>In Counter.razor, click in the margin to the left of the line with currentCount++ to set a breakpoint. Press F5 and click the button of the page Counter: the program stops at this line. F5 continues.</value>
+    <value>In Counter.razor, click in the margin to the left of the line with currentCount++ to set a breakpoint. Press ${Key:Start} and click the button of the page Counter: the program stops at this line. ${Key:Continue} continues.</value>
   </data>
   <data name="Walkthrough.WebApi.Title" xml:space="preserve">
     <value>Write a web API</value>
@@ -6835,13 +6835,13 @@ The part in braces is taken from the address, and what you return becomes JSON.<
     <value>Try it</value>
   </data>
   <data name="Walkthrough.WebApi.Run.Text" xml:space="preserve">
-    <value>Press F5. The Terminal pad shows the address of the server, such as http://localhost:5241. Open it in the browser with /hello/Ada at its end. The answer has a greeting and the time.</value>
+    <value>Press ${Key:Start}. The Terminal pad shows the address of the server, such as http://localhost:5241. Open it in the browser with /hello/Ada at its end. The answer has a greeting and the time.</value>
   </data>
   <data name="Walkthrough.WebApi.Breakpoint.Title" xml:space="preserve">
     <value>Debug a request</value>
   </data>
   <data name="Walkthrough.WebApi.Breakpoint.Text" xml:space="preserve">
-    <value>Leave the program running. Click new in your line and press F7 to set a breakpoint there. Load the address in the browser again: the program stops, and the Local variables pad shows the name. F5 sends the answer.</value>
+    <value>Leave the program running. Click new in your line and press ${Key:Breakpoint} to set a breakpoint there. Load the address in the browser again: the program stops, and the Local variables pad shows the name. ${Key:Continue} sends the answer.</value>
   </data>
   <data name="Walkthrough.WebApi.Openapi.Title" xml:space="preserve">
     <value>Describe the API to others</value>
@@ -6878,7 +6878,7 @@ Module Program
 End Module</value>
   </data>
   <data name="Walkthrough.VisualBasic.Loop.Text" xml:space="preserve">
-    <value>Add a loop above End Sub and press F5 again:
+    <value>Add a loop above End Sub and press ${Key:Start} again:
 
         For i = 1 To 3
             Console.WriteLine($"{i}: {name}")
@@ -6890,13 +6890,13 @@ Change the 3 to another number and see what happens. Then mark this step as done
     <value>Create a program with a window</value>
   </data>
   <data name="Walkthrough.VisualBasic.Window.Text" xml:space="preserve">
-    <value>Stop the program with Shift+F5. Then create another solution: choose OpenAvalon Windows Forms App and the language VB. It runs on Windows, macOS and Linux.</value>
+    <value>Stop the program with ${Key:Stop}. Then create another solution: choose OpenAvalon Windows Forms App and the language VB. It runs on Windows, macOS and Linux.</value>
   </data>
   <data name="Walkthrough.VisualBasic.Button.Title" xml:space="preserve">
     <value>Let a button do something</value>
   </data>
   <data name="Walkthrough.VisualBasic.Button.Text" xml:space="preserve">
-    <value>Open Form1.vb and drag a Button from the Toolbox pad to the form. Double-click it: the editor opens the method for its click. Write this line above End Sub, press F5 and click your button:
+    <value>Open Form1.vb and drag a Button from the Toolbox pad to the form. Double-click it: the editor opens the method for its click. Write this line above End Sub, press ${Key:Start} and click your button:
 
         MessageBox.Show("Hello!")</value>
   </data>
@@ -6935,7 +6935,7 @@ Then mark this step as done.</value>
     <value>Go to a file or type by its name</value>
   </data>
   <data name="Walkthrough.Ide.Goto.Text" xml:space="preserve">
-    <value>Press Ctrl+G and type some letters of a file, a type or a member. Press Enter to open the selected one.
+    <value>Press ${Key:GoTo} and type some letters of a file, a type or a member. Press Enter to open the selected one.
 
 Then mark this step as done.</value>
   </data>
@@ -6973,10 +6973,10 @@ Then mark this step as done.</value>
     <value>Building a project can run code from its folder, so OpenDevelop asks first. Choose Trust Folder if you know where the code comes from. In Restricted Mode you can read and edit, but not build or run. Tools &gt; Workspace Trust changes your decision. Then mark this step as done.</value>
   </data>
   <data name="Walkthrough.Existing.Build.Text" xml:space="preserve">
-    <value>Press F8. If something is wrong, the Error List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in Tools &gt; Options &gt; .NET SDK. Then mark this step as done.</value>
+    <value>Press ${Key:Build}. If something is wrong, the Error List pad lists it; double-click an entry to go to the place. If the .NET SDK is missing or the wrong one, choose another in Tools &gt; Options &gt; .NET SDK. Then mark this step as done.</value>
   </data>
   <data name="Walkthrough.Existing.Run.Text" xml:space="preserve">
-    <value>If the solution has several programs, right-click the one to start in the Projects pad and choose Set as StartUp Project. Then press F5.</value>
+    <value>If the solution has several programs, right-click the one to start in the Projects pad and choose Set as StartUp Project. Then press ${Key:Start}.</value>
   </data>
   <data name="Walkthrough.Existing.Folder.Title" xml:space="preserve">
     <value>Or open a folder</value>
@@ -7058,7 +7058,7 @@ End Module
 Then mark this step as done.</value>
   </data>
   <data name="Walkthrough.Projects.Run.Text" xml:space="preserve">
-    <value>Press F5. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another project, right-click it and choose Set as StartUp Project.</value>
+    <value>Press ${Key:Start}. OpenDevelop builds Greetings first, because the program refers to it, and then starts the program. To start another project, right-click it and choose Set as StartUp Project.</value>
   </data>
   <data name="Walkthrough.PublishExtension.Title" xml:space="preserve">
     <value>Publish an add-in</value>
@@ -7183,13 +7183,13 @@ Console.WriteLine($"Hello, {name}!");</value>
     <value>Run the program</value>
   </data>
   <data name="Walkthrough.CSharp.Run.Text" xml:space="preserve">
-    <value>Press F5. The program asks for your name in the Terminal pad. Click there, type your name and press Enter.</value>
+    <value>Press ${Key:Start}. The program asks for your name in the Terminal pad. Click there, type your name and press Enter.</value>
   </data>
   <data name="Walkthrough.CSharp.Loop.Title" xml:space="preserve">
     <value>Repeat something</value>
   </data>
   <data name="Walkthrough.CSharp.Loop.Text" xml:space="preserve">
-    <value>Add a loop at the end and press F5 again:
+    <value>Add a loop at the end and press ${Key:Start} again:
 
 for (int i = 1; i &lt;= 3; i++)
     Console.WriteLine($"{i}: {name}");
@@ -7200,7 +7200,7 @@ Change the 3 to another number and see what happens. Then mark this step as done
     <value>Watch the program at work</value>
   </data>
   <data name="Walkthrough.CSharp.Breakpoint.Text" xml:space="preserve">
-    <value>Click in the margin to the left of the line in the loop to set a breakpoint, and press F5. The program stops there. Point at i or name to see its value, and press F5 to continue.</value>
+    <value>Click in the margin to the left of the line in the loop to set a breakpoint, and press ${Key:Start}. The program stops there. Point at i or name to see its value, and press ${Key:Continue} to continue.</value>
   </data>
   <data name="Walkthrough.CSharp.More.Title" xml:space="preserve">
     <value>Go on learning</value>
@@ -7247,13 +7247,13 @@ MessageBox.Show("Hello!")</value>
     <value>Run the program</value>
   </data>
   <data name="Walkthrough.Wpf.Run.Text" xml:space="preserve">
-    <value>Press F5, and click your button in the window that opens.</value>
+    <value>Press ${Key:Start}, and click your button in the window that opens.</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Title" xml:space="preserve">
     <value>Stop at a breakpoint</value>
   </data>
   <data name="Walkthrough.Wpf.Breakpoint.Text" xml:space="preserve">
-    <value>Click in the margin to the left of the line with MessageBox.Show to set a breakpoint. Press F5 and click the button again: the program stops at this line. F5 continues, F10 goes to the next line.</value>
+    <value>Click in the margin to the left of the line with MessageBox.Show to set a breakpoint. Press ${Key:Start} and click the button again: the program stops at this line. ${Key:Continue} continues, ${Key:StepOver} goes to the next line.</value>
   </data>
   <data name="Walkthrough.Console.Title" xml:space="preserve">
     <value>Your first console program</value>
@@ -7277,10 +7277,10 @@ while (guess != secret)
 }</value>
   </data>
   <data name="Walkthrough.Console.Run.Text" xml:space="preserve">
-    <value>Press F5. The program asks for a number in the Terminal pad. Click there, type a number and press Enter, until it is the right one.</value>
+    <value>Press ${Key:Start}. The program asks for a number in the Terminal pad. Click there, type a number and press Enter, until it is the right one.</value>
   </data>
   <data name="Walkthrough.Console.Breakpoint.Text" xml:space="preserve">
-    <value>Click in the margin to the left of the line with int.TryParse to set a breakpoint, and press F5. The program stops at this line. Point at secret, and you know the number before you guess. F5 continues, F10 goes to the next line.</value>
+    <value>Click in the margin to the left of the line with int.TryParse to set a breakpoint, and press ${Key:Start}. The program stops at this line. Point at secret, and you know the number before you guess. ${Key:Continue} continues, ${Key:StepOver} goes to the next line.</value>
   </data>
   <data name="Walkthrough.Forms.Title" xml:space="preserve">
     <value>Your first Windows Forms program</value>
@@ -7315,17 +7315,17 @@ while (guess != secret)
 app.MapGet("/", () =&gt; Results.Content("&lt;h1&gt;Hello!&lt;/h1&gt;", "text/html; charset=utf-8"));</value>
   </data>
   <data name="Walkthrough.Web.Run.Text" xml:space="preserve">
-    <value>Press F5. The web server starts, and your page opens in the browser.</value>
+    <value>Press ${Key:Start}. The web server starts, and your page opens in the browser.</value>
   </data>
   <data name="Walkthrough.Web.Address.Title" xml:space="preserve">
     <value>Add a second address</value>
   </data>
   <data name="Walkthrough.Web.Address.Text" xml:space="preserve">
-    <value>Stop the program with Shift+F5 and add this line above app.Run:
+    <value>Stop the program with ${Key:Stop} and add this line above app.Run:
 
 app.MapGet("/time", () =&gt; DateTime.Now.ToString());
 
-Press F5 again and add /time to the address in the browser. Each time you load the page, it shows the new time. Then mark this step as done.</value>
+Press ${Key:Start} again and add /time to the address in the browser. Each time you load the page, it shows the new time. Then mark this step as done.</value>
   </data>
   <data name="Walkthrough.File.Title" xml:space="preserve">
     <value>C# in a single file</value>
@@ -7362,7 +7362,7 @@ for (int i = 1; i &lt;= 3; i++)
     <value>Stop at a breakpoint</value>
   </data>
   <data name="Walkthrough.File.Debug.Text" xml:space="preserve">
-    <value>Click in the margin to the left of the line with Console.WriteLine to set a breakpoint, then start the debugger with this button. When the program stops, look at i and name in the Local variables pad (View &gt; Debug &gt; Local variables). F10 goes to the next line, F5 continues.</value>
+    <value>Click in the margin to the left of the line with Console.WriteLine to set a breakpoint, then start the debugger with this button. When the program stops, look at i and name in the Local variables pad (View &gt; Debug &gt; Local variables). ${Key:StepOver} goes to the next line, ${Key:Continue} continues.</value>
   </data>
   <data name="Walkthrough.File.Arguments.Title" xml:space="preserve">
     <value>Give it an argument</value>
@@ -7419,7 +7419,7 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
     <value>Try the add-in</value>
   </data>
   <data name="Walkthrough.Extension.Run.Text" xml:space="preserve">
-    <value>Press F5. A second OpenDevelop starts with your add-in and with settings of its own. Choose your command in its Tools menu.</value>
+    <value>Press ${Key:Start}. A second OpenDevelop starts with your add-in and with settings of its own. Choose your command in its Tools menu.</value>
   </data>
   <data name="Walkthrough.Extension.Breakpoint.Title" xml:space="preserve">
     <value>Debug the add-in</value>
