@@ -89,6 +89,55 @@ public class AnalyzerLoadFailureTests
         }
     }
 
+    /// <summary>
+    /// The generator of Windows Forms, which writes ApplicationConfiguration, is in analyzers/dotnet/cs and needs an assembly in
+    /// analyzers/dotnet. Without it the generator failed without a word, and C# Hot Reload did not start for the default template.
+    /// </summary>
+    [Fact]
+    public async Task GeneratorWithADependencyInAnotherFolder_Works()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "AnalyzerLoadFailure-" + Guid.NewGuid().ToString("N"));
+        foreach (var version in new[] { 11, 10 })
+        {
+            var project = Path.Combine(directory, "net" + version);
+            var analyzers = Path.Combine(project, "analyzers", "dotnet");
+            var library = Emit(analyzers, "Dependency.Library", $$"""
+                [assembly: System.Reflection.AssemblyVersion("{{version}}.0.0.0")]
+                public static class Texts { public const int Version = {{version}}; public static string Source() => "class FromLibrary" + Version + " { }"; }
+                """);
+            var generator = Emit(Path.Combine(analyzers, "cs"), "Dependency.Generator", $$"""
+                using Microsoft.CodeAnalysis;
+                [assembly: System.Reflection.AssemblyVersion("{{version}}.0.0.0")]
+                [Generator]
+                public class Maker : ISourceGenerator
+                {
+                    public void Initialize(GeneratorInitializationContext context) { }
+                    public void Execute(GeneratorExecutionContext context) => context.AddSource("Made.cs", Texts.Source());
+                }
+                """, library);
+            Directory.CreateDirectory(project);
+            var file = Path.Combine(project, "C.cs");
+            await File.WriteAllTextAsync(file, $"class C : FromLibrary{version} {{ }}", TestContext.Current.CancellationToken);
+            using var service = new CSharpVBLanguageService();
+            await service.LoadProjectAsync(new LanguageServiceProjectSnapshot(Path.Combine(project, "App.csproj"), "C#", new[] { file },
+                new[] { typeof(object).Assembly.Location }, Array.Empty<string>(), Array.Empty<string>(), null, null,
+                analyzerAssemblyFileNames: new[] { library, generator }), TestContext.Current.CancellationToken);
+            var compilation = await service.GetProjectCompilationAsync(Path.Combine(project, "App.csproj"), null, TestContext.Current.CancellationToken);
+            Assert.NotNull(compilation!.GetTypeByMetadataName("FromLibrary" + version));
+        }
+    }
+
+    static string Emit(string directory, string name, string source, params string[] moreReferences)
+    {
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Concat(moreReferences).Select(file => MetadataReference.CreateFromFile(file));
+        var compilation = CSharpCompilation.Create(name, new[] { CSharpSyntaxTree.ParseText(source) }, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, name + ".dll");
+        var result = compilation.Emit(path);
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        return path;
+    }
+
     static string EmitGenerator(string directory, int version)
     {
         var source = $$"""

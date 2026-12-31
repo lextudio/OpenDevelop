@@ -2039,8 +2039,47 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         /// </summary>
         sealed class DirectAnalyzerAssemblyLoader : IAnalyzerAssemblyLoader
         {
+            // Roslyn names every analyzer assembly of a project here. A generator may need one from another folder: that of Windows Forms
+            // is in analyzers/dotnet/cs and needs System.Windows.Forms.Analyzers.dll in analyzers/dotnet, where LoadFrom does not look.
+            static readonly Dictionary<string, HashSet<string>> dependencies = new(StringComparer.OrdinalIgnoreCase);
+
+            static DirectAnalyzerAssemblyLoader()
+            {
+                if (!OperatingSystem.IsBrowser())
+                    System.Runtime.Loader.AssemblyLoadContext.Default.Resolving += LoadDependency;
+            }
+
             public void AddDependencyLocation(string fullPath)
             {
+                var name = Path.GetFileNameWithoutExtension(fullPath);
+                lock (dependencies)
+                {
+                    if (!dependencies.TryGetValue(name, out var files))
+                        dependencies.Add(name, files = new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+                    files.Add(fullPath);
+                }
+            }
+
+            // Only the very version that was asked for: projects for two versions of .NET name two files of the same name.
+            static System.Reflection.Assembly? LoadDependency(System.Runtime.Loader.AssemblyLoadContext context, System.Reflection.AssemblyName name)
+            {
+                string[] files;
+                lock (dependencies)
+                    files = dependencies.TryGetValue(name.Name ?? string.Empty, out var known) ? known.ToArray() : Array.Empty<string>();
+                var file = files.FirstOrDefault(candidate => HasIdentity(candidate, name));
+                return file is null ? null : context.LoadFromAssemblyPath(file);
+            }
+
+            static bool HasIdentity(string file, System.Reflection.AssemblyName name)
+            {
+                try
+                {
+                    return string.Equals(System.Reflection.AssemblyName.GetAssemblyName(file).FullName, name.FullName, StringComparison.OrdinalIgnoreCase);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or BadImageFormatException)
+                {
+                    return false;
+                }
             }
 
             static readonly Dictionary<string, FolderContext> contexts = new(StringComparer.OrdinalIgnoreCase);
@@ -2080,7 +2119,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 protected override System.Reflection.Assembly? Load(System.Reflection.AssemblyName name)
                 {
                     var file = Path.Combine(folder, name.Name + ".dll");
-                    return shared.Contains(name.Name ?? string.Empty) || !File.Exists(file) ? null : LoadFromAssemblyPath(file);
+                    if (shared.Contains(name.Name ?? string.Empty))
+                        return null;
+                    return File.Exists(file) ? LoadFromAssemblyPath(file) : LoadDependency(this, name);
                 }
             }
 
