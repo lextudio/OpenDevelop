@@ -42,13 +42,17 @@ namespace ICSharpCode.SharpDevelop.Project
 			@"^[A-Za-z]+\s*:\s*(?<severity>error|warning)\s+(?<code>[A-Za-z0-9]+)\s*:\s*(?<file>.*?)\((?<line>\d+),(?<column>\d+)(?:,\d+,\d+)?\):\s*(?<text>.*?)(\s*\[.*\])?$",
 			RegexOptions.Compiled);
 
+		// MSBuild prints file and code before each line of a message, so the stack trace in that of MSB3103 (an invalid .resx file) looks like more errors:
+		//   /path/Bad.resx : error MSB3103:    at System.Xml.XmlTextReaderImpl.Throw(Exception e) [/path/Project.csproj]
+		static readonly Regex StackFrameLine = new Regex(@"^.*?\s:\s+(?:error|warning)\s+MSB\d+\s*:\s*at\s\S+\(", RegexOptions.Compiled);
+
 		/// <summary>Reads one trimmed output line as a diagnostic.</summary>
 		public static Match Match(string line)
 		{
 			var match = DiagnosticLine.Match(line);
 			if (!match.Success)
 				match = GeneratorDiagnosticLine.Match(line);
-			return match.Success ? match : DiagnosticLineWithoutPosition.Match(line);
+			return match.Success ? match : StackFrameLine.IsMatch(line) ? System.Text.RegularExpressions.Match.Empty : DiagnosticLineWithoutPosition.Match(line);
 		}
 
 		/// <summary>The file a diagnostic is about: the project when the line names only a tool.</summary>

@@ -42,6 +42,20 @@ public class BuildOutputDiagnosticsTests
 	}
 
 	[Fact]
+	public void TheStackTraceOfAnInvalidResx_IsNoFurtherError()
+	{
+		// The output of the .NET SDK 11.
+		string[] output = [
+			"/src/Bad.resx : error MSB3103: Invalid Resx file. System.Xml.XmlException: Root element is missing. [/src/App.csproj]",
+			"/src/Bad.resx : error MSB3103:    at System.Xml.XmlTextReaderImpl.Throw(Exception e) [/src/App.csproj]",
+			"/src/Bad.resx : error MSB3103:    at Microsoft.Build.Tasks.ResourceHandling.MSBuildResXReader.ReadResources(Stream s, String filename) [/src/App.csproj]"];
+
+		var error = Assert.Single(BuildOutputDiagnostics.Read([.. output, "Build FAILED.", "", .. output, "    1 Error(s)"]));
+
+		Assert.Equal(("/src/Bad.resx", "MSB3103", "Invalid Resx file. System.Xml.XmlException: Root element is missing."), (error.FileName, error.ErrorCode, error.ErrorText));
+	}
+
+	[Fact]
 	public void DifferentDiagnostics_AtOnePosition_AreAllRead()
 	{
 		var diagnostics = BuildOutputDiagnostics.Read(new[] {
