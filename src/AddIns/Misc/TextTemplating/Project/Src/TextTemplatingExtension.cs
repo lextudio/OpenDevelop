@@ -68,8 +68,8 @@ namespace ICSharpCode.TextTemplating
 			DefaultForNewFiles = true,
 		};
 
-		public override Task<CustomToolOutput> GenerateAsync(CustomToolInput input, CancellationToken cancellationToken)
-			=> TextTemplatingTool.GenerateAsync(input, cancellationToken);
+		public override async Task<CustomToolOutput> GenerateAsync(CustomToolInput input, CancellationToken cancellationToken)
+			=> await TextTemplatingTool.GenerateAsync(input, await TextTemplatingTool.FindTargetPathAsync(this, input, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>The TextTemplatingFilePreprocessor custom tool: writes the template as a class that produces its text at run time.</summary>
@@ -78,8 +78,11 @@ namespace ICSharpCode.TextTemplating
 	{
 		public override CustomToolConfiguration CustomToolConfiguration => new("TextTemplatingFilePreprocessor", ".tt", ".t4");
 
-		public override Task<CustomToolOutput> GenerateAsync(CustomToolInput input, CancellationToken cancellationToken)
-			=> Task.Run(() => TextTemplatingTool.Preprocess(input), cancellationToken);
+		public override async Task<CustomToolOutput> GenerateAsync(CustomToolInput input, CancellationToken cancellationToken)
+		{
+			string? targetPath = await TextTemplatingTool.FindTargetPathAsync(this, input, cancellationToken).ConfigureAwait(false);
+			return await Task.Run(() => TextTemplatingTool.Preprocess(input, targetPath), cancellationToken).ConfigureAwait(false);
+		}
 	}
 
 	/// <summary>The two custom tools' work, on Mono.TextTemplating; text in, text out, nothing written here.</summary>
@@ -88,9 +91,27 @@ namespace ICSharpCode.TextTemplating
 		public static bool IsTemplate(string fileName) =>
 			fileName.EndsWith(".tt", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".t4", StringComparison.OrdinalIgnoreCase);
 
-		public static async Task<CustomToolOutput> GenerateAsync(CustomToolInput input, CancellationToken cancellationToken)
+		/// <summary>
+		/// The assembly the project builds in its active configuration, for $(TargetDir) and $(TargetPath); null when the template
+		/// cannot need it or the IDE does not know it. An included file may name them too, so a template with an include asks as well.
+		/// </summary>
+		public static async Task<string?> FindTargetPathAsync(CustomTool tool, CustomToolInput input, CancellationToken cancellationToken)
 		{
-			var host = new ProjectTemplatingHost(input);
+			if (string.IsNullOrEmpty(input.ProjectFilePath) ||
+				!input.InputText.Contains("$(Target", StringComparison.OrdinalIgnoreCase) && !input.InputText.Contains("include", StringComparison.OrdinalIgnoreCase))
+				return null;
+			try {
+				var configuration = await tool.Extensibility.Workspaces().GetProjectConfigurationAsync(input.ProjectFilePath, null, null, null, [], cancellationToken).ConfigureAwait(false);
+				return configuration.OutputGroups.FirstOrDefault(group => group.Name == "Built")?.KeyOutput;
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
+				// Not a reason to fail a template that may not use it: one that does fails with the placeholder in its message.
+				return null;
+			}
+		}
+
+		public static async Task<CustomToolOutput> GenerateAsync(CustomToolInput input, string? targetPath, CancellationToken cancellationToken)
+		{
+			var host = new ProjectTemplatingHost(input, targetPath);
 			if (!string.IsNullOrEmpty(input.Namespace)) {
 				var sessionHost = (ITextTemplatingSessionHost)host;
 				sessionHost.Session ??= sessionHost.CreateSession();
@@ -103,9 +124,9 @@ namespace ICSharpCode.TextTemplating
 			return new CustomToolOutput(OutputSuffix(outputFileName), content ?? string.Empty);
 		}
 
-		public static CustomToolOutput Preprocess(CustomToolInput input)
+		public static CustomToolOutput Preprocess(CustomToolInput input, string? targetPath)
 		{
-			var host = new ProjectTemplatingHost(input);
+			var host = new ProjectTemplatingHost(input, targetPath);
 			ParsedTemplate template = host.ParseTemplate(input.InputFilePath, input.InputText);
 			ThrowOnErrors(template.Errors, true, SourceFiles(input, host));
 			TemplateSettings settings = TemplatingEngine.GetSettings(host, template);
@@ -179,7 +200,7 @@ namespace ICSharpCode.TextTemplating
 	{
 		readonly Dictionary<string, string> placeholders;
 
-		public ProjectTemplatingHost(CustomToolInput input)
+		public ProjectTemplatingHost(CustomToolInput input, string? targetPath)
 		{
 			string projectFile = string.IsNullOrEmpty(input.ProjectFilePath) ? input.InputFilePath : input.ProjectFilePath;
 			string projectDir = Path.GetDirectoryName(projectFile) ?? string.Empty;
@@ -189,13 +210,16 @@ namespace ICSharpCode.TextTemplating
 				["ProjectDir"] = WithSeparator(projectDir),
 				["ProjectFileName"] = projectFile,
 				["ProjectName"] = projectName,
-				["TargetDir"] = WithSeparator(projectDir),
-				["TargetPath"] = Path.Combine(projectDir, projectName + ".dll"),
 				["SolutionDir"] = WithSeparator(Path.GetDirectoryName(solutionFile) ?? projectDir),
 				["SolutionFileName"] = solutionFile,
 				["SolutionName"] = Path.GetFileNameWithoutExtension(solutionFile),
 				["SolutionExt"] = Path.GetExtension(solutionFile),
 			};
+			// Left alone when unknown: the error then shows the placeholder, not a file in a folder that is not the output's.
+			if (!string.IsNullOrEmpty(targetPath)) {
+				placeholders["TargetPath"] = targetPath;
+				placeholders["TargetDir"] = WithSeparator(Path.GetDirectoryName(targetPath) ?? string.Empty);
+			}
 		}
 
 		// MSBuild's directory properties end with a separator, so "$(ProjectDir)file" works as in Visual Studio.

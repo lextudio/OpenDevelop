@@ -1,8 +1,10 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.TextTemplating;
+using OpenDevelop.Extensibility.Hosting;
 using OpenDevelop.Extensibility.Workspaces;
 using Xunit;
 
@@ -100,6 +102,57 @@ public sealed class TextTemplatingExtensionTests
 		} finally {
 			Directory.Delete(folder, true);
 		}
+	}
+
+	/// <summary>Knows what the project builds, as the IDE does; asked for the active configuration only.</summary>
+	public class OutputHost : DispatchProxy
+	{
+		public string TargetPath = "";
+
+		protected override object? Invoke(MethodInfo? method, object?[]? args)
+		{
+			if (method!.Name != nameof(IExtensibilityHost.GetProjectConfigurationAsync) || args![1] != null || args[2] != null || args[3] != null)
+				throw new NotSupportedException(method.Name);
+			return Task.FromResult(new ProjectConfigurationSnapshot("Debug", "AnyCPU", null) {
+				OutputGroups = [new OutputGroupSnapshot("Built", [TargetPath]) { KeyOutput = TargetPath }],
+			});
+		}
+	}
+
+	[Theory]
+	[InlineData("<#@ assembly name=\"$(TargetDir)P.dll\" #>")]
+	[InlineData("<#@ assembly name=\"$(TargetPath)\" #>")]
+	[InlineData("<#@ include file=\"Refs.ttinclude\" #>")] // the placeholder is in the included file
+	public async Task FileGenerator_FindsTheAssemblyTheProjectBuilds(string directive)
+	{
+		var ct = TestContext.Current.CancellationToken;
+		string folder = Path.Combine(Path.GetTempPath(), "od-t4-" + Guid.NewGuid().ToString("N"));
+		string output = Path.Combine(folder, "bin", "Debug", "net11.0");
+		Directory.CreateDirectory(output);
+		try {
+			// Any assembly the template host does not have itself stands for the project's own.
+			string built = Path.Combine(output, "P.dll");
+			File.Copy(typeof(TextTemplatingExtensionTests).Assembly.Location, built);
+			await File.WriteAllTextAsync(Path.Combine(folder, "Refs.ttinclude"), "<#@ assembly name=\"$(TargetDir)P.dll\" #>", ct);
+			var host = (OutputHost)(object)DispatchProxy.Create<IExtensibilityHost, OutputHost>();
+			host.TargetPath = built;
+			var tool = new TextTemplatingFileGenerator();
+			ExtensibilityHosting.AttachPart(tool, ExtensibilityHosting.CreateExtensibility((IExtensibilityHost)(object)host));
+			var result = await tool.GenerateAsync(Input(folder,
+				"<#@ template language=\"C#\" #>\n" + directive + "\nname <#= nameof(OpenDevelop.Base.Tests.TextTemplatingExtensionTests) #>\n"), ct);
+			Assert.Contains("name TextTemplatingExtensionTests", result.Text);
+		} finally {
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[Fact]
+	public async Task FileGenerator_NamesThePlaceholder_WhenTheOutputIsUnknown()
+	{
+		string folder = Path.Combine(Path.GetTempPath(), "od-t4-" + Guid.NewGuid().ToString("N"));
+		var error = await Assert.ThrowsAsync<InvalidOperationException>(() => new TextTemplatingFileGenerator().GenerateAsync(
+			Input(folder, "<#@ template language=\"C#\" #>\n<#@ assembly name=\"$(TargetDir)P.dll\" #>\nx\n"), CancellationToken.None));
+		Assert.Contains("$(TargetDir)P.dll", error.Message);
 	}
 
 	[Fact]

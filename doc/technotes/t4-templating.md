@@ -15,7 +15,8 @@ longer takes the IDE down. The custom tools get the template's text and return t
 extension; the IDE writes the file, adds it to the project and reports errors (the template's
 errors, with file, line and column, fail the run). `$(ProjectDir)`, `$(SolutionDir)` and the other
 Visual Studio placeholders in include and assembly paths come from the project and solution paths
-the IDE passes in (`CustomToolInput.ProjectFilePath`/`SolutionFilePath`); the old host's
+the IDE passes in (`CustomToolInput.ProjectFilePath`/`SolutionFilePath`), `$(TargetDir)` and `$(TargetPath)` from the output
+of the project's active configuration, which the tool asks the IDE for (`GetProjectConfigurationAsync`); the old host's
 `${...}` StringParser tags are no longer expanded. The add-in carries its own `Mono.TextTemplating`
 and `System.CodeDom` (`OpenDevelopAlwaysCopy`), since the add-in host does not load from the IDE's
 folder.
