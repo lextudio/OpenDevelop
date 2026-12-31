@@ -52,6 +52,9 @@ namespace ICSharpCode.Core.Presentation
 			// A button registers its shortcut when it is created, so those the user removed are created too, for that only.
 			foreach (var button in removed.Where(d => (d.Codon.Properties.Contains("type") ? d.Codon.Properties["type"] : "Item") == "Item"))
 				CreateToolBarItemFromDescriptor(inputBindingOwner, button);
+			// A control names itself, so one that is removed is needed for the list of what can be shown again.
+			if (controls != null)
+				CreateToolBarItems(inputBindingOwner, removed.Where(d => d.Codon.Properties["type"] == "Custom"), controls);
 			return CreateToolBarItems(inputBindingOwner, arranged, controls);
 		}
 		
@@ -138,6 +141,9 @@ namespace ICSharpCode.Core.Presentation
 		public static void RefreshToolBar(ToolBar toolBar, UIElement inputBindingOwner, object owner, string addInTreePath)
 			=> FillToolBar((CoreToolBar)toolBar, inputBindingOwner, owner, addInTreePath, FindNode(addInTreePath));
 		
+		/// <summary>The control of an add-in with this id on a tool bar, also when the user removed it; null for none.</summary>
+		public static object FindControl(ToolBar toolBar, string id) => ((CoreToolBar)toolBar).Controls.FirstOrDefault(c => c.Key.Id == id).Value;
+
 		sealed class CoreToolBar : ToolBar, IWeakEventListener
 		{
 			/// <summary>The controls of the add-ins, kept when the bar is filled again: they follow events of the IDE and have a state.</summary>

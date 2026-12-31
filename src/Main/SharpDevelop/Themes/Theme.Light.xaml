@@ -244,7 +244,6 @@
                         <Grid x:Name="OverflowGrid" HorizontalAlignment="Right">
                             <ToggleButton x:Name="OverflowButton"
                                           FocusVisualStyle="{x:Null}"
-                                          IsEnabled="{TemplateBinding HasOverflowItems}"
                                           Style="{StaticResource SharpDevelopToolBarOverflowButtonStyle}"
                                           IsChecked="{Binding Path=IsOverflowOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                           ClickMode="Press" />
@@ -259,14 +258,17 @@
                                         BorderBrush="{DynamicResource Border}"
                                         BorderThickness="1"
                                         x:Name="ToolBarSubMenuBorder">
-                                    <ToolBarOverflowPanel x:Name="PART_ToolBarOverflowPanel"
-                                                          Margin="2"
-                                                          WrapWidth="200"
-                                                          Focusable="true"
-                                                          FocusVisualStyle="{x:Null}"
-                                                          KeyboardNavigation.TabNavigation="Cycle"
-                                                          KeyboardNavigation.DirectionalNavigation="Cycle"
-                                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                    <StackPanel KeyboardNavigation.TabNavigation="Cycle"
+                                                KeyboardNavigation.DirectionalNavigation="Cycle">
+                                        <ToolBarOverflowPanel x:Name="PART_ToolBarOverflowPanel"
+                                                              Margin="2"
+                                                              WrapWidth="200"
+                                                              Focusable="true"
+                                                              FocusVisualStyle="{x:Null}"
+                                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                        <ContentPresenter x:Name="OverflowFooter"
+                                                          Content="{TemplateBinding core:ToolBarOverflow.Footer}" />
+                                    </StackPanel>
                                 </Border>
                             </Popup>
                         </Grid>
@@ -297,9 +299,13 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <!-- Hidden, not collapsed: the strip keeps its size. -->
-                        <Trigger Property="HasOverflowItems" Value="false">
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HasOverflowItems" Value="false" />
+                                <Condition Property="core:ToolBarOverflow.Footer" Value="{x:Null}" />
+                            </MultiTrigger.Conditions>
                             <Setter TargetName="OverflowButton" Property="Visibility" Value="Hidden" />
-                        </Trigger>
+                        </MultiTrigger>
                         <Trigger Property="IsOverflowOpen" Value="true">
                             <Setter TargetName="ToolBarThumb" Property="IsEnabled" Value="false" />
                         </Trigger>

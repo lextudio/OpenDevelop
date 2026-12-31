@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Platform.MacOS;
 using System.Xml.Linq;
 using ICSharpCode.Core;
@@ -36,6 +38,80 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 
 		internal void ShowCustomizeDialog() => new CustomizeWindow(this) { Owner = this }.ShowDialog();
+
+		/// <summary>Not in the web and mobile versions, which leave the command out. The user's own removal of it does not count.</summary>
+		static bool CanCustomize => AddInTree.GetTreeNode(CommandCatalog.MainMenuPath + "/Tools", false)?.Codons.Any(c => c.Id == "Customize") == true;
+
+		MenuItem CreateCustomizeItem()
+		{
+			var item = new MenuItem { Header = MenuService.ConvertLabel(ResourceService.GetString("Dialog.Customize.Menu")) };
+			item.Click += delegate { ShowCustomizeDialog(); };
+			return item;
+		}
+
+		/// <summary>"Add or Remove Buttons" below the hidden items at the arrow of a strip.</summary>
+		Button CreateAddRemoveButton(ToolBar tb)
+		{
+			var button = new Button { Content = ResourceService.GetString("Dialog.Customize.AddRemoveButtons"), HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(2) };
+			// The items of a tool bar get this style from it, but the button is none.
+			button.SetResourceReference(StyleProperty, ToolBar.ButtonStyleKey);
+			button.Click += delegate {
+				tb.IsOverflowOpen = false;
+				var menu = CreateAddRemoveMenu(tb);
+				menu.PlacementTarget = tb.Template.FindName("OverflowButton", tb) as UIElement ?? tb;
+				menu.Placement = PlacementMode.Bottom;
+				menu.IsOpen = true;
+			};
+			return button;
+		}
+
+		/// <summary>All that can be on a strip, with a check mark for what is there. It stays open, so several can be changed.</summary>
+		ContextMenu CreateAddRemoveMenu(ToolBar tb)
+		{
+			string id = ToolBarId(tb), path = ToolBarPath(id);
+			var rows = CommandBarCustomization.GetRows(path, this, withRemoved: true);
+			var order = rows.Select(r => r.Item.Id).ToList();
+			var menu = new ContextMenu();
+			foreach (var row in rows) {
+				if (row.IsSeparator) {
+					if (menu.Items.Count > 0 && menu.Items[^1] is not Separator)
+						menu.Items.Add(new Separator());
+					continue;
+				}
+				string name = GetRowName(row, id);
+				var header = new StackPanel { Orientation = Orientation.Horizontal };
+				header.Children.Add(new Image { Source = row.Icon == null ? null : PresentationResourceService.GetBitmapSource(row.Icon), Width = 16, Height = 16, Margin = new Thickness(0, 0, 6, 0) });
+				header.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center });
+				var item = new MenuItem { Header = header, IsCheckable = true, IsChecked = !row.IsRemoved, StaysOpenOnClick = true };
+				AutomationProperties.SetName(item, name);
+				item.Click += delegate {
+					CommandBarCustomization.ChangeItems(path, this, (items, _) => {
+						items.RemoveAll(i => i.Id == row.Item.Id);
+						if (item.IsChecked)
+							CommandBarCustomization.InsertInOrder(items, order, row.Item);
+					});
+					ShowCommandBarChanges(path);
+				};
+				menu.Items.Add(item);
+			}
+			if (menu.Items.Count > 0 && menu.Items[^1] is not Separator)
+				menu.Items.Add(new Separator());
+			menu.Items.Add(CreateCustomizeItem());
+			return menu;
+		}
+
+		/// <summary>The name of an item in the user's language. A control has no text in the AddIn tree; what it shows as its tool tip names it.</summary>
+		/// <param name="toolBar">The id of the strip; null for a menu.</param>
+		internal string GetRowName(CommandBarCustomization.Row row, string toolBar)
+		{
+			if (row.Label != null)
+				return row.Label;
+			if (row.IsList)
+				return ResourceService.GetString("Dialog.Customize.List");
+			if (row.Item.Id == "LaunchTarget")
+				return ResourceService.GetString("Dialog.Customize.DebugTarget");
+			return toolBar != null && ToolBarService.FindControl(toolBars.First(tb => ToolBarId(tb) == toolBar), row.Item.Id) is FrameworkElement { ToolTip: string name } ? name : row.Item.Id;
+		}
 
 		static string ToolBarPath(string id) => CommandBarCustomization.ToolBarPath + "/" + id;
 
@@ -76,9 +152,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		internal string GetToolBarName(string id) => PreferredToolBarOrder.Contains(id) && id != "ILSpy" ? ResourceService.GetString("MainWindow.ToolBars." + id) : toolBarRows.NameOf(id) ?? id;
 
 		internal bool IsToolBarVisible(string id) => toolBarRows.IsVisible(id);
-
-		/// <summary>The controls on a strip, for the names of those that have no text in the AddIn tree.</summary>
-		internal IEnumerable<FrameworkElement> GetToolBarControls(string id) => toolBars.First(tb => ToolBarId(tb) == id).Items.OfType<FrameworkElement>();
 
 		internal void SetToolBarVisible(string id, bool visible)
 		{

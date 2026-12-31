@@ -249,5 +249,7 @@ controls, for the main menu and the main tool bars only; without the file nothin
   strip again. A strip that is filled again keeps the controls of the add-ins (`type="Custom"`): they follow events of the IDE and have a state.
 - Tools > Customize opens it, and the last entry of the context menu of the tool bars, which the menu row shows too: with every strip hidden and every menu
   emptied, that row is still there. The web and mobile versions leave the command out (`Launchers/Shared/hidden-entries.txt`), and the context menu follows.
+- A strip of the main window has `ToolBarOverflow.Footer`, the button "Add or Remove Buttons": such a tool bar always shows its arrow. The tool bars of the pads
+  have none and show the arrow only when items are hidden.
 - Only commands with a place in the main menu, on a main tool bar or in a tool window can be added: one of a context menu needs what the menu was opened on.
 - The `<Strips>` part replaces `layouts/ToolBarLayout.xml` of 6.0.0, which is read while there is no new file and never written.

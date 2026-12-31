@@ -201,24 +201,13 @@ sealed partial class CustomizeWindow : Window
 		if (bar == null) {
 			rowList.ItemsSource = new List<RowView>();
 		} else {
-			// A control has no text in the AddIn tree; what it shows as its tool tip names it.
 			string toolBar = bar.Path.StartsWith(CommandBarCustomization.ToolBarPath + "/", StringComparison.Ordinal) ? bar.Path.Substring(CommandBarCustomization.ToolBarPath.Length + 1) : null;
-			rowList.ItemsSource = CommandBarCustomization.GetRows(bar.Path, workbench).Select(row => new RowView(row, row.Label ?? NameOf(row, toolBar))).ToList();
+			rowList.ItemsSource = CommandBarCustomization.GetRows(bar.Path, workbench).Select(row => new RowView(row, row.IsSeparator ? null : workbench.GetRowName(row, toolBar))).ToList();
 		}
 		rowList.SelectedItem = Rows.Find(r => r.Row.Item.Id == selected) ?? Rows.FirstOrDefault();
 		if (rowList.SelectedItem is { } item)
 			rowList.ScrollIntoView(item);
 		UpdateRowButtons();
-	}
-
-	string NameOf(CommandBarCustomization.Row row, string toolBar)
-	{
-		if (row.IsList)
-			return GetText("List");
-		if (row.Item.Id == "LaunchTarget")
-			return GetText("DebugTarget");
-		string type = row.Item.Id;
-		return toolBar == null ? type : workbench.GetToolBarControls(toolBar).FirstOrDefault(c => c.GetType().FullName == type)?.ToolTip as string ?? type;
 	}
 
 	void RowSelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateRowButtons();

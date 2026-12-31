@@ -663,12 +663,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				item.Click += delegate { SetToolBarVisible(id, item.IsChecked); };
 				menu.Items.Add(item);
 			}
-			// Not in the web and mobile versions, which leave the command out. The user's own removal of it does not count.
-			if (AddInTree.GetTreeNode(CommandCatalog.MainMenuPath + "/Tools", false)?.Codons.Any(c => c.Id == "Customize") == true) {
-				var customize = new MenuItem { Header = MenuService.ConvertLabel(ResourceService.GetString("Dialog.Customize.Menu")) };
-				customize.Click += delegate { ShowCustomizeDialog(); };
+			if (CanCustomize) {
 				menu.Items.Add(new Separator());
-				menu.Items.Add(customize);
+				menu.Items.Add(CreateCustomizeItem());
+				foreach (ToolBar tb in toolBars)
+					ToolBarOverflow.SetFooter(tb, CreateAddRemoveButton(tb));
 			}
 			// The menu row too, as in Visual Studio: it is the way back when all strips are hidden and the menus are emptied.
 			topStrip.ContextMenu = toolBarTray.ContextMenu = menu;

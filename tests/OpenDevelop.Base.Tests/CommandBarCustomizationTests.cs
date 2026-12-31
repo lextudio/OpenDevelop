@@ -258,6 +258,32 @@ public sealed class CommandBarCustomizationTests : IDisposable
 	}
 
 	[UIFact]
+	public void ARemovedItemIsListedAtItsPlaceAndComesBackThere()
+	{
+		SD.InitializeForUnitTests();
+		try {
+			InsertTestAddIn();
+			CommandBarCustomization.Use(FilePath);
+			CommandBarCustomization.ChangeItems(TestBar, null, (items, id) => items.Insert(1, new CommandBarItem { Id = id, Command = "item:BarTest/Two" }));
+			CommandBarCustomization.ChangeItems(TestBar, null, (items, _) => { Remove(items, "ButtonOne"); Remove(items, "Box"); });
+			Assert.Equal("Two -", ShowRows(TestBar));
+			var rows = CommandBarCustomization.GetRows(TestBar, null, withRemoved: true);
+			Assert.Equal(["ButtonOne", "Box"], rows.Where(r => r.IsRemoved).Select(r => r.Item.Id));
+			Assert.Equal("First", rows[0].Label);
+			Assert.Equal("Box", rows[^1].Item.Id);
+
+			var order = rows.Select(r => r.Item.Id).ToList();
+			CommandBarCustomization.ChangeItems(TestBar, null, (items, _) => Remove(items, order[1]));
+			CommandBarCustomization.ChangeItems(TestBar, null, (items, _) => CommandBarCustomization.InsertInOrder(items, order, rows[^1].Item));
+			CommandBarCustomization.ChangeItems(TestBar, null, (items, _) => CommandBarCustomization.InsertInOrder(items, order, rows[1].Item));
+			CommandBarCustomization.ChangeItems(TestBar, null, (items, _) => CommandBarCustomization.InsertInOrder(items, order, rows[0].Item));
+			Assert.Equal("First Two - Box", ShowRows(TestBar));
+		} finally {
+			SD.TearDownForUnitTests();
+		}
+	}
+
+	[UIFact]
 	public void AToolBarFilledAgainKeepsItsControls()
 	{
 		SD.InitializeForUnitTests();
@@ -278,8 +304,12 @@ public sealed class CommandBarCustomizationTests : IDisposable
 			Assert.Equal(3, bar.Items.Count);
 			Change(items => Remove(items, "Box"));
 			Assert.Equal(2, bar.Items.Count);
+			Assert.Same(box, ToolBarService.FindControl(bar, "Box"));
 			Change(items => items.Add(new CommandBarItem { Id = "Box" }));
 			Assert.Same(box, bar.Items[2]);
+			// One that was removed before the bar is built is made too, because it names itself.
+			Change(items => Remove(items, "Box"));
+			Assert.IsType<TextBox>(ToolBarService.FindControl(ToolBarService.CreateToolBar(owner, null, TestBar), "Box"));
 			// The shortcut of the button is there once, however often the bar is filled.
 			Assert.Single(owner.InputBindings.OfType<InputBinding>(), b => b.Gesture is KeyGesture { Key: Key.F12 });
 		} finally {

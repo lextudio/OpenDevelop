@@ -321,6 +321,14 @@ public sealed class ThemeControlTemplateChildTests
 			Assert.Equal(hides, bar.HasOverflowItems);
 			var arrow = Assert.IsAssignableFrom<UIElement>(bar.Template.FindName("OverflowButton", bar));
 			Assert.Equal(hides ? Visibility.Visible : Visibility.Hidden, arrow.Visibility);
+			// The strips of the main window have "Add or Remove Buttons" there.
+			var footer = new Button();
+			ICSharpCode.Core.Presentation.ToolBarOverflow.SetFooter(bar, footer);
+			Assert.Equal(Visibility.Visible, arrow.Visibility);
+			Assert.True(arrow.IsEnabled);
+			Assert.Same(footer, Assert.IsType<ContentPresenter>(bar.Template.FindName("OverflowFooter", bar)).Content);
+			ICSharpCode.Core.Presentation.ToolBarOverflow.SetFooter(bar, null);
+			Assert.Equal(hides ? Visibility.Visible : Visibility.Hidden, arrow.Visibility);
 		}
 	}
 

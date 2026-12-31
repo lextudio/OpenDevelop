@@ -142,23 +142,33 @@ public static class CommandBarCustomization
 		/// <summary>One entry that makes several commands, such as the list of the open files.</summary>
 		public bool IsList { get; init; }
 
+		/// <summary>The user removed it from the bar.</summary>
+		public bool IsRemoved { get; init; }
+
 		/// <summary>The path in the AddIn tree; for an item the user added only its id is of use.</summary>
 		public string Path { get; init; }
 	}
 
 	/// <summary>What a menu or tool bar holds now, with the user's changes.</summary>
 	/// <param name="owner">What the bar was built for.</param>
-	public static IReadOnlyList<Row> GetRows(string path, object owner)
+	/// <param name="withRemoved">Also the items of the add-ins that the user removed, each at its place.</param>
+	public static IReadOnlyList<Row> GetRows(string path, object owner, bool withRemoved = false)
 	{
 		var commands = new Commands();
 		var codons = DefaultCodons(path, owner);
 		var ids = CommandBarsFile.WithUniqueIds(codons.Select(c => c.Id)).ToList();
-		return Current.Arrange(path, ids, key => commands.Find(key) != null, out _).Select(item => {
+		var items = Current.Arrange(path, ids, key => commands.Find(key) != null, out var removed);
+		if (withRemoved) {
+			foreach (var item in removed.OrderBy(i => ids.IndexOf(i.Id)))
+				InsertInOrder(items, ids, item);
+		}
+		return items.Select(item => {
 			var codon = item.IsUserItem ? GetCodon(path, IsBelow(path, ToolBarPath) ? "ToolbarItem" : "MenuItem", item, commands.Find(item.Command)) : codons[ids.IndexOf(item.Id)];
 			string label = new[] { "label", "title", "tooltip" }.Select(name => codon.Properties[name]).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
 			string type = codon.Properties["type"];
 			return new Row {
 				Item = item,
+				IsRemoved = removed.Contains(item),
 				Label = label == null ? null : CommandCatalog.StripMnemonic(StringParser.Parse(label)),
 				Icon = codon.Properties.Contains("icon") ? StringParser.Parse(codon.Properties["icon"]) : null,
 				IsSeparator = type == "Separator",
@@ -176,6 +186,19 @@ public static class CommandBarCustomization
 		var commands = new Commands();
 		var ids = DefaultCodons(path, owner).Select(c => c.Id).ToList();
 		Change(file => file.Change(path, ids, key => commands.Find(key) != null, items => edit(items, file.NewUserId())));
+	}
+
+	/// <summary>Inserts an item behind the nearest one that comes before it in <paramref name="order"/>.</summary>
+	/// <param name="order">Ids, that of the item too.</param>
+	public static void InsertInOrder(List<CommandBarItem> items, IReadOnlyList<string> order, CommandBarItem item)
+	{
+		int place = 0;
+		foreach (string id in order.TakeWhile(id => id != item.Id).Reverse()) {
+			place = items.FindIndex(i => i.Id == id) + 1;
+			if (place > 0)
+				break;
+		}
+		items.Insert(place, item);
 	}
 
 	/// <summary>Whether this is a tool bar to be shown although nothing is on it: one of the user, or one the user took everything off.</summary>
