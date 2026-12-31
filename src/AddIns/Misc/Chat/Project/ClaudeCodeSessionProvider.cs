@@ -672,7 +672,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 		cwd ??= fallbackDirectory;
 		if (string.IsNullOrWhiteSpace(cwd))
 			return null;
-		title ??= "(untitled session)";
+		title ??= ChatStrings.Text("UntitledSession");
 		var updated = new DateTimeOffset(file.LastWriteTimeUtc, TimeSpan.Zero);
 		return new ChatSessionSummary(
 			new ChatSessionReference(ProviderId, sessionId, cwd),
@@ -684,7 +684,7 @@ public sealed class ClaudeCodeSessionProvider : IChatSessionProvider, IChatStrea
 	internal static ChatTranscript ParseTranscript(FileInfo file, ChatSessionReference expectedSession)
 	{
 		var summary = ParseSummary(file, expectedSession.WorkspaceDirectory)
-			?? new ChatSessionSummary(expectedSession, "(untitled session)");
+			?? new ChatSessionSummary(expectedSession, ChatStrings.Text("UntitledSession"));
 		var messages = new List<ChatTranscriptMessage>();
 		using var reader = file.OpenText();
 		while (reader.ReadLine() is { } line) {

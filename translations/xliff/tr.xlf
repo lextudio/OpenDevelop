@@ -16390,6 +16390,18 @@ birlikte uygulanır.</target>
         <target><mrk id="m1" translate="no">{0}</mrk>: VSTest <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>leri burada çalıştırılamaz. Birim Testleri paneli <mrk id="m3" translate="no">Microsoft.Testing.Platform</mrk> gerektirir.</target>
       </segment>
     </unit>
+    <unit id="u-7816c5b6368b" name="ICSharpCode.UnitTesting.TestNotInAssembly" its:tool="Claude Opus 5.6" lx:written="5a9f0360354d">
+      <segment state="translated">
+        <source>The selected tests are in the source, but not in the built test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>. Check that the source <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is compiled, and rebuild the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Seçilen testler kaynakta var, ancak derlenen test derlemesinde yok. Kaynak <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>nın derlendiğini denetleyin ve <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>yi yeniden derleyin.</target>
+      </segment>
+    </unit>
+    <unit id="u-de39e3662efc" name="ICSharpCode.UnitTesting.NoResult" its:tool="Claude Opus 5.6" lx:written="30e2d2ff7807">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported no result for this test.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> bu test için sonuç bildirmedi.</target>
+      </segment>
+    </unit>
     <unit id="u-f174151a2451" name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" lx:written="434d764c4477" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Goto definition</source>
@@ -16857,6 +16869,12 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target><mrk id="m1" translate="no">ASP.NET</mrk> Core yayımlanamadı: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-80eb18dd3811" name="AspNetCore.Scaffolding.NotInstalled" its:tool="Claude Opus 5.6" lx:written="0b364f5e31b9">
+      <segment state="translated">
+        <source>The <mrk id="m1" translate="no">.NET</mrk> scaffolding <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> is not installed. Install it in a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> with:</source>
+        <target><mrk id="m1" translate="no">.NET</mrk> iskele oluşturma <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">aracı</mrk> yüklü değil. Bir <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>de şununla yükleyin:</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-17a100a535eb" original="../../src/AddIns/BackendBindings/BlueprintBinding/.vsextension/string-resources.json">
     <unit id="u-800bba0727fd" name="Blueprint.Menu.Compile" lx:written="d36863017813" its:tool="Claude Opus 5.5">
@@ -16869,6 +16887,36 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       <segment state="translated">
         <source>Convert <mrk id="m1" translate="no">.ui</mrk> to Blueprint</source>
         <target><mrk id="m1" translate="no">.ui</mrk>'yi Blueprint'e Dönüştür</target>
+      </segment>
+    </unit>
+    <unit id="u-4aea641288cd" name="Blueprint.OpenFileFirst" its:tool="Claude Opus 5.6" lx:written="761ce0d92f4c">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> first.</source>
+        <target>Önce bir <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>sı açın.</target>
+      </segment>
+    </unit>
+    <unit id="u-98fb7cf6f4ab" name="Blueprint.CompilerNotFound" its:tool="Claude Opus 5.6" lx:written="df0ceebd3454">
+      <segment state="translated">
+        <source>blueprint-compiler was not found. Install it, or set <mrk id="m1" translate="no">{0}</mrk> to its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
+        <target>blueprint-compiler bulunamadı. Yükleyin veya <mrk id="m1" translate="no">{0}</mrk> değerini onun <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">yol</mrk>una ayarlayın.</target>
+      </segment>
+    </unit>
+    <unit id="u-64c5b3dad9a6" name="Blueprint.Written" its:tool="Claude Opus 5.6" lx:written="4116e3e1fa66">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> yazıldı.</target>
+      </segment>
+    </unit>
+    <unit id="u-c7bbf0d7cfd9" name="Blueprint.WrittenWithWarnings" its:tool="Claude Opus 5.6" lx:written="6711951dfedf">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">Warnings</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> yazıldı. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">Uyarı</mrk>lar: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-32e7112235c5" name="Blueprint.MoreProblems" its:tool="Claude Opus 5.6" lx:written="d733c6480fb3">
+      <segment state="translated">
+        <source>... and <mrk id="m1" translate="no">{0}</mrk> more.</source>
+        <target>... ve <mrk id="m1" translate="no">{0}</mrk> tane daha.</target>
       </segment>
     </unit>
   </file>
@@ -18891,6 +18939,12 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>Bu baytlar gösterilebilecek bir görüntü değil.</target>
       </segment>
     </unit>
+    <unit id="u-34a4131b0ca4" name="Debugger.Visualizer.OpenFailed" its:tool="Claude Opus 5.6" lx:written="3879ebc2dc1c">
+      <segment state="translated">
+        <source>The visualizer <mrk id="m1" translate="no">{0}</mrk> could not be opened.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> görselleştiricisi açılamadı.</target>
+      </segment>
+    </unit>
     <unit id="u-f6075a4dedc9" name="Debugger.Tooltip.Text" lx:written="80422e38652c" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Text</source>
@@ -19817,6 +19871,24 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       <segment state="translated">
         <source>The build made no application for macOS.</source>
         <target>Derleme, macOS için bir uygulama oluşturmadı.</target>
+      </segment>
+    </unit>
+    <unit id="u-2c35931f6c92" name="Debugger.StackFrameNotResolved" its:tool="Claude Opus 5.6" lx:written="014e793544c1">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame could not be resolved.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Yığın</mrk> çerçevesi çözümlenemedi.</target>
+      </segment>
+    </unit>
+    <unit id="u-c36dcac6975d" name="Debugger.SetValueFailed" its:tool="Claude Opus 5.6" lx:written="084818f57baa">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> could not be changed.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Değer</mrk> değiştirilemedi.</target>
+      </segment>
+    </unit>
+    <unit id="u-bd9179a75f0f" name="Debugger.EvaluationFailed" its:tool="Claude Opus 5.6" lx:written="cce7b65aeeda">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> could not be evaluated.</source>
+        <target>İfade değerlendirilemedi.</target>
       </segment>
     </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="0779aa2fba37" its:tool="Claude Opus 5.6">
@@ -24055,6 +24127,12 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
         <target><mrk id="m2" translate="no">{1}</mrk> içinde yeni bir <mrk id="m1" translate="no">{0}</mrk> konuşması başlatıldı.</target>
       </segment>
     </unit>
+    <unit id="u-87df4fc6432b" name="OpenDevelop.Chat.Status.NoTranscripts" its:tool="Claude Opus 5.6" lx:written="e9ea6e6037f0">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not support loading transcripts.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> dökümleri yüklemeyi desteklemiyor.</target>
+      </segment>
+    </unit>
     <unit id="u-78e111842a04" name="OpenDevelop.Chat.Error.NotAvailable" its:tool="Claude Opus 5.6" lx:written="bc612e13bfb2">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install the <mrk id="m2" translate="no">{0}</mrk> CLI and make sure '<mrk id="m3" translate="no">{1}</mrk>' is on <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>, or set <mrk id="m5" translate="no">{2}</mrk> to its absolute <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
@@ -24349,6 +24427,12 @@ Bu eklenti askıdayken çalışmayı durduracaklar! Devam etmek istediğinizden 
         <target>Bu çalışma alanına güvenene kadar <mrk id="m1" translate="no">{0}</mrk> kullanılmaz.</target>
       </segment>
     </unit>
+    <unit id="u-efd6d4d7d044" name="OpenDevelop.Chat.UntitledSession" its:tool="Claude Opus 5.6" lx:written="874239ccf027">
+      <segment state="translated">
+        <source>(untitled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>)</source>
+        <target>(adsız <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">oturum</mrk>)</target>
+      </segment>
+    </unit>
     <unit id="u-9dd4a140fa54" name="Walkthrough.Chat.Title" lx:written="ae2637a00777" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set up Chat</source>
@@ -24613,6 +24697,18 @@ Gönderdikleriniz, bu <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">a
       <segment state="translated">
         <source>Loading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk> and system <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk>…</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Cihaz</mrk>lar ve sistem görüntüleri yükleniyor…</target>
+      </segment>
+    </unit>
+    <unit id="u-df62bf31265e" name="AvdEditor.CreateTitle" its:tool="Claude Opus 5.6" lx:written="3f0383e9bae7">
+      <segment state="translated">
+        <source>Create Android Virtual <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk></source>
+        <target>Android Sanal <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Cihaz</mrk>ı Oluştur</target>
+      </segment>
+    </unit>
+    <unit id="u-bcd516918223" name="AvdEditor.EditTitle" its:tool="Claude Opus 5.6" lx:written="e019b98ceae2">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> Düzenle</target>
       </segment>
     </unit>
     <unit id="u-f284aaac8940" name="Walkthrough.Mobile.Title" lx:written="c14aaf9ba8a7" its:tool="Claude Opus 5.6">
@@ -25692,6 +25788,12 @@ Telefon ardından Çalıştır <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk> Yöneticisi <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk>u pwsh’i başlatamadı: <mrk id="m3" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-2acfa7db6bca" name="PackageManagement.Console.Opening" its:tool="Claude Opus 5.6" lx:written="4472b17fd711">
+      <segment state="translated">
+        <source>Opening the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> Management <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk> Yönetimi <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk>u <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>de açılıyor...</target>
+      </segment>
+    </unit>
     <unit id="u-9bd2c9efc880" name="Walkthrough.Packages.Description" lx:written="f5380c1eda64" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Find a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> that others wrote, add it to your program and use it.</source>
@@ -26683,6 +26785,12 @@ Bu <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>nın bir 
         <target>Kaynak <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">değer</mrk>i:</target>
       </segment>
     </unit>
+    <unit id="u-c7f9fb35303a" name="Hornung.ResourceToolkit.UnresolvedReference" its:tool="Claude Opus 5.6" lx:written="12e6d0166008">
+      <segment state="translated">
+        <source>A resource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be resolved:</source>
+        <target>Bir kaynak başvurusu çözümlenemedi:</target>
+      </segment>
+    </unit>
     <unit id="u-e6149cdb4efa" name="SharpDevelop.Refactoring.FindingReferences" lx:written="7c7cc56117c4" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Finding <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk>...</source>
@@ -27259,6 +27367,18 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
       <segment state="translated">
         <source>Scroll To Bottom</source>
         <target>Sona kaydır</target>
+      </segment>
+    </unit>
+    <unit id="u-b79acd463fd8" name="Terminal.Rename.Prompt" its:tool="Claude Opus 5.6" lx:written="f8867acb90b8">
+      <segment state="translated">
+        <source>Name of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> (leave empty for the title of the shell):</source>
+        <target>Bu <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>in adı (kabuğun başlığı için boş bırakın):</target>
+      </segment>
+    </unit>
+    <unit id="u-dfb73e3692df" name="Terminal.Rename.Title" its:tool="Claude Opus 5.6" lx:written="67a6e44f5b25">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>i Yeniden Adlandır</target>
       </segment>
     </unit>
   </file>
@@ -29917,6 +30037,12 @@ CurrentUICulture bulunan <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-lin
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk> to git (empty: find it)</source>
         <target>git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">yol</mrk>u (boş: bul)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac236c87d0e" name="AddIns.Git.NotInWorkingCopy" its:tool="Claude Opus 5.6" lx:written="4382f1b01e58">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git working copy.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> bir Git çalışma kopyasında değil.</target>
       </segment>
     </unit>
     <unit id="u-892275ec3b77" name="Walkthrough.GitBranches.Title" lx:written="daa1d4337d9c" its:tool="Claude Opus 5.6">

@@ -50,9 +50,8 @@ namespace ICSharpCode.UnitTesting
 			var confirmed = await testProject.ConfirmTestMethodsAsync(selectedSnapshot, cancellationToken);
 			if (confirmed.Count != requested.Count) {
 				var names = string.Join(", ", requested.Select(method => method.FullyQualifiedName));
-				var message = "The selected test was found in source but is not present in the built test assembly"
-					+ (string.IsNullOrEmpty(names) ? "." : ":\n" + names)
-					+ "\n\nCheck that the source file is included as a Compile item and rebuild the project.";
+				var message = ICSharpCode.Core.StringParser.Parse("${res:ICSharpCode.UnitTesting.TestNotInAssembly}")
+					+ (string.IsNullOrEmpty(names) ? "" : "\n\n" + names);
 				output.WriteLine(message);
 				await SD.MainThread.InvokeAsync(() => SD.MessageService.ShowError(message));
 				return;

@@ -1,4 +1,9 @@
 {
   "Blueprint.Menu.Compile": "Compile Blueprint",
-  "Blueprint.Menu.Decompile": "Convert .ui to Blueprint"
+  "Blueprint.Menu.Decompile": "Convert .ui to Blueprint",
+  "Blueprint.OpenFileFirst": "Open a {0} file first.",
+  "Blueprint.CompilerNotFound": "blueprint-compiler was not found. Install it, or set {0} to its path.",
+  "Blueprint.Written": "{0} was written.",
+  "Blueprint.WrittenWithWarnings": "{0} was written. Warnings: {1}",
+  "Blueprint.MoreProblems": "... and {0} more."
 }

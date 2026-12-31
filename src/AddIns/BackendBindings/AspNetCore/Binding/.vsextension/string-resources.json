@@ -33,5 +33,6 @@
   "AspNetCore.Publish.Portable": "portable",
   "AspNetCore.Publish.ChooseOutputFolder": "Choose publish output folder",
   "AspNetCore.Publish.ExitCode": "dotnet publish exited with code {0}. See Build output for details.",
-  "AspNetCore.Publish.Failed": "ASP.NET Core publish failed: {0}"
+  "AspNetCore.Publish.Failed": "ASP.NET Core publish failed: {0}",
+  "AspNetCore.Scaffolding.NotInstalled": "The .NET scaffolding tool is not installed. Install it in a terminal with:"
 }

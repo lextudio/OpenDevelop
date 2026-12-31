@@ -183,7 +183,7 @@ namespace Hornung.ResourceToolkit.Refactoring
                     }
                 } else {
                     if (monitor != null) monitor.ShowingDialog = true;
-                    SD.MessageService.ShowWarning("Found a resource reference that could not be resolved." + Environment.NewLine + (reference.FileName ?? "<null>") + ":" + reference.Offset + Environment.NewLine + "Expression: " + (reference.Expression ?? "<null>"));
+                    SD.MessageService.ShowWarning(StringParser.Parse("${res:Hornung.ResourceToolkit.UnresolvedReference}") + Environment.NewLine + (reference.FileName ?? "<null>") + ":" + reference.Offset + Environment.NewLine + (reference.Expression ?? "<null>"));
                     if (monitor != null) monitor.ShowingDialog = false;
                 }
             }

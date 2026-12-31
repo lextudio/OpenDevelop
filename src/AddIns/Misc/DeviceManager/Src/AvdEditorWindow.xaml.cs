@@ -37,7 +37,7 @@ namespace ICSharpCode.AndroidDeviceManager
 			this.sdkRoot = sdkRoot;
 			this.existingAvd = existingAvd;
 			InitializeComponent();
-			Title = existingAvd == null ? "Create Android Virtual Device" : "Edit " + existingAvd.Name;
+			Title = existingAvd == null ? ExtensionResources.GetString("AvdEditor.CreateTitle") : string.Format(ExtensionResources.GetString("AvdEditor.EditTitle"), existingAvd.Name);
 
 			propertyListView.ItemsSource = rows;
 			Loaded += async (s, e) => await InitializeAsync();

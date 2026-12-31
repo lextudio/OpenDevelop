@@ -143,6 +143,7 @@
   "PackageManagement.Result.SetBack": "Set back: {0}.",
   "PackageManagement.NotRestoredYet": "Not restored yet: restore the project to see this package's details.",
   "PackageManagement.Console.StartFailed": "Package Manager Console could not start pwsh: {0}",
+  "PackageManagement.Console.Opening": "Opening the Package Management Console in the terminal...",
   "Walkthrough.Packages.Description": "Find a library that others wrote, add it to your program and use it.",
   "Walkthrough.Packages.Create.Text": "Choose File > New > Solution. In the window, choose Console App, enter a name and create the solution.",
   "Walkthrough.Packages.Add.Title": "Add a package",

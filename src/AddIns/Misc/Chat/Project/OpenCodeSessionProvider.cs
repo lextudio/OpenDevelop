@@ -591,7 +591,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 			var updated = GetTimestamp(item, "updated") ?? created;
 			var title = GetString(item, "title");
 			if (string.IsNullOrWhiteSpace(title))
-				title = "(untitled session)";
+				title = ChatStrings.Text("UntitledSession");
 			result.Add(new ChatSessionSummary(
 				new ChatSessionReference(providerId, id, directory, projectId),
 				title,
@@ -613,7 +613,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 				continue;
 			var title = GetString(item, "title");
 			if (string.IsNullOrWhiteSpace(title))
-				title = "(untitled session)";
+				title = ChatStrings.Text("UntitledSession");
 			var directory = GetString(GetProperty(item, "location"), "directory") ?? fallbackDirectory;
 			var projectId = GetString(item, "projectID") ?? GetString(item, "projectId");
 			var created = GetTimestamp(GetProperty(item, "time"), "created");
@@ -641,7 +641,7 @@ public sealed class OpenCodeSessionProvider : IChatSessionProvider, IChatStreami
 			WorkspaceDirectory = directory,
 			ProjectId = projectId,
 		};
-		var title = GetString(info, "title") ?? "(untitled session)";
+		var title = GetString(info, "title") ?? ChatStrings.Text("UntitledSession");
 		var created = GetTimestamp(GetProperty(info, "time"), "created");
 		var updated = GetTimestamp(GetProperty(info, "time"), "updated") ?? created;
 		var summary = new ChatSessionSummary(reference, title, created, updated);

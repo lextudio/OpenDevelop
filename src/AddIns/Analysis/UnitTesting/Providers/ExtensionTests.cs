@@ -358,7 +358,7 @@ namespace ICSharpCode.UnitTesting.Providers
 				foreach (var id in expected.Where(id => !reported.Contains(id))) {
 					var missing = new ExtensionTestResult(id, project.Find(id)?.DisplayName ?? id) {
 						ResultType = TestResultType.Failure,
-						Message = $"{project.Provider.DisplayName} reported no result for this test.",
+						Message = StringParser.Format("${res:ICSharpCode.UnitTesting.NoResult}", project.Provider.DisplayName),
 					};
 					TestFinished?.Invoke(this, new TestFinishedEventArgs(missing));
 				}

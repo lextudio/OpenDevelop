@@ -414,7 +414,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 			var preview = GetString(item, "preview");
 			var title = GetString(item, "name");
 			if (string.IsNullOrWhiteSpace(title))
-				title = FirstLine(preview) ?? "(untitled thread)";
+				title = FirstLine(preview) ?? ChatStrings.Text("UntitledSession");
 			var created = GetSecondsTimestamp(item, "createdAt");
 			var updated = GetSecondsTimestamp(item, "updatedAt") ?? created;
 			sessions.Add(new ChatSessionSummary(
@@ -438,7 +438,7 @@ public sealed class CodexSessionProvider : IChatSessionProvider, IChatStreamingS
 		var projectId = GetString(thread, "projectId") ?? expectedSession.ProjectId;
 		var title = GetString(thread, "name");
 		if (string.IsNullOrWhiteSpace(title))
-			title = FirstLine(GetString(thread, "preview")) ?? "(untitled thread)";
+			title = FirstLine(GetString(thread, "preview")) ?? ChatStrings.Text("UntitledSession");
 		var reference = expectedSession with {
 			SessionId = id,
 			WorkspaceDirectory = directory,

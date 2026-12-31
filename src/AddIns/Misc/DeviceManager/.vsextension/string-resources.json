@@ -25,6 +25,8 @@
   "AvdEditor.GoogleApis": "Google APIs",
   "AvdEditor.GooglePlayStore": "Google Play Store",
   "AvdEditor.Loading": "Loading devices and system images…",
+  "AvdEditor.CreateTitle": "Create Android Virtual Device",
+  "AvdEditor.EditTitle": "Edit {0}",
   "Walkthrough.Mobile.Title": "Your first mobile app",
   "Walkthrough.Mobile.Description": "Set up the tools for Android or iOS, then build, run and debug an app.",
   "Walkthrough.Mobile.Workload.Title": "Install the .NET workload",

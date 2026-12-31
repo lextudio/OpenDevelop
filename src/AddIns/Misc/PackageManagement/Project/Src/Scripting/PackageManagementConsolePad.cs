@@ -49,7 +49,7 @@ namespace ICSharpCode.PackageManagement.Scripting
 
 		public override Task<RemoteUserControl> GetContentAsync(CancellationToken cancellationToken)
 			=> WpfControlWrapper.CreateAsync(() => {
-				var message = new TextBlock { Text = "Opening Package Manager Console in Terminal..." };
+				var message = new TextBlock { Text = PackageManagementText.Get("Console.Opening", "Opening the Package Management Console in the terminal...") };
 				OpenTerminalAsync(message).FireAndForget();
 				return message;
 			}, cancellationToken);
@@ -59,7 +59,7 @@ namespace ICSharpCode.PackageManagement.Scripting
 			try {
 				await OpenConsoleAsync();
 			} catch (Exception ex) {
-				message.Text = "Package Manager Console could not start pwsh: " + ex.Message;
+				message.Text = PackageManagementText.Format("Console.StartFailed", "Package Manager Console could not start pwsh: {0}", ex.Message);
 			}
 		}
 

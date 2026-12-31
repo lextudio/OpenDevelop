@@ -30,5 +30,6 @@
   "Hornung.ResourceToolkit.UnusedResourceKeys.Title": "Unused resource keys",
   "Hornung.ResourceToolkit.Value": "Value",
   "Hornung.ResourceToolkit.ValueLabel": "Resource value:",
+  "Hornung.ResourceToolkit.UnresolvedReference": "A resource reference could not be resolved:",
   "SharpDevelop.Refactoring.FindingReferences": "Finding references..."
 }

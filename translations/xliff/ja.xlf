@@ -16493,6 +16493,18 @@ when you choose OK.</source>
         <target><mrk id="m1" translate="no">{0}</mrk>: VSTest <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>はここでは実行できません。単体テスト パッドには <mrk id="m3" translate="no">Microsoft.Testing.Platform</mrk> が必要です。</target>
       </segment>
     </unit>
+    <unit id="u-7816c5b6368b" name="ICSharpCode.UnitTesting.TestNotInAssembly" its:tool="Claude Opus 5.6" lx:written="f2c2c4c44be6">
+      <segment state="translated">
+        <source>The selected tests are in the source, but not in the built test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>. Check that the source <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is compiled, and rebuild the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>選択したテストはソースにありますが、ビルドされたテスト <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">アセンブリ</mrk>にはありません。ソース <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>がコンパイルされることを確認し、<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk>をリビルドしてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-de39e3662efc" name="ICSharpCode.UnitTesting.NoResult" its:tool="Claude Opus 5.6" lx:written="84fc61df7dc0">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported no result for this test.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> はこのテストの結果を報告しませんでした。</target>
+      </segment>
+    </unit>
     <unit id="u-f174151a2451" name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" lx:written="37855ade9591" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Goto definition</source>
@@ -16957,6 +16969,12 @@ Visual Basic:
         <target><mrk id="m1" translate="no">ASP.NET</mrk> Core の発行に失敗しました: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-80eb18dd3811" name="AspNetCore.Scaffolding.NotInstalled" its:tool="Claude Opus 5.6" lx:written="278e50e0d04e">
+      <segment state="translated">
+        <source>The <mrk id="m1" translate="no">.NET</mrk> scaffolding <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> is not installed. Install it in a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> with:</source>
+        <target><mrk id="m1" translate="no">.NET</mrk> スキャフォールディング <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">ツール</mrk>がインストールされていません。<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>で次のコマンドを使用してインストールしてください:</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-17a100a535eb" original="../../src/AddIns/BackendBindings/BlueprintBinding/.vsextension/string-resources.json">
     <unit id="u-800bba0727fd" name="Blueprint.Menu.Compile" lx:written="c26bb0fcc2dc" its:tool="Claude Opus 5.5">
@@ -16969,6 +16987,36 @@ Visual Basic:
       <segment state="translated">
         <source>Convert <mrk id="m1" translate="no">.ui</mrk> to Blueprint</source>
         <target><mrk id="m1" translate="no">.ui</mrk> を Blueprint に変換</target>
+      </segment>
+    </unit>
+    <unit id="u-4aea641288cd" name="Blueprint.OpenFileFirst" its:tool="Claude Opus 5.6" lx:written="438e444f28d0">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> first.</source>
+        <target>先に <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>を開いてください。</target>
+      </segment>
+    </unit>
+    <unit id="u-98fb7cf6f4ab" name="Blueprint.CompilerNotFound" its:tool="Claude Opus 5.6" lx:written="cc4d3ebf9952">
+      <segment state="translated">
+        <source>blueprint-compiler was not found. Install it, or set <mrk id="m1" translate="no">{0}</mrk> to its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
+        <target>blueprint-compiler が見つかりません。インストールするか、<mrk id="m1" translate="no">{0}</mrk> にその<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">パス</mrk>を設定してください。</target>
+      </segment>
+    </unit>
+    <unit id="u-64c5b3dad9a6" name="Blueprint.Written" its:tool="Claude Opus 5.6" lx:written="df4f462519f5">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> を書き込みました。</target>
+      </segment>
+    </unit>
+    <unit id="u-c7bbf0d7cfd9" name="Blueprint.WrittenWithWarnings" its:tool="Claude Opus 5.6" lx:written="31b4fd20138e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">Warnings</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> を書き込みました。<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">警告</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-32e7112235c5" name="Blueprint.MoreProblems" its:tool="Claude Opus 5.6" lx:written="fe2c66c1574e">
+      <segment state="translated">
+        <source>... and <mrk id="m1" translate="no">{0}</mrk> more.</source>
+        <target>... 他 <mrk id="m1" translate="no">{0}</mrk> 件。</target>
       </segment>
     </unit>
   </file>
@@ -19003,6 +19051,12 @@ Then mark this step as done.</source>
         <target>これらのバイトは表示できる<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">イメージ</mrk>ではありません。</target>
       </segment>
     </unit>
+    <unit id="u-34a4131b0ca4" name="Debugger.Visualizer.OpenFailed" its:tool="Claude Opus 5.6" lx:written="ae56fef85b2c">
+      <segment state="translated">
+        <source>The visualizer <mrk id="m1" translate="no">{0}</mrk> could not be opened.</source>
+        <target>ビジュアライザー <mrk id="m1" translate="no">{0}</mrk> を開けませんでした。</target>
+      </segment>
+    </unit>
     <unit id="u-f6075a4dedc9" name="Debugger.Tooltip.Text" lx:written="af76d62610c1" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Text</source>
@@ -19929,6 +19983,24 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>The build made no application for macOS.</source>
         <target>ビルドで macOS 用のアプリケーションが作成されませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-2c35931f6c92" name="Debugger.StackFrameNotResolved" its:tool="Claude Opus 5.6" lx:written="74bc87950328">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame could not be resolved.</source>
+        <target>スタック フレームを解決できませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-c36dcac6975d" name="Debugger.SetValueFailed" its:tool="Claude Opus 5.6" lx:written="17b63e775809">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> could not be changed.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>を変更できませんでした。</target>
+      </segment>
+    </unit>
+    <unit id="u-bd9179a75f0f" name="Debugger.EvaluationFailed" its:tool="Claude Opus 5.6" lx:written="971cab54771d">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> could not be evaluated.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">式</mrk>を評価できませんでした。</target>
       </segment>
     </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="a78dda177f16" its:tool="Claude Opus 5.6">
@@ -24191,6 +24263,12 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
         <target><mrk id="m2" translate="no">{1}</mrk> で新しい <mrk id="m1" translate="no">{0}</mrk> の会話を開始しました。</target>
       </segment>
     </unit>
+    <unit id="u-87df4fc6432b" name="OpenDevelop.Chat.Status.NoTranscripts" its:tool="Claude Opus 5.6" lx:written="7fd12575747f">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not support loading transcripts.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> はトランスクリプトの読み込みをサポートしていません。</target>
+      </segment>
+    </unit>
     <unit id="u-78e111842a04" name="OpenDevelop.Chat.Error.NotAvailable" its:tool="Claude Opus 5.6" lx:written="f3d22d32de47">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install the <mrk id="m2" translate="no">{0}</mrk> CLI and make sure '<mrk id="m3" translate="no">{1}</mrk>' is on <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>, or set <mrk id="m5" translate="no">{2}</mrk> to its absolute <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
@@ -24485,6 +24563,12 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
         <target>このワークスペースを信頼するまで <mrk id="m1" translate="no">{0}</mrk> は使用されません。</target>
       </segment>
     </unit>
+    <unit id="u-efd6d4d7d044" name="OpenDevelop.Chat.UntitledSession" its:tool="Claude Opus 5.6" lx:written="bd6f69ebd033">
+      <segment state="translated">
+        <source>(untitled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>)</source>
+        <target>(無題の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">セッション</mrk>)</target>
+      </segment>
+    </unit>
     <unit id="u-9dd4a140fa54" name="Walkthrough.Chat.Title" lx:written="c737e728a7b9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set up Chat</source>
@@ -24749,6 +24833,18 @@ opencode auth login
       <segment state="translated">
         <source>Loading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk> and system <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk>…</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">デバイス</mrk>とシステム <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">イメージ</mrk>を読み込んでいます…</target>
+      </segment>
+    </unit>
+    <unit id="u-df62bf31265e" name="AvdEditor.CreateTitle" its:tool="Claude Opus 5.6" lx:written="88a4d57f67d2">
+      <segment state="translated">
+        <source>Create Android Virtual <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk></source>
+        <target>Android 仮想<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">デバイス</mrk>の作成</target>
+      </segment>
+    </unit>
+    <unit id="u-bcd516918223" name="AvdEditor.EditTitle" its:tool="Claude Opus 5.6" lx:written="4f0ca82168bf">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> の編集</target>
       </segment>
     </unit>
     <unit id="u-f284aaac8940" name="Walkthrough.Mobile.Title" lx:written="f31e0ba32f45" its:tool="Claude Opus 5.6">
@@ -25831,6 +25927,12 @@ iOS: iPhone または iPad を Mac とペアリングします。<mrk id="m2" ty
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk> マネージャー <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">コンソール</mrk>で pwsh を起動できませんでした: <mrk id="m3" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-2acfa7db6bca" name="PackageManagement.Console.Opening" its:tool="Claude Opus 5.6" lx:written="4102a8bf4ed2">
+      <segment state="translated">
+        <source>Opening the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> Management <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>...</source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>で<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">パッケージ</mrk>管理<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">コンソール</mrk>を開いています...</target>
+      </segment>
+    </unit>
     <unit id="u-9bd2c9efc880" name="Walkthrough.Packages.Description" lx:written="4dedb0b96167" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Find a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> that others wrote, add it to your program and use it.</source>
@@ -26822,6 +26924,12 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>リソース<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>:</target>
       </segment>
     </unit>
+    <unit id="u-c7f9fb35303a" name="Hornung.ResourceToolkit.UnresolvedReference" its:tool="Claude Opus 5.6" lx:written="73afb7b2ae67">
+      <segment state="translated">
+        <source>A resource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be resolved:</source>
+        <target>リソース<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">参照</mrk>を解決できませんでした:</target>
+      </segment>
+    </unit>
     <unit id="u-e6149cdb4efa" name="SharpDevelop.Refactoring.FindingReferences" lx:written="99cc4eccafa7" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Finding <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk>...</source>
@@ -27398,6 +27506,18 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>Scroll To Bottom</source>
         <target>末尾までスクロール</target>
+      </segment>
+    </unit>
+    <unit id="u-b79acd463fd8" name="Terminal.Rename.Prompt" its:tool="Claude Opus 5.6" lx:written="f519ff234e28">
+      <segment state="translated">
+        <source>Name of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> (leave empty for the title of the shell):</source>
+        <target>この<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>の名前 (空の場合はシェルのタイトル):</target>
+      </segment>
+    </unit>
+    <unit id="u-dfb73e3692df" name="Terminal.Rename.Title" its:tool="Claude Opus 5.6" lx:written="3fa61dc72011">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>の名前変更</target>
       </segment>
     </unit>
   </file>
@@ -30056,6 +30176,12 @@ CurrentUICulture のある<mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-li
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk> to git (empty: find it)</source>
         <target>git の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">パス</mrk> (空の場合は検索)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac236c87d0e" name="AddIns.Git.NotInWorkingCopy" its:tool="Claude Opus 5.6" lx:written="a5fcac415dfa">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git working copy.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> は Git の作業コピーにありません。</target>
       </segment>
     </unit>
     <unit id="u-892275ec3b77" name="Walkthrough.GitBranches.Title" lx:written="a9dfcca1b63f" its:tool="Claude Opus 5.6">

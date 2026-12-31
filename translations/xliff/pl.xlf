@@ -16426,6 +16426,18 @@ po wybraniu przycisku OK.</target>
         <target><mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>y VSTest nie mogą tu działać. Panel Testy jednostkowe wymaga <mrk id="m3" translate="no">Microsoft.Testing.Platform</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-7816c5b6368b" name="ICSharpCode.UnitTesting.TestNotInAssembly" its:tool="Claude Opus 5.6" lx:written="c44f4f2b60ce">
+      <segment state="translated">
+        <source>The selected tests are in the source, but not in the built test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>. Check that the source <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is compiled, and rebuild the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>Wybrane testy są w kodzie źródłowym, ale nie ma ich w zbudowanym <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">zestaw</mrk>ie testów. Sprawdź, czy <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk> źródłowy jest kompilowany, i przebuduj <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-de39e3662efc" name="ICSharpCode.UnitTesting.NoResult" its:tool="Claude Opus 5.6" lx:written="cb6d84a7340d">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported no result for this test.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nie zgłosił wyniku tego testu.</target>
+      </segment>
+    </unit>
     <unit id="u-f174151a2451" name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" lx:written="86e36bfab8a0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Goto definition</source>
@@ -16893,6 +16905,12 @@ Następnie oznacz ten krok jako wykonany.</target>
         <target>Publikowanie <mrk id="m1" translate="no">ASP.NET</mrk> Core nie powiodło się: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-80eb18dd3811" name="AspNetCore.Scaffolding.NotInstalled" its:tool="Claude Opus 5.6" lx:written="a53419bb61de">
+      <segment state="translated">
+        <source>The <mrk id="m1" translate="no">.NET</mrk> scaffolding <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> is not installed. Install it in a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> with:</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Narzędzie</mrk> <mrk id="m1" translate="no">.NET</mrk> do tworzenia szkieletów nie jest zainstalowane. Zainstaluj je w <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>u poleceniem:</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-17a100a535eb" original="../../src/AddIns/BackendBindings/BlueprintBinding/.vsextension/string-resources.json">
     <unit id="u-800bba0727fd" name="Blueprint.Menu.Compile" lx:written="3c26ed0d6b58" its:tool="Claude Opus 5.5">
@@ -16905,6 +16923,36 @@ Następnie oznacz ten krok jako wykonany.</target>
       <segment state="translated">
         <source>Convert <mrk id="m1" translate="no">.ui</mrk> to Blueprint</source>
         <target>Konwertuj <mrk id="m1" translate="no">.ui</mrk> na Blueprint</target>
+      </segment>
+    </unit>
+    <unit id="u-4aea641288cd" name="Blueprint.OpenFileFirst" its:tool="Claude Opus 5.6" lx:written="80a4a4082d8a">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> first.</source>
+        <target>Najpierw otwórz <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">plik</mrk> <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-98fb7cf6f4ab" name="Blueprint.CompilerNotFound" its:tool="Claude Opus 5.6" lx:written="1ec51d93a156">
+      <segment state="translated">
+        <source>blueprint-compiler was not found. Install it, or set <mrk id="m1" translate="no">{0}</mrk> to its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
+        <target>Nie znaleziono programu blueprint-compiler. Zainstaluj go albo ustaw w <mrk id="m1" translate="no">{0}</mrk> jego <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">ścież</mrk>kę.</target>
+      </segment>
+    </unit>
+    <unit id="u-64c5b3dad9a6" name="Blueprint.Written" its:tool="Claude Opus 5.6" lx:written="774ceb818517">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written.</source>
+        <target>Zapisano plik <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-c7bbf0d7cfd9" name="Blueprint.WrittenWithWarnings" its:tool="Claude Opus 5.6" lx:written="1379e48330b3">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">Warnings</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Zapisano plik <mrk id="m1" translate="no">{0}</mrk>. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">Ostrzeżeni</mrk>a: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-32e7112235c5" name="Blueprint.MoreProblems" its:tool="Claude Opus 5.6" lx:written="4c54f9f6390c">
+      <segment state="translated">
+        <source>... and <mrk id="m1" translate="no">{0}</mrk> more.</source>
+        <target>... i jeszcze <mrk id="m1" translate="no">{0}</mrk>.</target>
       </segment>
     </unit>
   </file>
@@ -18930,6 +18978,12 @@ Następnie oznacz ten krok jako wykonany.</target>
         <target>Te bajty nie są <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">obraz</mrk>em, który można wyświetlić.</target>
       </segment>
     </unit>
+    <unit id="u-34a4131b0ca4" name="Debugger.Visualizer.OpenFailed" its:tool="Claude Opus 5.6" lx:written="981b177731aa">
+      <segment state="translated">
+        <source>The visualizer <mrk id="m1" translate="no">{0}</mrk> could not be opened.</source>
+        <target>Nie można otworzyć wizualizatora <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-f6075a4dedc9" name="Debugger.Tooltip.Text" lx:written="5d07abcd8c8c" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Text</source>
@@ -19856,6 +19910,24 @@ Następnie oznacz ten krok jako wykonany.</target>
       <segment state="translated">
         <source>The build made no application for macOS.</source>
         <target>Kompilacja nie utworzyła aplikacji dla systemu macOS.</target>
+      </segment>
+    </unit>
+    <unit id="u-2c35931f6c92" name="Debugger.StackFrameNotResolved" its:tool="Claude Opus 5.6" lx:written="e44f417b7d2b">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame could not be resolved.</source>
+        <target>Nie można rozpoznać ramki <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stos</mrk>u.</target>
+      </segment>
+    </unit>
+    <unit id="u-c36dcac6975d" name="Debugger.SetValueFailed" its:tool="Claude Opus 5.6" lx:written="b4476d07281d">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> could not be changed.</source>
+        <target>Nie można zmienić <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">wartoś</mrk>ci.</target>
+      </segment>
+    </unit>
+    <unit id="u-bd9179a75f0f" name="Debugger.EvaluationFailed" its:tool="Claude Opus 5.6" lx:written="c6c8c949cdd5">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> could not be evaluated.</source>
+        <target>Nie można obliczyć <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">wyrażeni</mrk>a.</target>
       </segment>
     </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="20be53f31b7d" its:tool="Claude Opus 5.6">
@@ -24124,6 +24196,12 @@ Nie będą działać, dopóki ten dodatek jest wstrzymany! Czy na pewno chcesz k
         <target>Rozpoczęto nową rozmowę z <mrk id="m1" translate="no">{0}</mrk> w <mrk id="m2" translate="no">{1}</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-87df4fc6432b" name="OpenDevelop.Chat.Status.NoTranscripts" its:tool="Claude Opus 5.6" lx:written="d77ad1028b4e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not support loading transcripts.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nie obsługuje wczytywania zapisów.</target>
+      </segment>
+    </unit>
     <unit id="u-78e111842a04" name="OpenDevelop.Chat.Error.NotAvailable" its:tool="Claude Opus 5.6" lx:written="9cf8006b40c1">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install the <mrk id="m2" translate="no">{0}</mrk> CLI and make sure '<mrk id="m3" translate="no">{1}</mrk>' is on <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>, or set <mrk id="m5" translate="no">{2}</mrk> to its absolute <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
@@ -24418,6 +24496,12 @@ Nie będą działać, dopóki ten dodatek jest wstrzymany! Czy na pewno chcesz k
         <target>Plik <mrk id="m1" translate="no">{0}</mrk> nie jest używany, dopóki nie zaufasz temu obszarowi roboczemu.</target>
       </segment>
     </unit>
+    <unit id="u-efd6d4d7d044" name="OpenDevelop.Chat.UntitledSession" its:tool="Claude Opus 5.6" lx:written="95301c33f57c">
+      <segment state="translated">
+        <source>(untitled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>)</source>
+        <target>(<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">sesja</mrk> bez tytułu)</target>
+      </segment>
+    </unit>
     <unit id="u-9dd4a140fa54" name="Walkthrough.Chat.Title" lx:written="79c162ccc00a" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set up Chat</source>
@@ -24682,6 +24766,18 @@ To, co wysyłasz, trafia do usługi tego <mrk id="m5" type="term" ref="../OpenDe
       <segment state="translated">
         <source>Loading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk> and system <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk>…</source>
         <target>Ładowanie <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">urządze</mrk>ń i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">obraz</mrk>ów systemu…</target>
+      </segment>
+    </unit>
+    <unit id="u-df62bf31265e" name="AvdEditor.CreateTitle" its:tool="Claude Opus 5.6" lx:written="5e80942ec957">
+      <segment state="translated">
+        <source>Create Android Virtual <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk></source>
+        <target>Utwórz wirtualne <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">urządzenie</mrk> z Androidem</target>
+      </segment>
+    </unit>
+    <unit id="u-bcd516918223" name="AvdEditor.EditTitle" its:tool="Claude Opus 5.6" lx:written="bf99b9451f69">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Edytuj <mrk id="m1" translate="no">{0}</mrk></target>
       </segment>
     </unit>
     <unit id="u-f284aaac8940" name="Walkthrough.Mobile.Title" lx:written="7ebee3da1c96" its:tool="Claude Opus 5.6">
@@ -25761,6 +25857,12 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Konsola</mrk> menedżera <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakiet</mrk>ów nie może uruchomić programu pwsh: <mrk id="m3" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-2acfa7db6bca" name="PackageManagement.Console.Opening" its:tool="Claude Opus 5.6" lx:written="87fecd579616">
+      <segment state="translated">
+        <source>Opening the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> Management <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>...</source>
+        <target>Otwieranie <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Konsol</mrk>i zarządzania <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakiet</mrk>ami w <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>u...</target>
+      </segment>
+    </unit>
     <unit id="u-9bd2c9efc880" name="Walkthrough.Packages.Description" lx:written="abf356f24f9f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Find a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> that others wrote, add it to your program and use it.</source>
@@ -26752,6 +26854,12 @@ Przechowuj kopię tego pliku i jego <mrk id="m3" type="term" ref="../OpenDevelop
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Wartość</mrk> zasobu:</target>
       </segment>
     </unit>
+    <unit id="u-c7f9fb35303a" name="Hornung.ResourceToolkit.UnresolvedReference" its:tool="Claude Opus 5.6" lx:written="88ec4a10a17c">
+      <segment state="translated">
+        <source>A resource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be resolved:</source>
+        <target>Nie można rozpoznać odwołania do zasobu:</target>
+      </segment>
+    </unit>
     <unit id="u-e6149cdb4efa" name="SharpDevelop.Refactoring.FindingReferences" lx:written="0823357b2fbb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Finding <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk>...</source>
@@ -27328,6 +27436,18 @@ Następnie oznacz ten krok jako wykonany.</target>
       <segment state="translated">
         <source>Scroll To Bottom</source>
         <target>Przewiń na koniec</target>
+      </segment>
+    </unit>
+    <unit id="u-b79acd463fd8" name="Terminal.Rename.Prompt" its:tool="Claude Opus 5.6" lx:written="60de4cb32221">
+      <segment state="translated">
+        <source>Name of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> (leave empty for the title of the shell):</source>
+        <target>Nazwa tego <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>a (puste pole oznacza tytuł powłoki):</target>
+      </segment>
+    </unit>
+    <unit id="u-dfb73e3692df" name="Terminal.Rename.Title" its:tool="Claude Opus 5.6" lx:written="c4173f3432dd">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk></source>
+        <target>Zmień nazwę <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>a</target>
       </segment>
     </unit>
   </file>
@@ -29986,6 +30106,12 @@ Bez <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk>a z Cu
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk> to git (empty: find it)</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Ścieżka</mrk> do gita (puste: znajdź)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac236c87d0e" name="AddIns.Git.NotInWorkingCopy" its:tool="Claude Opus 5.6" lx:written="bc02aeeb3447">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git working copy.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nie znajduje się w kopii roboczej Git.</target>
       </segment>
     </unit>
     <unit id="u-892275ec3b77" name="Walkthrough.GitBranches.Title" lx:written="cc0c6651b2ed" its:tool="Claude Opus 5.6">

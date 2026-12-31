@@ -16471,6 +16471,18 @@ when you choose OK.</source>
         <target><mrk id="m1" translate="no">{0}</mrk>: VSTest <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>는 여기서 실행할 수 없습니다. 단위 테스트 패널에는 <mrk id="m3" translate="no">Microsoft.Testing.Platform</mrk>이 필요합니다.</target>
       </segment>
     </unit>
+    <unit id="u-7816c5b6368b" name="ICSharpCode.UnitTesting.TestNotInAssembly" its:tool="Claude Opus 5.6" lx:written="0adfb2885226">
+      <segment state="translated">
+        <source>The selected tests are in the source, but not in the built test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>. Check that the source <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is compiled, and rebuild the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>선택한 테스트가 소스에는 있지만 빌드된 테스트 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">어셈블리</mrk>에는 없습니다. 소스 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>이 컴파일되는지 확인하고 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 다시 빌드하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-de39e3662efc" name="ICSharpCode.UnitTesting.NoResult" its:tool="Claude Opus 5.6" lx:written="0f254dd8411e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported no result for this test.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>이(가) 이 테스트의 결과를 보고하지 않았습니다.</target>
+      </segment>
+    </unit>
     <unit id="u-f174151a2451" name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" lx:written="b818786c4569" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&amp;Goto definition</source>
@@ -16935,6 +16947,12 @@ Visual Basic:
         <target><mrk id="m1" translate="no">ASP.NET</mrk> Core 게시 실패: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-80eb18dd3811" name="AspNetCore.Scaffolding.NotInstalled" its:tool="Claude Opus 5.6" lx:written="75ce843064aa">
+      <segment state="translated">
+        <source>The <mrk id="m1" translate="no">.NET</mrk> scaffolding <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> is not installed. Install it in a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> with:</source>
+        <target><mrk id="m1" translate="no">.NET</mrk> 스캐폴딩 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk>가 설치되지 않았습니다. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk>에서 다음 명령으로 설치하세요.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-17a100a535eb" original="../../src/AddIns/BackendBindings/BlueprintBinding/.vsextension/string-resources.json">
     <unit id="u-800bba0727fd" name="Blueprint.Menu.Compile" lx:written="c6875d8d4301" its:tool="Claude Opus 5.5">
@@ -16947,6 +16965,36 @@ Visual Basic:
       <segment state="translated">
         <source>Convert <mrk id="m1" translate="no">.ui</mrk> to Blueprint</source>
         <target><mrk id="m1" translate="no">.ui</mrk>를 Blueprint로 변환</target>
+      </segment>
+    </unit>
+    <unit id="u-4aea641288cd" name="Blueprint.OpenFileFirst" its:tool="Claude Opus 5.6" lx:written="4276a2bb630c">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> first.</source>
+        <target>먼저 <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 여세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-98fb7cf6f4ab" name="Blueprint.CompilerNotFound" its:tool="Claude Opus 5.6" lx:written="793ebb2cdbaa">
+      <segment state="translated">
+        <source>blueprint-compiler was not found. Install it, or set <mrk id="m1" translate="no">{0}</mrk> to its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
+        <target>blueprint-compiler를 찾을 수 없습니다. 설치하거나 <mrk id="m1" translate="no">{0}</mrk>에 해당 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">경로</mrk>를 설정하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-64c5b3dad9a6" name="Blueprint.Written" its:tool="Claude Opus 5.6" lx:written="99c3f3907074">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>을(를) 썼습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-c7bbf0d7cfd9" name="Blueprint.WrittenWithWarnings" its:tool="Claude Opus 5.6" lx:written="d4c00315fd35">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">Warnings</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk>을(를) 썼습니다. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">경고</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-32e7112235c5" name="Blueprint.MoreProblems" its:tool="Claude Opus 5.6" lx:written="6e08fceb7f31">
+      <segment state="translated">
+        <source>... and <mrk id="m1" translate="no">{0}</mrk> more.</source>
+        <target>... 외 <mrk id="m1" translate="no">{0}</mrk>개.</target>
       </segment>
     </unit>
   </file>
@@ -18975,6 +19023,12 @@ Then mark this step as done.</source>
         <target>이 바이트는 표시할 수 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">이미지</mrk>가 아닙니다.</target>
       </segment>
     </unit>
+    <unit id="u-34a4131b0ca4" name="Debugger.Visualizer.OpenFailed" its:tool="Claude Opus 5.6" lx:written="4d6f4db26d07">
+      <segment state="translated">
+        <source>The visualizer <mrk id="m1" translate="no">{0}</mrk> could not be opened.</source>
+        <target>시각화 도우미 <mrk id="m1" translate="no">{0}</mrk>을(를) 열 수 없습니다.</target>
+      </segment>
+    </unit>
     <unit id="u-f6075a4dedc9" name="Debugger.Tooltip.Text" lx:written="258ad4b095a1" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Text</source>
@@ -19901,6 +19955,24 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>The build made no application for macOS.</source>
         <target>빌드에서 macOS용 응용 프로그램이 만들어지지 않았습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-2c35931f6c92" name="Debugger.StackFrameNotResolved" its:tool="Claude Opus 5.6" lx:written="445331237165">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame could not be resolved.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">스택</mrk> 프레임을 확인할 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-c36dcac6975d" name="Debugger.SetValueFailed" its:tool="Claude Opus 5.6" lx:written="4cfc01e5f592">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> could not be changed.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 변경할 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-bd9179a75f0f" name="Debugger.EvaluationFailed" its:tool="Claude Opus 5.6" lx:written="d0db3f9dae2a">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> could not be evaluated.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">식</mrk>을 계산할 수 없습니다.</target>
       </segment>
     </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="50a0ea7ff603" its:tool="Claude Opus 5.6">
@@ -24157,6 +24229,12 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
         <target><mrk id="m2" translate="no">{1}</mrk>에서 새 <mrk id="m1" translate="no">{0}</mrk> 대화를 시작했습니다.</target>
       </segment>
     </unit>
+    <unit id="u-87df4fc6432b" name="OpenDevelop.Chat.Status.NoTranscripts" its:tool="Claude Opus 5.6" lx:written="6e80f5a5ca73">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not support loading transcripts.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>은(는) 대화 기록 불러오기를 지원하지 않습니다.</target>
+      </segment>
+    </unit>
     <unit id="u-78e111842a04" name="OpenDevelop.Chat.Error.NotAvailable" its:tool="Claude Opus 5.6" lx:written="b6c391a1eb62">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install the <mrk id="m2" translate="no">{0}</mrk> CLI and make sure '<mrk id="m3" translate="no">{1}</mrk>' is on <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>, or set <mrk id="m5" translate="no">{2}</mrk> to its absolute <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
@@ -24451,6 +24529,12 @@ They will stop working while this AddIn is suspended! Are you sure you want to c
         <target>이 작업 영역을 신뢰할 때까지 <mrk id="m1" translate="no">{0}</mrk>은(는) 사용되지 않습니다.</target>
       </segment>
     </unit>
+    <unit id="u-efd6d4d7d044" name="OpenDevelop.Chat.UntitledSession" its:tool="Claude Opus 5.6" lx:written="8167b7a7f83f">
+      <segment state="translated">
+        <source>(untitled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>)</source>
+        <target>(제목 없는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">세션</mrk>)</target>
+      </segment>
+    </unit>
     <unit id="u-9dd4a140fa54" name="Walkthrough.Chat.Title" lx:written="2576c21a00b3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set up Chat</source>
@@ -24715,6 +24799,18 @@ opencode auth login
       <segment state="translated">
         <source>Loading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk> and system <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk>…</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">장치</mrk>와 시스템 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">이미지</mrk>를 로드하는 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-df62bf31265e" name="AvdEditor.CreateTitle" its:tool="Claude Opus 5.6" lx:written="e719ccc3fbf1">
+      <segment state="translated">
+        <source>Create Android Virtual <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk></source>
+        <target>Android 가상 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">장치</mrk> 만들기</target>
+      </segment>
+    </unit>
+    <unit id="u-bcd516918223" name="AvdEditor.EditTitle" its:tool="Claude Opus 5.6" lx:written="56d96772f825">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 편집</target>
       </segment>
     </unit>
     <unit id="u-f284aaac8940" name="Walkthrough.Mobile.Title" lx:written="6003526a2cf3" its:tool="Claude Opus 5.6">
@@ -25794,6 +25890,12 @@ iOS: iPhone 또는 iPad를 Mac과 페어링합니다. <mrk id="m2" type="term" r
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">패키지</mrk> 관리자 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">콘솔</mrk>에서 pwsh를 시작할 수 없습니다. <mrk id="m3" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-2acfa7db6bca" name="PackageManagement.Console.Opening" its:tool="Claude Opus 5.6" lx:written="563e665c9118">
+      <segment state="translated">
+        <source>Opening the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> Management <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>...</source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk>에서 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">패키지</mrk> 관리 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">콘솔</mrk>을 여는 중...</target>
+      </segment>
+    </unit>
     <unit id="u-9bd2c9efc880" name="Walkthrough.Packages.Description" lx:written="d1f14b3085c0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Find a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> that others wrote, add it to your program and use it.</source>
@@ -26785,6 +26887,12 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>리소스 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>:</target>
       </segment>
     </unit>
+    <unit id="u-c7f9fb35303a" name="Hornung.ResourceToolkit.UnresolvedReference" its:tool="Claude Opus 5.6" lx:written="f71b99ca8411">
+      <segment state="translated">
+        <source>A resource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be resolved:</source>
+        <target>리소스 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk>를 확인할 수 없습니다.</target>
+      </segment>
+    </unit>
     <unit id="u-e6149cdb4efa" name="SharpDevelop.Refactoring.FindingReferences" lx:written="d3fd9e513612" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Finding <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk>...</source>
@@ -27361,6 +27469,18 @@ Then mark this step as done.</source>
       <segment state="translated">
         <source>Scroll To Bottom</source>
         <target>맨 아래로 스크롤</target>
+      </segment>
+    </unit>
+    <unit id="u-b79acd463fd8" name="Terminal.Rename.Prompt" its:tool="Claude Opus 5.6" lx:written="3d88e0146793">
+      <segment state="translated">
+        <source>Name of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> (leave empty for the title of the shell):</source>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk>의 이름(비워 두면 셸의 제목 사용):</target>
+      </segment>
+    </unit>
+    <unit id="u-dfb73e3692df" name="Terminal.Rename.Title" its:tool="Claude Opus 5.6" lx:written="84a85ead70f8">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk> 이름 바꾸기</target>
       </segment>
     </unit>
   </file>
@@ -30019,6 +30139,12 @@ CurrentUICulture가 있는 <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-l
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk> to git (empty: find it)</source>
         <target>git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">경로</mrk>(비어 있으면 찾기)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac236c87d0e" name="AddIns.Git.NotInWorkingCopy" its:tool="Claude Opus 5.6" lx:written="ef460da259b1">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git working copy.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>은(는) Git 작업 복사본에 없습니다.</target>
       </segment>
     </unit>
     <unit id="u-892275ec3b77" name="Walkthrough.GitBranches.Title" lx:written="4b5030aeda86" its:tool="Claude Opus 5.6">

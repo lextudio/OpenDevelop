@@ -1056,7 +1056,7 @@ public sealed class ChatSessionBrowserViewModel : INotifyPropertyChanged, IDispo
 		if (provider == null || session == null)
 			return;
 		if (!provider.Capabilities.HasFlag(ChatProviderCapabilities.LoadTranscript)) {
-			StatusText = $"{provider.DisplayName} does not support loading transcripts.";
+			SetStatus(() => ChatStrings.Format("Status.NoTranscripts", provider.DisplayName));
 			return;
 		}
 

@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -71,15 +72,15 @@ namespace ICSharpCode.GitAddIn
 				return;
 			var shell = Extensibility.Shell();
 			if (!Git.IsInWorkingCopy(nodeFileName)) {
-				await shell.ShowPromptAsync(nodeFileName + " is not in a Git working copy.", PromptOptions.InformationConfirm with { Title = "Git" }, cancellationToken);
+				await shell.ShowPromptAsync(Texts.L("NotInWorkingCopy", nodeFileName), PromptOptions.InformationConfirm with { Title = "Git" }, cancellationToken);
 				return;
 			}
 			var documents = Extensibility.Documents();
 			List<string> unsavedFiles = UsesFiles ? await UnsavedFilesAsync(documents, nodeFileName, cancellationToken) : [];
 			if (unsavedFiles.Count > 0) {
-				var saveOrCancel = new PromptOptions<bool> { Choices = { { "Save files", true }, { "Cancel", false } }, DismissedReturns = false };
-				if (!await shell.ShowPromptAsync("The version control operation would affect files with unsaved modifications.\n" +
-					"You have to save those files before running the operation.", saveOrCancel, cancellationToken))
+				var saveOrCancel = new PromptOptions<bool> { Choices = { { Texts.L("Unsaved"), true }, { Texts.L("Cancel"), false } }, DismissedReturns = false };
+				if (!await shell.ShowPromptAsync(Texts.L("UnsavedQuestion") + "\n\n"
+					+ string.Join("\n", unsavedFiles.Take(10).Select(Path.GetFileName)) + (unsavedFiles.Count > 10 ? "\n…" : ""), saveOrCancel, cancellationToken))
 					return;
 				foreach (string file in unsavedFiles)
 					await documents.SaveDocumentAsync(file, cancellationToken);

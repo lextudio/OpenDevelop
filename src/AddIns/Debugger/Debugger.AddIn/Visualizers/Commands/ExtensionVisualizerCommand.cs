@@ -53,7 +53,7 @@ namespace Debugger.AddIn.Visualizers
 					TargetTypeModuleVersion = Version.TryParse(moduleVersion, out Version version) ? version : null,
 				}, objectSource);
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Could not open the debugger visualizer " + visualizer.DisplayName + ".");
+				SD.MessageService.ShowException(ex, ICSharpCode.Core.StringParser.Format("${res:Debugger.Visualizer.OpenFailed}", visualizer.DisplayName));
 			}
 		}
 	}

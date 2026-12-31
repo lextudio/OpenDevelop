@@ -233,8 +233,8 @@ namespace OpenDevelop.Terminal
 			});
 			if (current == null)
 				return;
-			string? name = await Extensibility.Shell().ShowPromptAsync("Name for this terminal (empty restores the shell's title):",
-				new InputPromptOptions { DefaultText = current, Title = "Rename Terminal" }, cancellationToken);
+			string? name = await Extensibility.Shell().ShowPromptAsync(StringParser.Parse("${res:Terminal.Rename.Prompt}"),
+				new InputPromptOptions { DefaultText = current, Title = StringParser.Parse("${res:Terminal.Rename.Title}") }, cancellationToken);
 			if (name != null)
 				await SD.MainThread.InvokeAsync(() => TerminalPaneModel.Current?.RenameActive(name));
 		}

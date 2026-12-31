@@ -16,6 +16,8 @@
   "ICSharpCode.UnitTesting.TestRunnerNotFoundMessageFormat": "Unable to run unit tests. The file '{0}' cannot be found.",
   "ICSharpCode.UnitTesting.VsTestLearnMore": "How to switch",
   "ICSharpCode.UnitTesting.VsTestNotSupported": "{0}: VSTest projects cannot run here. The Unit Tests pad needs Microsoft.Testing.Platform.",
+  "ICSharpCode.UnitTesting.TestNotInAssembly": "The selected tests are in the source, but not in the built test assembly. Check that the source file is compiled, and rebuild the project.",
+  "ICSharpCode.UnitTesting.NoResult": "{0} reported no result for this test.",
   "NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel": "&Goto definition",
   "NUnitPad.NUnitPadContent.RunAllTests": "Run all tests",
   "NUnitPad.NUnitPadContent.RunItem": "Run tests",

@@ -48,5 +48,7 @@
   "Terminal.Command.ScrollPageUp": "Scroll Page Up",
   "Terminal.Command.ScrollPageDown": "Scroll Page Down",
   "Terminal.Command.ScrollToTop": "Scroll To Top",
-  "Terminal.Command.ScrollToBottom": "Scroll To Bottom"
+  "Terminal.Command.ScrollToBottom": "Scroll To Bottom",
+  "Terminal.Rename.Prompt": "Name of this terminal (leave empty for the title of the shell):",
+  "Terminal.Rename.Title": "Rename Terminal"
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.Core;
 using LeXtudio.DevFlow.Agent.Core;
 using Microsoft.Maui.DevFlow.Agent.Core;
 using OpenDevelop.Extensibility;
@@ -63,28 +64,31 @@ namespace BlueprintBinding
 	/// <summary>The IDE end of <see cref="BlueprintCompiler"/>: the active file, the located compiler and the message shown.</summary>
 	static class BlueprintActions
 	{
-		public static string Summary(BlueprintResult result, string verb)
+		public static string Summary(BlueprintResult result)
 		{
-			if (result.Success) return $"{verb} wrote {Path.GetFileName(result.Output)}" + (result.Diagnostics.Count > 0 ? $" with {result.Diagnostics.Count} warning(s)." : ".");
+			if (result.Success)
+				return result.Diagnostics.Count > 0
+					? StringParser.Format("${res:Blueprint.WrittenWithWarnings}", Path.GetFileName(result.Output), result.Diagnostics.Count)
+					: StringParser.Format("${res:Blueprint.Written}", Path.GetFileName(result.Output));
 			var problems = result.Diagnostics.Take(5).Select(d => $"{Path.GetFileName(d.File ?? "")}({d.Line},{d.Column}): {d.Message.Split('\n')[0]}");
-			return result.Failure ?? string.Join(Environment.NewLine, problems) + (result.Diagnostics.Count > 5 ? Environment.NewLine + $"... and {result.Diagnostics.Count - 5} more." : "");
+			return result.Failure ?? string.Join(Environment.NewLine, problems) + (result.Diagnostics.Count > 5 ? Environment.NewLine + StringParser.Format("${res:Blueprint.MoreProblems}", result.Diagnostics.Count - 5) : "");
 		}
 
-		public static async Task RunAsync(IClientContext context, string extension, Func<string, string, BlueprintResult> action, string verb, CancellationToken cancellationToken)
+		public static async Task RunAsync(IClientContext context, string extension, Func<string, string, BlueprintResult> action, CancellationToken cancellationToken)
 		{
 			var shell = context.Extensibility.Shell();
 			string? file = await context.GetActiveDocumentPathAsync(cancellationToken);
 			if (file == null || !string.Equals(Path.GetExtension(file), extension, StringComparison.OrdinalIgnoreCase)) {
-				await shell.ShowPromptAsync($"Open a {extension} file first.", PromptOptions.OK, cancellationToken);
+				await shell.ShowPromptAsync(StringParser.Format("${res:Blueprint.OpenFileFirst}", extension), PromptOptions.OK, cancellationToken);
 				return;
 			}
 			if (BlueprintCompilerLocator.Find() is not { } compiler) {
-				await shell.ShowPromptAsync("blueprint-compiler was not found. Install it (for example brew install blueprint-compiler) or set " + BlueprintCompilerLocator.EnvironmentVariable + " to its path.", PromptOptions.OK, cancellationToken);
+				await shell.ShowPromptAsync(StringParser.Format("${res:Blueprint.CompilerNotFound}", BlueprintCompilerLocator.EnvironmentVariable), PromptOptions.OK, cancellationToken);
 				return;
 			}
 			await context.Extensibility.Documents().SaveDocumentAsync(file, cancellationToken);
 			BlueprintResult result = await Task.Run(() => action(compiler, file), cancellationToken);
-			await shell.ShowPromptAsync(Summary(result, verb), PromptOptions.OK, cancellationToken);
+			await shell.ShowPromptAsync(Summary(result), PromptOptions.OK, cancellationToken);
 		}
 	}
 
@@ -97,7 +101,7 @@ namespace BlueprintBinding
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> BlueprintActions.RunAsync(context, ".blp", (compiler, file) => BlueprintCompiler.Compile(compiler, file), "Compile", cancellationToken);
+			=> BlueprintActions.RunAsync(context, ".blp", (compiler, file) => BlueprintCompiler.Compile(compiler, file), cancellationToken);
 	}
 
 	/// <summary>Tools &gt; Convert .ui to Blueprint: writes the active .ui's Blueprint beside it (never over an existing .blp).</summary>
@@ -109,7 +113,7 @@ namespace BlueprintBinding
 		};
 
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
-			=> BlueprintActions.RunAsync(context, ".ui", (compiler, file) => BlueprintCompiler.Decompile(compiler, file), "Convert", cancellationToken);
+			=> BlueprintActions.RunAsync(context, ".ui", (compiler, file) => BlueprintCompiler.Decompile(compiler, file), cancellationToken);
 	}
 
 	[DevFlowUIThread]

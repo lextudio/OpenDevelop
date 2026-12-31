@@ -256,6 +256,7 @@
   "AddIns.Git.SettingAddNewFiles": "Automatically add new files to Git",
   "AddIns.Git.SettingRemoveDeletedFiles": "Automatically remove deleted files from Git",
   "AddIns.Git.SettingPathToGit": "Path to git (empty: find it)",
+  "AddIns.Git.NotInWorkingCopy": "{0} is not in a Git working copy.",
   "Walkthrough.GitBranches.Title": "Merge branches in Git",
   "Walkthrough.GitBranches.Description": "Work on two branches, merge them, and resolve a conflict.",
   "Walkthrough.GitBranches.Open.Title": "Open a repository for practice",

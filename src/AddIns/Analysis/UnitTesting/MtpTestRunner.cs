@@ -144,7 +144,7 @@ namespace ICSharpCode.UnitTesting
 					output.WriteLine("{0} is no longer in the project.", method.DisplayName);
 					continue;
 				}
-				const string message = "The MTP test host did not report a result for this selected test.";
+				string message = ICSharpCode.Core.StringParser.Format("${res:ICSharpCode.UnitTesting.NoResult}", "Microsoft.Testing.Platform");
 				output.WriteLine("{0} {1}", method.DisplayName, TestResultType.Failure);
 				output.WriteLine(message);
 				OnTestFinished(new TestFinishedEventArgs(new MtpTestResult(targetFramework + "\0" + method.DisplayName) {

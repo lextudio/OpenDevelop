@@ -1405,7 +1405,7 @@ namespace Debugger.AddIn.Service.Dap
 			// SendRequestAsync returns an error response instead of throwing (see EvaluateAsync).
 			bool success = response?["success"] == null || response["success"].GetValue<bool>();
 			if (!success) {
-				string message = response?["message"] != null ? response["message"].GetValue<string>() : "Could not resolve the stack frame.";
+				string message = response?["message"] != null ? response["message"].GetValue<string>() : ICSharpCode.Core.StringParser.Parse("${res:Debugger.StackFrameNotResolved}");
 				throw new InvalidOperationException(message);
 			}
 			JsonObject resolved = response?["body"]?["stackFrame"] as JsonObject;
@@ -1631,7 +1631,7 @@ namespace Debugger.AddIn.Service.Dap
 			}).ConfigureAwait(false);
 			bool success = response?["success"] == null || response["success"].GetValue<bool>();
 			if (!success) {
-				string message = response?["message"] != null ? response["message"].GetValue<string>() : "Setting the value failed.";
+				string message = response?["message"] != null ? response["message"].GetValue<string>() : ICSharpCode.Core.StringParser.Parse("${res:Debugger.SetValueFailed}");
 				throw new DapEvaluationException(message);
 			}
 			JsonObject body = response?["body"] as JsonObject;
@@ -1739,7 +1739,7 @@ namespace Debugger.AddIn.Service.Dap
 			JsonObject response = await client.SendRequestAsync("evaluate", arguments).ConfigureAwait(false);
 			bool success = response?["success"] == null || response["success"].GetValue<bool>();
 			if (!success) {
-				string message = response?["message"] != null ? response["message"].GetValue<string>() : "Evaluation failed.";
+				string message = response?["message"] != null ? response["message"].GetValue<string>() : ICSharpCode.Core.StringParser.Parse("${res:Debugger.EvaluationFailed}");
 				throw new DapEvaluationException(message);
 			}
 			JsonObject body = response?["body"] as JsonObject;

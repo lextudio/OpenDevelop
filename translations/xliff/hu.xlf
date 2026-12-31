@@ -16045,6 +16045,18 @@ amikor az OK gombot választja.</target>
         <target><mrk id="m1" translate="no">{0}</mrk>: a VSTest-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ek itt nem futtathatók. Az Egységtesztek panelhez <mrk id="m3" translate="no">Microsoft.Testing.Platform</mrk> szükséges.</target>
       </segment>
     </unit>
+    <unit id="u-7816c5b6368b" name="ICSharpCode.UnitTesting.TestNotInAssembly" its:tool="Claude Opus 5.6" lx:written="8ecca6b8a66c">
+      <segment state="translated">
+        <source>The selected tests are in the source, but not in the built test <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>. Check that the source <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is compiled, and rebuild the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>.</source>
+        <target>A kijelölt tesztek szerepelnek a forráskódban, de az összeállított teszt<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-assembly">szerelvény</mrk>ben nem. Ellenőrizze, hogy a forrás<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> le van-e fordítva, és építse újra a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>et.</target>
+      </segment>
+    </unit>
+    <unit id="u-de39e3662efc" name="ICSharpCode.UnitTesting.NoResult" its:tool="Claude Opus 5.6" lx:written="d197188ef294">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> reported no result for this test.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nem jelentett eredményt ehhez a teszthez.</target>
+      </segment>
+    </unit>
     <unit id="u-f174151a2451" name="NUnitPad.NUnitPadContent.GotoDefinitionContextMenuLabel" lx:written="ad328b011c07" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Goto definition</source>
@@ -16509,6 +16521,12 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Az <mrk id="m1" translate="no">ASP.NET</mrk> Core közzététele nem sikerült: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-80eb18dd3811" name="AspNetCore.Scaffolding.NotInstalled" its:tool="Claude Opus 5.6" lx:written="476a9c013739">
+      <segment state="translated">
+        <source>The <mrk id="m1" translate="no">.NET</mrk> scaffolding <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> is not installed. Install it in a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> with:</source>
+        <target>A <mrk id="m1" translate="no">.NET</mrk> kódvázkészítő <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">eszköz</mrk>e nincs telepítve. Telepítse egy <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminál</mrk>ban ezzel:</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-17a100a535eb" original="../../src/AddIns/BackendBindings/BlueprintBinding/.vsextension/string-resources.json">
     <unit id="u-800bba0727fd" name="Blueprint.Menu.Compile" lx:written="9bfa93aeddf5" its:tool="Claude Opus 5.5">
@@ -16521,6 +16539,36 @@ Ezután jelölje késznek ezt a lépést.</target>
       <segment state="translated">
         <source>Convert <mrk id="m1" translate="no">.ui</mrk> to Blueprint</source>
         <target><mrk id="m1" translate="no">.ui</mrk> átalakítása Blueprintté</target>
+      </segment>
+    </unit>
+    <unit id="u-4aea641288cd" name="Blueprint.OpenFileFirst" its:tool="Claude Opus 5.6" lx:written="3fd2509bdfd9">
+      <segment state="translated">
+        <source>Open a <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> first.</source>
+        <target>Előbb nyisson meg egy <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>t.</target>
+      </segment>
+    </unit>
+    <unit id="u-98fb7cf6f4ab" name="Blueprint.CompilerNotFound" its:tool="Claude Opus 5.6" lx:written="c9551ff7d381">
+      <segment state="translated">
+        <source>blueprint-compiler was not found. Install it, or set <mrk id="m1" translate="no">{0}</mrk> to its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
+        <target>A blueprint-compiler nem található. Telepítse, vagy állítsa a(z) <mrk id="m1" translate="no">{0}</mrk> változót az <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">elérési út</mrk>jára.</target>
+      </segment>
+    </unit>
+    <unit id="u-64c5b3dad9a6" name="Blueprint.Written" its:tool="Claude Opus 5.6" lx:written="027742c5b0d8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> elkészült.</target>
+      </segment>
+    </unit>
+    <unit id="u-c7bbf0d7cfd9" name="Blueprint.WrittenWithWarnings" its:tool="Claude Opus 5.6" lx:written="01c7953b647f">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was written. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">Warnings</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> elkészült. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-warning">Figyelmeztetés</mrk>ek: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-32e7112235c5" name="Blueprint.MoreProblems" its:tool="Claude Opus 5.6" lx:written="ba0255d12499">
+      <segment state="translated">
+        <source>... and <mrk id="m1" translate="no">{0}</mrk> more.</source>
+        <target>... és további <mrk id="m1" translate="no">{0}</mrk>.</target>
       </segment>
     </unit>
   </file>
@@ -18531,6 +18579,12 @@ Ezután jelölje késznek ezt a lépést.</target>
         <target>Ezek a bájtok nem megjeleníthető <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">kép</mrk>et alkotnak.</target>
       </segment>
     </unit>
+    <unit id="u-34a4131b0ca4" name="Debugger.Visualizer.OpenFailed" its:tool="Claude Opus 5.6" lx:written="8ae09fcc92b7">
+      <segment state="translated">
+        <source>The visualizer <mrk id="m1" translate="no">{0}</mrk> could not be opened.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> megjelenítő nem nyitható meg.</target>
+      </segment>
+    </unit>
     <unit id="u-f6075a4dedc9" name="Debugger.Tooltip.Text" lx:written="45fd2b49bf51" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Text</source>
@@ -19457,6 +19511,24 @@ Ezután jelölje késznek ezt a lépést.</target>
       <segment state="translated">
         <source>The build made no application for macOS.</source>
         <target>Az összeállítás nem hozott létre macOS-alkalmazást.</target>
+      </segment>
+    </unit>
+    <unit id="u-2c35931f6c92" name="Debugger.StackFrameNotResolved" its:tool="Claude Opus 5.6" lx:written="28f8c9d46d59">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame could not be resolved.</source>
+        <target>A veremkeret nem oldható fel.</target>
+      </segment>
+    </unit>
+    <unit id="u-c36dcac6975d" name="Debugger.SetValueFailed" its:tool="Claude Opus 5.6" lx:written="b572af737ff7">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> could not be changed.</source>
+        <target>Az <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">érték</mrk> nem módosítható.</target>
+      </segment>
+    </unit>
+    <unit id="u-bd9179a75f0f" name="Debugger.EvaluationFailed" its:tool="Claude Opus 5.6" lx:written="a5cb81c41c30">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expression</mrk> could not be evaluated.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">kifejezés</mrk> nem értékelhető ki.</target>
       </segment>
     </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="35ce444b88ca" its:tool="Claude Opus 5.6">
@@ -23629,6 +23701,12 @@ Ezek a kiegészítő felfüggesztése alatt nem fognak működni! Biztosan folyt
         <target>Új <mrk id="m1" translate="no">{0}</mrk>-beszélgetés elindítva itt: <mrk id="m2" translate="no">{1}</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-87df4fc6432b" name="OpenDevelop.Chat.Status.NoTranscripts" its:tool="Claude Opus 5.6" lx:written="6240c463e937">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not support loading transcripts.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nem támogatja az átiratok betöltését.</target>
+      </segment>
+    </unit>
     <unit id="u-78e111842a04" name="OpenDevelop.Chat.Error.NotAvailable" its:tool="Claude Opus 5.6" lx:written="07aac1b785b8">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not available. Install the <mrk id="m2" translate="no">{0}</mrk> CLI and make sure '<mrk id="m3" translate="no">{1}</mrk>' is on <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-path">PATH</mrk>, or set <mrk id="m5" translate="no">{2}</mrk> to its absolute <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>.</source>
@@ -23923,6 +24001,12 @@ Ezek a kiegészítő felfüggesztése alatt nem fognak működni! Biztosan folyt
         <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nincs használatban, amíg meg nem bízik ebben a munkaterületben.</target>
       </segment>
     </unit>
+    <unit id="u-efd6d4d7d044" name="OpenDevelop.Chat.UntitledSession" its:tool="Claude Opus 5.6" lx:written="885664e2e78f">
+      <segment state="translated">
+        <source>(untitled <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">session</mrk>)</source>
+        <target>(névtelen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-session">munkamenet</mrk>)</target>
+      </segment>
+    </unit>
     <unit id="u-9dd4a140fa54" name="Walkthrough.Chat.Title" lx:written="6c643090e265" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Set up Chat</source>
@@ -24187,6 +24271,18 @@ Amit elküld, az <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-tool">eszkö
       <segment state="translated">
         <source>Loading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">devices</mrk> and system <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">images</mrk>…</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Eszköz</mrk>ök és rendszer<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-image">kép</mrk>ek betöltése…</target>
+      </segment>
+    </unit>
+    <unit id="u-df62bf31265e" name="AvdEditor.CreateTitle" its:tool="Claude Opus 5.6" lx:written="dd7088f40de1">
+      <segment state="translated">
+        <source>Create Android Virtual <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">Device</mrk></source>
+        <target>Android virtuális <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">eszköz</mrk> létrehozása</target>
+      </segment>
+    </unit>
+    <unit id="u-bcd516918223" name="AvdEditor.EditTitle" its:tool="Claude Opus 5.6" lx:written="35fb10b2898c">
+      <segment state="translated">
+        <source>Edit <mrk id="m1" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> szerkesztése</target>
       </segment>
     </unit>
     <unit id="u-f284aaac8940" name="Walkthrough.Mobile.Title" lx:written="425659a248a2" its:tool="Claude Opus 5.6">
@@ -25215,6 +25311,12 @@ A telefon ezután megjelenik a Futtatás <mrk id="m4" type="term" ref="../OpenDe
         <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Csomag</mrk>kezelő <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">konzol</mrk> nem tudta elindítani a pwsh-t: <mrk id="m3" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-2acfa7db6bca" name="PackageManagement.Console.Opening" its:tool="Claude Opus 5.6" lx:written="9c150b8b4250">
+      <segment state="translated">
+        <source>Opening the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk> Management <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk> in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk>...</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Csomag</mrk>kezelő <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">konzol</mrk> megnyitása a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-terminal">terminál</mrk>ban...</target>
+      </segment>
+    </unit>
     <unit id="u-9bd2c9efc880" name="Walkthrough.Packages.Description" lx:written="5760ad36d927" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Find a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> that others wrote, add it to your program and use it.</source>
@@ -26203,6 +26305,12 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>Erőforrás<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">érték</mrk>:</target>
       </segment>
     </unit>
+    <unit id="u-c7f9fb35303a" name="Hornung.ResourceToolkit.UnresolvedReference" its:tool="Claude Opus 5.6" lx:written="bea6f60470cd">
+      <segment state="translated">
+        <source>A resource <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference</mrk> could not be resolved:</source>
+        <target>Egy erőforrás-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">hivatkozás</mrk> nem oldható fel:</target>
+      </segment>
+    </unit>
     <unit id="u-e6149cdb4efa" name="SharpDevelop.Refactoring.FindingReferences" lx:written="7285ce1ff50a" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Finding <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk>...</source>
@@ -26779,6 +26887,18 @@ Ezután jelölje késznek ezt a lépést.</target>
       <segment state="translated">
         <source>Scroll To Bottom</source>
         <target>Görgetés a végére</target>
+      </segment>
+    </unit>
+    <unit id="u-b79acd463fd8" name="Terminal.Rename.Prompt" its:tool="Claude Opus 5.6" lx:written="33baf5a6d1ad">
+      <segment state="translated">
+        <source>Name of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminal</mrk> (leave empty for the title of the shell):</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminál</mrk> neve (üresen hagyva a rendszerhéj címe):</target>
+      </segment>
+    </unit>
+    <unit id="u-dfb73e3692df" name="Terminal.Rename.Title" its:tool="Claude Opus 5.6" lx:written="ab93bc29554a">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk> átnevezése</target>
       </segment>
     </unit>
   </file>
@@ -29437,6 +29557,12 @@ A CurrentUICulture <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-line">sor
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">Path</mrk> to git (empty: find it)</source>
         <target>A git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-path">elérési út</mrk>ja (üres: megkeresés)</target>
+      </segment>
+    </unit>
+    <unit id="u-0ac236c87d0e" name="AddIns.Git.NotInWorkingCopy" its:tool="Claude Opus 5.6" lx:written="2603bfa66fbb">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git working copy.</source>
+        <target>A(z) <mrk id="m1" translate="no">{0}</mrk> nincs Git-munkapéldányban.</target>
       </segment>
     </unit>
     <unit id="u-892275ec3b77" name="Walkthrough.GitBranches.Title" lx:written="1bb088d0631c" its:tool="Claude Opus 5.6">

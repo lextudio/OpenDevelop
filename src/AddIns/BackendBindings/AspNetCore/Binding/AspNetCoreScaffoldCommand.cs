@@ -42,13 +42,13 @@ namespace ICSharpCode.AspNetCore.AddIn
 			}
 			try {
 				if (!await AspNetCoreScaffolding.IsInstalledAsync()) {
-					await shell.ShowPromptAsync("The modern .NET scaffolding tool is not installed. Install it in a terminal with:\n\n" + AspNetCoreScaffolding.InstallCommand, PromptOptions.InformationConfirm with { Title = "ASP.NET Core Scaffolding" }, cancellationToken);
+					await shell.ShowPromptAsync(StringParser.Parse("${res:AspNetCore.Scaffolding.NotInstalled}") + "\n\n" + AspNetCoreScaffolding.InstallCommand, PromptOptions.InformationConfirm with { Title = "ASP.NET Core Scaffolding" }, cancellationToken);
 					return;
 				}
 				ICSharpCode.SharpDevelop.Commands.SaveAllFiles.SaveAll();
 				Process.Start(AspNetCoreScaffolding.CreateInteractiveTerminalCommand(projectDirectory));
 			}
-			catch (Exception ex) { await shell.ShowPromptAsync("Could not start ASP.NET Core scaffolding: " + ex.Message, PromptOptions.ErrorConfirm, cancellationToken); }
+			catch (Exception ex) { await shell.ShowPromptAsync(StringParser.Format("${res:FileBasedApp.RunError}", "dotnet scaffold", ex.Message), PromptOptions.ErrorConfirm, cancellationToken); }
 		}
 	}
 }
