@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.Text;
 // See CSharpVBLanguageService.cs's alias comment: disambiguates against the COM interop
 // "Accessibility" namespace now visible via UseWindowsForms=true.
 using RoslynAccessibility = Microsoft.CodeAnalysis.Accessibility;
+using CSSyntax = Microsoft.CodeAnalysis.CSharp.Syntax;
 using VBSyntax = Microsoft.CodeAnalysis.VisualBasic.Syntax;
 
 namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
@@ -41,9 +42,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                     : SymbolDisplayFormat.CSharpShortErrorMessageFormat)));
             }
 
-            // IFoo<T> leaves the name IFoo free, but in Visual Basic the interface of a generic class can get its type parameters.
+            // IFoo<T> leaves the name IFoo free, but the interface of a generic class can get its type parameters.
             var takenNames = type.ContainingNamespace.GetMembers()
-                .Where(m => m is INamespaceSymbol || m is INamedTypeSymbol { IsFileLocal: false } other && (other.Arity == 0 || isVB && other.Arity == type.Arity))
+                .Where(m => m is INamespaceSymbol || m is INamedTypeSymbol { IsFileLocal: false } other && (other.Arity == 0 || other.Arity == type.Arity))
                 .Select(m => m.Name)
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
@@ -103,7 +104,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             if (isVB)
                 result = await ExtractInterfaceVB(document, classSyntaxRef, classSymbol, interfaceName, chosenMembers.ToArray(), addInterfaceToClass, includeComments, cancellationToken);
             else
-                result = await ExtractInterfaceCSharp(classSyntaxRef, classSymbol, interfaceName, chosenMembers.ToArray(), addInterfaceToClass, includeComments, cancellationToken);
+                result = await ExtractInterfaceCSharp(document, classSyntaxRef, classSymbol, interfaceName, chosenMembers.ToArray(), addInterfaceToClass, includeComments, cancellationToken);
 
             return result;
         }
@@ -117,8 +118,11 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             type.GetMembers()
                 .Where(m => m.DeclaredAccessibility == RoslynAccessibility.Public && !m.IsStatic)
                 .Where(m => (m is IMethodSymbol method && method.MethodKind == MethodKind.Ordinary) || m is IPropertySymbol || m is IEventSymbol)
-                .Where(m => m.Language != LanguageNames.VisualBasic || CanImplementInVB(m))
+                .Where(m => m.Language == LanguageNames.VisualBasic ? CanImplementInVB(m) : IsWritten(m))
                 .ToArray();
+
+        /// <summary>The compiler adds methods to a record, some with names that code cannot use. The properties of its parameters are the user's.</summary>
+        static bool IsWritten(ISymbol member) => member is not IMethodSymbol || !member.IsImplicitlyDeclared && member.CanBeReferencedByName;
 
         static string FormatExtractInterfaceMemberId(string documentVersion, ISymbol member, int ordinal)
         {
@@ -131,6 +135,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         // ── C# path ───────────────────────────────────────────────────────────
 
         async Task<ExtractInterfaceResult> ExtractInterfaceCSharp(
+            Document document,
             Microsoft.CodeAnalysis.SyntaxReference classSyntaxRef,
             INamedTypeSymbol classSymbol,
             string interfaceName,
@@ -139,13 +144,18 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             bool includeComments,
             CancellationToken cancellationToken)
         {
-            var classNode = await classSyntaxRef.GetSyntaxAsync(cancellationToken) as Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax;
-            var root = await classSyntaxRef.SyntaxTree.GetRootAsync(cancellationToken) as Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax;
+            // A class or a record
+            var classNode = await classSyntaxRef.GetSyntaxAsync(cancellationToken) as CSSyntax.TypeDeclarationSyntax;
+            var root = await classSyntaxRef.SyntaxTree.GetRootAsync(cancellationToken) as CSSyntax.CompilationUnitSyntax;
             if (classNode is null || root is null)
                 return new ExtractInterfaceResult("", new Dictionary<string, IReadOnlyList<TextEdit>>());
 
-            var usings = root.Usings.Select(u => u.ToString());
-            var interfaceText = BuildCSharpInterfaceSourceText(usings, classSymbol.ContainingNamespace, interfaceName, chosenMembers, includeComments);
+            var typeParameters = InterfaceTypeParameters(classSymbol, chosenMembers);
+            var typeParameterList = FormatCSharpTypeParameters(typeParameters);
+            var usings = root.Usings.Where(u => u.GlobalKeyword == default).Select(u => u.ToString());
+            var generator = Microsoft.CodeAnalysis.Editing.SyntaxGenerator.GetGenerator(document);
+            var interfaceText = await NullableDirectiveAsync(document, classNode, cancellationToken)
+                + BuildCSharpInterfaceSourceText(usings, classSymbol, interfaceName + typeParameterList + FormatCSharpConstraints(typeParameters), chosenMembers, includeComments, generator);
 
             var edits = new Dictionary<string, IReadOnlyList<TextEdit>>(StringComparer.OrdinalIgnoreCase);
             if (addInterfaceToClass)
@@ -153,17 +163,28 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 var oldText = await classSyntaxRef.SyntaxTree.GetTextAsync(cancellationToken);
                 edits[classSyntaxRef.SyntaxTree.FilePath] = new[] {
                     classNode.BaseList is { Types.Count: > 0 } bases
-                        ? InsertEdit(oldText, bases.Types.Last().Span.End, ", " + interfaceName)
-                        : InsertEdit(oldText, (classNode.ParameterList?.Span ?? classNode.TypeParameterList?.Span ?? classNode.Identifier.Span).End, " : " + interfaceName)
+                        ? InsertEdit(oldText, bases.Types.Last().Span.End, ", " + interfaceName + typeParameterList)
+                        : InsertEdit(oldText, (classNode.ParameterList?.Span ?? classNode.TypeParameterList?.Span ?? classNode.Identifier.Span).End, " : " + interfaceName + typeParameterList)
                 };
             }
 
             return new ExtractInterfaceResult(interfaceText, edits);
         }
 
+        /// <summary>The directive for a class whose file has other annotations than its project: string and string? must mean the same in the interface.</summary>
+        static async Task<string> NullableDirectiveAsync(Document document, CSSyntax.TypeDeclarationSyntax classNode, CancellationToken cancellationToken)
+        {
+            var compilation = await document.Project.GetCompilationAsync(cancellationToken);
+            if (compilation is null || !compilation.ContainsSyntaxTree(classNode.SyntaxTree))
+                return "";
+            var inClass = compilation.GetSemanticModel(classNode.SyntaxTree).GetNullableContext(classNode.OpenBraceToken.SpanStart is > 0 and var brace ? brace : classNode.SpanStart).AnnotationsEnabled();
+            var inProject = (compilation.Options.NullableContextOptions & NullableContextOptions.Annotations) != 0;
+            return inClass == inProject ? "" : (inClass ? "#nullable enable" : "#nullable disable") + Environment.NewLine;
+        }
+
         static string BuildCSharpInterfaceSourceText(
-            IEnumerable<string> usings, INamespaceSymbol? containingNamespace, string interfaceName, IReadOnlyList<ISymbol> members,
-            bool includeComments)
+            IEnumerable<string> usings, INamedTypeSymbol classSymbol, string interfaceName, IReadOnlyList<ISymbol> members,
+            bool includeComments, Microsoft.CodeAnalysis.Editing.SyntaxGenerator generator)
         {
             var sb = new System.Text.StringBuilder();
             var usingsList = usings.ToArray();
@@ -172,18 +193,24 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             if (usingsList.Length > 0)
                 sb.AppendLine();
 
-            bool hasNamespace = containingNamespace != null && !containingNamespace.IsGlobalNamespace;
+            var containingNamespace = classSymbol.ContainingNamespace;
+            bool hasNamespace = containingNamespace is { IsGlobalNamespace: false };
             string indent = hasNamespace ? "\t" : "";
             if (hasNamespace)
             {
-                sb.Append("namespace ").AppendLine(containingNamespace!.ToDisplayString());
+                sb.Append("namespace ").AppendLine(containingNamespace!.ToDisplayString(csharpFormat));
                 sb.AppendLine("{");
             }
 
-            sb.Append(indent).Append("public interface ").AppendLine(interfaceName);
+            sb.Append(indent).Append(IsPublicType(classSymbol) ? "public" : "internal").Append(" interface ").AppendLine(interfaceName);
             sb.Append(indent).AppendLine("{");
             foreach (var member in members)
-                sb.Append(indent).Append('\t').AppendLine(FormatCSharpInterfaceMember(member, includeComments));
+            {
+                if (includeComments && GetCSharpXmlDocComment(member) is { } comment)
+                    foreach (var line in comment.Split('\n'))
+                        sb.Append(indent).Append('\t').AppendLine(line.Trim());
+                sb.Append(indent).Append('\t').AppendLine(FormatCSharpInterfaceMember(member, generator));
+            }
             sb.Append(indent).AppendLine("}");
 
             if (hasNamespace)
@@ -192,68 +219,69 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             return sb.ToString();
         }
 
-        static string FormatCSharpInterfaceMember(ISymbol member, bool includeComments)
+        /// <summary>Types with their namespaces, as they can stand in code; the parameters with their modifiers.</summary>
+        static readonly SymbolDisplayFormat csharpFormat = new(
+            typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces,
+            genericsOptions: SymbolDisplayGenericsOptions.IncludeTypeParameters,
+            parameterOptions: SymbolDisplayParameterOptions.IncludeParamsRefOut | SymbolDisplayParameterOptions.IncludeType | SymbolDisplayParameterOptions.IncludeName,
+            miscellaneousOptions: SymbolDisplayMiscellaneousOptions.EscapeKeywordIdentifiers | SymbolDisplayMiscellaneousOptions.UseSpecialTypes
+                | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
+
+        static string FormatCSharpInterfaceMember(ISymbol member, Microsoft.CodeAnalysis.Editing.SyntaxGenerator generator)
         {
-            string signature;
+            var name = EscapeCSharp(member.Name);
+            var isUnsafe = TypesOf(member).Any(IsPointer) ? "unsafe " : "";
             switch (member)
             {
                 case IMethodSymbol method:
-                {
-                    var typeParams = method.TypeParameters.Length == 0
-                        ? ""
-                        : "<" + string.Join(", ", method.TypeParameters.Select(t => t.Name)) + ">";
-                    var parameters = string.Join(", ", method.Parameters.Select(FormatCSharpParameter));
-                    var constraints = string.Join(" ", method.TypeParameters
-                        .Select(FormatTypeParameterConstraints)
-                        .Where(c => c != null));
-                    signature = $"{method.ReturnType.ToDisplayString()} {method.Name}{typeParams}({parameters})"
-                        + (constraints.Length > 0 ? " " + constraints : "") + ";";
-                    break;
-                }
+                    return $"{isUnsafe}{Ref(method.RefKind)}{Type(method.ReturnType)} {name}{FormatCSharpTypeParameters(method.TypeParameters)}({Parameters(method.Parameters)}){FormatCSharpConstraints(method.TypeParameters)};";
                 case IPropertySymbol property:
-                {
-                    var accessors = property.GetMethod != null ? "get; " : "";
-                    accessors += property.SetMethod != null ? "set; " : "";
-                    signature = $"{property.Type.ToDisplayString()} {property.Name} {{ {accessors}}}";
-                    break;
-                }
+                    var accessors = (IsPublic(property.GetMethod) ? "get; " : "")
+                        + (IsPublic(property.SetMethod) ? property.SetMethod!.IsInitOnly ? "init; " : "set; " : "");
+                    return $"{isUnsafe}{Ref(property.RefKind)}{Type(property.Type)} {(property.IsIndexer ? $"this[{Parameters(property.Parameters)}]" : name)} {{ {accessors}}}";
                 case IEventSymbol evt:
-                    signature = $"event {evt.Type.ToDisplayString()} {evt.Name};";
-                    break;
+                    return $"{isUnsafe}event {Type(evt.Type)} {name};";
                 default:
-                    signature = "// unsupported member kind: " + member.Name;
-                    break;
+                    return "// unsupported member kind: " + member.Name;
             }
 
-            if (!includeComments)
-                return signature;
-
-            var comment = GetCSharpXmlDocComment(member);
-            return comment == null ? signature : comment + "\n\t" + signature;
+            string Parameters(IEnumerable<IParameterSymbol> parameters) => string.Join(", ", parameters.Select(p => FormatCSharpParameter(p, generator)));
+            static string Type(ITypeSymbol type) => type.ToDisplayString(csharpFormat);
+            static string Ref(RefKind kind) => kind switch { RefKind.Ref => "ref ", RefKind.RefReadOnly => "ref readonly ", _ => "" };
+            static bool IsPointer(ITypeSymbol type) => type is IPointerTypeSymbol or IFunctionPointerTypeSymbol || type is IArrayTypeSymbol array && IsPointer(array.ElementType);
         }
 
-        /// <summary>
-        /// Builds a `where T : ...` clause for a generic method's type parameter, or null if the
-        /// parameter has no constraints. Roslyn's <see cref="ITypeParameterSymbol"/> only exposes
-        /// constraint flags/types, not source text, so this has to be assembled by hand rather than
-        /// copied verbatim like <see cref="GetCSharpXmlDocComment"/> does for doc comments.
-        /// </summary>
-        static string? FormatTypeParameterConstraints(ITypeParameterSymbol typeParameter)
-        {
-            var constraints = new List<string>();
-            if (typeParameter.HasReferenceTypeConstraint)
-                constraints.Add("class");
-            if (typeParameter.HasValueTypeConstraint)
-                constraints.Add("struct");
-            if (typeParameter.HasNotNullConstraint)
-                constraints.Add("notnull");
-            if (typeParameter.HasUnmanagedTypeConstraint)
-                constraints.Add("unmanaged");
-            constraints.AddRange(typeParameter.ConstraintTypes.Select(t => t.ToDisplayString()));
-            if (typeParameter.HasConstructorConstraint)
-                constraints.Add("new()");
+        static string EscapeCSharp(string name) =>
+            Microsoft.CodeAnalysis.CSharp.SyntaxFacts.GetKeywordKind(name) == Microsoft.CodeAnalysis.CSharp.SyntaxKind.None ? name : "@" + name;
 
-            return constraints.Count == 0 ? null : $"where {typeParameter.Name} : {string.Join(", ", constraints)}";
+        static string FormatCSharpTypeParameters(IReadOnlyCollection<ITypeParameterSymbol> typeParameters) =>
+            typeParameters.Count == 0 ? "" : "<" + string.Join(", ", typeParameters.Select(p => EscapeCSharp(p.Name))) + ">";
+
+        /// <summary>The <c>where</c> clauses. Roslyn has the flags and types of the constraints, not their text.</summary>
+        static string FormatCSharpConstraints(IEnumerable<ITypeParameterSymbol> typeParameters)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var parameter in typeParameters)
+            {
+                var constraints = new List<string>();
+                if (parameter.HasReferenceTypeConstraint)
+                    constraints.Add(parameter.ReferenceTypeConstraintNullableAnnotation == NullableAnnotation.Annotated ? "class?" : "class");
+                // An unmanaged type is a value type too, but "struct, unmanaged" is an error.
+                if (parameter.HasUnmanagedTypeConstraint)
+                    constraints.Add("unmanaged");
+                else if (parameter.HasValueTypeConstraint)
+                    constraints.Add("struct");
+                if (parameter.HasNotNullConstraint)
+                    constraints.Add("notnull");
+                constraints.AddRange(parameter.ConstraintTypes.Select(t => t.ToDisplayString(csharpFormat)));
+                if (parameter.HasConstructorConstraint)
+                    constraints.Add("new()");
+                if (parameter.AllowsRefLikeType)
+                    constraints.Add("allows ref struct");
+                if (constraints.Count > 0)
+                    sb.Append(" where ").Append(EscapeCSharp(parameter.Name)).Append(" : ").Append(string.Join(", ", constraints));
+            }
+            return sb.ToString();
         }
 
         /// <summary>
@@ -269,21 +297,29 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             var node = syntaxRef.GetSyntax();
             var docTrivia = node.GetLeadingTrivia()
                 .Select(t => t.GetStructure())
-                .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.DocumentationCommentTriviaSyntax>()
+                .OfType<CSSyntax.DocumentationCommentTriviaSyntax>()
                 .FirstOrDefault();
             return docTrivia?.ToFullString().Trim();
         }
 
-        static string FormatCSharpParameter(IParameterSymbol parameter)
+        static string FormatCSharpParameter(IParameterSymbol parameter, Microsoft.CodeAnalysis.Editing.SyntaxGenerator generator)
         {
-            var modifier = parameter.RefKind switch
+            var text = parameter.ToDisplayString(csharpFormat);
+            if (!parameter.HasExplicitDefaultValue)
+                return text;
+            var type = parameter.Type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable ? nullable.TypeArguments[0] : parameter.Type;
+            if (parameter.ExplicitDefaultValue is not { } value)
+                return text + (parameter.Type.IsReferenceType || !SymbolEqualityComparer.Default.Equals(type, parameter.Type) ? " = null" : " = default");
+            if (type.TypeKind == TypeKind.Enum)
             {
-                RefKind.Ref => "ref ",
-                RefKind.Out => "out ",
-                RefKind.In => "in ",
-                _ => parameter.IsParams ? "params " : "",
-            };
-            return $"{modifier}{parameter.Type.ToDisplayString()} {parameter.Name}";
+                // By the names of its members, which the display of the parameter finds; "(E)-1" would be a subtraction.
+                var named = parameter.ToDisplayString(csharpFormat.AddParameterOptions(SymbolDisplayParameterOptions.IncludeDefaultValue)
+                    .WithMemberOptions(SymbolDisplayMemberOptions.IncludeContainingType));
+                var negative = named.LastIndexOf(")-", StringComparison.Ordinal);
+                return negative < 0 ? named : named.Substring(0, negative + 1) + "(" + named.Substring(negative + 1) + ")";
+            }
+            var literal = generator.LiteralExpression(value).ToString();
+            return text + " = " + (literal.StartsWith("global::", StringComparison.Ordinal) ? literal.Substring("global::".Length) : literal);
         }
 
         // ── VB path ───────────────────────────────────────────────────────────
@@ -307,12 +343,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 return new ExtractInterfaceResult("", new Dictionary<string, IReadOnlyList<TextEdit>>());
 
             var rootNamespace = (document.Project.CompilationOptions as Microsoft.CodeAnalysis.VisualBasic.VisualBasicCompilationOptions)?.RootNamespace ?? "";
-            // The type parameters of the class are unknown names in the interface, unless it has them too.
-            var typeParameters = new List<ITypeParameterSymbol>();
-            for (var type = classSymbol; type is not null; type = type.ContainingType)
-                typeParameters.InsertRange(0, type.TypeParameters);
-            if (!chosenMembers.SelectMany(TypesOf).Any(type => typeParameters.Any(parameter => Mentions(type, parameter))))
-                typeParameters.Clear();
+            var typeParameters = InterfaceTypeParameters(classSymbol, chosenMembers);
 
             var generator = Microsoft.CodeAnalysis.Editing.SyntaxGenerator.GetGenerator(document);
             var interfaceText = BuildVBInterfaceSourceText(root.Imports.Select(i => i.ToString()), VBNamespaceStatement(classSymbol.ContainingNamespace, rootNamespace),
@@ -418,11 +449,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             if (namespaceName is not null)
                 sb.Append("Namespace ").AppendLine(namespaceName);
 
-            // The members of a class that is not public may have types that a public interface must not show.
-            var isPublic = true;
-            for (var type = classSymbol; type is not null; type = type.ContainingType)
-                isPublic &= type.DeclaredAccessibility == RoslynAccessibility.Public;
-            sb.Append(indent).Append(isPublic ? "Public" : "Friend").Append(" Interface ").AppendLine(interfaceName);
+            sb.Append(indent).Append(IsPublicType(classSymbol) ? "Public" : "Friend").Append(" Interface ").AppendLine(interfaceName);
             foreach (var member in members)
             {
                 if (includeComments && GetVBXmlDocComment(member) is { } comment)
@@ -459,8 +486,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
                 default:
                     return "' unsupported member kind: " + member.Name;
             }
-
-            static bool IsPublic(IMethodSymbol? accessor) => accessor?.DeclaredAccessibility == RoslynAccessibility.Public;
         }
 
         static readonly SymbolDisplayFormat vbTypeFormat = new(
@@ -499,23 +524,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             }
         }
 
-        static IEnumerable<ITypeSymbol> TypesOf(ISymbol member) => member switch
-        {
-            IMethodSymbol method => method.Parameters.Select(p => p.Type).Append(method.ReturnType).Concat(method.TypeParameters.SelectMany(p => p.ConstraintTypes)),
-            IPropertySymbol property => property.Parameters.Select(p => p.Type).Append(property.Type),
-            IEventSymbol { Type: INamedTypeSymbol { DelegateInvokeMethod: { } invoke } type } => invoke.Parameters.Select(p => p.Type).Append(type),
-            _ => Array.Empty<ITypeSymbol>(),
-        };
-
-        static bool Mentions(ITypeSymbol type, ITypeParameterSymbol parameter) => type switch
-        {
-            ITypeParameterSymbol => SymbolEqualityComparer.Default.Equals(type, parameter),
-            IArrayTypeSymbol array => Mentions(array.ElementType, parameter),
-            INamedTypeSymbol named => named.TypeArguments.Any(argument => Mentions(argument, parameter))
-                || named.ContainingType is { } container && Mentions(container, parameter),
-            _ => false,
-        };
-
         static string? GetVBXmlDocComment(ISymbol member)
         {
             var syntaxRef = member.DeclaringSyntaxReferences.FirstOrDefault();
@@ -546,6 +554,39 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         }
 
         // ── Shared ─────────────────────────────────────────────────────────────
+
+        /// <summary>The type parameters of the class are unknown names in the interface, unless it has them too: all when a member mentions one.</summary>
+        static IReadOnlyList<ITypeParameterSymbol> InterfaceTypeParameters(INamedTypeSymbol classSymbol, ISymbol[] chosenMembers)
+        {
+            var typeParameters = new List<ITypeParameterSymbol>();
+            for (var type = classSymbol; type is not null; type = type.ContainingType)
+                typeParameters.InsertRange(0, type.TypeParameters);
+            return chosenMembers.SelectMany(TypesOf).Any(type => typeParameters.Any(parameter => Mentions(type, parameter))) ? typeParameters : Array.Empty<ITypeParameterSymbol>();
+        }
+
+        /// <summary>The members of a class that is not public may have types that a public interface must not show.</summary>
+        static bool IsPublicType(INamedTypeSymbol type) =>
+            type.DeclaredAccessibility == RoslynAccessibility.Public && (type.ContainingType is null || IsPublicType(type.ContainingType));
+
+        static bool IsPublic(IMethodSymbol? accessor) => accessor?.DeclaredAccessibility == RoslynAccessibility.Public;
+
+        static IEnumerable<ITypeSymbol> TypesOf(ISymbol member) => member switch
+        {
+            IMethodSymbol method => method.Parameters.Select(p => p.Type).Append(method.ReturnType).Concat(method.TypeParameters.SelectMany(p => p.ConstraintTypes)),
+            IPropertySymbol property => property.Parameters.Select(p => p.Type).Append(property.Type),
+            IEventSymbol { Type: INamedTypeSymbol { DelegateInvokeMethod: { } invoke } type } => invoke.Parameters.Select(p => p.Type).Append(type),
+            _ => Array.Empty<ITypeSymbol>(),
+        };
+
+        static bool Mentions(ITypeSymbol type, ITypeParameterSymbol parameter) => type switch
+        {
+            ITypeParameterSymbol => SymbolEqualityComparer.Default.Equals(type, parameter),
+            IArrayTypeSymbol array => Mentions(array.ElementType, parameter),
+            IPointerTypeSymbol pointer => Mentions(pointer.PointedAtType, parameter),
+            INamedTypeSymbol named => named.TypeArguments.Any(argument => Mentions(argument, parameter))
+                || named.ContainingType is { } container && Mentions(container, parameter),
+            _ => false,
+        };
 
         static TextEdit InsertEdit(SourceText oldText, int position, string text)
         {
