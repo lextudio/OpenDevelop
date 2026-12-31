@@ -4864,7 +4864,7 @@ Talvez você queira atualizá-la para poder usar novos recursos de <mrk id="m3" 
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="b8cb8df1c206" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>Fechar todos &amp;menos este</target>
       </segment>
     </unit>

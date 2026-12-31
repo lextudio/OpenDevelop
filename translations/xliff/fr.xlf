@@ -4888,7 +4888,7 @@ La mettre à jour vous permet d'utiliser de nouveaux <mrk id="m3" type="term" re
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="ad323f9962ce" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>Fermer &amp;tout sauf cette fenêtre</target>
       </segment>
     </unit>

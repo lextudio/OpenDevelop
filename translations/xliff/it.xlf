@@ -4902,7 +4902,7 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del <mrk 
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="f0bf77f5c021" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>Chiudi tutto &amp;eccetto questa</target>
       </segment>
     </unit>

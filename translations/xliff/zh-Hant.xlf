@@ -4890,7 +4890,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="83524cf6549d" its:tool="AI (model unknown)">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>除此之外全部關閉(&amp;B)</target>
       </segment>
     </unit>

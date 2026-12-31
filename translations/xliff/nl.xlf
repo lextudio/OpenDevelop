@@ -4701,7 +4701,7 @@ U kunt de oplossing upgraden om nieuwe <mrk id="m3" type="term" ref="../OpenDeve
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="454ea78eb32f" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>Alle documenten sluiten &amp;behalve dit</target>
       </segment>
     </unit>

@@ -4924,7 +4924,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="e1c0ff8f6c1a" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>これ以外を閉じる(&amp;b)</target>
       </segment>
     </unit>

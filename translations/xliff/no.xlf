@@ -4700,7 +4700,7 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="06971a532663" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>Lukk alle &amp;unntatt denne</target>
       </segment>
     </unit>

@@ -2516,7 +2516,7 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
     <value>&amp;Close</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" xml:space="preserve">
-    <value>Close all &amp;but this</value>
+    <value>Close All &amp;But This</value>
   </data>
   <data name="OpenFileTabEventHandler.ContextMenu.Save" xml:space="preserve">
     <value>S&amp;ave</value>

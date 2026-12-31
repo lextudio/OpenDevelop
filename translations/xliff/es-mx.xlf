@@ -4797,7 +4797,7 @@ Puede actualizarla para usar las nuevas características del <mrk id="m3" type="
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="27257d0c8ca8" its:person="SharpDevelop translators">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>Cerrar todos &amp;excepto este</target>
       </segment>
     </unit>

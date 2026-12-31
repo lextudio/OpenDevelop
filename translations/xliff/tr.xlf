@@ -4872,7 +4872,7 @@ Eğer yükseltmek isterseniz, yeni bir <mrk id="m3" type="term" ref="../OpenDeve
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="5360e8221188" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>Bu &amp;Hariç Tümünü Kapat</target>
       </segment>
     </unit>

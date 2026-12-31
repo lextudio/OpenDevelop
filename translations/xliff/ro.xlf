@@ -4701,7 +4701,7 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="2aad96dcb2f2" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>Închide toate filele, cu exce&amp;pția acesteia</target>
       </segment>
     </unit>

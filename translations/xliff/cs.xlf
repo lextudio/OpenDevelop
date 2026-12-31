@@ -4950,7 +4950,7 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
     </unit>
     <unit id="u-134c23e0be32" name="OpenFileTabEventHandler.ContextMenu.CloseAllButThis" lx:written="5190209dab4c" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Close all &amp;but this</source>
+        <source>Close All &amp;But This</source>
         <target>Zavřít všechny &amp;kromě tohoto</target>
       </segment>
     </unit>
