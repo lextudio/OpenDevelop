@@ -366,6 +366,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void window_Closed(object sender, EventArgs e)
 		{
 			workbenchWindows.Remove((IWorkbenchWindow)sender);
+			// While a pad is active the docking layer has nothing to tell: the pad stays the active one.
+			if (workbench.ForgetClosedWindow((IWorkbenchWindow)sender))
+				// Later, because several windows can close one after the other.
+				_ = dockingManager.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => workbench?.FollowWindow(DocumentAfterClosing.InFront(dockingManager) as IWorkbenchWindow)));
 		}
 
 		internal void RemoveDocument(AvalonWorkbenchWindow window)

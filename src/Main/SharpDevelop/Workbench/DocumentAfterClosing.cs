@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 
 using AvalonDock;
@@ -16,9 +17,14 @@ static class DocumentAfterClosing
     {
         if (manager.ActiveContent != null)
             return;
-        var last = manager.Layout.Descendents().OfType<LayoutDocument>().Where(document => document.Content != null && document.IsEnabled)
-            .OrderByDescending(document => document.LastActivationTimeStamp.GetValueOrDefault()).FirstOrDefault();
-        if (last != null)
+        if (Opened(manager).FirstOrDefault() is { } last)
             last.IsActive = true;
     }
+
+    /// <summary>The document in front that was used last. The commands go to it while a pad is active.</summary>
+    public static object InFront(DockingManager manager) => Opened(manager).OrderByDescending(document => document.IsSelected).FirstOrDefault()?.Content;
+
+    static IEnumerable<LayoutDocument> Opened(DockingManager manager)
+        => manager.Layout.Descendents().OfType<LayoutDocument>().Where(document => document.Content != null && document.IsEnabled)
+            .OrderByDescending(document => document.LastActivationTimeStamp.GetValueOrDefault());
 }

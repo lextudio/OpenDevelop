@@ -852,6 +852,22 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			PublishWorkbenchContextIfChanged(workbenchLayout.ActiveDockContent, reason);
 		}
 
+		/// <summary>The commands must not go to a window that has closed. False when another one is the active window.</summary>
+		internal bool ForgetClosedWindow(IWorkbenchWindow window)
+		{
+			if (activeWorkbenchWindow != window)
+				return false;
+			this.ActiveWorkbenchWindow = null;
+			return true;
+		}
+
+		/// <summary>Makes a window the one for the commands, without the keyboard, unless there is one by now.</summary>
+		internal void FollowWindow(IWorkbenchWindow window)
+		{
+			if (activeWorkbenchWindow == null)
+				this.ActiveWorkbenchWindow = window;
+		}
+
 		void PublishWorkbenchContextIfChanged(object activeDockContent, WorkbenchContextChangeReason reason)
 		{
 			if (ReferenceEquals(lastPublishedDockContent, activeDockContent)

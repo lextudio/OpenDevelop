@@ -67,6 +67,24 @@ public sealed class DocumentAfterClosingTests
 	}
 
 	[UIFact]
+	public void WhileAPadIsActive_TheDocumentInFrontIsTheNextOne()
+	{
+		var manager = Manager();
+		Use(manager, "b", 1);
+		Use(manager, "a", 2); // in front of b
+		Use(manager, "c", 3);
+		pad.IsActive = true;
+
+		opened.Remove("c");
+		Assert.Equal("a", DocumentAfterClosing.InFront(manager));
+		opened.Remove("a");
+		Assert.Equal("b", DocumentAfterClosing.InFront(manager));
+		opened.Remove("b");
+		Assert.Null(DocumentAfterClosing.InFront(manager));
+		Assert.Equal("output", manager.ActiveContent);
+	}
+
+	[UIFact]
 	public void AllDocumentsClosed_NothingIsActive()
 	{
 		var manager = Manager();
