@@ -360,7 +360,7 @@
 				x:Name="allPackagesListBox"
 				automation:AutomationProperties.AutomationId="PackageResultsListBox"
 				Grid.Row="0"
-				SelectedIndex="0"
+				SelectedItem="{Binding Path=SelectedPackage, Mode=TwoWay}"
 				ItemTemplate="{StaticResource PackageListBoxItemTemplate}"
 				ItemsSource="{Binding Path=PackageViewModels}"
 				HorizontalContentAlignment="Stretch"

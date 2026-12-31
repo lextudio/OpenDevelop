@@ -105,6 +105,29 @@ namespace ICSharpCode.PackageManagement
 		public string ErrorMessage { get; private set; }
 		
 		public ObservableCollection<PackageViewModel> PackageViewModels { get; set; }
+
+		PackageViewModel selectedPackage;
+		string selectedPackageId;
+
+		/// <summary>
+		/// The package whose details are shown. Reading the list again, after an update that failed for example, keeps it;
+		/// a list without it begins with its first package.
+		/// </summary>
+		public PackageViewModel SelectedPackage {
+			get { return selectedPackage; }
+			set {
+				if (selectedPackage != value) {
+					selectedPackage = value;
+					OnPropertyChanged(nameof(SelectedPackage));
+				}
+			}
+		}
+
+		void SelectPackageAgain()
+		{
+			SelectedPackage = PackageViewModels.FirstOrDefault(package => string.Equals(package.Id, selectedPackageId, StringComparison.OrdinalIgnoreCase))
+				?? PackageViewModels.FirstOrDefault();
+		}
 		
 		public IRegisteredPackageRepositories RegisteredPackageRepositories {
 			get { return registeredPackageRepositories; }
@@ -231,6 +254,8 @@ namespace ICSharpCode.PackageManagement
 			HasError = false;
 			readingDone = readingTotal = 0;
 			readingText = DescribeReading();
+			if (SelectedPackage != null)
+				selectedPackageId = SelectedPackage.Id; // the empty list has no selection
 			ClearPackages();
 			CancelReadPackagesTask();
 			CreateReadPackagesTask();
@@ -405,11 +430,13 @@ namespace ICSharpCode.PackageManagement
 		{
 			ClearPackages();
 			PackageViewModels.AddRange(newPackageViewModels);
+			SelectPackageAgain();
 		}
 		
 		void ClearPackages()
 		{
 			PackageViewModels.Clear();
+			SelectedPackage = null;
 		}
 		
 		public IEnumerable<PackageViewModel> ConvertToPackageViewModels(IEnumerable<IPackage> packages)

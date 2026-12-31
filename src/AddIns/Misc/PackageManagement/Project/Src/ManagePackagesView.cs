@@ -18,9 +18,12 @@
 
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Automation.Peers;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -31,9 +34,26 @@ namespace ICSharpCode.PackageManagement
 		public ManagePackagesView()
 		{
 			InitializeComponent();
+			MinWidth = Math.Max(MinWidth, Math.Min(WidthOfTabRow(PackageTabs) + WindowFrame, SystemParameters.WorkArea.Width));
+			Width = Math.Max(Width, MinWidth);
 			Closed += (sender, e) => Dispose();
 			if (DataContext is ManagePackagesViewModel viewModel)
 				viewModel.PropertyChanged += AnnounceStatus;
+		}
+
+		/// <summary>The borders of the window, with some room for those of other systems.</summary>
+		const double WindowFrame = 24;
+
+		/// <summary>
+		/// The width that all tabs need beside each other: it depends on the language and the font. In a narrower window they
+		/// stand in two rows, which change their places when a tab is selected.
+		/// </summary>
+		public static double WidthOfTabRow(TabControl tabs)
+		{
+			tabs.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+			return tabs.Items.OfType<TabItem>().FirstOrDefault() is { } first && VisualTreeHelper.GetParent(first) is UIElement row
+				? Math.Ceiling(row.DesiredSize.Width)
+				: 0;
 		}
 
 		void AnnounceStatus(object sender, PropertyChangedEventArgs e)
