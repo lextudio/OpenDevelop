@@ -220,6 +220,8 @@ public sealed class AspNetCoreSdkTemplateTests
             Assert.Contains("namespace My.App.Pages", await Add(mvc + "MvcController", "HomeController", "HomeController.cs", new() { ["namespace"] = " " })); // an emptied box
             Assert.Contains("@model My.App.Pages.StartModel", await Add(mvc + "RazorPage", "Start", "Start.cshtml"));
             Assert.Contains("namespace My.App.Pages", File.ReadAllText(Path.Combine(pages, "Start.cshtml.cs")));
+            Assert.Contains("@model My.App.Pages.my_pageModel", await Add(mvc + "RazorPage", "my-page", "my-page.cshtml"));
+            Assert.Contains("class my_pageModel : PageModel", File.ReadAllText(Path.Combine(pages, "my-page.cshtml.cs")));
             Assert.Contains("@namespace My.App.Pages", await Add(mvc + "ViewImports", "_ViewImports", "_ViewImports.cshtml"));
             Assert.Contains("namespace My.App.Pages", await Add("Microsoft.AspNetCore.Components.RazorComponent", "Counter", "Counter.razor.cs", new() { ["use-code-behind"] = "true" }));
             Assert.Contains("csharp_namespace = \"My.App.Pages\"", await Add("Microsoft.Web.Grpc.Protobuf", "greet", "greet.proto"));

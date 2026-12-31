@@ -29,7 +29,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 			if (name.Length == 0 || name == fileName)
 				return;
 			foreach (string file in createdFiles) {
-				if (Path.GetExtension(file).ToLowerInvariant() is not (".cs" or ".vb" or ".fs" or ".xaml" or ".axaml") || !File.Exists(file))
+				if (Path.GetExtension(file).ToLowerInvariant() is not (".cs" or ".vb" or ".fs" or ".xaml" or ".axaml" or ".cshtml") || !File.Exists(file))
 					continue;
 				using var reader = new StreamReader(file, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
 				string text = reader.ReadToEnd();
@@ -41,8 +41,8 @@ namespace ICSharpCode.SharpDevelop.Templates
 			}
 		}
 
-		/// <summary>Not in a namespace, and not where the name goes on, as in the file name Item.Part.xaml.</summary>
+		/// <summary>Not in a namespace, and not where the name goes on, as in the file name Item.Part.xaml. The class of a Razor page is ItemModel.</summary>
 		internal static string Correct(string text, string fileName, string name)
-			=> Regex.Replace(text, @"(?<!\bnamespace\s+[\w.]*)(?<!\w)" + Regex.Escape(fileName) + @"(?!\w|[.-]\w)", name);
+			=> Regex.Replace(text, @"(?<!\bnamespace\s+[\w.]*)(?<!\w)" + Regex.Escape(fileName) + @"(?!(?!Model\b)\w|[.-]\w)", name);
 	}
 }
