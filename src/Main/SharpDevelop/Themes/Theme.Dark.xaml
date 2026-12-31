@@ -36,6 +36,8 @@
     <SolidColorBrush x:Key="InputBorder" Color="#FF808080" />
     <SolidColorBrush x:Key="Foreground" Color="#FFF1F1F1" />
     <SolidColorBrush x:Key="MutedForeground" Color="#FFA0A0A0" />
+    <!-- Behind the icons that packages bring along: many are black and drawn for a white page. The light theme needs none. -->
+    <SolidColorBrush x:Key="PackageIconPlate" Color="#FFE8E8E8" />
     <!-- The text of a problem -->
     <SolidColorBrush x:Key="ErrorForeground" Color="#FFF48771" />
     <SolidColorBrush x:Key="SearchHighlight" Color="#FFD14F" />

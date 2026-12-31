@@ -112,11 +112,69 @@ public sealed class PackageListsTests
 		lists.Dispose();
 	}
 
+	/// <summary>Black icons cannot be seen on the dark theme; our own picture for a package without an icon follows the theme.</summary>
+	[Fact]
+	public void TheIconOfAPackageHasThePlateOfTheTheme()
+		=> WpfTestChild.Run("-method", "*PackageListsChildTests.IconPlate_Child");
+
+	/// <summary>The computed smallest width of the dialog.</summary>
+	[Fact]
+	public void TheTabsStandInOneRow()
+		=> WpfTestChild.Run("-method", "*PackageListsChildTests.TabRow_Child");
+
+	[Fact]
+	public void AProjectThatWasChangedOutsideIsReadAgain()
+	{
+		MessageBus.Send(this, new ProjectReloadedMessageEventArgs(DispatchProxy.Create<IProject, Silent>(), 1));
+		Assert.True(lists.InstalledPackagesViewModel.IsReadingPackages);
+		Assert.True(lists.UpdatedPackagesViewModel.IsReadingPackages);
+		Assert.Equal(2, tasks.Started);
+
+		lists.Dispose(); // the dialog is closed
+		MessageBus.Send(this, new ProjectReloadedMessageEventArgs(DispatchProxy.Create<IProject, Silent>(), 2));
+		Assert.Equal(2, tasks.Started);
+	}
+}
+
+/// <summary>Layout, each time in a process of its own: WPF keeps styles that belong to the thread which used them first.</summary>
+public sealed class PackageListsChildTests
+{
+	static void SkipOutsideTheChild()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by PackageListsTests in a fresh process.");
+	}
+
+	[UITheory]
+	[InlineData("https://example.org/icon.png", true)]
+	[InlineData(null, false)]
+	public void IconPlate_Child(string? icon, bool hasPlate)
+	{
+		SkipOutsideTheChild();
+		AddInTestSupport.InitializeServices();
+		try {
+			var plate = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Red);
+			var row = new ContentPresenter {
+				ContentTemplate = (DataTemplate)new PackagesView().Resources["PackageListBoxItemTemplate"],
+				Content = new { IconUrl = icon == null ? null : new Uri(icon) },
+			};
+			row.Resources["PackageIconPlate"] = plate;
+			row.ApplyTemplate();
+			row.Measure(new Size(300, 60));
+
+			var border = Assert.IsType<Border>(row.ContentTemplate.FindName("iconPlate", row));
+			Assert.Equal(hasPlate ? plate : null, border.Background);
+		} finally {
+			ICSharpCode.SharpDevelop.SD.TearDownForUnitTests();
+		}
+	}
+
 	[UITheory]
 	[InlineData("Available|Installed|Updates|Recent|Dependencies|Consolidate|Central packages")]
 	[InlineData("Kullanılabilir|Yüklü|Güncelleştirmeler|Son kullanılanlar|Bağımlılıklar|Birleştir|Merkezi paketler")]
-	public void TheTabsStandInOneRow(string headers)
+	public void TabRow_Child(string headers)
 	{
+		SkipOutsideTheChild();
 		var tabs = new TabControl();
 		foreach (string header in headers.Split('|'))
 			tabs.Items.Add(new TabItem { Header = header });
@@ -133,18 +191,5 @@ public sealed class PackageListsTests
 			tabs.UpdateLayout();
 			return tabs.Items.Cast<TabItem>().Select(tab => Math.Round(tab.TranslatePoint(new Point(0, tab.ActualHeight), tabs).Y / 8)).Distinct().Count();
 		}
-	}
-
-	[Fact]
-	public void AProjectThatWasChangedOutsideIsReadAgain()
-	{
-		MessageBus.Send(this, new ProjectReloadedMessageEventArgs(DispatchProxy.Create<IProject, Silent>(), 1));
-		Assert.True(lists.InstalledPackagesViewModel.IsReadingPackages);
-		Assert.True(lists.UpdatedPackagesViewModel.IsReadingPackages);
-		Assert.Equal(2, tasks.Started);
-
-		lists.Dispose(); // the dialog is closed
-		MessageBus.Send(this, new ProjectReloadedMessageEventArgs(DispatchProxy.Create<IProject, Silent>(), 2));
-		Assert.Equal(2, tasks.Started);
 	}
 }

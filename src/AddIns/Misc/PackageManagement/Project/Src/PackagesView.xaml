@@ -50,10 +50,17 @@
 					<RowDefinition Height="60"/>
 				</Grid.RowDefinitions>
 				
-					<Image
+					<Border
+						x:Name="iconPlate"
 						Grid.Column="0"
-						Height="32"
-						Source="{Binding Path=IconUrl, TargetNullValue={core:GetBitmap Icons.16x16.Library}}"/>
+						Width="40"
+						Height="40"
+						CornerRadius="4"
+						Background="{DynamicResource PackageIconPlate}">
+						<Image
+							Height="32"
+							Source="{Binding Path=IconUrl, TargetNullValue={core:GetBitmap Icons.16x16.Library}}"/>
+					</Border>
 				<StackPanel
 					Grid.Column="1"
 					Margin="4, 0">
@@ -113,6 +120,15 @@
 			</Grid>
 			
 			<DataTemplate.Triggers>
+				<!-- Our own picture follows the theme. -->
+				<DataTrigger
+					Binding="{Binding Path=IconUrl}"
+					Value="{x:Null}">
+					<Setter
+						TargetName="iconPlate"
+						Property="Background"
+						Value="{x:Null}"/>
+				</DataTrigger>
 				<MultiDataTrigger>
 					<MultiDataTrigger.Conditions>
 						<Condition 
