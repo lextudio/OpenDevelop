@@ -93,6 +93,12 @@ namespace ICSharpCode.PackageManagement
 			return removed;
 		}
 
+		/// <summary>The version the project uses, a central one included; null when it does not reference the package.</summary>
+		public string GetInstalledVersion(string packageId)
+		{
+			return UiThread.Invoke(() => SolutionPackages.Collect(new[] { project })).GetValueOrDefault(packageId);
+		}
+
 		public bool IsInstalled(string packageId)
 		{
 			return UiThread.Invoke(() => ProjectPackageReferences.Find(project, packageId) != null);

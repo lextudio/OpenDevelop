@@ -61,6 +61,15 @@ namespace ICSharpCode.PackageManagement
 		/// </summary>
 		IQueryable<IPackage> GetSolutionPackages();
 		
+		/// <summary>Whether a project of the solution is SDK-style, so that its packages are PackageReference items and not in a packages folder.</summary>
+		bool UsesPackageReferences { get; }
+
+		/// <summary>Whether an SDK-style project of the solution references the package, at whatever version.</summary>
+		bool IsPackageReferenced(string packageId);
+
+		/// <summary>What each SDK-style project references. From any thread.</summary>
+		IReadOnlyList<ProjectPackageVersions> GetPackageReferences();
+
 		bool IsOpen { get; }
 		string FileName { get; }
 	}

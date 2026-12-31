@@ -91,6 +91,7 @@ namespace ICSharpCode.PackageManagement
 		public void Dispose()
 		{
 			OnDispose();
+			StopWaitingForIdle();
 			IsDisposed = true;
 		}
 		
@@ -132,6 +133,41 @@ namespace ICSharpCode.PackageManagement
 			StartReadPackagesTask();
 		}
 		
+		bool readWhenIdle;
+
+		/// <summary>
+		/// Reads the packages again after a change. An operation on several projects reports each of them: then once, at its end.
+		/// </summary>
+		protected void ReadPackagesAfterOperation()
+		{
+			if (!PackageOperationGate.IsBusy) {
+				ReadPackages();
+			} else if (!readWhenIdle) {
+				readWhenIdle = true;
+				PackageOperationGate.Changed += ReadPackagesWhenIdle;
+			}
+		}
+
+		void ReadPackagesWhenIdle(object sender, EventArgs e)
+		{
+			if (PackageOperationGate.IsBusy)
+				return;
+			StopWaitingForIdle();
+			ReadPackages();
+		}
+
+		void StopWaitingForIdle()
+		{
+			PackageOperationGate.Changed -= ReadPackagesWhenIdle;
+			readWhenIdle = false;
+		}
+
+		/// <summary>The folder with the restored packages of the open solution, from any thread.</summary>
+		protected static string PackagesFolder()
+		{
+			return UiThread.Invoke(GlobalPackagesFolder.ForOpenSolution);
+		}
+
 		void StartReadPackagesTask()
 		{
 			IsReadingPackages = true;

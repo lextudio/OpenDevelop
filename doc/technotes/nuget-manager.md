@@ -207,6 +207,24 @@ package from the Updates tab is covered separately by
 the `VersionOverride` update branch, conditional versions, and a project whose props file is not found (it falls back
 to writing `Version=`).
 
+**Several projects at once (done 2026-12-31).** Selecting the solution node clears the current project, and Manage
+Packages then works on the solution (`PackageManagementSelectedProjects`; a solution with one project counts as that
+project). Before, Installed and Updates read the old `packages` folder there and were empty for SDK-style projects.
+
+- *Installed* has one row for a package, with the highest version a project uses; *Updates* compares the lowest one, so
+  one project that is behind is enough, and offers only versions that suit the frameworks of all projects that use the
+  package (`SolutionPackageLists`, fed by `IPackageManagementSolution.GetPackageReferences`).
+- *Manage* lists the projects with a check box and the version each uses. In Installed and Available a tick means that the
+  project has the package: ticking installs, clearing removes. In Updates only projects with an older version can be
+  ticked. A read-only project cannot be changed, nor can a `packages.config` project beside SDK-style ones.
+- The changes of one Manage, and Update All, run one after another on a pool thread (`PackageOperationGate`), and the
+  lists are read again once at the end. Update All restores each project once for all its packages.
+
+Covered by `SolutionPackageRowTests`. Limits: when a project fails, those before it keep their change (only Consolidate
+rolls back); Manage restores each project for itself; under Central Package Management an update changes the shared
+version, so also for projects that were not ticked. A ticked project keeps its version in Installed and Available: a
+different version comes from Updates or Consolidate.
+
 ### 6. Verification gaps and package-source limits
 
 - Covered by `AddInTests.SearchAndInstallPackage_UpdatesProjectFile`: from the package node and from the

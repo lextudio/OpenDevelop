@@ -22,6 +22,11 @@ namespace ICSharpCode.PackageManagement
 	{
 		public static IList<NuGet.IPackage> Get(
 			IEnumerable<NuGet.IPackage> installed, string? searchTerms, bool includePrerelease, IReadOnlyList<NuGetFramework>? projectFrameworks = null, CancellationToken cancellationToken = default)
+			=> Get(installed, searchTerms, includePrerelease, _ => projectFrameworks, cancellationToken);
+
+		/// <param name="frameworksOf">The target frameworks an update of the package with this id has to suit.</param>
+		public static IList<NuGet.IPackage> Get(
+			IEnumerable<NuGet.IPackage> installed, string? searchTerms, bool includePrerelease, Func<string, IReadOnlyList<NuGetFramework>?> frameworksOf, CancellationToken cancellationToken = default)
 		{
 			var references = installed
 				.Where(package => string.IsNullOrWhiteSpace(searchTerms)
@@ -37,7 +42,7 @@ namespace ICSharpCode.PackageManagement
 			foreach (SdkStylePackageReference reference in references) {
 				var sources = PackageFeeds.ApplyMapping(allSources, mapping, reference.Id);
 				updates.AddRange(updateService
-					.GetUpdatesAsync(sources, new[] { reference }, includePrerelease, cancellationToken, projectFrameworks)
+					.GetUpdatesAsync(sources, new[] { reference }, includePrerelease, cancellationToken, frameworksOf(reference.Id))
 					.GetAwaiter().GetResult());
 			}
 			return updates

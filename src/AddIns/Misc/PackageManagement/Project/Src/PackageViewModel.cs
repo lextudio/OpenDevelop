@@ -168,6 +168,9 @@ namespace ICSharpCode.PackageManagement
 					return selectedProjects.GetSingleProjectSelected(package.Repository).IsPackageInstalled(package) ||
 						(IsPackageInstalled() && !IsProjectPackage(package));
 				}
+				if (selectedProjects.Solution.UsesPackageReferences) {
+					return selectedProjects.Solution.IsPackageReferenced(package.Id);
+				}
 				return IsPackageInstalled();
 			}
 		}
@@ -258,7 +261,10 @@ namespace ICSharpCode.PackageManagement
 			// A PackageReference project has no solution-level packages: whatever the package contains, it belongs to
 			// the project. (The metadata-only packages of the NuGet.Protocol engine list no files, which this check
 			// would read as "solution package" and send an uninstall to the solution instead of the project.)
-			if (selectedProjects.HasSingleProjectSelected() && selectedProjects.GetSingleProjectSelected(this.package.Repository).UsesPackageReferences) {
+			bool usesPackageReferences = selectedProjects.HasSingleProjectSelected()
+				? selectedProjects.GetSingleProjectSelected(this.package.Repository).UsesPackageReferences
+				: selectedProjects.Solution.UsesPackageReferences;
+			if (usesPackageReferences) {
 				return true;
 			}
 			return package.IsProjectPackage();
@@ -315,12 +321,17 @@ namespace ICSharpCode.PackageManagement
 		/// </summary>
 		void RunAction(IPackageManagementProject project, IPackageAction action)
 		{
-			if (!project.UsesPackageReferences) {
-				actionRunner.Run(action);
+			Run(project.UsesPackageReferences, () => actionRunner.Run(action));
+		}
+
+		void Run(bool inBackground, Action run)
+		{
+			if (!inBackground) {
+				run();
 				return;
 			}
 			backgroundOperation = PackageOperationGate.Run(
-				() => actionRunner.Run(action),
+				run,
 				ex => {
 					ReportError(ex);
 					logger.LogError(ex);
@@ -388,7 +399,7 @@ namespace ICSharpCode.PackageManagement
 		{
 			packageOperations = new PackageOperation[0];
 			
-			IPackageManagementSelectedProject firstSelectedProject = projects.FirstOrDefault(project => project.IsSelected);
+			IPackageManagementSelectedProject firstSelectedProject = projects.FirstOrDefault(project => project.IsSelected && project.IsEnabled);
 			
 			if (firstSelectedProject != null) {
 				InstallPackageAction installAction = firstSelectedProject.Project.CreateInstallPackageAction();
@@ -666,18 +677,17 @@ namespace ICSharpCode.PackageManagement
 			ClearReportedMessages();
 			logger.LogManagingPackage();
 			
-			using (IDisposable operation = StartInstallOperation(package)) {
-				TryManagePackagesForSelectedProjects(projects);
-			}
-			
-			logger.LogAfterPackageOperationCompletes();
+			IDisposable operation = StartInstallOperation(package);
+			TryManagePackagesForSelectedProjects(projects);
+			FinishOperation(operation);
 		}
 		
 		void TryManagePackagesForSelectedProjects(IEnumerable<IPackageManagementSelectedProject> projects)
 		{
 			try {
-				if (IsPackageInstalled() || LicensesAccepted(projects)) {
-					IList<ProcessPackageAction> actions = GetProcessPackageActionsForSelectedProjects(projects);
+				IList<ProcessPackageAction> actions = GetProcessPackageActionsForSelectedProjects(projects);
+				// Nobody has to accept a license to remove a package.
+				if (IsPackageInstalled() || actions.All(action => action is UninstallPackageAction) || LicensesAccepted(projects)) {
 					RunActionsIfAnyExist(actions);
 				}
 			} catch (Exception ex) {
@@ -695,7 +705,7 @@ namespace ICSharpCode.PackageManagement
 			IEnumerable<IPackageManagementSelectedProject> selectedProjects)
 		{
 			var actions = new List<ProcessPackageAction>();
-			foreach (IPackageManagementSelectedProject selectedProject in selectedProjects) {
+			foreach (IPackageManagementSelectedProject selectedProject in selectedProjects.Where(project => project.IsEnabled)) {
 				ProcessPackageAction action = CreatePackageManageAction(selectedProject);
 				if (action != null) {
 					actions.Add(action);
@@ -730,7 +740,8 @@ namespace ICSharpCode.PackageManagement
 		
 		protected ProcessPackageAction CreateUpdatePackageManageActionForSelectedProject(IPackageManagementSelectedProject selectedProject)
 		{
-			if (!selectedProject.Project.IsPackageInstalled(package)) {
+			// Not IsPackageInstalled: an SDK-style project counts the older version as installed too.
+			if (selectedProject.Project.HasOlderPackageInstalled(package)) {
 				return CreateUpdatePackageAction(selectedProject);
 			}
 			return null;
@@ -786,7 +797,7 @@ namespace ICSharpCode.PackageManagement
 		void RunActionsIfAnyExist(IList<ProcessPackageAction> actions)
 		{
 			if (actions.Any()) {
-				actionRunner.Run(actions);
+				Run(actions.Any(action => action.Project.UsesPackageReferences), () => actionRunner.Run(actions));
 			}
 		}
 	}

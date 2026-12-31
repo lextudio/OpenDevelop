@@ -87,7 +87,8 @@ namespace ICSharpCode.PackageManagement.Design
 		
 		public bool IsPackageInstalled(IPackage package)
 		{
-			return FakePackages.Contains(package);
+			// As the real project: an SDK-style one goes by the id alone.
+			return UsesPackageReferences ? IsPackageInstalled(package.Id) : FakePackages.Contains(package);
 		}
 		
 		public List<FakePackage> FakePackages = new List<FakePackage>();
@@ -266,8 +267,11 @@ namespace ICSharpCode.PackageManagement.Design
 		
 		public void UpdatePackages(UpdatePackagesAction action)
 		{
+			UpdatePackagesActionsRun.Add(action);
 		}
 		
+		public List<UpdatePackagesAction> UpdatePackagesActionsRun = new List<UpdatePackagesAction>();
+
 		public List<UpdatePackagesAction> UpdatePackagesActionsCreated = 
 			new List<UpdatePackagesAction>();
 		
@@ -299,7 +303,12 @@ namespace ICSharpCode.PackageManagement.Design
 		
 		public bool HasOlderPackageInstalled(IPackage package)
 		{
-			return false;
+			return FakePackages.Any(installed => installed.Id == package.Id && installed.Version < package.Version);
+		}
+
+		public string GetInstalledVersion(string packageId)
+		{
+			return FakePackages.FirstOrDefault(installed => installed.Id == packageId)?.Version.ToString();
 		}
 		
 		public void UpdatePackageReference(IPackage package, IUpdatePackageSettings settings)

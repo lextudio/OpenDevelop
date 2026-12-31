@@ -83,7 +83,11 @@ namespace ICSharpCode.PackageManagement
 		IPackageManagementSelectedProject CreateSelectedProject(IProject msbuildProject, IPackageFromRepository package)
 		{
 			IPackageManagementProject project = Solution.GetProject(package.Repository, msbuildProject);
-			return CreateSelectedProject(project, package);
+			IPackageManagementSelectedProject selectedProject = CreateSelectedProject(project, package);
+			if (msbuildProject.IsReadOnly || (Solution.UsesPackageReferences && !project.UsesPackageReferences)) {
+				selectedProject.IsEnabled = false; // its packages cannot be changed
+			}
+			return selectedProject;
 		}
 		
 		IPackageManagementSelectedProject CreateSelectedProject(
@@ -92,7 +96,15 @@ namespace ICSharpCode.PackageManagement
 		{
 			bool enabled = IsProjectEnabled(project, package);
 			bool selected = IsProjectSelected(project, package);
-			return new PackageManagementSelectedProject(project, selected, enabled);
+			return new PackageManagementSelectedProject(project, selected, enabled) {
+				InstalledVersion = project.GetInstalledVersion(package.Id),
+				IsUpdate = IsUpdate
+			};
+		}
+
+		/// <summary>Whether the projects are chosen for an update, not to say which of them have the package.</summary>
+		protected virtual bool IsUpdate {
+			get { return false; }
 		}
 		
 		protected virtual bool IsProjectSelected(IPackageManagementProject project, IPackageFromRepository package)

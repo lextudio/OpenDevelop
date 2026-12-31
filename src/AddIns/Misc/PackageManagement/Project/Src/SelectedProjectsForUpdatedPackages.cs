@@ -36,14 +36,11 @@ namespace ICSharpCode.PackageManagement
 		
 		protected override bool IsProjectEnabled(IPackageManagementProject project, IPackageFromRepository package)
 		{
-			return project.GetPackages()
-				.Where(p => IsPackageIdMatch(p.Id, package.Id))
-				.Any(p => p.Version < package.Version);
+			return project.HasOlderPackageInstalled(package);
 		}
 		
-		bool IsPackageIdMatch(string id1, string id2)
-		{
-			return String.Equals(id1, id2, StringComparison.InvariantCultureIgnoreCase);
+		protected override bool IsUpdate {
+			get { return true; }
 		}
 	}
 }

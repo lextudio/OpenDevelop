@@ -24454,6 +24454,12 @@ Le téléphone apparaît alors dans la liste à côté du <mrk id="m4" type="ter
         <target>Installer le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> dans les <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk>s suivants :</target>
       </segment>
     </unit>
+    <unit id="u-e37c94d7e5fa" name="PackageManagement.SelectProjects.UpdatePrompt" its:tool="Claude Opus 5.6" lx:written="c7061673c4b2">
+      <segment state="translated">
+        <source>Update the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in the following <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>:</source>
+        <target>Mettre à jour le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> dans les <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk>s suivants :</target>
+      </segment>
+    </unit>
     <unit id="u-93e71635c836" name="PackageManagement.DialogTitle" lx:written="c78ae91938a6" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> - Manage <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>

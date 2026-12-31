@@ -32,6 +32,8 @@ namespace ICSharpCode.PackageManagement
 		// Set when the selected project is an SDK-style one: its updates come from NuGet.Protocol, not the legacy repository.
 		IList<IPackage> sdkStyleInstalledPackages;
 		IReadOnlyList<NuGet.Frameworks.NuGetFramework> sdkStyleFrameworks;
+		// The dialog is open for the whole solution, which has SDK-style projects.
+		bool sdkStyleSolution;
 		ILogger logger;
 		
 		public UpdatedPackagesViewModel(
@@ -74,13 +76,16 @@ namespace ICSharpCode.PackageManagement
 		
 		void PackagesUpdated(object sender, EventArgs e)
 		{
-			ReadPackages();
+			ReadPackagesAfterOperation();
 		}
 		
 		protected override void UpdateRepositoryBeforeReadPackagesTaskStarts()
 		{
 			try {
 				IPackageRepository repository = RegisteredPackageRepositories.ActiveRepository;
+				sdkStyleSolution = !selectedProjects.HasSingleProjectSelected() && solution.UsesPackageReferences;
+				if (sdkStyleSolution)
+					return; // read in the background, by GetAllPackages
 				IQueryable<IPackage> installedPackages = GetInstalledPackages(repository);
 				IPackageManagementProject sdkProject = selectedProjects.HasSingleProjectSelected() ? selectedProjects.GetSingleProjectSelected(repository) : null;
 				bool sdkStyle = sdkProject != null && sdkProject.UsesPackageReferences;
@@ -99,6 +104,12 @@ namespace ICSharpCode.PackageManagement
 		
 		protected override IQueryable<IPackage> GetAllPackages(string searchCriteria)
 		{
+			if (sdkStyleSolution) {
+				IReadOnlyList<ProjectPackageVersions> projects = solution.GetPackageReferences();
+				return SdkStyleUpdates.Get(
+					InstalledSdkPackages.Read(SolutionPackageLists.Oldest(projects), PackagesFolder()), searchCriteria, IncludePrerelease,
+					packageId => SolutionPackageLists.FrameworksOf(packageId, projects)).AsQueryable();
+			}
 			if (updatedPackages == null) {
 				ThrowSavedException();
 			}
@@ -127,7 +138,7 @@ namespace ICSharpCode.PackageManagement
 			List<IPackageFromRepository> packages = GetPackagesFromViewModels().ToList();
 			var factory = new UpdatePackagesActionFactory(logger, packageManagementEvents);
 			IUpdatePackagesAction action = factory.CreateAction(selectedProjects, packages);
-			if (sdkStyleInstalledPackages != null) {
+			if (sdkStyleSolution || sdkStyleInstalledPackages != null) {
 				// An SDK-style project: edit and restore on a pool thread so the dialog stays responsive.
 				IPackageActionRunner runner = ActionRunner;
 				Task started = PackageOperationGate.Run(

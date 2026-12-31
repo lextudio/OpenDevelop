@@ -23954,6 +23954,12 @@ Telefonen vises da i listen ved siden av Kjør-<mrk id="m4" type="term" ref="../
         <target>Installer <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakke</mrk>n i følgende <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>er:</target>
       </segment>
     </unit>
+    <unit id="u-e37c94d7e5fa" name="PackageManagement.SelectProjects.UpdatePrompt" its:tool="Claude Opus 5.6" lx:written="0f396e83188d">
+      <segment state="translated">
+        <source>Update the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in the following <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>:</source>
+        <target>Oppdater <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakke</mrk>n i følgende <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">prosjekt</mrk>er:</target>
+      </segment>
+    </unit>
     <unit id="u-93e71635c836" name="PackageManagement.DialogTitle" lx:written="b442a4ab8fe6" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> - Manage <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>

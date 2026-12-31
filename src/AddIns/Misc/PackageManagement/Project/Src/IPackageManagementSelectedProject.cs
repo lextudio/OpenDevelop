@@ -27,6 +27,10 @@ namespace ICSharpCode.PackageManagement
 		string Name { get; }
 		bool IsSelected { get; set; }
 		bool IsEnabled { get; set; }
+		/// <summary>The version of the package the project uses now, or null.</summary>
+		string InstalledVersion { get; }
+		/// <summary>The project is offered for an update of the package.</summary>
+		bool IsUpdate { get; }
 		
 		IPackageManagementProject Project { get; }
 	}

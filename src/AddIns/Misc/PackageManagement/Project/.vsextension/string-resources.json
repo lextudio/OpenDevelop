@@ -48,6 +48,7 @@
   "PackageManagement.FileConflict.NoToAll": "No to All",
   "PackageManagement.SelectProjects.Title": "Select Projects",
   "PackageManagement.SelectProjects.Prompt": "Install the package into the following projects:",
+  "PackageManagement.SelectProjects.UpdatePrompt": "Update the package in the following projects:",
   "PackageManagement.DialogTitle": "{0} - Manage Packages",
   "PackageManagement.DependenciesTab": "Dependencies",
   "PackageManagement.Consolidate": "Consolidate",

@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -44,6 +45,14 @@ namespace ICSharpCode.PackageManagement
 			projects.Add(project);
 		}
 		
+		public string Prompt {
+			get {
+				return projects.Any(project => project.IsUpdate)
+					? PackageManagementText.Get("SelectProjects.UpdatePrompt", "Update the package in the following projects:")
+					: PackageManagementText.Get("SelectProjects.Prompt", "Install the package into the following projects:");
+			}
+		}
+
 		public ObservableCollection<IPackageManagementSelectedProject> Projects {
 			get { return projects; }
 		}

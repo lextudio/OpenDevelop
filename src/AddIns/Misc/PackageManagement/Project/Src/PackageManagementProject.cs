@@ -244,10 +244,18 @@ namespace ICSharpCode.PackageManagement
 		public bool HasOlderPackageInstalled(IPackage package)
 		{
 			if (sdkStylePackageReferenceService != null) {
-				return GetPackages().Any(installed => string.Equals(installed.Id, package.Id, StringComparison.OrdinalIgnoreCase)
-					&& installed.Version < package.Version);
+				string installed = GetInstalledVersion(package.Id);
+				return installed != null && SolutionPackageLists.IsOlder(installed, package.Version.ToString());
 			}
 			return projectManager.HasOlderPackageInstalled(package);
+		}
+
+		public string GetInstalledVersion(string packageId)
+		{
+			if (sdkStylePackageReferenceService != null) {
+				return sdkStylePackageReferenceService.GetInstalledVersion(packageId);
+			}
+			return projectManager.LocalRepository.FindPackagesById(packageId).FirstOrDefault()?.Version.ToString();
 		}
 		
 		public void UpdatePackageReference(IPackage package, IUpdatePackageSettings settings)

@@ -108,13 +108,14 @@ namespace ICSharpCode.PackageManagement
 		{
 			if (projects == null) {
 				IPackageFromRepository package = packages.First();
-				projects = Solution
-					.GetProjects(package.Repository)
-					.Select(project => {
-						project.Logger = Logger;
-						return project;
-					})
-					.ToList();
+				// The projects of the solution belong to the UI thread; the update runs on a pool thread.
+				projects = UiThread.Invoke(() => Solution.GetProjects(package.Repository).ToList());
+				if (projects.Any(project => project.UsesPackageReferences)) {
+					projects.RemoveAll(project => !project.UsesPackageReferences); // packages.config: no longer supported
+				}
+				foreach (IPackageManagementProject project in projects) {
+					project.Logger = Logger;
+				}
 			}
 			return projects;
 		}
@@ -122,6 +123,10 @@ namespace ICSharpCode.PackageManagement
 		void UpdatePackageReferences()
 		{
 			foreach (IPackageManagementProject project in GetProjects()) {
+				if (project.UsesPackageReferences) {
+					UpdatePackageReferences(project);
+					continue;
+				}
 				foreach (IPackageFromRepository package in packages) {
 					if (project.HasOlderPackageInstalled(package)) {
 						project.UpdatePackageReference(package, this);
@@ -130,6 +135,17 @@ namespace ICSharpCode.PackageManagement
 			}
 		}
 		
+		/// <summary>All packages of the project at once: that is one restore, not one for each package.</summary>
+		void UpdatePackageReferences(IPackageManagementProject project)
+		{
+			List<IPackageFromRepository> older = packages.Where(package => project.HasOlderPackageInstalled(package)).ToList();
+			if (older.Count > 0) {
+				UpdatePackagesAction action = project.CreateUpdatePackagesAction();
+				action.AddPackages(older);
+				project.UpdatePackages(action);
+			}
+		}
+
 		protected virtual RunAllProjectPackageScriptsAction CreateRunPackageScriptsAction(
 			IPackageScriptRunner scriptRunner,
 			IEnumerable<IPackageManagementProject> projects)

@@ -9,6 +9,7 @@ namespace OpenDevelop.Base.Tests;
 
 // A row of the Updates tab of Manage Packages offers the update, although the project counts the package as installed:
 // for an SDK-style project that goes by the id, whatever the version.
+[Collection(nameof(PackageOperationGate))]
 public sealed class UpdatedPackageRowTests
 {
 	readonly FakePackageManagementSolution solution = new();
@@ -19,6 +20,8 @@ public sealed class UpdatedPackageRowTests
 
 	public UpdatedPackageRowTests()
 	{
+		// The operation of the test before may just be ending; a second one is refused meanwhile.
+		Assert.True(SpinWait.SpinUntil(() => !PackageOperationGate.IsBusy, TimeSpan.FromSeconds(10)));
 		solution.FakeActiveMSBuildProject = DispatchProxy.Create<IProject, NamedProject>();
 		Project.UsesPackageReferences = true;
 		Project.FakePackages.Add(new FakePackage("Newtonsoft.Json", "13.0.1"));
@@ -83,7 +86,7 @@ public sealed class UpdatedPackageRowTests
 
 	sealed class ActionRunner : IPackageActionRunner
 	{
-		public TaskCompletionSource<IPackageAction> Started { get; } = new();
+		public TaskCompletionSource<IPackageAction> Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously); // the test must not go on inside the operation
 
 		public void Run(IPackageAction action) => Started.TrySetResult(action);
 		public void Run(IEnumerable<IPackageAction> actions) => Run(actions.Single());

@@ -56,7 +56,7 @@ namespace ICSharpCode.PackageManagement
 		
 		void InstalledPackagesChanged(object sender, EventArgs e)
 		{
-			ReadPackages();
+			ReadPackagesAfterOperation();
 		}
 		
 		protected override IQueryable<IPackage> GetAllPackages(string searchCriteria)
@@ -66,6 +66,9 @@ namespace ICSharpCode.PackageManagement
 			}
 			if (project != null) {
 				return project.GetPackages();
+			}
+			if (solution.UsesPackageReferences) {
+				return InstalledSdkPackages.Read(SolutionPackageLists.Installed(solution.GetPackageReferences()), PackagesFolder()).AsQueryable();
 			}
 			return solution.GetPackages();
 		}

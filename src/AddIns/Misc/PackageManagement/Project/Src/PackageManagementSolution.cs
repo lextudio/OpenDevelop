@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ICSharpCode.SharpDevelop.NuGet;
 using ICSharpCode.SharpDevelop.Project;
 using NuGet;
 
@@ -168,6 +169,30 @@ namespace ICSharpCode.PackageManagement
 			return repository.GetPackages();
 		}
 		
+		IEnumerable<MSBuildBasedProject> SdkStyleProjects {
+			get { return projectService.AllProjects.OfType<MSBuildBasedProject>().Where(project => project.IsSdkStyleProject); }
+		}
+
+		public bool UsesPackageReferences {
+			get { return UiThread.Invoke(() => SdkStyleProjects.Any()); }
+		}
+
+		public bool IsPackageReferenced(string packageId)
+		{
+			return UiThread.Invoke(() => SdkStyleProjects.Any(project => ProjectPackageReferences.Find(project, packageId) != null));
+		}
+
+		public IReadOnlyList<ProjectPackageVersions> GetPackageReferences()
+		{
+			// One call for each project, so that the UI thread stays free between them in a large solution.
+			return UiThread.Invoke(() => SdkStyleProjects.ToList())
+				.Select(project => UiThread.Invoke(() => new ProjectPackageVersions(
+					project.Name,
+					SolutionPackages.Collect(new[] { project }),
+					ProjectTargetFrameworks.Parse(project.GetEvaluatedProperty("TargetFrameworks"), project.GetEvaluatedProperty("TargetFramework")))))
+				.ToList();
+		}
+
 		public IQueryable<IPackage> GetSolutionPackages()
 		{
 			ISolutionPackageRepository repository = CreateSolutionPackageRepository();

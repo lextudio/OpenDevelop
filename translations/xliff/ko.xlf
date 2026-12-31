@@ -24525,6 +24525,12 @@ iOS: iPhone 또는 iPad를 Mac과 페어링합니다. <mrk id="m2" type="term" r
         <target>다음 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>에 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">패키지</mrk>를 설치하십시오:</target>
       </segment>
     </unit>
+    <unit id="u-e37c94d7e5fa" name="PackageManagement.SelectProjects.UpdatePrompt" its:tool="Claude Opus 5.6" lx:written="9e96eb407329">
+      <segment state="translated">
+        <source>Update the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in the following <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>:</source>
+        <target>다음 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>에서 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">패키지</mrk> 업데이트:</target>
+      </segment>
+    </unit>
     <unit id="u-93e71635c836" name="PackageManagement.DialogTitle" lx:written="2708126279e9" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> - Manage <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>

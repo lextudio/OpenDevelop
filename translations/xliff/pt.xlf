@@ -23955,6 +23955,12 @@ O telemóvel aparece então na lista junto ao <mrk id="m4" type="term" ref="../O
         <target>Instalar o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pacote</mrk> nos seguintes <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>s:</target>
       </segment>
     </unit>
+    <unit id="u-e37c94d7e5fa" name="PackageManagement.SelectProjects.UpdatePrompt" its:tool="Claude Opus 5.6" lx:written="6d306cc30a5f">
+      <segment state="translated">
+        <source>Update the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in the following <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>:</source>
+        <target>Atualizar o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pacote</mrk> nos seguintes <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projeto</mrk>s:</target>
+      </segment>
+    </unit>
     <unit id="u-93e71635c836" name="PackageManagement.DialogTitle" lx:written="f9d5bd249912" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> - Manage <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>

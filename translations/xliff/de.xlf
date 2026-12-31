@@ -24473,6 +24473,12 @@ Das Telefon erscheint dann in der Liste neben der Schaltfläche „Ausführen“
         <target>Das <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk> in die folgenden <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>e installieren:</target>
       </segment>
     </unit>
+    <unit id="u-e37c94d7e5fa" name="PackageManagement.SelectProjects.UpdatePrompt" its:tool="Claude Opus 5.6" lx:written="781cae1ea7da">
+      <segment state="translated">
+        <source>Update the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in the following <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>:</source>
+        <target>Das <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk> in den folgenden <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk>en aktualisieren:</target>
+      </segment>
+    </unit>
     <unit id="u-93e71635c836" name="PackageManagement.DialogTitle" lx:written="5b6ad20ce71d" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> - Manage <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>

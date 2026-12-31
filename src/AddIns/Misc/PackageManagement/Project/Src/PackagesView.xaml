@@ -79,7 +79,7 @@
 					x:Name="updatePackageButton"
 					automation:AutomationProperties.AutomationId="UpdatePackageButton"
 					Grid.Column="2"
-					Content="{od:Localize Global.UpdateButtonText}"
+					Content="{od:Localize PackageManagement.Update}"
 					IsDefault="True"
 					Visibility="Collapsed"
 					Command="{Binding Path=AddPackageCommand}"

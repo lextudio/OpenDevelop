@@ -50,5 +50,7 @@ namespace ICSharpCode.PackageManagement
 		
 		public bool IsSelected { get; set; }
 		public bool IsEnabled { get; set; }
+		public string InstalledVersion { get; set; }
+		public bool IsUpdate { get; set; }
 	}
 }

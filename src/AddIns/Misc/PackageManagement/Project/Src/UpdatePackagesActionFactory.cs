@@ -79,7 +79,8 @@ namespace ICSharpCode.PackageManagement
 			if (singleProjectSelected) {
 				project = selectedProjects.GetSingleProjectSelected(repository);
 			} else {
-				project = selectedProjects.Solution.GetProjects(repository).First();
+				List<IPackageManagementProject> projects = selectedProjects.Solution.GetProjects(repository).ToList();
+				project = projects.FirstOrDefault(p => p.UsesPackageReferences) ?? projects.First();
 			}
 			project.Logger = logger;
 		}

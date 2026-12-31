@@ -112,6 +112,19 @@ namespace ICSharpCode.PackageManagement.Design
 			return FakeMSBuildProjects;
 		}
 		
+		public bool UsesPackageReferences { get; set; }
+		public List<ProjectPackageVersions> FakePackageReferences = new List<ProjectPackageVersions>();
+
+		public bool IsPackageReferenced(string packageId)
+		{
+			return FakePackageReferences.Any(project => project.Packages.ContainsKey(packageId));
+		}
+
+		public IReadOnlyList<ProjectPackageVersions> GetPackageReferences()
+		{
+			return FakePackageReferences;
+		}
+
 		public bool IsOpen { get; set; }
 		
 		public bool HasMultipleProjects()

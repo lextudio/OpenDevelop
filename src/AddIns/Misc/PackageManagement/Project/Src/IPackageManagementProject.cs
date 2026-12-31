@@ -49,6 +49,8 @@ namespace ICSharpCode.PackageManagement
 		bool IsPackageInstalled(IPackage package);
 		bool IsPackageInstalled(string packageId);
 		bool HasOlderPackageInstalled(IPackage package);
+		/// <summary>The version of the package the project uses, as text (it can be a range), or null when it does not use the package.</summary>
+		string GetInstalledVersion(string packageId);
 		
 		IQueryable<IPackage> GetPackages();
 		IEnumerable<IPackage> GetPackagesInReverseDependencyOrder();

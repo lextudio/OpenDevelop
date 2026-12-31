@@ -31,6 +31,11 @@
 					IsEnabled="{Binding IsEnabled, Mode=OneWay}"
 					IsChecked="{Binding IsSelected}"
 					Content="{Binding Name}"/>
+				<TextBlock
+					Grid.Column="1"
+					Margin="8, 2, 4, 2"
+					VerticalAlignment="Center"
+					Text="{Binding InstalledVersion, Mode=OneWay}"/>
 			</Grid>
 		</DataTemplate>
 	</Window.Resources>
@@ -46,7 +51,8 @@
 		<TextBlock
 			Grid.Row="0"
 			Margin="4"
-			Text="{od:Localize PackageManagement.SelectProjects.Prompt}"/>
+			TextWrapping="Wrap"
+			Text="{Binding Path=Prompt, Mode=OneWay}"/>
 		<ListBox
 			Grid.Row="1"
 			ItemTemplate="{StaticResource ListBoxItemTemplate}"

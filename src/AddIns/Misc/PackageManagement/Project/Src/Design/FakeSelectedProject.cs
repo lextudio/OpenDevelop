@@ -51,6 +51,8 @@ namespace ICSharpCode.PackageManagement.Design
 		public string Name { get; set; }
 		public bool IsSelected { get; set; }
 		public bool IsEnabled { get; set; }
+		public string InstalledVersion { get; set; }
+		public bool IsUpdate { get; set; }
 		
 		public override string ToString()
 		{

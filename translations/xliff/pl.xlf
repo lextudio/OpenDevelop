@@ -24492,6 +24492,12 @@ Telefon pojawi się wtedy na liście obok <mrk id="m4" type="term" ref="../OpenD
         <target>Zainstaluj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakiet</mrk> w następujących <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ach:</target>
       </segment>
     </unit>
+    <unit id="u-e37c94d7e5fa" name="PackageManagement.SelectProjects.UpdatePrompt" its:tool="Claude Opus 5.6" lx:written="c9be69c0e4f1">
+      <segment state="translated">
+        <source>Update the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk> in the following <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>:</source>
+        <target>Zaktualizuj <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakiet</mrk> w następujących <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>ach:</target>
+      </segment>
+    </unit>
     <unit id="u-93e71635c836" name="PackageManagement.DialogTitle" lx:written="93434c0c491d" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> - Manage <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk></source>
