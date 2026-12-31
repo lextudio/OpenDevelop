@@ -15,6 +15,7 @@ using System.Windows.Threading;
 
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 
+using Xceed.Wpf.Toolkit;
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Commands;
 using Xceed.Wpf.Toolkit.PropertyGrid.Converters;
@@ -90,11 +91,19 @@ public static class PropertyPadLook
 		rows.GroupStyle.Add(new GroupStyle { ContainerStyleSelector = (StyleSelector)grid.FindResource("CategoryStyles") });
 	}
 
-	/// <summary>The button of the search box, for a grid whose template is applied: the grid's own look has fixed colors of a light theme.</summary>
+	/// <summary>The search box, for a grid whose template is applied: the grid's own look of the button has fixed colors of a light theme,
+	/// and a text that is too long for a narrow pad ends in dots and is whole in the tip.</summary>
 	public static void PrepareSearchBox(PropertyGrid grid)
 	{
-		if (grid.Template.FindName("_txtFilter", grid) is FrameworkElement { Parent: Panel panel })
-			foreach (var button in panel.Children.OfType<Button>()) button.Style = (Style)grid.FindResource("FlatButton");
+		if (grid.Template.FindName("_txtFilter", grid) is not WatermarkTextBox { Parent: Panel panel } box)
+			return;
+		foreach (var button in panel.Children.OfType<Button>()) button.Style = (Style)grid.FindResource("FlatButton");
+		var text = new FrameworkElementFactory(typeof(TextBlock));
+		text.SetBinding(TextBlock.TextProperty, new Binding());
+		text.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+		text.SetValue(TextBlock.ForegroundProperty, Brushes.Gray);
+		box.WatermarkTemplate = new DataTemplate { VisualTree = text };
+		box.SetBinding(FrameworkElement.ToolTipProperty, new Binding(nameof(PropertyGrid.FilterWatermark)) { Source = grid });
 	}
 
 	/// <summary>The grip between names and values, for a grid whose template is applied. The grid places it for rows with a margin, which these do not have.</summary>

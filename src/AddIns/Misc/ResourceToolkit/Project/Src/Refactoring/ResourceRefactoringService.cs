@@ -32,7 +32,7 @@ namespace Hornung.ResourceToolkit.Refactoring
         public static void FindReferencesAndShowInSearchPad(string resourceFileName, string key, IProgressMonitor monitor)
         {
             var references = FindReferences(resourceFileName, key, monitor);
-            ShowReferencesInSearchPad(references, StringParser.Parse("${res:SharpDevelop.Refactoring.FindReferencesCommand}") + " '" + key + "'");
+            ShowReferencesInSearchPad(references, StringParser.Parse("${res:SharpDevelop.Refactoring.FindReferences}") + " '" + key + "'");
         }
 
         public static List<Reference> FindReferences(IResourceReferenceFinder finder, IProgressMonitor monitor, SearchScope scope)
