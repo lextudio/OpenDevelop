@@ -194,8 +194,6 @@ namespace ICSharpCode.Core.Presentation
 			{ "TextTemplate.ProjectBrowser.File", "TextFile" },
 			{ "TypeScript.ProjectBrowser.File", "JSScript" },
 			{ "TypeScript.Template.EmptyFile", "JSScript" },
-			{ "C#.File.MvcRazorFile.Small", "CSRazorFile" },
-			{ "VBNet.File.MvcRazorFile.Small", "VBRazorFile" },
 			{ "ILSpy", "Assembly" }
 		};
 		static readonly IReadOnlyDictionary<string, string> xamlResourceMap = new Dictionary<string, string> {
