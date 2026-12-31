@@ -279,7 +279,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			adorners = ExtensionLayer;
 			Capabilities = DesignerCanvasCapabilities.Zoom | DesignerCanvasCapabilities.Fit
 				| DesignerCanvasCapabilities.StatusBar | DesignerCanvasCapabilities.ShowNames | DesignerCanvasCapabilities.Gridlines;
-			StatusText = String.Format(DesignerText.Get("Designer.Host.Starting", "Starting {0} design host…"), BackendName);
+			status = new(() => StatusText, text => StatusText = text);
+			status.Show(() => String.Format(DesignerText.Get("Designer.Host.Starting", "Starting {0} design host…"), BackendName));
 			// Undo/redo is an IDE command for this designer, and Delete, arrows, Tab, Esc, F2 and
 			// Ctrl+. are its own (OnKeyDown): the canvas must not consume them first. Right-click
 			// raises ContextMenuRequested, and the host builds that menu from the designer verbs.
@@ -1142,11 +1143,11 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 				StatusText = $"Rendered by {BackendName} design host ({frame.Width / dpiForStatus:0}×{frame.Height / dpiForStatus:0}).";
 			}
 			// What the host says about this file, for example why the controls of its base form are not shown.
-			var messages = String.Join(" ", (state.Diagnostics ?? new()).Where(item => !String.IsNullOrEmpty(item.FileName)).Select(item => String.IsNullOrEmpty(item.ResourceKey) ? item.Message
-				: String.Format(ResourceService.GetString(item.ResourceKey), item.Line, item.Message)));
+			var messages = (state.Diagnostics ?? new()).Where(item => !String.IsNullOrEmpty(item.FileName)).ToArray();
 			ShowStatusBar = messages.Length > 0;
 			if (ShowStatusBar)
-				StatusText = messages;
+				status.Show(() => String.Join(" ", messages.Select(item => String.IsNullOrEmpty(item.ResourceKey) ? item.Message
+					: String.Format(ResourceService.GetString(item.ResourceKey), item.Line, item.Message))));
 			UpdatePopupOverlays(state);
 			selectedComponentNames.RemoveWhere(name => state.Components?.Any(item => item.Name == name) != true);
 			lockedComponentNames.RemoveWhere(name => state.Components?.Any(item => item.Name == name) != true);
@@ -1536,6 +1537,8 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			canvasScroller.IsHitTestVisible = trayRegion.IsHitTestVisible = false;
 			canvasScroller.Opacity = trayRegion.Opacity = 0.5;
 		}
+
+		readonly LocalizedStatus status;
 
 		public void ShowDisconnected(string message)
 		{

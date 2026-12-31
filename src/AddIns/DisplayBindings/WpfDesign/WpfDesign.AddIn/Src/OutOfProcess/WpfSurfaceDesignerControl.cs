@@ -268,7 +268,8 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			// size presets (a WPF Window/UserControl carries its own size in the XAML) and visual
 			// states. The theme combo is per-project (DesignerSessionState.DesignThemes, see Show).
 			Capabilities = BaseCapabilities;
-			StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.StartingHost"), BackendName);
+			status = new(() => StatusText, text => StatusText = text);
+			status.Show(() => string.Format(ResourceService.GetString("WpfDesign.Status.StartingHost"), BackendName));
 			// The in-process designer's RightClickContextMenu (z-order) and ArrangeItemsContextMenu
 			// (alignment to the primary selection).
 			SetContextCommands(DesignerStandardCommands.EditMenu(pasteHere: true).Concat(new[] {
@@ -612,7 +613,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 
 		void ShowFailure(string error)
 		{
-			StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.HostError"), BackendName, error);
+			status.Show(() => string.Format(ResourceService.GetString("WpfDesign.Status.HostError"), BackendName, error));
 			ICSharpCode.SharpDevelop.Designer.DesignerOutput.AppendLine(ICSharpCode.SharpDevelop.Designer.DesignerOutput.Channel("WPF Designer"),
 				BackendName + " designer operation failed: " + error);
 		}
@@ -679,7 +680,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			// document. Keep the last accepted frame and surface the rejection as status instead.
 			if (!newState.Accepted && state?.Render is { Data.Length: > 0 })
 			{
-				StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.HostError"), BackendName, newState.Error ?? ResourceService.GetString("WpfDesign.Status.OperationRejected"));
+				status.Show(() => string.Format(ResourceService.GetString("WpfDesign.Status.HostError"), BackendName, newState.Error ?? ResourceService.GetString("WpfDesign.Status.OperationRejected")));
 				return;
 			}
 			state = newState;
@@ -697,7 +698,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			var render = newState.Render;
 			if (render == null || string.IsNullOrEmpty(render.Data) || render.Width <= 0 || render.Height <= 0)
 			{
-				StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.NothingRenderedYet"), BackendName);
+				status.Show(() => string.Format(ResourceService.GetString("WpfDesign.Status.NothingRenderedYet"), BackendName));
 				controller.RestoreSelection(Array.Empty<string>());
 				HideContextMenuTray();
 				HideMenuTypeHereHotspot();
@@ -719,16 +720,18 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			UpdateSelectionChrome();
 		}
 
+		readonly LocalizedStatus status;
+
 		/// <summary>The status line of the shown picture.</summary>
 		internal void ShowFrameStatus()
 		{
 			if (state?.Render is { Width: > 0, Height: > 0 } render)
-				StatusText = string.Format(ResourceService.GetString(render.MayDifferFromProgram ? "WpfDesign.Status.RenderedDifferently" : "WpfDesign.Status.RenderedByHost"), BackendName, render.Width / Math.Max(1, render.Dpi), render.Height / Math.Max(1, render.Dpi));
+				status.Show(() => string.Format(ResourceService.GetString(render.MayDifferFromProgram ? "WpfDesign.Status.RenderedDifferently" : "WpfDesign.Status.RenderedByHost"), BackendName, render.Width / Math.Max(1, render.Dpi), render.Height / Math.Max(1, render.Dpi)));
 		}
 
 		/// <summary>Says why the picture stays behind the text that is being typed in the source.</summary>
 		internal void ShowSourceIsUnfinished(string reason)
-			=> StatusText = string.Format(ResourceService.GetString("WpfDesign.Status.SourceUnfinished"), reason);
+			=> status.Show(() => string.Format(ResourceService.GetString("WpfDesign.Status.SourceUnfinished"), reason));
 
 		/// <summary>Whether the tab-order badge overlay is currently shown.</summary>
 		public bool ShowTabOrder => controller.ShowTabOrder;
