@@ -371,14 +371,27 @@
 					</Style>
 				</ListBox.ItemContainerStyle>
 			</ListBox>
-			<ProgressBar
+			<StackPanel
 				Grid.Row="0"
-				Height="20"
-				Width="100"
-				IsIndeterminate="True"
+				Margin="8"
 				Visibility="{Binding Path=IsReadingPackages, Converter={StaticResource BoolToVisibility}}"
 				HorizontalAlignment="Center"
-				VerticalAlignment="Center"/>
+				VerticalAlignment="Center">
+				<ProgressBar
+					automation:AutomationProperties.Name="{Binding Path=ReadingText, Mode=OneWay}"
+					Height="6"
+					Width="180"
+					IsIndeterminate="{Binding Path=IsReadingUncounted, Mode=OneWay}"
+					Maximum="{Binding Path=ReadingMaximum, Mode=OneWay}"
+					Value="{Binding Path=ReadingValue, Mode=OneWay}"/>
+				<TextBlock
+					automation:AutomationProperties.AutomationId="PackagesReadingText"
+					Margin="0, 6, 0, 0"
+					HorizontalAlignment="Center"
+					TextWrapping="Wrap"
+					TextAlignment="Center"
+					Text="{Binding Path=ReadingText, Mode=OneWay}"/>
+			</StackPanel>
 			<TextBlock
 				x:Name="ErrorMessageText"
 				Grid.Row="0"

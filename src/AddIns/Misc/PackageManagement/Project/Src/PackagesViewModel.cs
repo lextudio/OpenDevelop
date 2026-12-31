@@ -110,6 +110,63 @@ namespace ICSharpCode.PackageManagement
 			get { return registeredPackageRepositories; }
 		}
 		public bool IsReadingPackages { get; private set; }
+
+		int readingDone, readingTotal;
+		string readingText = string.Empty;
+
+		/// <summary>What is read while <see cref="IsReadingPackages"/>.</summary>
+		public string ReadingText {
+			get {
+				return IsReadingCounted
+					? PackageManagementText.Format("Progress.Checked", "Packages checked: {0} of {1}", readingDone, readingTotal)
+					: readingText;
+			}
+		}
+
+		/// <summary>The packages are asked for one by one, so that it is known how far that is.</summary>
+		public bool IsReadingCounted {
+			get { return readingTotal > 0; }
+		}
+
+		public bool IsReadingUncounted {
+			get { return IsReadingPackages && !IsReadingCounted; }
+		}
+
+		public int ReadingValue {
+			get { return readingDone; }
+		}
+
+		public int ReadingMaximum {
+			get { return Math.Max(1, readingTotal); }
+		}
+
+		string DescribeReading()
+		{
+			PackageSource source = ShowPackageSources ? SelectedPackageSource : null;
+			return source == null || source.IsAggregate()
+				? PackageManagementText.Get("Progress.Reading", "Reading packages...")
+				: PackageManagementText.Format("Progress.ReadingFrom", "Reading packages from {0}...", source.Name);
+		}
+
+		void ReadingProgressed(PackagesForSelectedPageQuery query, int done, int total)
+		{
+			UiThread.Post(() => {
+				if (query != packagesForSelectedPageQuery || !IsReadingPackages)
+					return; // of a list that nobody waits for any more
+				readingDone = done;
+				readingTotal = total;
+				OnReadingChanged();
+			});
+		}
+
+		void OnReadingChanged()
+		{
+			OnPropertyChanged(nameof(IsReadingPackages));
+			OnPropertyChanged(nameof(ReadingText));
+			OnPropertyChanged(nameof(IsReadingUncounted));
+			OnPropertyChanged(nameof(ReadingMaximum));
+			OnPropertyChanged(nameof(ReadingValue));
+		}
 		
 		protected void OnPackageChanged(object sender, EventArgs e)
 		{
@@ -172,9 +229,13 @@ namespace ICSharpCode.PackageManagement
 		{
 			IsReadingPackages = true;
 			HasError = false;
+			readingDone = readingTotal = 0;
+			readingText = DescribeReading();
 			ClearPackages();
 			CancelReadPackagesTask();
 			CreateReadPackagesTask();
+			OnPropertyChanged(nameof(HasError));
+			OnReadingChanged();
 			task.Start();
 		}
 		
@@ -262,7 +323,7 @@ namespace ICSharpCode.PackageManagement
 		IEnumerable<IPackage> GetFilteredPackagesBeforePagingResults(PackagesForSelectedPageQuery query)
 		{
 			if (query.AllPackages == null) {
-				IQueryable<IPackage> packages = GetPackagesFromPackageSource(query.SearchCriteria);
+				IQueryable<IPackage> packages = GetPackagesFromPackageSource(query.SearchCriteria, (done, total) => ReadingProgressed(query, done, total));
 				query.TotalPackages = packages.Count();
 				query.AllPackages = GetFilteredPackagesBeforePagingResults(packages);
 			}
@@ -274,12 +335,12 @@ namespace ICSharpCode.PackageManagement
 		/// </summary>
 		public IQueryable<IPackage> GetPackagesFromPackageSource()
 		{
-			return GetPackagesFromPackageSource(GetSearchCriteria());
+			return GetPackagesFromPackageSource(GetSearchCriteria(), null);
 		}
 		
-		IQueryable<IPackage> GetPackagesFromPackageSource(string searchCriteria)
+		IQueryable<IPackage> GetPackagesFromPackageSource(string searchCriteria, Action<int, int> progress)
 		{
-			IQueryable<IPackage> packages = GetAllPackages(searchCriteria);
+			IQueryable<IPackage> packages = GetAllPackages(searchCriteria, progress);
 			return OrderPackages(packages);
 		}
 		
@@ -312,6 +373,13 @@ namespace ICSharpCode.PackageManagement
 			return null;
 		}
 		
+		/// <summary>Returns all the packages, for a list that asks for them one by one.</summary>
+		/// <param name="progress">Called with the number of packages that were asked for, and of all. Null when nobody waits.</param>
+		protected virtual IQueryable<IPackage> GetAllPackages(string searchCriteria, Action<int, int> progress)
+		{
+			return GetAllPackages(searchCriteria);
+		}
+
 		/// <summary>
 		/// Allows filtering of the packages before paging the results. Call base class method
 		/// to run default filtering.

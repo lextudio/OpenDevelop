@@ -19,6 +19,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Windows.Threading;
 
 using ICSharpCode.PackageManagement.Scripting;
 using NuGet;
@@ -48,6 +49,7 @@ namespace ICSharpCode.PackageManagement
 			packageManagementEvents.PackageOperationError += PackageOperationError;
 			packageManagementEvents.PackageOperationsStarting += PackageOperationsStarting;
 			PackageOperationGate.Changed += OperationGateChanged;
+			PackageOperationProgress.Changed += OperationProgressed;
 			
 			packagesViewModels.ReadPackages();
 		}
@@ -85,6 +87,66 @@ namespace ICSharpCode.PackageManagement
 		{
 			OnPropertyChanged(model => model.IsBusy);
 			OnPropertyChanged(model => model.IsIdle);
+			result = PackageOperationProgress.Result;
+			OnStatusChanged();
+		}
+
+		string result = string.Empty; // of an operation that this dialog has seen
+		string announcement = string.Empty;
+		DispatcherTimer secondsTimer;
+
+		void OperationProgressed(object sender, EventArgs e)
+		{
+			OnStatusChanged();
+		}
+
+		/// <summary>The line at the bottom: what the operation does, then what failed or what it did, until the next action.</summary>
+		public string StatusText {
+			get {
+				if (IsBusy)
+					return PackageOperationProgress.Step?.Describe(Environment.TickCount64) ?? string.Empty;
+				return HasError ? Message ?? string.Empty : result;
+			}
+		}
+
+		/// <summary>The same for a screen reader, without the seconds and the output of a restore.</summary>
+		public string StatusAnnouncement {
+			get { return IsBusy ? PackageOperationProgress.Step?.Text ?? string.Empty : StatusText; }
+		}
+
+		/// <summary>The changes that are done.</summary>
+		public int ProgressValue {
+			get { return Math.Max(0, (PackageOperationProgress.Step?.Number ?? 0) - 1); }
+		}
+
+		/// <summary>The changes, and the restore after them.</summary>
+		public int ProgressMaximum {
+			get { return (PackageOperationProgress.Step?.Count ?? 0) + 1; }
+		}
+
+		public bool IsProgressUncounted {
+			get { return IsBusy && PackageOperationProgress.Step is not { IsRestore: false }; }
+		}
+
+		void OnStatusChanged()
+		{
+			OnPropertyChanged(model => model.StatusText);
+			OnPropertyChanged(model => model.IsProgressUncounted);
+			OnPropertyChanged(model => model.ProgressMaximum);
+			OnPropertyChanged(model => model.ProgressValue);
+			if (announcement != StatusAnnouncement) {
+				announcement = StatusAnnouncement;
+				OnPropertyChanged(model => model.StatusAnnouncement);
+			}
+			if (IsBusy && PackageOperationProgress.Step is { IsRestore: true }) {
+				if (secondsTimer == null) {
+					secondsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+					secondsTimer.Tick += (sender, e) => OnPropertyChanged(model => model.StatusText);
+				}
+				secondsTimer.Start();
+			} else {
+				secondsTimer?.Stop();
+			}
 		}
 
 		public string Title {
@@ -97,6 +159,8 @@ namespace ICSharpCode.PackageManagement
 			userPrompts.Dispose();
 			
 			PackageOperationGate.Changed -= OperationGateChanged;
+			PackageOperationProgress.Changed -= OperationProgressed;
+			secondsTimer?.Stop();
 			packageManagementEvents.PackageOperationError -= PackageOperationError;
 			packageManagementEvents.PackageOperationsStarting -= PackageOperationsStarting;
 			packageManagementEvents.Dispose();
@@ -126,6 +190,7 @@ namespace ICSharpCode.PackageManagement
 			set {
 				hasError = value;
 				OnPropertyChanged(model => model.HasError);
+				OnStatusChanged();
 			}
 		}
 		
@@ -136,6 +201,7 @@ namespace ICSharpCode.PackageManagement
 		
 		void ClearMessage()
 		{
+			result = string.Empty;
 			this.Message = null;
 			this.HasError = false;
 		}

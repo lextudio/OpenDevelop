@@ -59,9 +59,10 @@ namespace ICSharpCode.PackageManagement
 
 		/// <summary>Moves each package to the given version (a changed <c>Version</c>, <c>VersionOverride</c>, or central <c>PackageVersion</c>) and restores once.</summary>
 		/// <returns>Null, or why the restore failed; the project is changed then all the same.</returns>
-		public string UpdatePackages(IEnumerable<IPackage> packages, ILogger logger)
+		public string UpdatePackages(IEnumerable<IPackage> packages, ILogger logger, Action<IPackage> updating = null)
 		{
 			foreach (IPackage package in packages) {
+				updating?.Invoke(package);
 				AddPackageReference(package.Id, package.Version.ToString());
 			}
 			return RestoreAndRefresh(logger);
@@ -132,9 +133,10 @@ namespace ICSharpCode.PackageManagement
 				return failures;
 			}
 			var choices = SD.MainThread.InvokeIfRequired(() => projects.Select(project => (Project: project, Sdk: DotNetSdkService.ResolveSdkForProject(project))).ToList());
+			PackageOperationProgress.Restoring();
 			// The projects of a solution can have different SDKs, through a global.json of their own.
 			foreach (var group in choices.GroupBy(choice => (choice.Sdk?.Sdk?.RootPath, choice.Sdk?.Version))) {
-				var failed = RestoreStartInfo.RunAll(group.Select(choice => choice.Project.FileName.ToString()).ToList(), logger, group.First().Sdk);
+				var failed = RestoreStartInfo.RunAll(group.Select(choice => choice.Project.FileName.ToString()).ToList(), logger, group.First().Sdk, PackageOperationProgress.RestoreOutput);
 				if (failed.TryGetValue(string.Empty, out string general)) {
 					failures.Add((string.Join(", ", group.Select(choice => choice.Project.Name)), Changed + general));
 					continue;
@@ -210,7 +212,8 @@ namespace ICSharpCode.PackageManagement
 			DotNetSdkService.SdkChoice sdk = SD.MainThread.InvokeIfRequired(() => DotNetSdkService.ResolveSdkForProject(project));
 			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
 			if (dispatcher == null || !dispatcher.CheckAccess()) {
-				return RestoreStartInfo.Run(project.FileName, logger, sdk);
+				PackageOperationProgress.Restoring();
+				return RestoreStartInfo.Run(project.FileName, logger, sdk, PackageOperationProgress.RestoreOutput);
 			}
 			var frame = new System.Windows.Threading.DispatcherFrame();
 			System.Threading.Tasks.Task<string> restore = System.Threading.Tasks.Task.Run(() => RestoreStartInfo.Run(project.FileName, logger, sdk));

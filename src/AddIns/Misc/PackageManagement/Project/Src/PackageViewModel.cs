@@ -357,9 +357,17 @@ namespace ICSharpCode.PackageManagement
 		/// Runs the action. For an SDK-style project that happens on a pool thread (the dialog stays responsive while the
 		/// project is edited and restored); anything else runs inline.
 		/// </summary>
-		void RunAction(IPackageManagementProject project, IPackageAction action)
+		void RunAction(IPackageManagementProject project, ProcessPackageAction action)
 		{
-			Run(project.UsesPackageReferences, () => actionRunner.Run(action));
+			Run(project.UsesPackageReferences, () => RunAndReport(action));
+		}
+
+		void RunAndReport(ProcessPackageAction action)
+		{
+			PackageChange change = action is UninstallPackageAction ? PackageChange.Remove
+				: action is UpdatePackageAction ? PackageChange.Update : PackageChange.Install;
+			PackageOperationProgress.Change(change, action.Package.Id, action.Package.Version?.ToString(), action.Project.Name);
+			actionRunner.Run(action);
 		}
 
 		void Run(bool inBackground, Action run)
@@ -836,7 +844,10 @@ namespace ICSharpCode.PackageManagement
 		{
 			if (actions.Any()) {
 				if (actions.All(action => action.Project.UsesPackageReferences)) {
-					Run(true, () => PackageChangeBatch.Run(actions.Select(action => (action.Project.Name, (Action)(() => actionRunner.Run(action)))), logger));
+					Run(true, () => {
+						PackageOperationProgress.Expect(actions.Count);
+						PackageChangeBatch.Run(actions.Select(action => (action.Project.Name, (Action)(() => RunAndReport(action)))), logger);
+					});
 				} else {
 					actionRunner.Run(actions);
 				}

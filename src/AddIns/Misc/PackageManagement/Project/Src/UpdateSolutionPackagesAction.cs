@@ -147,6 +147,7 @@ namespace ICSharpCode.PackageManagement
 				.Select(project => (Project: project, Older: packages.Where(package => project.HasOlderPackageInstalled(package)).ToList()))
 				.Where(update => update.Older.Count > 0)
 				.ToList();
+			PackageOperationProgress.Expect(updates.Sum(update => update.Older.Count));
 			PackageChangeBatch.Run(updates.Select(update => (update.Project.Name, (Action)(() => {
 				UpdatePackagesAction action = update.Project.CreateUpdatePackagesAction();
 				action.AddPackages(update.Older);

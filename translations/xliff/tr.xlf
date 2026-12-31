@@ -24840,6 +24840,90 @@ Telefon ardından Çalıştır <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
         <target>Eşlenen kaynak kullanılabilir</target>
       </segment>
     </unit>
+    <unit id="u-b580c94a5821" name="PackageManagement.Progress.Installing" its:tool="Claude Opus 5.6" lx:written="3522e9f2689f">
+      <segment state="translated">
+        <source>Installing <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" translate="no">{1}</mrk> in <mrk id="m3" translate="no">{2}</mrk></source>
+        <target><mrk id="m3" translate="no">{2}</mrk> içine <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" translate="no">{1}</mrk> yükleniyor</target>
+      </segment>
+    </unit>
+    <unit id="u-f9e06fdd6ca2" name="PackageManagement.Progress.Updating" its:tool="Claude Opus 5.6" lx:written="7c16e1351b10">
+      <segment state="translated">
+        <source>Updating <mrk id="m1" translate="no">{0}</mrk> to <mrk id="m2" translate="no">{1}</mrk> in <mrk id="m3" translate="no">{2}</mrk></source>
+        <target><mrk id="m3" translate="no">{2}</mrk> içinde <mrk id="m1" translate="no">{0}</mrk>, <mrk id="m2" translate="no">{1}</mrk> sürümüne güncelleştiriliyor</target>
+      </segment>
+    </unit>
+    <unit id="u-26e3869418f7" name="PackageManagement.Progress.Removing" its:tool="Claude Opus 5.6" lx:written="4871b6fafe0c">
+      <segment state="translated">
+        <source>Removing <mrk id="m1" translate="no">{0}</mrk> from <mrk id="m2" translate="no">{1}</mrk></source>
+        <target><mrk id="m2" translate="no">{1}</mrk> içinden <mrk id="m1" translate="no">{0}</mrk> kaldırılıyor</target>
+      </segment>
+    </unit>
+    <unit id="u-3f589ee2f0cc" name="PackageManagement.Progress.Installed" its:tool="Claude Opus 5.6" lx:written="1246326113dc">
+      <segment state="translated">
+        <source>Installed <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" translate="no">{1}</mrk> in <mrk id="m3" translate="no">{2}</mrk></source>
+        <target><mrk id="m3" translate="no">{2}</mrk> içine <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" translate="no">{1}</mrk> yüklendi</target>
+      </segment>
+    </unit>
+    <unit id="u-30b470713f89" name="PackageManagement.Progress.Updated" its:tool="Claude Opus 5.6" lx:written="2d42826169f9">
+      <segment state="translated">
+        <source>Updated <mrk id="m1" translate="no">{0}</mrk> to <mrk id="m2" translate="no">{1}</mrk> in <mrk id="m3" translate="no">{2}</mrk></source>
+        <target><mrk id="m3" translate="no">{2}</mrk> içinde <mrk id="m1" translate="no">{0}</mrk>, <mrk id="m2" translate="no">{1}</mrk> sürümüne güncelleştirildi</target>
+      </segment>
+    </unit>
+    <unit id="u-97d696036f7b" name="PackageManagement.Progress.Removed" its:tool="Claude Opus 5.6" lx:written="0156df5cbb5c">
+      <segment state="translated">
+        <source>Removed <mrk id="m1" translate="no">{0}</mrk> from <mrk id="m2" translate="no">{1}</mrk></source>
+        <target><mrk id="m2" translate="no">{1}</mrk> içinden <mrk id="m1" translate="no">{0}</mrk> kaldırıldı</target>
+      </segment>
+    </unit>
+    <unit id="u-25a16f072067" name="PackageManagement.Progress.Numbered" its:tool="Claude Opus 5.6" lx:written="8b4157f20fd8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> (<mrk id="m2" translate="no">{1}</mrk> of <mrk id="m3" translate="no">{2}</mrk>)</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> (<mrk id="m2" translate="no">{1}</mrk>/<mrk id="m3" translate="no">{2}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-5b0eee671d31" name="PackageManagement.Progress.Done" its:tool="Claude Opus 5.6" lx:written="7c7f1a841e00">
+      <segment state="translated">
+        <source>Done. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk> changed: <mrk id="m2" translate="no">{0}</mrk>. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> changed: <mrk id="m4" translate="no">{1}</mrk>.</source>
+        <target>Bitti. Değiştirilen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk>ler: <mrk id="m2" translate="no">{0}</mrk>. Değiştirilen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk>ler: <mrk id="m4" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-62e17866b2cc" name="PackageManagement.Progress.Restoring" its:tool="Claude Opus 5.6" lx:written="a93fbf95e028">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk>ler geri yükleniyor...</target>
+      </segment>
+    </unit>
+    <unit id="u-9edd00e42f39" name="PackageManagement.Progress.RestoringSeconds" its:tool="Claude Opus 5.6" lx:written="b4a1d87f8b93">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>... <mrk id="m2" translate="no">{0}</mrk> s</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk>ler geri yükleniyor... <mrk id="m2" translate="no">{0}</mrk> sn</target>
+      </segment>
+    </unit>
+    <unit id="u-47329e797798" name="PackageManagement.Progress.RestoringOutput" its:tool="Claude Opus 5.6" lx:written="5883a2a87dbc">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk>ler geri yükleniyor... <mrk id="m2" translate="no">{0}</mrk> sn: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e94dccc56f1" name="PackageManagement.Progress.Reading" its:tool="Claude Opus 5.6" lx:written="3f2ad2d3f1ae">
+      <segment state="translated">
+        <source>Reading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk>ler okunuyor...</target>
+      </segment>
+    </unit>
+    <unit id="u-f5bc33b46cd2" name="PackageManagement.Progress.ReadingFrom" its:tool="Claude Opus 5.6" lx:written="7e2a9050a82b">
+      <segment state="translated">
+        <source>Reading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> from <mrk id="m2" translate="no">{0}</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk>ler okunuyor, kaynak: <mrk id="m2" translate="no">{0}</mrk>...</target>
+      </segment>
+    </unit>
+    <unit id="u-151f0fe3f9a8" name="PackageManagement.Progress.Checked" its:tool="Claude Opus 5.6" lx:written="346c716b1fed">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk> checked: <mrk id="m2" translate="no">{0}</mrk> of <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Denetlenen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk>ler: <mrk id="m2" translate="no">{0}</mrk>/<mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4ef2a362c98d" name="PackageManagement.NotRestoredYet" lx:written="7db584e03e29" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Not restored yet: restore the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to see this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>'s details.</source>

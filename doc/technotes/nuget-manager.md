@@ -116,7 +116,12 @@ For an SDK-style project the engine is now NuGet.Protocol/NuGet.Packaging for da
   end of an operation (disposing the install marker, the "completed" log line, the refresh events) is posted back when the
   restore has finished. The bulb's install and any other UI-thread caller of `Restore` still use a pumped
   `DispatcherFrame`. Covered by the Update All fact, which sees `busy`, answers on the UI thread meanwhile and checks a
-  second command is refused. While one runs the dialog shows an indeterminate progress bar on top and disables the tabs (`ManagePackagesViewModel.IsBusy`/`IsIdle`, driven by `PackageOperationGate.Changed`); Close stays enabled and the log line in the status bar keeps reporting progress. Not asynchronous: non-SDK solution-level operations (unsupported anyway).
+  second command is refused. While one runs the dialog disables the tabs (`ManagePackagesViewModel.IsBusy`/`IsIdle`, driven by `PackageOperationGate.Changed`); Close stays enabled.
+  The status line says what the operation does ("Updating Newtonsoft.Json to 13.0.4 in Lib (2 of 4)"), with a thin progress bar directly above that text. The code that does the work
+  reports each change to `PackageOperationProgress` (a thread-static: the same code outside of the gate reports nothing), and whoever knows the number of changes calls `Expect`
+  first. The restore is the last step; `dotnet restore` gives no percentage, so the bar has no end there and the line shows the seconds and the last line of the output, which
+  `RestoreStartInfo` reads piece by piece on the operation's own thread. Afterwards the line keeps the result, or the error, until the next action. A list that is being read says
+  from where, and on the Updates tab how many packages were asked for. Not asynchronous: non-SDK solution-level operations (unsupported anyway).
   The restore that follows an operation uses the SDK selected in **Tools > Options > .NET SDK** (or the fixed IDE-startup SDK):
   `RestoreStartInfo` launches that SDK's absolute `dotnet`, drops the inherited `DOTNET_ROOT`/`DOTNET_HOST_PATH`/MSBuild
   toolset variables and sets only the selected SDK's own, and it never falls through to `PATH`/Homebrew; without a usable

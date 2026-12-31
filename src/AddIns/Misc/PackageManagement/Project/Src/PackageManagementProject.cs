@@ -212,7 +212,9 @@ namespace ICSharpCode.PackageManagement
 		public void UpdatePackages(UpdatePackagesAction updateAction)
 		{
 			if (sdkStylePackageReferenceService != null) {
-				ReportRestoreFailure(sdkStylePackageReferenceService.UpdatePackages(updateAction.Packages, Logger));
+				PackageOperationProgress.Expect(updateAction.Packages.Count());
+				ReportRestoreFailure(sdkStylePackageReferenceService.UpdatePackages(updateAction.Packages, Logger,
+					package => PackageOperationProgress.Change(PackageChange.Update, package.Id, package.Version.ToString(), Name)));
 				return;
 			}
 			throw PackagesConfigNotSupported();

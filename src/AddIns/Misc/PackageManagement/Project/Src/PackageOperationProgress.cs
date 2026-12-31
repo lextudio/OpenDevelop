@@ -1,0 +1,151 @@
+// Copyright (c) 2026 LeXtudio. MIT-licensed (see repository root LICENSE).
+
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+
+namespace ICSharpCode.PackageManagement
+{
+	public enum PackageChange
+	{
+		Install,
+		Update,
+		Remove
+	}
+
+	/// <summary>What a package operation does at the moment.</summary>
+	/// <param name="Text">What it does, with its number when there are several changes.</param>
+	/// <param name="Number">The number of the change, from 1; 0 for the restore, whose length nobody knows.</param>
+	/// <param name="Count">How many changes the operation makes. The restore comes after them.</param>
+	/// <param name="Started">When the restore began (<see cref="Environment.TickCount64"/>).</param>
+	/// <param name="Output">The last line that the restore wrote.</param>
+	public sealed record PackageOperationStep(string Text, int Number, int Count, long Started = 0, string Output = "")
+	{
+		public bool IsRestore => Number == 0;
+
+		/// <summary>The text with what changes while the step runs: the seconds and the last line of a restore.</summary>
+		public string Describe(long now)
+		{
+			if (!IsRestore)
+				return Text;
+			long seconds = Math.Max(0, now - Started) / 1000;
+			return Output.Length == 0
+				? PackageManagementText.Format("Progress.RestoringSeconds", "Restoring packages... {0} s", seconds)
+				: PackageManagementText.Format("Progress.RestoringOutput", "Restoring packages... {0} s: {1}", seconds, Output);
+		}
+	}
+
+	/// <summary>
+	/// What the operation of <see cref="PackageOperationGate"/> does and how far it is, for the status line of the dialog. The
+	/// code that does the work reports it from the thread of the operation; the same code outside of an operation reports nothing.
+	/// </summary>
+	public static class PackageOperationProgress
+	{
+		sealed class Operation
+		{
+			public int Count, Number;
+			public string Result = string.Empty;
+			public readonly HashSet<string> Packages = new(StringComparer.OrdinalIgnoreCase);
+			public readonly HashSet<string> Projects = new(StringComparer.OrdinalIgnoreCase);
+		}
+
+		// An operation runs on one thread, and only its own reports belong to it.
+		[ThreadStatic]
+		static Operation? current;
+		static volatile PackageOperationStep? step;
+		static volatile string result = string.Empty;
+		static int posted;
+
+		/// <summary>Raised on the UI thread after <see cref="Step"/> changed; once for several quick changes.</summary>
+		public static event EventHandler? Changed;
+
+		/// <summary>Null until the operation reports something.</summary>
+		public static PackageOperationStep? Step => step;
+
+		/// <summary>What the last operation did; empty when it failed or changed nothing, and while one runs.</summary>
+		public static string Result => result;
+
+		internal static void Reset()
+		{
+			step = null;
+			result = string.Empty;
+		}
+
+		/// <summary>Runs the work of an operation on this thread.</summary>
+		internal static void Run(Action work)
+		{
+			var operation = current = new Operation();
+			try {
+				work();
+				result = operation.Number > 1
+					? PackageManagementText.Format("Progress.Done", "Done. Packages changed: {0}. Projects changed: {1}.", operation.Packages.Count, operation.Projects.Count)
+					: operation.Result;
+			} finally {
+				current = null;
+			}
+		}
+
+		/// <summary>Says how many changes will come. The first to say so knows all of them.</summary>
+		public static void Expect(int changes)
+		{
+			if (current is { Count: 0 } operation)
+				operation.Count = changes;
+		}
+
+		/// <summary>The next change begins.</summary>
+		public static void Change(PackageChange change, string package, string? version, string project)
+		{
+			if (current is not { } operation)
+				return;
+			operation.Number++;
+			operation.Count = Math.Max(operation.Count, operation.Number);
+			operation.Packages.Add(package);
+			operation.Projects.Add(project);
+			string text;
+			switch (change) {
+				case PackageChange.Install:
+					text = PackageManagementText.Format("Progress.Installing", "Installing {0} {1} in {2}", package, version ?? "", project);
+					operation.Result = PackageManagementText.Format("Progress.Installed", "Installed {0} {1} in {2}", package, version ?? "", project);
+					break;
+				case PackageChange.Update:
+					text = PackageManagementText.Format("Progress.Updating", "Updating {0} to {1} in {2}", package, version ?? "", project);
+					operation.Result = PackageManagementText.Format("Progress.Updated", "Updated {0} to {1} in {2}", package, version ?? "", project);
+					break;
+				default:
+					text = PackageManagementText.Format("Progress.Removing", "Removing {0} from {1}", package, project);
+					operation.Result = PackageManagementText.Format("Progress.Removed", "Removed {0} from {1}", package, project);
+					break;
+			}
+			if (operation.Count > 1)
+				text = PackageManagementText.Format("Progress.Numbered", "{0} ({1} of {2})", text, operation.Number, operation.Count);
+			Publish(new PackageOperationStep(text, operation.Number, operation.Count));
+		}
+
+		/// <summary>A restore begins. Several in a row, one for each project, are one step.</summary>
+		public static void Restoring()
+		{
+			if (current is { } operation && step is not { IsRestore: true })
+				Publish(new PackageOperationStep(PackageManagementText.Get("Progress.Restoring", "Restoring packages..."), 0, operation.Count, Environment.TickCount64));
+		}
+
+		/// <summary>The restore wrote a line.</summary>
+		public static void RestoreOutput(string line)
+		{
+			if (current != null && step is { IsRestore: true } restore)
+				Publish(restore with { Output = line });
+		}
+
+		static void Publish(PackageOperationStep newStep)
+		{
+			step = newStep;
+			if (Interlocked.Exchange(ref posted, 1) != 0)
+				return;
+			UiThread.Post(() => {
+				Volatile.Write(ref posted, 0);
+				Changed?.Invoke(null, EventArgs.Empty);
+			});
+		}
+	}
+}

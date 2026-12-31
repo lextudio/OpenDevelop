@@ -24837,6 +24837,90 @@ El teléfono aparece entonces en la lista junto al <mrk id="m4" type="term" ref=
         <target>El origen asignado está disponible</target>
       </segment>
     </unit>
+    <unit id="u-b580c94a5821" name="PackageManagement.Progress.Installing" its:tool="Claude Opus 5.6" lx:written="c4dd7d57ce98">
+      <segment state="translated">
+        <source>Installing <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" translate="no">{1}</mrk> in <mrk id="m3" translate="no">{2}</mrk></source>
+        <target>Instalando <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" translate="no">{1}</mrk> en <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f9e06fdd6ca2" name="PackageManagement.Progress.Updating" its:tool="Claude Opus 5.6" lx:written="c3b645649ec0">
+      <segment state="translated">
+        <source>Updating <mrk id="m1" translate="no">{0}</mrk> to <mrk id="m2" translate="no">{1}</mrk> in <mrk id="m3" translate="no">{2}</mrk></source>
+        <target>Actualizando <mrk id="m1" translate="no">{0}</mrk> a <mrk id="m2" translate="no">{1}</mrk> en <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-26e3869418f7" name="PackageManagement.Progress.Removing" its:tool="Claude Opus 5.6" lx:written="559fa84eb027">
+      <segment state="translated">
+        <source>Removing <mrk id="m1" translate="no">{0}</mrk> from <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Quitando <mrk id="m1" translate="no">{0}</mrk> de <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3f589ee2f0cc" name="PackageManagement.Progress.Installed" its:tool="Claude Opus 5.6" lx:written="afbc13454dca">
+      <segment state="translated">
+        <source>Installed <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" translate="no">{1}</mrk> in <mrk id="m3" translate="no">{2}</mrk></source>
+        <target>Se instaló <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" translate="no">{1}</mrk> en <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-30b470713f89" name="PackageManagement.Progress.Updated" its:tool="Claude Opus 5.6" lx:written="0d4031b65af3">
+      <segment state="translated">
+        <source>Updated <mrk id="m1" translate="no">{0}</mrk> to <mrk id="m2" translate="no">{1}</mrk> in <mrk id="m3" translate="no">{2}</mrk></source>
+        <target>Se actualizó <mrk id="m1" translate="no">{0}</mrk> a <mrk id="m2" translate="no">{1}</mrk> en <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-97d696036f7b" name="PackageManagement.Progress.Removed" its:tool="Claude Opus 5.6" lx:written="168a55a17cd1">
+      <segment state="translated">
+        <source>Removed <mrk id="m1" translate="no">{0}</mrk> from <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Se quitó <mrk id="m1" translate="no">{0}</mrk> de <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-25a16f072067" name="PackageManagement.Progress.Numbered" its:tool="Claude Opus 5.6" lx:written="33f8d779b558">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> (<mrk id="m2" translate="no">{1}</mrk> of <mrk id="m3" translate="no">{2}</mrk>)</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> (<mrk id="m2" translate="no">{1}</mrk> de <mrk id="m3" translate="no">{2}</mrk>)</target>
+      </segment>
+    </unit>
+    <unit id="u-5b0eee671d31" name="PackageManagement.Progress.Done" its:tool="Claude Opus 5.6" lx:written="f349e4480575">
+      <segment state="translated">
+        <source>Done. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk> changed: <mrk id="m2" translate="no">{0}</mrk>. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projects</mrk> changed: <mrk id="m4" translate="no">{1}</mrk>.</source>
+        <target>Listo. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paquete</mrk>s modificados: <mrk id="m2" translate="no">{0}</mrk>. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Proyecto</mrk>s modificados: <mrk id="m4" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-62e17866b2cc" name="PackageManagement.Progress.Restoring" its:tool="Claude Opus 5.6" lx:written="e6e5d6a7a2d5">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>
+        <target>Restaurando <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s...</target>
+      </segment>
+    </unit>
+    <unit id="u-9edd00e42f39" name="PackageManagement.Progress.RestoringSeconds" its:tool="Claude Opus 5.6" lx:written="d32cc1441249">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>... <mrk id="m2" translate="no">{0}</mrk> s</source>
+        <target>Restaurando <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s... <mrk id="m2" translate="no">{0}</mrk> s</target>
+      </segment>
+    </unit>
+    <unit id="u-47329e797798" name="PackageManagement.Progress.RestoringOutput" its:tool="Claude Opus 5.6" lx:written="c09e91376f61">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Restaurando <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e94dccc56f1" name="PackageManagement.Progress.Reading" its:tool="Claude Opus 5.6" lx:written="bf385760b6c3">
+      <segment state="translated">
+        <source>Reading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>
+        <target>Leyendo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s...</target>
+      </segment>
+    </unit>
+    <unit id="u-f5bc33b46cd2" name="PackageManagement.Progress.ReadingFrom" its:tool="Claude Opus 5.6" lx:written="97e0dfa6e2f3">
+      <segment state="translated">
+        <source>Reading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> from <mrk id="m2" translate="no">{0}</mrk>...</source>
+        <target>Leyendo <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s de <mrk id="m2" translate="no">{0}</mrk>...</target>
+      </segment>
+    </unit>
+    <unit id="u-151f0fe3f9a8" name="PackageManagement.Progress.Checked" its:tool="Claude Opus 5.6" lx:written="1e6d78f9e266">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Packages</mrk> checked: <mrk id="m2" translate="no">{0}</mrk> of <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paquete</mrk>s comprobados: <mrk id="m2" translate="no">{0}</mrk> de <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4ef2a362c98d" name="PackageManagement.NotRestoredYet" lx:written="7d24ee7265bf" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Not restored yet: restore the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to see this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>'s details.</source>

@@ -95,6 +95,7 @@ public sealed class SolutionPackageRowTests
 		UpdateRow("13.0.3").AddOrManagePackage();
 
 		Assert.Equal(new[] { "App", "Lib" }, (await Actions()).Cast<ProcessPackageAction>().Select(action => action.Project.Name));
+		Assert.Equal(new[] { "Updating Newtonsoft.Json to 13.0.3 in App (1 of 2)", "Updating Newtonsoft.Json to 13.0.3 in Lib (2 of 2)" }, runner.Steps);
 	}
 
 	[Fact]
@@ -261,11 +262,13 @@ public sealed class SolutionPackageRowTests
 	sealed class ActionRunner : IPackageActionRunner
 	{
 		public System.Collections.Concurrent.ConcurrentQueue<IPackageAction> Executed { get; } = new();
+		public System.Collections.Concurrent.ConcurrentQueue<string> Steps { get; } = new();
 		public string? FailingProject { get; init; }
 
 		public void Run(IPackageAction action)
 		{
 			Executed.Enqueue(action);
+			Steps.Enqueue(PackageOperationProgress.Step?.Text ?? "");
 			if (((ProcessPackageAction)action).Project.Name == FailingProject)
 				throw new IOException("The file is locked.");
 		}

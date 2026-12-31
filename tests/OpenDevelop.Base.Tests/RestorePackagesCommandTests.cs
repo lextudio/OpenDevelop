@@ -108,6 +108,30 @@ public sealed class RestorePackagesCommandTests : IDisposable
 		starter.Text = "  Determining projects to restore...\nApp.csproj : error NU1101: Unable to find package Nothing.\n";
 		Assert.Equal("dotnet restore exited with code 1: App.csproj : error NU1101: Unable to find package Nothing.",
 			RestoreStartInfo.Run(project, null, sdk));
+
+		string? line = null;
+		Assert.StartsWith("dotnet restore exited with code 1: App.csproj : error NU1101", RestoreStartInfo.Run(project, null, sdk, read => line = read));
+		Assert.Equal("App.csproj : error NU1101: Unable to find package Nothing.", line);
+	}
+
+	[Fact]
+	public void TheOutputOfARestore_IsReportedWhileItIsRead()
+	{
+		const string text = "  Determining projects...\r\n\r\n  Restored A.csproj (in 84 ms).\n  Restored B.csproj (in 9 ms).\nThe last line";
+		var lines = new List<string>();
+
+		Assert.Equal(text, RestoreStartInfo.ReadToEnd(new Pieces(text, 7), lines.Add)); // for the log: every character
+		Assert.Equal(new[] { "Determining projects...", "Restored A.csproj (in 84 ms).", "Restored B.csproj (in 9 ms)." }, lines);
+
+		lines.Clear();
+		RestoreStartInfo.ReadToEnd(new StringReader(text), lines.Add);
+		Assert.Equal(new[] { "Restored B.csproj (in 9 ms)." }, lines); // came at once: only the last
+	}
+
+	/// <summary>A program that writes a few characters at a time.</summary>
+	sealed class Pieces(string text, int size) : StringReader(text)
+	{
+		public override int Read(char[] buffer, int index, int count) => base.Read(buffer, index, Math.Min(count, size));
 	}
 
 	[Fact]

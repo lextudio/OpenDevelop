@@ -39,7 +39,11 @@ namespace ICSharpCode.PackageManagement
 			bool completed = false;
 			try {
 				using (var transaction = new PackageConsolidationFileTransaction(files)) {
-					foreach (MSBuildBasedProject project in projects) new SdkStylePackageReferenceService(project).AddPackageReference(consolidation.Id, consolidation.CandidateVersion);
+					PackageOperationProgress.Expect(projects.Length);
+					foreach (MSBuildBasedProject project in projects) {
+						PackageOperationProgress.Change(PackageChange.Update, consolidation.Id, consolidation.CandidateVersion, project.Name);
+						new SdkStylePackageReferenceService(project).AddPackageReference(consolidation.Id, consolidation.CandidateVersion);
+					}
 					foreach (MSBuildBasedProject project in projects) {
 						string restoreError = new SdkStylePackageReferenceService(project).Restore(null);
 						if (!string.IsNullOrEmpty(restoreError)) throw new InvalidOperationException(restoreError);

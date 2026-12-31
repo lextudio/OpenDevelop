@@ -17,7 +17,9 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation.Peers;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -29,6 +31,15 @@ namespace ICSharpCode.PackageManagement
 		{
 			InitializeComponent();
 			Closed += (sender, e) => Dispose();
+			if (DataContext is ManagePackagesViewModel viewModel)
+				viewModel.PropertyChanged += AnnounceStatus;
+		}
+
+		void AnnounceStatus(object sender, PropertyChangedEventArgs e)
+		{
+			// UI Automation does not notice by itself that the text of a live region has changed.
+			if (e.PropertyName == nameof(ManagePackagesViewModel.StatusAnnouncement) && AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
+				UIElementAutomationPeer.CreatePeerForElement(StatusLine)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
 		}
 
 		void CloseButton_Click(object sender, RoutedEventArgs e)

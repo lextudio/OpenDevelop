@@ -28,15 +28,10 @@
 	</Window.Title>
 	
 	<DockPanel x:Name="MainPanel">
-		<ProgressBar
-			x:Name="BusyProgress"
-			DockPanel.Dock="Top"
-			Height="4"
-			IsIndeterminate="True"
-			Visibility="{Binding Path=IsBusy, Converter={StaticResource BoolToVisibility}}"/>
 		<Grid
 			DockPanel.Dock="Bottom"
 			Margin="4, 4">
+
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="Auto"/>
 				<ColumnDefinition Width="*"/>
@@ -48,32 +43,52 @@
 						Visibility="{Binding Path=HasError, Converter={StaticResource BoolToVisibility}}"
 						Source="{core:GetBitmap Icons.16x16.StopProcess}"/>
 			</StackPanel>
-			<TextBlock
+			<StackPanel
 				Grid.Column="1"
-				Margin="4, 4"
-				TextTrimming="CharacterEllipsis"
-				Text="{Binding Path=Message}">
-				<TextBlock.Style>
-					<Style TargetType="TextBlock">
-						<Setter Property="ToolTip">
-							<Setter.Value>
-								<TextBlock
-									Text="{Binding Message}"
-									TextWrapping="WrapWithOverflow"
-									TextTrimming="CharacterEllipsis"
-									MaxWidth="400" />
-							</Setter.Value>
-						</Setter>
-						<Style.Triggers>
-							<DataTrigger Binding="{Binding Message}" Value="{x:Null}">
-								<Setter Property="ToolTip" Value="{x:Null}" />
-							</DataTrigger>
-						</Style.Triggers>
-					</Style>
-				</TextBlock.Style>
-			</TextBlock>
+				Margin="4, 0, 8, 0"
+				VerticalAlignment="Center">
+				<!-- The place of the bar stays, so that nothing moves when an operation begins or ends. -->
+				<Grid Height="4">
+					<ProgressBar
+						x:Name="BusyProgress"
+						AutomationProperties.Name="{Binding Path=StatusAnnouncement, Mode=OneWay}"
+						IsIndeterminate="{Binding Path=IsProgressUncounted, Mode=OneWay}"
+						Maximum="{Binding Path=ProgressMaximum, Mode=OneWay}"
+						Value="{Binding Path=ProgressValue, Mode=OneWay}"
+						Visibility="{Binding Path=IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+				</Grid>
+				<!-- Its name leaves the seconds out: a screen reader says each step once, not every second. -->
+				<TextBlock
+					x:Name="StatusLine"
+					Margin="0, 3, 0, 0"
+					AutomationProperties.AutomationId="PackageStatusLine"
+					AutomationProperties.LiveSetting="Polite"
+					AutomationProperties.Name="{Binding Path=StatusAnnouncement, Mode=OneWay}"
+					TextTrimming="CharacterEllipsis"
+					Text="{Binding Path=StatusText, Mode=OneWay}">
+					<TextBlock.Style>
+						<Style TargetType="TextBlock">
+							<Setter Property="ToolTip">
+								<Setter.Value>
+									<TextBlock
+										Text="{Binding StatusText, Mode=OneWay}"
+										TextWrapping="WrapWithOverflow"
+										TextTrimming="CharacterEllipsis"
+										MaxWidth="400" />
+								</Setter.Value>
+							</Setter>
+							<Style.Triggers>
+								<DataTrigger Binding="{Binding StatusText}" Value="">
+									<Setter Property="ToolTip" Value="{x:Null}" />
+								</DataTrigger>
+							</Style.Triggers>
+						</Style>
+					</TextBlock.Style>
+				</TextBlock>
+			</StackPanel>
 			<Button
 				Grid.Column="2"
+				VerticalAlignment="Center"
 				Content="{od:Localize Global.CloseButtonText}"
 				Click="CloseButton_Click"/>
 		</Grid>

@@ -36,10 +36,11 @@ namespace ICSharpCode.PackageManagement
 			if (System.Threading.Interlocked.CompareExchange(ref busy, 1, 0) != 0) {
 				return null;
 			}
+			PackageOperationProgress.Reset();
 			Raise();
 			return Task.Run(() => {
 				try {
-					work();
+					PackageOperationProgress.Run(work);
 				} catch (Exception ex) {
 					UiThread.Invoke(() => failed(ex));
 				} finally {

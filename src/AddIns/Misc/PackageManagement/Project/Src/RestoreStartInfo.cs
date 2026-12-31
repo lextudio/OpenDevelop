@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Xml.Linq;
 
 using ICSharpCode.SharpDevelop;
@@ -57,22 +58,23 @@ namespace ICSharpCode.PackageManagement
 		}
 
 		/// <summary>Restores the project and returns when that is done: null on success, otherwise why it failed (also sent to the logger).</summary>
-		public static string Run(string projectFile, ILogger logger, DotNetSdkService.SdkChoice choice)
+		/// <param name="lineRead">Called with a line of the output as soon as it is there; when several come at once, with the last of them.</param>
+		public static string Run(string projectFile, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead = null)
 		{
-			return Run(projectFile, null, logger, choice, out _);
+			return Run(projectFile, null, logger, choice, lineRead, out _);
 		}
 
 		/// <summary>
 		/// Restores the projects with one start of <c>dotnet</c>, each for itself, so that one that fails does not stop the
 		/// others. Returns why each project failed; the key is empty for a failure that names no project.
 		/// </summary>
-		public static IReadOnlyDictionary<string, string> RunAll(IReadOnlyList<string> projectFiles, ILogger logger, DotNetSdkService.SdkChoice choice)
+		public static IReadOnlyDictionary<string, string> RunAll(IReadOnlyList<string> projectFiles, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead = null)
 		{
 			var failures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			string file = Path.Combine(Path.GetTempPath(), "OpenDevelop-restore-" + Guid.NewGuid().ToString("N") + ".proj");
 			try {
 				File.WriteAllText(file, CreateRestoreAllProject(projectFiles));
-				string failure = Run(file, Path.GetDirectoryName(projectFiles[0]), logger, choice, out string output);
+				string failure = Run(file, Path.GetDirectoryName(projectFiles[0]), logger, choice, lineRead, out string output);
 				if (failure != null) {
 					string[] errors = SplitLines(output).Where(line => line.Contains(": error ", StringComparison.OrdinalIgnoreCase)).ToArray();
 					foreach (string projectFile in projectFiles) {
@@ -108,7 +110,7 @@ namespace ICSharpCode.PackageManagement
 						new XAttribute("ContinueOnError", "ErrorAndContinue")))).ToString();
 		}
 
-		static string Run(string projectFile, string workingDirectory, ILogger logger, DotNetSdkService.SdkChoice choice, out string output)
+		static string Run(string projectFile, string workingDirectory, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, out string output)
 		{
 			output = string.Empty;
 			try {
@@ -129,7 +131,7 @@ namespace ICSharpCode.PackageManagement
 					Output = ProgramOutput.Combined, // One stream: read to its end, it cannot block the program on the other one.
 				})) {
 					using (var reader = new StreamReader(process.StandardOutput))
-						output = reader.ReadToEnd();
+						output = ReadToEnd(reader, lineRead);
 					process.WaitForExit(System.Threading.Timeout.Infinite);
 					int exitCode = process.Exit.GetAwaiter().GetResult();
 					if (!string.IsNullOrWhiteSpace(output)) {
@@ -141,6 +143,29 @@ namespace ICSharpCode.PackageManagement
 				logger?.Log(MessageLevel.Warning, "Unable to restore the packages of '{0}': {1}", projectFile, ex.Message);
 				return ex.Message;
 			}
+		}
+
+		/// <summary>The whole text as the program wrote it.</summary>
+		internal static string ReadToEnd(TextReader reader, Action<string> lineRead)
+		{
+			if (lineRead == null)
+				return reader.ReadToEnd();
+			var text = new StringBuilder();
+			var buffer = new char[4096];
+			string rest = string.Empty; // of a line whose end is still to come
+			int count;
+			while ((count = reader.Read(buffer, 0, buffer.Length)) > 0) {
+				text.Append(buffer, 0, count);
+				rest += new string(buffer, 0, count);
+				int end = rest.LastIndexOf('\n');
+				if (end < 0)
+					continue;
+				string line = SplitLines(rest.Substring(0, end)).LastOrDefault();
+				rest = rest.Substring(end + 1);
+				if (line != null)
+					lineRead(line);
+			}
+			return text.ToString();
 		}
 
 		static string[] SplitLines(string output) => output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

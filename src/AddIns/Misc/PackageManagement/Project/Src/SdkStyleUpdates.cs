@@ -21,12 +21,13 @@ namespace ICSharpCode.PackageManagement
 	static class SdkStyleUpdates
 	{
 		public static IList<NuGet.IPackage> Get(
-			IEnumerable<NuGet.IPackage> installed, string? searchTerms, bool includePrerelease, IReadOnlyList<NuGetFramework>? projectFrameworks = null, CancellationToken cancellationToken = default)
-			=> Get(installed, searchTerms, includePrerelease, _ => projectFrameworks, cancellationToken);
+			IEnumerable<NuGet.IPackage> installed, string? searchTerms, bool includePrerelease, IReadOnlyList<NuGetFramework>? projectFrameworks = null, Action<int, int>? progress = null, CancellationToken cancellationToken = default)
+			=> Get(installed, searchTerms, includePrerelease, _ => projectFrameworks, progress, cancellationToken);
 
 		/// <param name="frameworksOf">The target frameworks an update of the package with this id has to suit.</param>
+		/// <param name="progress">Called with the number of packages that were checked, and of all.</param>
 		public static IList<NuGet.IPackage> Get(
-			IEnumerable<NuGet.IPackage> installed, string? searchTerms, bool includePrerelease, Func<string, IReadOnlyList<NuGetFramework>?> frameworksOf, CancellationToken cancellationToken = default)
+			IEnumerable<NuGet.IPackage> installed, string? searchTerms, bool includePrerelease, Func<string, IReadOnlyList<NuGetFramework>?> frameworksOf, Action<int, int>? progress = null, CancellationToken cancellationToken = default)
 		{
 			var references = installed
 				.Where(package => string.IsNullOrWhiteSpace(searchTerms)
@@ -39,11 +40,14 @@ namespace ICSharpCode.PackageManagement
 			var mapping = PackageFeeds.CurrentMapping().Mapping;
 			var updateService = new NuGetPackageUpdateService();
 			var updates = new List<NuGetPackageUpdateResult>();
+			int done = 0;
+			progress?.Invoke(done, references.Count);
 			foreach (SdkStylePackageReference reference in references) {
 				var sources = PackageFeeds.ApplyMapping(allSources, mapping, reference.Id);
 				updates.AddRange(updateService
 					.GetUpdatesAsync(sources, new[] { reference }, includePrerelease, cancellationToken, frameworksOf(reference.Id))
 					.GetAwaiter().GetResult());
+				progress?.Invoke(++done, references.Count);
 			}
 			return updates
 				.Where(update => update.Metadata != null)

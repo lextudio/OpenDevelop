@@ -102,19 +102,19 @@ namespace ICSharpCode.PackageManagement
 			return selectedProjects.GetPackages(aggregateRepository);
 		}
 		
-		protected override IQueryable<IPackage> GetAllPackages(string searchCriteria)
+		protected override IQueryable<IPackage> GetAllPackages(string searchCriteria, Action<int, int> progress)
 		{
 			if (sdkStyleSolution) {
 				IReadOnlyList<ProjectPackageVersions> projects = solution.GetPackageReferences();
 				return SdkStyleUpdates.Get(
 					InstalledSdkPackages.Read(SolutionPackageLists.Oldest(projects), PackagesFolder()), searchCriteria, IncludePrerelease,
-					packageId => SolutionPackageLists.FrameworksOf(packageId, projects)).AsQueryable();
+					packageId => SolutionPackageLists.FrameworksOf(packageId, projects), progress).AsQueryable();
 			}
 			if (updatedPackages == null) {
 				ThrowSavedException();
 			}
 			if (sdkStyleInstalledPackages != null) {
-				return SdkStyleUpdates.Get(sdkStyleInstalledPackages, searchCriteria, IncludePrerelease, sdkStyleFrameworks).AsQueryable();
+				return SdkStyleUpdates.Get(sdkStyleInstalledPackages, searchCriteria, IncludePrerelease, sdkStyleFrameworks, progress).AsQueryable();
 			}
 			// The base view model owns the search box text. UpdatedPackages applies its
 			// own local-package filter before asking the feed for newer versions, so carry
