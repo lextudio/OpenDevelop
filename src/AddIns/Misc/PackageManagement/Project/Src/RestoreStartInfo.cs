@@ -1,9 +1,11 @@
 // Copyright (c) 2026 LeXtudio. MIT-licensed (see repository root LICENSE).
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
 
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project.Sdk;
@@ -29,13 +31,13 @@ namespace ICSharpCode.PackageManagement
 		/// with the SDK fixed at application startup; a child restore must instead use only the SDK selected for this
 		/// project, and inherited variables could otherwise splice a startup/Homebrew toolset into the selected host.
 		/// </summary>
-		public static ProcessStartInfo Create(DotNetSdkService.SdkChoice choice, string projectFile)
+		public static ProcessStartInfo Create(DotNetSdkService.SdkChoice choice, string projectFile, string workingDirectory = null)
 		{
 			var startInfo = new ProcessStartInfo(choice.Sdk.DotnetExecutablePath) {
 				UseShellExecute = false,
 				RedirectStandardOutput = true,
 				RedirectStandardError = true,
-				WorkingDirectory = Path.GetDirectoryName(projectFile),
+				WorkingDirectory = workingDirectory ?? Path.GetDirectoryName(projectFile),
 			};
 			foreach (string name in InheritedToolsetVariables) {
 				startInfo.Environment.Remove(name);
@@ -57,6 +59,58 @@ namespace ICSharpCode.PackageManagement
 		/// <summary>Restores the project and returns when that is done: null on success, otherwise why it failed (also sent to the logger).</summary>
 		public static string Run(string projectFile, ILogger logger, DotNetSdkService.SdkChoice choice)
 		{
+			return Run(projectFile, null, logger, choice, out _);
+		}
+
+		/// <summary>
+		/// Restores the projects with one start of <c>dotnet</c>, each for itself, so that one that fails does not stop the
+		/// others. Returns why each project failed; the key is empty for a failure that names no project.
+		/// </summary>
+		public static IReadOnlyDictionary<string, string> RunAll(IReadOnlyList<string> projectFiles, ILogger logger, DotNetSdkService.SdkChoice choice)
+		{
+			var failures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			string file = Path.Combine(Path.GetTempPath(), "OpenDevelop-restore-" + Guid.NewGuid().ToString("N") + ".proj");
+			try {
+				File.WriteAllText(file, CreateRestoreAllProject(projectFiles));
+				string failure = Run(file, Path.GetDirectoryName(projectFiles[0]), logger, choice, out string output);
+				if (failure != null) {
+					string[] errors = SplitLines(output).Where(line => line.Contains(": error ", StringComparison.OrdinalIgnoreCase)).ToArray();
+					foreach (string projectFile in projectFiles) {
+						string error = errors.FirstOrDefault(line => line.Contains(projectFile, StringComparison.OrdinalIgnoreCase));
+						if (error != null)
+							failures[projectFile] = error;
+					}
+					if (failures.Count == 0)
+						failures[string.Empty] = failure;
+				}
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				failures[string.Empty] = ex.Message;
+			} finally {
+				try {
+					File.Delete(file);
+				} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+					// A small file in the folder for temporary files.
+				}
+			}
+			return failures;
+		}
+
+		/// <summary>One project after the other: projects that share a referenced project would write its assets file at the same time.</summary>
+		internal static string CreateRestoreAllProject(IEnumerable<string> projectFiles)
+		{
+			return new XElement("Project",
+				new XElement("ItemGroup", projectFiles.Select(file => new XElement("ProjectToRestore",
+					new XAttribute("Include", Microsoft.Build.Evaluation.ProjectCollection.Escape(file))))),
+				new XElement("Target", new XAttribute("Name", "Restore"),
+					new XElement("MSBuild",
+						new XAttribute("Projects", "%(ProjectToRestore.FullPath)"),
+						new XAttribute("Targets", "Restore"),
+						new XAttribute("ContinueOnError", "ErrorAndContinue")))).ToString();
+		}
+
+		static string Run(string projectFile, string workingDirectory, ILogger logger, DotNetSdkService.SdkChoice choice, out string output)
+		{
+			output = string.Empty;
 			try {
 				if (choice?.Sdk == null || string.IsNullOrEmpty(choice.Version)) {
 					logger?.Log(MessageLevel.Warning, NoSdk);
@@ -64,7 +118,7 @@ namespace ICSharpCode.PackageManagement
 				}
 				if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild))
 					return WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild);
-				ProcessStartInfo startInfo = Create(choice, projectFile);
+				ProcessStartInfo startInfo = Create(choice, projectFile, workingDirectory);
 				// No --source: dotnet restore uses the sources NuGet defines for this project (nuget.config in
 				// the solution's directory and above, the user's and the machine's), the ones the dialog lists.
 				using (IProgramProcess process = ChildProcessStarter.Current.Start(new ProgramProcessStart {
@@ -74,7 +128,6 @@ namespace ICSharpCode.PackageManagement
 					Environment = startInfo.Environment,
 					Output = ProgramOutput.Combined, // One stream: read to its end, it cannot block the program on the other one.
 				})) {
-					string output;
 					using (var reader = new StreamReader(process.StandardOutput))
 						output = reader.ReadToEnd();
 					process.WaitForExit(System.Threading.Timeout.Infinite);
@@ -90,10 +143,12 @@ namespace ICSharpCode.PackageManagement
 			}
 		}
 
+		static string[] SplitLines(string output) => output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
 		/// <summary>The first line that names an error, else the first one.</summary>
 		static string DescribeRestoreFailure(int exitCode, string output)
 		{
-			string[] lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+			string[] lines = SplitLines(output);
 			string line = lines.FirstOrDefault(l => l.Contains("error", StringComparison.OrdinalIgnoreCase)) ?? lines.FirstOrDefault();
 			return "dotnet restore exited with code " + exitCode + (string.IsNullOrEmpty(line) ? "" : ": " + line);
 		}

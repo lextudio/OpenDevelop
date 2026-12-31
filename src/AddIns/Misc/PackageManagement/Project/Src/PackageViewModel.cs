@@ -138,6 +138,42 @@ namespace ICSharpCode.PackageManagement
 			get { return healthText.Length > 0; }
 		}
 
+		// The projects that use the package, for the details pane when the dialog is open for the solution. Read in the
+		// background, like the health, the first time the pane binds to it.
+		IReadOnlyList<KeyValuePair<string, string>> projectVersions = Array.Empty<KeyValuePair<string, string>>();
+		bool projectVersionsRequested;
+
+		/// <summary>The name of each project that uses the package, with the version it uses.</summary>
+		public IReadOnlyList<KeyValuePair<string, string>> ProjectVersions {
+			get {
+				if (!projectVersionsRequested) {
+					projectVersionsRequested = true;
+					_ = LoadProjectVersionsAsync();
+				}
+				return projectVersions;
+			}
+		}
+
+		public bool HasProjectVersions {
+			get { return projectVersions.Count > 0; }
+		}
+
+		async Task LoadProjectVersionsAsync()
+		{
+			if (selectedProjects.HasSingleProjectSelected() || !selectedProjects.Solution.UsesPackageReferences)
+				return;
+			try {
+				projectVersions = await Task.Run(() => selectedProjects.Solution.GetPackageReferences()
+					.Where(project => project.Packages.ContainsKey(package.Id))
+					.Select(project => KeyValuePair.Create(project.ProjectName, project.Packages[package.Id]))
+					.ToList());
+				OnPropertyChanged(model => model.ProjectVersions);
+				OnPropertyChanged(model => model.HasProjectVersions);
+			} catch (Exception ex) {
+				AddInLog.Log.Debug("Could not read which projects use " + package.Id + ": " + ex.Message);
+			}
+		}
+
 		void EnsureHealthRequested()
 		{
 			if (healthRequested)
@@ -280,6 +316,8 @@ namespace ICSharpCode.PackageManagement
 			OnPropertyChanged(model => model.IsManaged);
 			OnPropertyChanged(model => model.IsAdded);
 			OnPropertyChanged(model => model.IsUpdateAvailable);
+			projectVersionsRequested = false; // the details pane asks again when it shows the package
+			OnPropertyChanged(model => model.ProjectVersions);
 			
 			packageIsChanging = false;
 		}
@@ -797,7 +835,11 @@ namespace ICSharpCode.PackageManagement
 		void RunActionsIfAnyExist(IList<ProcessPackageAction> actions)
 		{
 			if (actions.Any()) {
-				Run(actions.Any(action => action.Project.UsesPackageReferences), () => actionRunner.Run(actions));
+				if (actions.All(action => action.Project.UsesPackageReferences)) {
+					Run(true, () => PackageChangeBatch.Run(actions.Select(action => (action.Project.Name, (Action)(() => actionRunner.Run(action)))), logger));
+				} else {
+					actionRunner.Run(actions);
+				}
 			}
 		}
 	}

@@ -94,8 +94,12 @@ namespace ICSharpCode.PackageManagement
 		void ExecuteCore()
 		{
 			RunPackageOperations();
-			UpdatePackageReferences();
-			packageManagementEvents.OnParentPackagesUpdated(Packages);
+			try {
+				UpdatePackageReferences();
+			} finally {
+				// When one project failed the others are changed all the same, and the lists have to show it.
+				packageManagementEvents.OnParentPackagesUpdated(Packages);
+			}
 		}
 		
 		void RunPackageOperations()
@@ -122,11 +126,11 @@ namespace ICSharpCode.PackageManagement
 		
 		void UpdatePackageReferences()
 		{
+			if (GetProjects().Any(project => project.UsesPackageReferences)) {
+				UpdateSdkStyleProjects();
+				return;
+			}
 			foreach (IPackageManagementProject project in GetProjects()) {
-				if (project.UsesPackageReferences) {
-					UpdatePackageReferences(project);
-					continue;
-				}
 				foreach (IPackageFromRepository package in packages) {
 					if (project.HasOlderPackageInstalled(package)) {
 						project.UpdatePackageReference(package, this);
@@ -135,15 +139,19 @@ namespace ICSharpCode.PackageManagement
 			}
 		}
 		
-		/// <summary>All packages of the project at once: that is one restore, not one for each package.</summary>
-		void UpdatePackageReferences(IPackageManagementProject project)
+		void UpdateSdkStyleProjects()
 		{
-			List<IPackageFromRepository> older = packages.Where(package => project.HasOlderPackageInstalled(package)).ToList();
-			if (older.Count > 0) {
-				UpdatePackagesAction action = project.CreateUpdatePackagesAction();
-				action.AddPackages(older);
-				project.UpdatePackages(action);
-			}
+			// All projects are asked before the first one is changed: a central version changes for the others too, and they
+			// have to be restored as well.
+			var updates = GetProjects()
+				.Select(project => (Project: project, Older: packages.Where(package => project.HasOlderPackageInstalled(package)).ToList()))
+				.Where(update => update.Older.Count > 0)
+				.ToList();
+			PackageChangeBatch.Run(updates.Select(update => (update.Project.Name, (Action)(() => {
+				UpdatePackagesAction action = update.Project.CreateUpdatePackagesAction();
+				action.AddPackages(update.Older);
+				update.Project.UpdatePackages(action);
+			}))), Logger);
 		}
 
 		protected virtual RunAllProjectPackageScriptsAction CreateRunPackageScriptsAction(

@@ -110,6 +110,30 @@ public sealed class RestorePackagesCommandTests : IDisposable
 			RestoreStartInfo.Run(project, null, sdk));
 	}
 
+	[Fact]
+	public void SeveralChangedProjects_AreRestoredWithOneStart_AndEachFailureNamesItsProject()
+	{
+		SelectSdk("10.0.401");
+		SD.Services.AddService(typeof(IProgramProcessStarter), starter);
+		string app = Path.Combine(temp, "App;1.csproj"), lib = Path.Combine(temp, "Lib.csproj");
+		var sdk = DotNetSdkService.ResolveSdkForSolution(Solution());
+
+		Assert.Empty(RestoreStartInfo.RunAll(new[] { app, lib }, null, sdk));
+		string file = Assert.Single(starter.Started).Arguments[1];
+		Assert.False(File.Exists(file));
+		Assert.Equal(temp, starter.Started[0].WorkingDirectory);
+		Assert.Contains("App%3b1.csproj", RestoreStartInfo.CreateRestoreAllProject(new[] { app, lib }));
+
+		starter.ExitCode = 1;
+		starter.Text = "  Restored " + app + " (in 84 ms).\n" + lib + " : error NU1101: Unable to find package Nothing.\n";
+		var failure = Assert.Single(RestoreStartInfo.RunAll(new[] { app, lib }, null, sdk));
+		Assert.Equal(lib, failure.Key);
+		Assert.Contains("NU1101", failure.Value);
+
+		starter.Text = "The SDK is damaged.\n";
+		Assert.Equal("", Assert.Single(RestoreStartInfo.RunAll(new[] { app, lib }, null, sdk)).Key);
+	}
+
 	string SolutionFile => Path.Combine(temp, "App.slnx");
 
 	string SelectSdk(params string[] versions)

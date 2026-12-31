@@ -268,9 +268,12 @@ namespace ICSharpCode.PackageManagement.Design
 		public void UpdatePackages(UpdatePackagesAction action)
 		{
 			UpdatePackagesActionsRun.Add(action);
+			if (ExceptionThrownByUpdatePackages != null)
+				throw ExceptionThrownByUpdatePackages;
 		}
 		
 		public List<UpdatePackagesAction> UpdatePackagesActionsRun = new List<UpdatePackagesAction>();
+		public Exception ExceptionThrownByUpdatePackages;
 
 		public List<UpdatePackagesAction> UpdatePackagesActionsCreated = 
 			new List<UpdatePackagesAction>();

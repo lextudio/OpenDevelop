@@ -188,7 +188,7 @@ namespace ICSharpCode.PackageManagement
 			return UiThread.Invoke(() => SdkStyleProjects.ToList())
 				.Select(project => UiThread.Invoke(() => new ProjectPackageVersions(
 					project.Name,
-					SolutionPackages.Collect(new[] { project }),
+					SolutionPackages.CollectAll(project),
 					ProjectTargetFrameworks.Parse(project.GetEvaluatedProperty("TargetFrameworks"), project.GetEvaluatedProperty("TargetFramework")))))
 				.ToList();
 		}

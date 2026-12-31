@@ -280,6 +280,26 @@
 						Foreground="#C42B1C"
 						Text="{Binding Path=HealthText}"
 						Visibility="{Binding Path=HasHealthWarning, Converter={StaticResource BoolToVisibility}}"/>
+					<StackPanel
+						automation:AutomationProperties.AutomationId="PackageProjectVersions"
+						Margin="0, 4"
+						Visibility="{Binding Path=HasProjectVersions, Converter={StaticResource BoolToVisibility}}">
+						<TextBlock
+							Text="{od:Localize PackageManagement.Column.Projects}"
+							FontWeight="Bold"/>
+						<ItemsControl
+							Margin="4, 4"
+							ItemsSource="{Binding Path=ProjectVersions}">
+							<ItemsControl.ItemTemplate>
+								<DataTemplate>
+									<StackPanel Orientation="Horizontal">
+										<TextBlock Text="{Binding Path=Key, Mode=OneWay}"/>
+										<TextBlock Margin="8, 0, 0, 0" Text="{Binding Path=Value, Mode=OneWay}"/>
+									</StackPanel>
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</StackPanel>
 					<TextBlock
 						Margin="0, 4"
 						TextWrapping="Wrap"

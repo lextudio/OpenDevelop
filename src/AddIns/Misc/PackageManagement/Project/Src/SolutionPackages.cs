@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 using ICSharpCode.SharpDevelop.Project;
+using Microsoft.Build.Construction;
 using NuGet.Versioning;
 
 namespace ICSharpCode.PackageManagement
@@ -51,6 +52,42 @@ namespace ICSharpCode.PackageManagement
 				}
 			}
 			return versionsById.ToDictionary(pair => pair.Key, pair => HighestVersion(pair.Value), StringComparer.OrdinalIgnoreCase);
+		}
+
+		/// <summary>
+		/// What <see cref="Collect"/> gives for the project, and the packages it references only under a condition, such as one
+		/// target framework of several: the project as a whole is evaluated without a framework and does not have these.
+		/// </summary>
+		public static Dictionary<string, string> CollectAll(MSBuildBasedProject project)
+		{
+			Dictionary<string, string> versions = Collect(new[] { project });
+			lock (project.SyncRoot) {
+				AddConditional(versions, project.MSBuildProjectFile);
+			}
+			return versions;
+		}
+
+		public static void AddConditional(Dictionary<string, string> versions, ProjectRootElement projectFile)
+		{
+			var conditional = projectFile.Items
+				.Where(item => string.Equals(item.ItemType, "PackageReference", StringComparison.OrdinalIgnoreCase)
+					&& !string.IsNullOrWhiteSpace(item.Include) && !versions.ContainsKey(item.Include)
+					&& !(string.IsNullOrWhiteSpace(item.Condition) && string.IsNullOrWhiteSpace(item.Parent?.Condition)))
+				.Select(item => (item.Include, Version: item.Metadata.FirstOrDefault(metadata => string.Equals(metadata.Name, "Version", StringComparison.OrdinalIgnoreCase))?.Value))
+				.Where(item => !string.IsNullOrWhiteSpace(item.Version) && !item.Version.Contains('$') && !item.Include.Contains('$'))
+				.GroupBy(item => item.Include, item => item.Version!, StringComparer.OrdinalIgnoreCase)
+				.ToList();
+			foreach (var package in conditional)
+				versions[package.Key] = HighestVersion(package);
+		}
+
+		/// <summary>How many PackageReference items of the project file name the package.</summary>
+		public static int CountReferences(MSBuildBasedProject project, string packageId)
+		{
+			lock (project.SyncRoot) {
+				return project.MSBuildProjectFile.Items.Count(item => string.Equals(item.ItemType, "PackageReference", StringComparison.OrdinalIgnoreCase)
+					&& string.Equals(item.Include, packageId, StringComparison.OrdinalIgnoreCase));
+			}
 		}
 
 		/// <summary>The ids of the packages <paramref name="project"/> itself references (ignoring case).</summary>

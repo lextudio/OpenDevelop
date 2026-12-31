@@ -16,7 +16,7 @@ public sealed class SolutionPackageRowTests
 
 	readonly FakePackageManagementSolution solution = new() { UsesPackageReferences = true };
 	readonly PackageManagementEvents events = new();
-	readonly ActionRunner runner = new();
+	ActionRunner runner = new();
 
 	public SolutionPackageRowTests()
 	{
@@ -60,7 +60,11 @@ public sealed class SolutionPackageRowTests
 		return shown;
 	}
 
-	Task<IPackageAction[]> Actions() => runner.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+	async Task<IPackageAction[]> Actions()
+	{
+		Assert.True(await Task.Run(() => SpinWait.SpinUntil(() => !PackageOperationGate.IsBusy, TimeSpan.FromSeconds(10))));
+		return runner.Executed.ToArray();
+	}
 
 	[Fact]
 	public async Task ManageUpdatesOnlyTheProjectsThatAreBehind()
@@ -91,6 +95,41 @@ public sealed class SolutionPackageRowTests
 		UpdateRow("13.0.3").AddOrManagePackage();
 
 		Assert.Equal(new[] { "App", "Lib" }, (await Actions()).Cast<ProcessPackageAction>().Select(action => action.Project.Name));
+	}
+
+	[Fact]
+	public async Task AProjectThatFailsIsNamedAndDoesNotStopTheOthers()
+	{
+		AddProject("App", "13.0.1");
+		AddProject("Lib", "12.0.1");
+		runner = new() { FailingProject = "App" };
+		OnDialog();
+		var errors = new System.Collections.Concurrent.ConcurrentQueue<string>();
+		events.PackageOperationError += (_, e) => errors.Enqueue(e.Exception.Message);
+
+		UpdateRow("13.0.3").AddOrManagePackage();
+
+		Assert.Equal(2, (await Actions()).Length);
+		Assert.Equal("Failed for App. App: The file is locked.", Assert.Single(errors));
+	}
+
+	[Fact]
+	public async Task TheDetailsNameTheProjectsWithTheirVersions()
+	{
+		AddProject("App", "13.0.1");
+		AddProject("Lib", "12.0.1");
+		AddProject("Tests", null);
+		PackageViewModel row = InstalledRow("13.0.1");
+		var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		row.PropertyChanged += (_, e) => {
+			if (e.PropertyName == nameof(row.HasProjectVersions))
+				loaded.TrySetResult();
+		};
+
+		Assert.Empty(row.ProjectVersions);
+		await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+		Assert.Equal(new[] { "App 13.0.1", "Lib 12.0.1" }, row.ProjectVersions.Select(project => project.Key + " " + project.Value));
 	}
 
 	[Fact]
@@ -141,6 +180,47 @@ public sealed class SolutionPackageRowTests
 	}
 
 	[Fact]
+	public void UpdateAllGoesOnAfterAProjectThatFails()
+	{
+		FakePackageManagementProject app = AddProject("App", "13.0.1"), lib = AddProject("Lib", "13.0.1");
+		app.ExceptionThrownByUpdatePackages = new IOException("The file is locked.");
+		solution.FakeProjects.AddRange(new[] { app, lib });
+		int updated = 0;
+		events.ParentPackagesUpdated += (_, _) => updated++;
+		var action = new UpdateSolutionPackagesAction(solution, events) { Logger = NullLogger.Instance };
+		action.AddPackages(new[] { Package("13.0.3") });
+
+		string message = Assert.Throws<InvalidOperationException>(action.Execute).Message;
+
+		Assert.StartsWith("Failed for App. ", message);
+		Assert.Single(lib.UpdatePackagesActionsRun);
+		Assert.Equal(1, updated);
+	}
+
+	[Fact]
+	public void APackageOfOneTargetFrameworkCounts()
+	{
+		using var reader = System.Xml.XmlReader.Create(new StringReader("""
+			<Project>
+			  <ItemGroup>
+			    <PackageReference Include="Serilog" Version="1.0.0" />
+			    <PackageReference Include="Polly" Version="8.0.0" Condition="'$(TargetFramework)' == 'net11.0'" />
+			  </ItemGroup>
+			  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+			    <PackageReference Include="Newtonsoft.Json"><Version>9.0.1</Version></PackageReference>
+			    <PackageReference Include="serilog" Version="0.9.0" />
+			    <PackageReference Include="Other" Version="$(OtherVersion)" />
+			  </ItemGroup>
+			</Project>
+			"""));
+		var versions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["Serilog"] = "1.0.0" };
+
+		SolutionPackages.AddConditional(versions, Microsoft.Build.Construction.ProjectRootElement.Create(reader));
+
+		Assert.Equal(new[] { "Newtonsoft.Json 9.0.1", "Polly 8.0.0", "Serilog 1.0.0" }, versions.Select(package => package.Key + " " + package.Value).Order());
+	}
+
+	[Fact]
 	public void TheListsHaveOneRowForAPackage()
 	{
 		ProjectPackageVersions Project(string name, string framework, params (string Id, string Version)[] packages) => new(
@@ -180,9 +260,16 @@ public sealed class SolutionPackageRowTests
 
 	sealed class ActionRunner : IPackageActionRunner
 	{
-		public TaskCompletionSource<IPackageAction[]> Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously); // the test must not go on inside the operation
+		public System.Collections.Concurrent.ConcurrentQueue<IPackageAction> Executed { get; } = new();
+		public string? FailingProject { get; init; }
 
-		public void Run(IPackageAction action) => Run(new[] { action });
-		public void Run(IEnumerable<IPackageAction> actions) => Started.TrySetResult(actions.ToArray());
+		public void Run(IPackageAction action)
+		{
+			Executed.Enqueue(action);
+			if (((ProcessPackageAction)action).Project.Name == FailingProject)
+				throw new IOException("The file is locked.");
+		}
+
+		public void Run(IEnumerable<IPackageAction> actions) => throw new InvalidOperationException("One by one, so that one that fails does not stop the others.");
 	}
 }

@@ -217,13 +217,21 @@ project). Before, Installed and Updates read the old `packages` folder there and
 - *Manage* lists the projects with a check box and the version each uses. In Installed and Available a tick means that the
   project has the package: ticking installs, clearing removes. In Updates only projects with an older version can be
   ticked. A read-only project cannot be changed, nor can a `packages.config` project beside SDK-style ones.
+- The details of a package name the projects that use it, with their versions (`PackageViewModel.ProjectVersions`).
 - The changes of one Manage, and Update All, run one after another on a pool thread (`PackageOperationGate`), and the
-  lists are read again once at the end. Update All restores each project once for all its packages.
+  lists are read again once at the end. `PackageChangeBatch` edits all projects first and then restores them with one
+  start of `dotnet restore`, on a small project file in the temporary folder that calls the Restore target of each
+  (`RestoreStartInfo.RunAll`; one after the other in a browser and on an iPad). A project that cannot be changed or
+  restored does not stop the others; the message names every one that failed.
+- A package referenced only under a condition, such as one target framework of several, is found in the project file
+  itself (`SolutionPackages.CollectAll`). With several entries for one package an update is refused with a message,
+  because it would move only the first.
 
-Covered by `SolutionPackageRowTests`. Limits: when a project fails, those before it keep their change (only Consolidate
-rolls back); Manage restores each project for itself; under Central Package Management an update changes the shared
-version, so also for projects that were not ticked. A ticked project keeps its version in Installed and Available: a
-different version comes from Updates or Consolidate.
+Covered by `SolutionPackageRowTests` and `RestorePackagesCommandTests`. Limits: the projects that worked keep their
+change when another fails (only Consolidate rolls back); under Central Package Management an update changes the shared
+version, so also for projects that were not ticked, and those are restored with their next build. A ticked project
+keeps its version in Installed and Available: a different version comes from Updates or Consolidate. A conditional
+reference with a central version shows no version, and so gets no update.
 
 ### 6. Verification gaps and package-source limits
 
