@@ -18,6 +18,7 @@
 
 using System;
 using NuGet;
+using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -100,9 +101,16 @@ namespace ICSharpCode.PackageManagement
 			LogInformation(message);
 		}
 		
+		/// <summary>The message is for the user, in the Output pad; where it came from is for the log.</summary>
 		public void LogError(Exception ex)
 		{
-			LogInformation(ex.ToString());
+			LogError(logger, ex);
+		}
+
+		public static void LogError(ILogger logger, Exception ex)
+		{
+			AddInLog.Log.Warn("A package operation failed", ex);
+			logger.Log(MessageLevel.Error, "{0}", ex.Message);
 		}
 		
 		public void LogManagingPackage()

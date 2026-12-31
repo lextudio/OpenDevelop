@@ -545,9 +545,7 @@ namespace ICSharpCode.PackageManagement
 		
 		void LogError(Exception ex)
 		{
-			packageViewModelFactory
-				.Logger
-				.Log(MessageLevel.Error, ex.ToString());
+			PackageViewModelOperationLogger.LogError(packageViewModelFactory.Logger, ex);
 		}
 		
 		void ReportError(Exception ex)

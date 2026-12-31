@@ -355,12 +355,17 @@ namespace ICSharpCode.SharpDevelop.Project
 		}
 
 		/// <summary>Reads an imported file again. The projects that import it are evaluated anew on their next use.</summary>
-		internal static void ReloadImport(MSBuild.Evaluation.ProjectCollection projectCollection, string file)
+		/// <param name="onlyIfChanged">Only when the file on disk is not the one that was read.</param>
+		internal static void ReloadImport(MSBuild.Evaluation.ProjectCollection projectCollection, string file, bool onlyIfChanged = false)
 		{
 			try {
 				var import = ProjectRootElement.TryOpen(file, projectCollection);
-				if (import != null && File.Exists(file))
-					import.Reload(false);
+				if (import == null || !File.Exists(file))
+					return;
+				lock (SolutionProjectCollectionLock) { // projects of several threads can share the file
+					if (!onlyIfChanged || import.LastWriteTimeWhenRead.ToUniversalTime() != File.GetLastWriteTimeUtc(file))
+						import.Reload(false);
+				}
 			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is MSBuild.Exceptions.InvalidProjectFileException) {
 				// A restore may be writing it right now; the next refresh reads it.
 				LoggingService.Warn("Could not read " + file + " again", ex);

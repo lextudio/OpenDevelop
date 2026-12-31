@@ -218,10 +218,17 @@ public class ProjectFilePropertiesTests
 		Assert.Contains("Include=\"Central\" Version=\"2.0.0\"", File.ReadAllText(central));
 		Assert.Equal("2.0.0", Evaluated());
 
-		File.WriteAllText(central, Content("3.0.0")); // from outside, or a change that is taken back
-		project.ReloadFromDisk();
+		File.WriteAllText(central, Content("3.0.0")); // by an editor or git
 		Assert.Equal("3.0.0", Evaluated());
-		Assert.Equal("3.0.0", ICSharpCode.PackageManagement.SolutionPackages.CollectAll(project)["OneFramework"]);
+		var import = Microsoft.Build.Construction.ProjectRootElement.TryOpen(central, project.MSBuildProjectCollection)!;
+		int read = import.Version;
+		Assert.Equal("3.0.0", Evaluated());
+		Assert.Equal(read, import.Version); // unchanged: not read once more
+
+		File.WriteAllText(central, Content("4.0.0")); // a change that is taken back
+		project.ReloadFromDisk();
+		Assert.Equal("4.0.0", Evaluated());
+		Assert.Equal("4.0.0", ICSharpCode.PackageManagement.SolutionPackages.CollectAll(project)["OneFramework"]);
 	}, """
 		  <PropertyGroup>
 		    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>

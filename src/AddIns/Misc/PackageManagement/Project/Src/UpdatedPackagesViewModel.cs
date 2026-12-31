@@ -149,7 +149,7 @@ namespace ICSharpCode.PackageManagement
 					},
 					ex => {
 						packageManagementEvents.OnPackageOperationError(ex);
-						logger.Log(MessageLevel.Error, ex.ToString());
+						PackageViewModelOperationLogger.LogError(logger, ex);
 					});
 				if (started == null) {
 					throw new InvalidOperationException("Another package operation is still running. Wait for it to finish.");

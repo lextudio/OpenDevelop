@@ -250,6 +250,9 @@ namespace ICSharpCode.SharpDevelop.Project
 			using (var c = string.IsNullOrEmpty(targetFramework)
 				? OpenCurrentConfiguration()
 				: OpenConfiguration(null, null, targetFramework, reuseTargetFrameworkEvaluation: false)) {
+				// An editor or git may have changed the versions of the packages; nothing watches that file.
+				ReloadCentralPackageVersions(c.Project, onlyIfChanged: true);
+				c.Project.ReevaluateIfNecessary();
 				return GetEvaluatedProjectItems(c.Project);
 			}
 		}
@@ -541,9 +544,15 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		internal void ReloadCentralPackageVersions()
 		{
-			string file = GetEvaluatedProperty("DirectoryPackagesPropsPath");
+			using (var c = OpenCurrentConfiguration())
+				ReloadCentralPackageVersions(c.Project, onlyIfChanged: false);
+		}
+
+		void ReloadCentralPackageVersions(MSBuild.Project evaluated, bool onlyIfChanged)
+		{
+			string file = evaluated.GetPropertyValue("DirectoryPackagesPropsPath");
 			if (!string.IsNullOrEmpty(file))
-				MSBuildInternals.ReloadImport(MSBuildProjectCollection, Path.GetFullPath(file, Directory.ToString()));
+				MSBuildInternals.ReloadImport(MSBuildProjectCollection, Path.GetFullPath(file, Directory.ToString()), onlyIfChanged);
 		}
 
 		public void ReevaluateIfNecessary()

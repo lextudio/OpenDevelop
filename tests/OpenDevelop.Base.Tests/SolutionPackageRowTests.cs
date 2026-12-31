@@ -115,6 +115,24 @@ public sealed class SolutionPackageRowTests
 	}
 
 	[Fact]
+	public void TheOutputHasTheMessageOfAFailureWithoutItsStackTrace()
+	{
+		var output = new OutputLines();
+		Exception failure = Assert.Throws<IOException>(new Action(() => throw new IOException("{App} is locked.")));
+
+		new PackageViewModelOperationLogger(output, new FakePackage(Id, "13.0.3")).LogError(failure);
+
+		Assert.Equal("Error: {App} is locked.", Assert.Single(output.Lines));
+	}
+
+	sealed class OutputLines : ILogger
+	{
+		public List<string> Lines { get; } = new();
+		public void Log(MessageLevel level, string message, params object[] args) => Lines.Add(level + ": " + string.Format(message, args));
+		public FileConflictResolution ResolveFileConflict(string message) => FileConflictResolution.Ignore;
+	}
+
+	[Fact]
 	public async Task TheDetailsNameTheProjectsWithTheirVersions()
 	{
 		AddProject("App", "13.0.1");
