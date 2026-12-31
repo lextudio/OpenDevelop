@@ -163,12 +163,23 @@ public sealed class FormsDesignerHostClientTests
 				this.implicitTable.RowCount = 1;
 				this.implicitTable.Location = new System.Drawing.Point(180, 60);
 				this.implicitTable.Size = new System.Drawing.Size(20, 20);
+				this.paddedTable = new System.Windows.Forms.TableLayoutPanel();
+				this.paddedTable.ColumnCount = 2;
+				this.paddedTable.RowCount = 2;
+				this.paddedTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 40F));
+				this.paddedTable.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+				this.paddedTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+				this.paddedTable.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+				this.paddedTable.Location = new System.Drawing.Point(12, 170);
+				this.paddedTable.Padding = new System.Windows.Forms.Padding(20, 10, 0, 0);
+				this.paddedTable.Size = new System.Drawing.Size(160, 80);
 				this.Controls.Add(this.button1);
 				this.Controls.Add(this.table);
 				this.Controls.Add(this.implicitTable);
+				this.Controls.Add(this.paddedTable);
 				""", StringComparison.Ordinal)
 			.Replace("private System.Windows.Forms.Button button1;",
-				"private System.Windows.Forms.Button button1;\n    private System.Windows.Forms.TableLayoutPanel table;\n    private System.Windows.Forms.TableLayoutPanel implicitTable;", StringComparison.Ordinal);
+				"private System.Windows.Forms.Button button1;\n    private System.Windows.Forms.TableLayoutPanel table;\n    private System.Windows.Forms.TableLayoutPanel implicitTable;\n    private System.Windows.Forms.TableLayoutPanel paddedTable;", StringComparison.Ordinal);
 		var opened = await client.OpenAsync(snapshot, timeout.Token);
 		Assert.True(opened.Accepted, opened.Error);
 		var table = FindTreeNode(opened.Tree!, "table")!;
@@ -180,6 +191,9 @@ public sealed class FormsDesignerHostClientTests
 		Assert.Equal(new[] { 0d, 40d }, tracks.ColumnTracks.Select(track => track.Offset));
 		Assert.All(tracks.RowTracks.Concat(tracks.ColumnTracks), track => Assert.Null(track.Unit));
 		Assert.All(tracks.RowTracks.Concat(tracks.ColumnTracks), track => Assert.True(track.Size > 0));
+		var padded = Assert.IsType<DesignerGridGuides>(FindTreeNode(opened.Tree!, "paddedTable")!.GridTracks);
+		Assert.Equal(new[] { 10d, 40d }, padded.RowTracks.Select(track => track.Offset));
+		Assert.Equal(new[] { 20d, 60d }, padded.ColumnTracks.Select(track => track.Offset));
 		var implicitTable = FindTreeNode(opened.Tree!, "implicitTable")!;
 		Assert.All(Assert.IsType<DesignerGridGuides>(implicitTable.GridTracks).RowTracks
 			.Concat(Assert.IsType<DesignerGridGuides>(implicitTable.GridTracks).ColumnTracks), track => Assert.Null(track.Unit));

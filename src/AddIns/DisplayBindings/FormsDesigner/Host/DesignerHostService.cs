@@ -4755,8 +4755,9 @@ sealed partial class DesignerHostService : IDesignerChildService
 		var rows = table.GetRowHeights();
 		var columns = table.GetColumnWidths();
 		var result = new DesignerGridGuides { Accepted = true };
-		// The tracks lie inside of the border; the place of the table does not.
+		// The tracks lie inside of the border and of the padding; the place of the table does not.
 		var origin = ClientOrigin(table);
+		origin.Offset(table.DisplayRectangle.Location);
 		double offset = origin.Y;
 		for (var index = 0; index < rows.Length; index++) {
 			result.RowTracks.Add(new DesignerGridTrackInfo {
