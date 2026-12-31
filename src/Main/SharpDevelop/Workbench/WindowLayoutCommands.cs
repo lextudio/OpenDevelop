@@ -45,7 +45,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			var items = new List<DynamicMenuItem>();
 			foreach (LayoutConfiguration mode in LayoutConfiguration.Layouts.Where(layout => !layout.IsDebugLayout))
-				items.Add(new DynamicMenuCommand(Escape(mode.DisplayName), (_, _) => SD.MainThread.InvokeAsync(() => LayoutConfiguration.CurrentLayoutName = mode.Name)) {
+				items.Add(new DynamicMenuCommand(Escape(mode.DisplayName), (_, _) => SD.MainThread.InvokeAsync(() => WindowLayouts.Choose(mode))) {
 					IsChecked = mode.Name == LayoutConfiguration.CurrentLayoutName
 				});
 			items.Add(DynamicMenuItem.Separator);

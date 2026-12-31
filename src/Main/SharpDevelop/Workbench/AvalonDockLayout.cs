@@ -403,11 +403,44 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		public void SaveLayout(string fileName) => dockWorkspace.SaveLayout(fileName);
 
+		static ReplacedArrangements Replaced => new ReplacedArrangements(Path.Combine(LayoutConfiguration.ConfigLayoutPath, "replaced"));
+
 		public void ApplyLayout(string fileName, bool keepWalkthroughs)
-			=> ReplaceLayout(() => dockWorkspace.RestoreLayout(fileName, _ => false), keepWalkthroughs);
+		{
+			// The Debug layout cannot be chosen, so nothing could bring its arrangement back.
+			if (dockingManager.IsLoaded && LayoutConfiguration.CurrentLayout is { IsDebugLayout: false } current) {
+				try {
+					Replaced.Keep(current.FileName, dockWorkspace.SaveLayout);
+				} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+					LoggingService.Warn("Could not keep the arrangement of the layout " + current.Name, ex);
+				}
+			}
+			ReplaceLayout(() => dockWorkspace.RestoreLayout(fileName, _ => false), keepWalkthroughs);
+		}
+
+		public void BringBackReplacedLayout()
+		{
+			if (!dockingManager.IsLoaded || LayoutConfiguration.CurrentLayout is not { } current || Replaced.Find(current.FileName) is not { } fileName)
+				return;
+			ReplaceLayout(() => dockWorkspace.RestoreLayout(fileName, dockWorkspace.IsVisibleByDefault), keepWalkthroughs: true);
+			ForgetReplacedLayout();
+		}
 
 		public void ResetLayout()
-			=> ReplaceLayout(() => dockWorkspace.RestoreLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, dockWorkspace.IsVisibleByDefault, keepDocuments: false), keepWalkthroughs: true);
+		{
+			ReplaceLayout(() => dockWorkspace.RestoreLayout(LayoutConfiguration.CurrentLayoutTemplateFileName, dockWorkspace.IsVisibleByDefault, keepDocuments: false), keepWalkthroughs: true);
+			ForgetReplacedLayout();
+		}
+
+		static void ForgetReplacedLayout()
+		{
+			try {
+				if (LayoutConfiguration.CurrentLayout is { } current)
+					Replaced.Forget(current.FileName);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				LoggingService.Warn("Could not delete the replaced arrangement", ex);
+			}
+		}
 
 		public void LoadConfiguration() => LoadLayouts(TryLoadConfiguration);
 

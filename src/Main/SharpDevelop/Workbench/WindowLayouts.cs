@@ -38,6 +38,18 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		public static void ApplyDocumentsOnly() => Layout.ApplyLayout(Path.Combine(LayoutConfiguration.DataLayoutPath, "DocumentsOnly.xml"), keepWalkthroughs: false);
 
+		/// <summary>
+		/// What choosing one of the IDE's own layouts does. The one in use gets the arrangement back that a saved layout or
+		/// "Documents only" replaced.
+		/// </summary>
+		public static void Choose(LayoutConfiguration layout)
+		{
+			if (layout.Name == LayoutConfiguration.CurrentLayoutName)
+				Layout.BringBackReplacedLayout();
+			else
+				LayoutConfiguration.CurrentLayoutName = layout.Name;
+		}
+
 		public static void Reset() => Layout.ResetLayout();
 	}
 }

@@ -147,6 +147,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// <param name="keepWalkthroughs">Leaves the Walkthroughs pad open while the user reads it.</param>
 		void ApplyLayout(string fileName, bool keepWalkthroughs);
 
+		/// <summary>Gives the current layout the arrangement it had before the first <see cref="ApplyLayout"/>; without one nothing changes.</summary>
+		void BringBackReplacedLayout();
+
 		/// <summary>Gives the current layout the arrangement the IDE ships, with only the pads that are open in a new installation.</summary>
 		void ResetLayout();
 
