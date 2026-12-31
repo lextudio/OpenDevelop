@@ -11,9 +11,12 @@ namespace ICSharpCode.SharpDevelop.Editor;
 /// </summary>
 public static class EditorFileOperations
 {
-	public static void OpenAndReplaceText(string filePath, string newText)
+	public static void OpenAndReplaceText(string filePath, string newText) => OpenAndReplaceText(filePath, newText, switchToOpenedView: true);
+
+	/// <param name="switchToOpenedView">False for a change of several files: the document in front stays there.</param>
+	public static void OpenAndReplaceText(string filePath, string newText, bool switchToOpenedView)
 	{
-		var viewContent = SD.FileService.OpenFile(FileName.Create(filePath));
+		var viewContent = SD.FileService.OpenFile(FileName.Create(filePath), switchToOpenedView);
 		var editor = viewContent?.GetService<ITextEditor>();
 		if (editor != null) {
 			ReplaceText(editor, newText);

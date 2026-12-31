@@ -285,7 +285,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				text = text.Substring(0, start) + edit.NewText + text.Substring(end);
 			}
 
-			EditorFileOperations.OpenAndReplaceText(fileName, text);
+			EditorFileOperations.OpenAndReplaceText(fileName, text, switchToOpenedView: false);
 		}
 	}
 }

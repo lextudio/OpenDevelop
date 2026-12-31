@@ -33,11 +33,18 @@ public sealed class EditorFileOperationsTests : IDisposable
 	public class OpenFiles : DispatchProxy
 	{
 		public ITextEditor Editor = null!;
+		public bool? Shown;
 		protected override object? Invoke(MethodInfo? method, object?[]? args) => method!.Name switch {
 			"GetFileContent" => Editor.Document.CreateSnapshot(),
-			"OpenFile" => View(Editor),
+			"OpenFile" => Open((bool)args![1]!),
 			_ => throw new NotSupportedException(method.Name)
 		};
+
+		IViewContent Open(bool switchToOpenedView)
+		{
+			Shown = switchToOpenedView;
+			return View(Editor);
+		}
 
 		static IViewContent View(ITextEditor editor)
 		{
@@ -71,6 +78,7 @@ public sealed class EditorFileOperationsTests : IDisposable
 		var place = new ICSharpCode.SharpDevelop.LanguageServices.TextPosition(2, 8);
 		RenameSymbolCommand.ApplyEdits(path, new[] { new TextEdit(new TextSpan(place, place), " : IA") });
 
+		Assert.False(((OpenFiles)(object)files).Shown); // Rename Symbol left the last changed file in front
 		Assert.Equal("// typed\n" + Saved.Replace("class A", "class A : IA"), document.Text);
 		Assert.Equal(6, mark.Location.Line);
 		Assert.NotNull(mark.Anchor);
