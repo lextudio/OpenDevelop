@@ -9,6 +9,7 @@
   "description": "Settings for an OpenDevelop extension. The IDE shows them on the extension's page in Tools > Options.",
   "shortName": "od-extension-options",
   "sourceName": "ExtensionOptions.1",
+  "defaultName": "Options1",
   "preferNameDirectory": false,
   "tags": {
     "language": "C#",

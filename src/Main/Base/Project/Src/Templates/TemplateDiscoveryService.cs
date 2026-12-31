@@ -102,7 +102,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                             parameter.Choices?.ToDictionary(choice => choice.Key,
                                 choice => string.IsNullOrWhiteSpace(choice.Value.DisplayName) ? choice.Key : choice.Value.DisplayName,
                                 StringComparer.OrdinalIgnoreCase)))
-                        .ToArray()))
+                        .ToArray()) { DefaultName = template.DefaultName })
                 .GroupBy(summary => summary.Identity, StringComparer.OrdinalIgnoreCase)
                 .Select(group => group
                     .OrderBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)

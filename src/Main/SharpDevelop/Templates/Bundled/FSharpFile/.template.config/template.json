@@ -9,6 +9,7 @@
   "description": "An F# module. The compiler reads the files in the order of the Projects pad.",
   "shortName": "od-fs",
   "sourceName": "FSharpFile.1",
+  "defaultName": "File1",
   "preferNameDirectory": false,
   "tags": {
     "language": "F#",

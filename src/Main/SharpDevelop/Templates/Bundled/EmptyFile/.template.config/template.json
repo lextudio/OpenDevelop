@@ -9,6 +9,7 @@
   "description": "An empty file. Type its name with the extension, such as notes.md.",
   "shortName": "od-empty",
   "sourceName": "EmptyFile",
+  "defaultName": "File1",
   "preferNameDirectory": false,
   "tags": {
     "type": "item"

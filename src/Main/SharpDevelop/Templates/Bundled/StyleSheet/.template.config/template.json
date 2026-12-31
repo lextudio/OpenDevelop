@@ -9,6 +9,7 @@
   "description": "An empty cascading style sheet.",
   "shortName": "od-css",
   "sourceName": "StyleSheet",
+  "defaultName": "StyleSheet1",
   "preferNameDirectory": false,
   "tags": {
     "type": "item"

@@ -6,6 +6,7 @@
   "name": "Settings File (.settings)",
   "shortName": "od-settings",
   "sourceName": "Settings1",
+  "defaultName": "Settings1",
   "preferNameDirectory": "false",
   "tags": {
     "language": "C#",

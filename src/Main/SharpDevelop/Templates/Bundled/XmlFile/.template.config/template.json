@@ -9,6 +9,7 @@
   "description": "An XML file with an empty root element.",
   "shortName": "od-xml",
   "sourceName": "XmlFile",
+  "defaultName": "XmlFile1",
   "preferNameDirectory": false,
   "tags": {
     "type": "item"

@@ -274,7 +274,7 @@ public sealed class KeyBindingSchemesTests : IDisposable
 	const string ViewCode = "class:ICSharpCode.FormsDesigner.Commands.ViewCode";
 
 	static bool WorksAtAnyTime(ShortcutRow row) => row.Scope is KeyboardShortcutsModel.WorkbenchScope or EditorKeyBindings.Scope
-		|| row.Locations.Any(l => l.StartsWith("/SharpDevelop/Workbench/") || l.StartsWith("/SharpDevelop/ViewContent/TextEditor/ContextMenu") || l.StartsWith("/SharpDevelop/ViewContent/AvalonEdit/ContextMenu"));
+		|| row.Locations.Any(l => l.StartsWith("/SharpDevelop/Workbench/") || l.StartsWith("/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add") || l.StartsWith("/SharpDevelop/ViewContent/TextEditor/ContextMenu") || l.StartsWith("/SharpDevelop/ViewContent/AvalonEdit/ContextMenu"));
 
 	/// <summary>
 	/// Hide, Hide Others, Quit, Log Out, Minimize (all), VoiceOver, accessibility panel, Dock, screenshots. Not here: Cmd+Tab, Cmd+ and Cmd+Space, whose commands are

@@ -9,6 +9,7 @@
   "name": "Text Template (.tt)",
   "shortName": "od-tt",
   "sourceName": "TextTemplate",
+  "defaultName": "TextTemplate1",
   "preferNameDirectory": "false",
   "tags": {
     "language": "C#",

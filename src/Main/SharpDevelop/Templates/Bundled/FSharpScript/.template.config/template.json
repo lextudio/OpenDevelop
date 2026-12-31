@@ -9,6 +9,7 @@
   "description": "An F# script, which runs in F# Interactive and is not compiled with the project.",
   "shortName": "od-fsx",
   "sourceName": "FSharpScript.1",
+  "defaultName": "Script1",
   "preferNameDirectory": false,
   "tags": {
     "language": "F#",

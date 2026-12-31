@@ -52,7 +52,11 @@ namespace ICSharpCode.SharpDevelop.Templates
             StatusText.Text = ResourceService.GetString("NewProject.Status.LoadingTemplates");
             BrowseButton.Visibility = canChooseDirectory ? Visibility.Visible : Visibility.Collapsed;
             UpdateCreatePath();
-            Loaded += (_, _) => NameBox.Focus();
+            Loaded += (_, _) =>
+            {
+                NameBox.Focus();
+                NameBox.SelectAll();
+            };
         }
 
         public static async Task<NewItemWindow?> ShowAsync(
@@ -98,7 +102,28 @@ namespace ICSharpCode.SharpDevelop.Templates
             SelectedTemplate = TemplateList.SelectedItem as TemplateSummary;
             UpdateTemplateDescription();
             RenderTemplateOptions();
+            ProposeName();
             UpdateAddButton();
+        }
+
+        string? _proposedName;
+
+        /// <summary>A free name for the selected template, selected so that typing replaces it. A name the user typed stays.</summary>
+        void ProposeName()
+        {
+            if (SelectedTemplate is null || ItemName.Length > 0 && NameBox.Text != _proposedName)
+                return;
+            string[] files;
+            try
+            {
+                files = Directory.Exists(TargetDirectory) ? Directory.GetFiles(TargetDirectory) : Array.Empty<string>();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                files = Array.Empty<string>();
+            }
+            NameBox.Text = _proposedName = SelectedTemplate.ProposeItemName(files);
+            NameBox.SelectAll();
         }
 
         void OnNameChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
@@ -115,6 +140,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                 return;
             TargetDirectory = folder;
             UpdateCreatePath();
+            ProposeName();
         }
 
         void OnSearchChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => ApplyFilter();

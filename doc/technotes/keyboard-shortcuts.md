@@ -35,7 +35,8 @@ The page offers whole sets of shortcuts: Visual Studio (the default, also for a 
 - Not taken over: keys whose second stroke is a bare letter (`Ctrl+\, E`), which a gesture cannot express, and Rider's Ctrl+Y for Delete Line (Redo is built in).
 - **The editor's own commands** run before the window sees the key. Delete Line and Indent carry their key in AvalonEdit's static `RoutedCommand`; `EditorKeyBindings` replaces it, so that
   Ctrl+D deletes no line where people expect a duplicate.
-- **No key without an effect.** A command that is only in a context menu or in a pad's toolbar has its key only after that was built, so the tables leave it out (a test checks it). View Code (F7)
+- **No key without an effect.** A command that is only in a context menu or in a pad's toolbar has its key only after that was built, so the tables leave it out (a test checks it).
+  Exceptions, which the main window registers without the menu: the editor's context menu, and the Add menu of the Projects pad (Add New Item, Ctrl+Shift+A). View Code (F7)
   is matched by the Forms designer itself.
 - **AltGr.** Windows reports it as Ctrl+Alt, so Polish AltGr+L would be Ctrl+Alt+L. `KeyBindingService.IsTypedWithAltGr` decides it for the menus, the editor, chords, the designers and the
   terminal: a letter, digit or punctuation key with the right Alt key is text. Left Ctrl+left Alt runs the command. On Linux OpenAvalon reports AltGr as no modifier.

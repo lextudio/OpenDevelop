@@ -9,6 +9,7 @@
   "description": "An empty HTML page.",
   "shortName": "od-html",
   "sourceName": "HtmlPage",
+  "defaultName": "HtmlPage1",
   "preferNameDirectory": false,
   "tags": {
     "type": "item"

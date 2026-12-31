@@ -9,6 +9,7 @@
   "description": "An empty file for the texts and pictures of a program.",
   "shortName": "od-resx",
   "sourceName": "ResourceFile",
+  "defaultName": "Resource1",
   "preferNameDirectory": false,
   "tags": {
     "type": "item"

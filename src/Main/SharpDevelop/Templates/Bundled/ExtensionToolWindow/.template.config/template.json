@@ -9,6 +9,7 @@
   "description": "A tool window for an OpenDevelop extension: XAML the IDE renders, bound to a view model.",
   "shortName": "od-extension-toolwindow",
   "sourceName": "ExtensionToolWindow.1",
+  "defaultName": "ToolWindow1",
   "preferNameDirectory": false,
   "tags": {
     "language": "C#",

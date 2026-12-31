@@ -150,6 +150,27 @@ namespace ICSharpCode.SharpDevelop.Templates
         IReadOnlyList<string>? Classifications = null,
         IReadOnlyList<TemplateParameterSummary>? Parameters = null)
     {
+        /// <summary>The name the template proposes, such as Class1; null when it has none.</summary>
+        public string? DefaultName { get; init; }
+
+        /// <summary>
+        /// A name for a new item that no file of its folder has: Class1, Class2 and so on, Index, Index1. A whole file name, such as global.json, stays:
+        /// the template makes that file whatever it is called.
+        /// </summary>
+        /// <param name="existingFiles">The files in the folder, with or without their path.</param>
+        public string ProposeItemName(IEnumerable<string> existingFiles)
+        {
+            var name = string.IsNullOrWhiteSpace(DefaultName) ? "File1" : DefaultName.Trim();
+            if (name.Contains('.'))
+                return name;
+            // Counter1.razor.css belongs to Counter1 too.
+            var taken = existingFiles.Select(file => Path.GetFileName(file).Split('.')[0]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (!taken.Contains(name))
+                return name;
+            var stem = name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+            return Enumerable.Range(1, int.MaxValue).Select(number => stem + number).First(candidate => !taken.Contains(candidate));
+        }
+
         /// <summary>
         /// The templates for new files of a project: those of its language, those without a language, then the others, each by name.
         /// </summary>

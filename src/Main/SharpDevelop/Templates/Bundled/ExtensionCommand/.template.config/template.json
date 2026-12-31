@@ -9,6 +9,7 @@
   "description": "A command for an OpenDevelop extension, placed in the Tools menu.",
   "shortName": "od-extension-command",
   "sourceName": "ExtensionCommand.1",
+  "defaultName": "Command1",
   "preferNameDirectory": false,
   "tags": {
     "language": "C#",

@@ -58,6 +58,23 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			};
 		}
 
+		const string AddMenuPath = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/Common/Add";
+		int? addShortcutsVersion;
+
+		/// <summary>The same for the Add menu of the Projects pad: Add New Item has its key everywhere while a solution or folder is open.</summary>
+		void InitAddShortcuts()
+		{
+			GotKeyboardFocus += delegate {
+				if (addShortcutsVersion == CommandBarCustomization.Version || !CanAddFiles())
+					return;
+				addShortcutsVersion = CommandBarCustomization.Version;
+				Dispatcher.BeginInvoke(DispatcherPriority.Background, () => MenuService.RegisterContextMenuShortcuts(this, AddMenuPath, CanAddFiles));
+			};
+		}
+
+		static bool CanAddFiles()
+			=> SD.ProjectService.CurrentSolution != null || SD.GetService<Services.IProjectBrowserController>()?.SelectedNodes.Count > 0;
+
 		static bool IsEditorFocused()
 			=> Keyboard.FocusedElement is TextArea textArea && textArea.TextView.Services.GetService(typeof(ITextEditor)) != null;
 

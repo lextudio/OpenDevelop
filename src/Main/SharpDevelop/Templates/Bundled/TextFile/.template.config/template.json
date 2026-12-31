@@ -9,6 +9,7 @@
   "description": "An empty text file.",
   "shortName": "od-text",
   "sourceName": "TextFile",
+  "defaultName": "TextFile1",
   "preferNameDirectory": false,
   "tags": {
     "type": "item"

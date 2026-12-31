@@ -10,6 +10,7 @@
   "description": "A C# program in one file that `dotnet run app.cs` builds and runs without a project; #: directives add packages and properties.",
   "shortName": "od-fileapp",
   "sourceName": "FileBasedApp",
+  "defaultName": "App1",
   "preferNameDirectory": false,
   "tags": {
     "language": "C#",

@@ -89,6 +89,7 @@ namespace ICSharpCode.Core.Presentation
 		static readonly Lazy<Dictionary<string, string>> visualStudioOnMac = new Lazy<Dictionary<string, string>>(() => new Dictionary<string, string>(visualStudio) {
 			[Search + "Replace"] = "Ctrl+Shift+H",
 			[Project + "ExecuteWithoutDebugger"] = "Alt+F5",
+			[Commands + "AddExistingFileProjectBrowserCommand"] = "Ctrl+Alt+A", // Option+Shift+A types a character
 			[AvalonEdit + "Commands.ToggleFolding"] = "Ctrl+Shift+M",
 			[AvalonEdit + "Commands.ToggleAllFoldings"] = "Ctrl+K, Ctrl+D0",
 			[AvalonEdit + "Commands.ShowDefinitionsOnly"] = "Ctrl+Shift+P",
@@ -127,6 +128,8 @@ namespace ICSharpCode.Core.Presentation
 			{ "editor:AvalonEditCommands.DeleteLine", "Ctrl+Shift+L" }, // Ctrl+D duplicates the line there
 			{ Editor + "OrganizeImports", "Ctrl+R, Ctrl+G" },
 			{ Editor + "FindCallersCommand", "Ctrl+K, Ctrl+T" },
+			{ Commands + "NewItemProjectBrowserCommand", "Ctrl+Shift+A" },
+			{ Commands + "AddExistingFileProjectBrowserCommand", "Alt+Shift+A" },
 			{ Commands + "NavigateBack", "Ctrl+OemMinus" },
 			{ Commands + "NavigateForward", "Ctrl+Shift+OemMinus" },
 			{ Commands + "ToggleFullscreenCommand", "Alt+Shift+Return" },

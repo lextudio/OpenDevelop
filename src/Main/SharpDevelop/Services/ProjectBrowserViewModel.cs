@@ -287,6 +287,8 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     bool IProjectBrowserHost.IsShowingAllFiles => ShowAllFiles;
 
+    bool IProjectBrowserHost.HasKeyboardFocus => Content is System.Windows.UIElement { IsKeyboardFocusWithin: true };
+
     void IProjectBrowserHost.ShowPropertiesForNode(ProjectBrowserNodeContext node)
     {
         if (node.Kind == ProjectBrowserNodeKind.Project)

@@ -20,6 +20,7 @@ internal interface IProjectBrowserHost
     ProjectBrowserNodeContext? SelectedNode { get; }
     IReadOnlyList<ProjectBrowserNodeContext> SelectedNodes { get; }
     bool IsShowingAllFiles { get; }
+    bool HasKeyboardFocus { get; }
     void RefreshSolutionTree();
     /// <summary>Lets the user type another name in the row of a node.</summary>
     /// <param name="selectionLength">How much of the name is selected at the start.</param>
@@ -349,8 +350,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     public async void AddNewItem(ProjectBrowserNodeContext? node = null)
     {
-        var selected = ResolveNode(node);
-        await AddNewItemAsync(ResolveTargetDirectoryForCreate(selected));
+        await AddNewItemAsync(DirectoryForNewFiles(node));
     }
 
     public async void AddNewItemInDirectory(string targetDirectory)
@@ -674,8 +674,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
 
     public async void AddExistingFile(ProjectBrowserNodeContext? node = null)
     {
-        var selected = ResolveNode(node);
-        var targetDirectory = ResolveTargetDirectoryForCreate(selected);
+        var targetDirectory = DirectoryForNewFiles(node);
 
         var paths = await FileDialogService.PickFilesAsync("All files|*.*");
         if (paths.Length == 0)
@@ -1915,6 +1914,20 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     private ProjectBrowserNodeContext? ResolveNode(ProjectBrowserNodeContext? node)
     {
         return node ?? Host?.SelectedNode;
+    }
+
+    /// <summary>Where a new file goes: beside the open file of a project when the key was pressed there, else where the selected node is.</summary>
+    private string DirectoryForNewFiles(ProjectBrowserNodeContext? node)
+    {
+        if (node is null && Host?.HasKeyboardFocus != true
+            && SD.Workbench.ActiveViewContent?.PrimaryFileName is { } file
+            && SD.ProjectService.FindProjectContainingFile(file) is { } project)
+        {
+            // A linked file is somewhere else.
+            return FileUtility.IsBaseDirectory(project.Directory.ToString(), file.ToString())
+                ? file.GetParentDirectory().ToString() : project.Directory.ToString();
+        }
+        return ResolveTargetDirectoryForCreate(ResolveNode(node));
     }
 
     private string ResolveTargetDirectoryForCreate(ProjectBrowserNodeContext? selected)

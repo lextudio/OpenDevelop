@@ -9,6 +9,7 @@
   "description": "An empty JavaScript file.",
   "shortName": "od-js",
   "sourceName": "JavaScriptFile",
+  "defaultName": "JavaScript1",
   "preferNameDirectory": false,
   "tags": {
     "type": "item"
