@@ -53,6 +53,17 @@ public sealed class StartWithoutDebuggingInfoTests : IDisposable
 	}
 
 	[Fact]
+	public void AProgramIsJudgedByTheAssemblyBesideIt()
+	{
+		// Off Windows the program of an SDK project is a native launcher without the header that says "console".
+		string program = Touch("My.App");
+		string dll = Touch("My.App.dll");
+		Assert.Equal(dll, WindowsDebugger.ManagedAssemblyOf(program));
+		string script = Touch("run.sh");
+		Assert.Equal(script, WindowsDebugger.ManagedAssemblyOf(script));
+	}
+
+	[Fact]
 	public void ManagedDll_RunsTheApphostBesideIt_WithTheEnvironmentKept()
 	{
 		string dll = Touch("App.dll");

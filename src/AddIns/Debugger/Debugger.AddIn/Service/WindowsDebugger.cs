@@ -539,6 +539,14 @@ namespace ICSharpCode.SharpDevelop.Services
 			}
 		}
 
+		/// <summary>The assembly of a program to start: off Windows an SDK project starts its native launcher, which has no header that says
+		/// whether it is a console program; the .dll beside it has. Any other program is its own.</summary>
+		public static string ManagedAssemblyOf(string program)
+		{
+			string dll = ICSharpCode.SharpDevelop.Project.CompilableProject.GetFileBesideOutput(program, ".dll");
+			return !string.IsNullOrEmpty(dll) && File.Exists(dll) ? dll : program;
+		}
+
 		/// <summary>Whether a managed program is a console one (its PE header says so), whose input the Terminal window can take.</summary>
 		internal static bool IsConsoleProgram(string assemblyPath)
 		{
@@ -1730,9 +1738,9 @@ namespace ICSharpCode.SharpDevelop.Services
 				}
 				// Off Windows a program gets no console window of its own: without this its output went to the IDE's own, which nobody sees.
 				if (!OperatingSystem.IsWindows() && !start.UseShellExecute && !start.CreateNoWindow && !start.RedirectStandardOutput
-					&& DebuggingOptions.Instance.RunConsoleProgramsInTerminal && IsConsoleProgram(program)
+					&& DebuggingOptions.Instance.RunConsoleProgramsInTerminal && ManagedAssemblyOf(program) is var assembly && IsConsoleProgram(assembly)
 					&& SD.GetService<ICSharpCode.SharpDevelop.Gui.ITerminalHost>() is { } terminal) {
-					StartInTerminalAsync(terminal, CreateTerminalRequest(start, Path.GetFileNameWithoutExtension(program))).FireAndForget();
+					StartInTerminalAsync(terminal, CreateTerminalRequest(start, Path.GetFileNameWithoutExtension(assembly))).FireAndForget();
 					return;
 				}
 				// A test has nobody to press the key.
