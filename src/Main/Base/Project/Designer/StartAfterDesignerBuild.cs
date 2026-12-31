@@ -1,9 +1,11 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace ICSharpCode.SharpDevelop.Project
 {
 	/// <summary>
-	/// A designer builds the project by itself when its page opens. Run and Run Without Debugging that are chosen meanwhile are kept,
+	/// A designer builds the project by itself when its page opens. Run, Run Without Debugging and the Build commands that are chosen meanwhile are kept,
 	/// and carried out when that build has ended. A build that the user started leaves them disabled. For the UI thread only.
 	/// </summary>
 	sealed class StartAfterDesignerBuild
@@ -16,7 +18,20 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// <summary>Whether a designer's build runs now.</summary>
 		public bool IsBuilding { get; private set; }
 
-		public void BuildStarts() => IsBuilding = true;
+		TaskCompletionSource ended = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		public void BuildStarts()
+		{
+			IsBuilding = true;
+			ended = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		}
+
+		/// <summary>For code that builds: returns when no designer builds, whether or not the user has cancelled that build.</summary>
+		public async Task WaitForEndAsync(CancellationToken cancellationToken)
+		{
+			while (IsBuilding)
+				await ended.Task.WaitAsync(cancellationToken);
+		}
 
 		/// <summary>Keeps <paramref name="action"/> for the end of the build, instead of one kept before. False when no designer builds.</summary>
 		public bool Keep(object currentSolution, Action action)
@@ -35,6 +50,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			IsBuilding = false;
 			solution = null;
 			start = null;
+			ended.TrySetResult();
 			return kept;
 		}
 	}

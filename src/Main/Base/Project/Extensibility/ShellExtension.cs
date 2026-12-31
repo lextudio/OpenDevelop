@@ -58,7 +58,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		/// <summary>No build is running: only one runs at a time, and the designer starts them too.</summary>
 		internal static ActivationConstraint NotBuilding { get; } = !ActivationConstraint.ClientContext(ClientContextKey.Solution.IsBuilding, "^true$");
 
-		/// <summary>The program can be started: at once, or when the build that a designer started for its page has ended.</summary>
+		/// <summary>The program can be started or built: at once, or when the build that a designer started for its page has ended.</summary>
 		internal static ActivationConstraint CanStart { get; } = NotBuilding | ActivationConstraint.ClientContext(ShellContextKey.IsDesignerBuilding, "^true$");
 
 		/// <summary>The debugger has <paramref name="feature"/>.</summary>

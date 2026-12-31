@@ -56,6 +56,9 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 		protected override void Run(IClientContext context)
 		{
 			if (CanRunBuild) {
+				// Chosen while a designer builds its page's project: this build follows, and clears the errors of that one.
+				if (context != null && StartAfterDesignerBuild.Instance.Keep(SD.ProjectService.CurrentSolution, () => Run(context)))
+					return;
 				if (SD.Debugger.IsDebuggerLoaded && SD.Debugger.IsDebugging) {
 					if (SD.MessageService.AskQuestion("${res:XML.MainMenu.RunMenu.Compile.StopDebuggingQuestion}",
 					                               "${res:XML.MainMenu.RunMenu.Compile.StopDebuggingTitle}"))
@@ -124,7 +127,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "Build",
 			Icon = "Icons.16x16.BuildCombine",
 			TooltipText = "${res:XML.MainMenu.RunMenu.BuildSolution.Description}",
-			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.CanStart,
 			Shortcut = new CommandShortcut(ModifierKey.None, "F8"),
 		};
 
@@ -188,7 +191,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithPriority(20),
 			],
 			ItemId = "Rebuild",
-			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.CanStart,
 			Shortcut = new CommandShortcut(ModifierKey.Alt, "F8"),
 		};
 
@@ -208,7 +211,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				CommandPlacement.KnownPlacements.SolutionExplorerSolutionContextMenu.WithInsertPosition(insertBefore: "CombineBuildGroupSeparator").WithPriority(30),
 			],
 			ItemId = "Clean",
-			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.CanStart,
 		};
 
 		public override async void StartBuild()
@@ -245,7 +248,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 			ItemId = "Build project",
 			Icon = "Icons.16x16.BuildCurrentSelectedProject",
 			TooltipText = "${res:XML.MainMenu.RunMenu.BuildProject.Description}",
-			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.ProjectActive & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.ProjectActive & ShellExtension.CanStart,
 			Shortcut = new CommandShortcut(ModifierKey.None, "F9"),
 		};
 
@@ -272,7 +275,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				ShellPlacements.Build.WithPriority(60).WithVisibleWhen(ShellExtension.ProjectActive),
 			],
 			ItemId = "Rebuild project",
-			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.ProjectActive & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.ProjectActive & ShellExtension.CanStart,
 			Shortcut = new CommandShortcut(ModifierKey.Alt, "F9"),
 		};
 
@@ -294,7 +297,7 @@ namespace ICSharpCode.SharpDevelop.Project.Commands
 				ShellPlacements.Build.WithInsertPosition(insertBefore: "Separator2").WithPriority(70).WithVisibleWhen(ShellExtension.ProjectActive),
 			],
 			ItemId = "Clean project",
-			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.ProjectActive & ShellExtension.NotBuilding,
+			EnabledWhen = ShellExtension.SolutionOpen & ShellExtension.ProjectActive & ShellExtension.CanStart,
 		};
 
 		public override async void StartBuild()

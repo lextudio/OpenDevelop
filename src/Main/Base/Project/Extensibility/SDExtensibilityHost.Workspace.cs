@@ -442,6 +442,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public async Task<WorkspaceBuildResult> BuildWorkspaceAsync(WorkspaceBuildAction action, IReadOnlyList<string> projectPaths, IReadOnlyDictionary<string, string> properties, CancellationToken cancellationToken)
 		{
 			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			await StartAfterDesignerBuild.Instance.WaitForEndAsync(cancellationToken);
 			ISolution solution = RequireSolution();
 			var projects = projectPaths?.Select(path => RequireProject(path)).Distinct().ToArray();
 			RequireTrust(TrustCapability.ExecuteBuild);
@@ -480,6 +481,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		public async Task<bool> LaunchProjectAsync(string projectPath, bool debug, CancellationToken cancellationToken)
 		{
 			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			await StartAfterDesignerBuild.Instance.WaitForEndAsync(cancellationToken);
 			ISolution solution = RequireSolution();
 			bool multiple = projectPath == null && solution.HasMultipleStartupProjects;
 			IProject project = projectPath != null ? RequireProject(projectPath) : multiple ? null

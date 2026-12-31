@@ -27,6 +27,18 @@ public sealed class StartAfterDesignerBuildTests
 		Assert.Null(build.BuildEnded(solution, cancelled: false));
 	}
 
+	[Fact]
+	public async Task CodeThatBuilds_WaitsForTheEnd()
+	{
+		var token = TestContext.Current.CancellationToken;
+		await build.WaitForEndAsync(token);
+		build.BuildStarts();
+		var waiting = build.WaitForEndAsync(token);
+		Assert.False(waiting.IsCompleted);
+		build.BuildEnded(solution, cancelled: true);
+		await waiting.WaitAsync(TimeSpan.FromSeconds(10), token);
+	}
+
 	[Theory]
 	[InlineData(true, false)]
 	[InlineData(false, true)]
