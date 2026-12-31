@@ -56,8 +56,9 @@ public sealed record FontValue(string Family, double Size, string Unit, FontValu
 }
 
 /// <summary>
-/// A Properties-pad row for a Windows Forms <c>Font</c>: the row's own text editor and a button that puts two lines in its place:
-/// the installed families, each written in itself, then the size (with its unit when that is not points) and the four styles. The
+/// A Properties-pad row for a Windows Forms <c>Font</c>: the row's own text editor and a button that puts three lines in its place:
+/// the installed families, each written in itself, the size (with its unit when that is not points) and the four styles. One line has no room for
+/// the last two in a pad of the usual width. The
 /// design surface shows the result, so the row has no sample. A pick from a list and a style are committed at once; a typed family
 /// or size on Enter and when the focus leaves the row. A commit replaces the row, so which rows are unfolded is remembered by
 /// property name. Over the pad's whole width it has no button, and the size stands beside the family.
@@ -107,14 +108,13 @@ public sealed class FontValueEditor : DockPanel
 		if (textEditor == null) {
 			panel = new StackPanel();
 		} else {
-			var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-			foreach (var style in Styles) buttons.Children.Add(style);
-			var line = new DockPanel { Margin = new Thickness(0, 1, 0, 0) };
-			buttons.Margin = new Thickness(4, 0, 0, 0);
-			SetDock(buttons, Dock.Right);
-			line.Children.Add(buttons);
-			line.Children.Add(Size);
-			panel = new StackPanel { Children = { Family, line } };
+			var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 1, 0, 0) };
+			foreach (var style in Styles) {
+				style.MinWidth = 18;
+				buttons.Children.Add(style);
+			}
+			Size.Margin = new Thickness(0, 1, 0, 0);
+			panel = new StackPanel { Children = { Family, Size, buttons } };
 		}
 		panel.KeyDown += OnPanelKeyDown;
 		panel.IsKeyboardFocusWithinChanged += (_, e) => { if (e.NewValue is false && !Family.IsDropDownOpen && !Size.IsDropDownOpen) Commit(); };
