@@ -63,7 +63,9 @@ namespace ICSharpCode.SharpDevelop.Project
 						// One at a time, below the priority of input: evaluating a large one takes seconds.
 						bool reloaded = await SD.MainThread.InvokeAsync(() => SD.ProjectService.CurrentSolution != solution
 							|| !solution.Projects.Contains(project) || SD.ProjectService.ReloadProject(project), DispatcherPriority.Background);
-						if (!reloaded) {
+						if (reloaded) {
+							LoggingService.Info("Reloaded " + project.Name + " after a file that it imports changed.");
+						} else {
 							LoggingService.Info("Reloading solution after a file that " + project.Name + " imports changed.");
 							await SD.ProjectService.OpenSolutionOrProjectAsync(solution.FileName);
 							break;

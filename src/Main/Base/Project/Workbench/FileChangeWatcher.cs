@@ -238,6 +238,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				return;
 			watchedWriteTimeUtc = writeTimeUtc;
 			LoggingService.Debug("File " + file.FileName + " was changed externally: " + e.ChangeType);
+			// In the active window nothing else would look: its projects may import the file, as Directory.Build.props.
+			Project.ProjectChangeWatcher.RaiseImportsMayHaveChanged();
 			if (!wasChangedExternally) {
 				wasChangedExternally = true;
 				if (SD.Workbench.IsActiveWindow) {

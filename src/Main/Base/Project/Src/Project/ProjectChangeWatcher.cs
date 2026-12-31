@@ -311,8 +311,8 @@ namespace ICSharpCode.SharpDevelop.Project
 		static bool wasChangedExternally;
 
 		/// <summary>
-		/// Files that projects import may have changed while the window is active: a project file did, as in a checkout, or a
-		/// command of the IDE changed the working tree. These files are not watched. On the main thread.
+		/// Files that projects import may have changed while the window is active: a project file or an open document did, as in a
+		/// checkout, or a command of the IDE changed the working tree. These files are not watched otherwise. On the main thread.
 		/// </summary>
 		public static event Action ImportsMayHaveChanged;
 

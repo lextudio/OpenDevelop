@@ -86,6 +86,35 @@ public sealed class FileChangeWatcherTests : IDisposable
 		}
 	}
 
+	/// <summary>Directory.Build.props in an editor: the window may be the active one, and then no activation comes that looks at the imports.</summary>
+	[UIFact]
+	public void AnOpenFileChangedOutsideMayBeAnImportOfAProject()
+	{
+		int looks = 0;
+		void Look() => looks++;
+		var system = new ReportingSource();
+		StartIdeWithAnActiveWindow();
+		SD.Services.AddService(typeof(IFileWatcherSource), system);
+		var file = new TestFile(Path.Combine(folder, "Directory.Build.props"));
+		ProjectChangeWatcher.ImportsMayHaveChanged += Look;
+		try {
+			using var watcher = new FileChangeWatcher(file);
+			watcher.Enabled = false; // as while the IDE saves it
+			File.WriteAllText(file.FileName, "saved");
+			watcher.Enabled = true;
+			system.Report(file.FileName);
+			Assert.Equal(0, looks);
+
+			File.WriteAllText(file.FileName, "changed");
+			File.SetLastWriteTimeUtc(file.FileName, DateTime.UtcNow.AddMinutes(1));
+			system.Report(file.FileName);
+			system.Report(file.FileName);
+			Assert.Equal(1, looks);
+		} finally {
+			ProjectChangeWatcher.ImportsMayHaveChanged -= Look;
+		}
+	}
+
 	[UIFact]
 	public void AFileWithoutContentInMemoryIsNotEmptiedBySaving()
 	{
