@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -28,6 +30,19 @@ public sealed class NativeDesignerHostTests : IDisposable
 		public string? Program { get; init; }
 		public bool Fails { get; init; }
 		public string? Declared { get; private set; }
+		public List<string> Prepared { get; } = new();
+
+		/// <summary>The folder of the document stands for its project, and the name of the folder for what the project needs.</summary>
+		public bool ByFolder { get; init; }
+
+		public override Task<string> GetVariantAsync(string documentPath, CancellationToken cancellationToken)
+			=> Task.FromResult(ByFolder ? Path.GetFileName(Path.GetDirectoryName(documentPath))! : "");
+
+		public override Task<string> PrepareAsync(string hostPath, string variant, CancellationToken cancellationToken)
+		{
+			Prepared.Add(variant);
+			return base.PrepareAsync(hostPath, variant, cancellationToken);
+		}
 
 		public override async Task<string> PrepareAsync(string hostPath, CancellationToken cancellationToken)
 		{
@@ -82,12 +97,13 @@ public sealed class NativeDesignerHostTests : IDisposable
 	}
 
 	/// <summary>Starts what the add-in in <see cref="directory"/> declares. The hosts of one key are shared, so each test has its own.</summary>
-	Task<ContributedDesignerHostClient> StartAsync(Launcher launcher)
+	Task<ContributedDesignerHostClient> StartAsync(Launcher launcher, string document = "unit1.lfm")
 	{
 		var descriptor = new ContributedDesignerDescriptor("Test.Native", "Design", directory, "Host/" + Fixture, DesignerHostRuntime.Executable, directory, null) {
 			HostLauncher = new(() => launcher),
 		};
-		return ContributedDesignerHostClient.CreateAsync(descriptor.ResolveLaunch(FileName.Create(Path.Combine(directory, "unit1.lfm"))), TestContext.Current.CancellationToken);
+		string path = Path.Combine(directory, document);
+		return ContributedDesignerHostClient.CreateAsync(descriptor.ResolveLaunch(FileName.Create(path)), path, TestContext.Current.CancellationToken);
 	}
 
 	/// <param name="endsByItself">Waits for the end that comes some seconds after the last document is closed.</param>
@@ -136,6 +152,31 @@ public sealed class NativeDesignerHostTests : IDisposable
 		var client = await StartAsync(launcher);
 		Assert.Equal(Path.Combine(directory, "Host", Path.GetFileName(program)), launcher.Declared);
 		await OpenAndEndAsync(client, program, endsByItself: false);
+	}
+
+	[Fact]
+	public async Task DocumentsWithTheSameNeedsShareAHost()
+	{
+		Deploy("Host");
+		var launcher = new Launcher { ByFolder = true };
+		var clients = new List<ContributedDesignerHostClient>();
+		try {
+			foreach (string document in new[] { "charts/unit1.lfm", "charts/unit2.lfm", "reports/unit1.lfm" })
+				clients.Add(await StartAsync(launcher, document));
+			Assert.Equal(clients[0].ProcessId, clients[1].ProcessId);
+			Assert.NotEqual(clients[0].ProcessId, clients[2].ProcessId);
+			Assert.Equal(new[] { "charts", "reports" }, launcher.Prepared);
+		} finally {
+			var processes = clients.Select(client => client.ProcessId).Distinct().Select(Process.GetProcessById).ToArray();
+			foreach (var client in clients)
+				client.Dispose();
+			foreach (var process in processes) {
+				using (process) {
+					process.Kill();
+					await process.WaitForExitAsync(TestContext.Current.CancellationToken);
+				}
+			}
+		}
 	}
 
 	[Fact]

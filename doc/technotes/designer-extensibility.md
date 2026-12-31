@@ -98,11 +98,14 @@ public static Designer Gtk4 { get; } = new("ICSharpCode.GtkDesigner.Gtk4", "Desi
     `DesignerProtocol.Version` and the session id it was sent. The path has no `.exe`; the per-platform folder works as for a
     bundled host. A native host that has to be built on the user's machine comes from the launcher's `PrepareAsync`, which
     returns the absolute path of the program to start, with `.exe` on Windows. It runs before each start, also the one after a
-    crash, so it returns at once when the program is up to date. macOS on Apple silicon starts only signed programs: sign the
+    crash, so it returns at once when the program is up to date. A host that depends on the document's project (Lazarus
+    compiles the component packages of the project into it) overrides `GetVariantAsync(documentPath)` too: it returns a text
+    that says what this document needs, `PrepareAsync(hostPath, variant)` gets it, and only documents with the same text
+    share a process. macOS on Apple silicon starts only signed programs: sign the
     one for it, at least ad hoc. This kind of host is new in API 1.3 (OpenDevelop 6.0.1). The generated manifest asks for that
     version, so 6.0.0 refuses the add-in.
   - `PoolKey`: documents with the same key share one process (default: the designer's id); a project-runtime host is
-    further partitioned by the project's runtime graph.
+    further partitioned by the project's runtime graph, and any host by its launcher's variant.
 - The generator writes a secondary `DisplayBinding` codon whose class is the canvas add-in's
   `ContributedDesignerDisplayBinding`, with the declaration in `designerHost`, `designerRuntime`, `designerPoolKey` and
   `designerClaim` attributes, and gives the extension a preloaded dependency on `ICSharpCode.DesignerCanvas` and an
@@ -154,7 +157,8 @@ rest, and two optional in-process parts a `Designer` names by type:
   (`ReadBoundEvents`). Its context gives the file name, the
   document text, the host's own methods, a message line under the surface and "open this file at this line".
 - `HostLauncher`, a `DesignerHostLauncher` that checks the machine before the host starts, sets up the child's
-  environment (GTK's native library paths) and can build a native host first (`PrepareAsync`).
+  environment (GTK's native library paths) and can build a native host first (`PrepareAsync`), one for each variant that
+  `GetVariantAsync` names.
 
 Both are plain classes today, so a designer that has one needs `RequiresInProcessHosting`. They need no live IDE
 objects beyond what their context passes, so moving them behind `Editor()`/`Workspaces()` batches later would let a

@@ -88,7 +88,8 @@ namespace OpenDevelop.Extensibility.Designers
 		/// <summary>
 		/// Optional: a class deriving from the design canvas's <c>ICSharpCode.SharpDevelop.Designer.Surface.DesignerHostLauncher</c>
 		/// that checks the machine before the host starts and sets up the host process's environment (a native toolkit's
-		/// library paths). It runs in the IDE, so it needs <c>RequiresInProcessHosting</c> for now.
+		/// library paths). It can also build a native host, one for each kind of project. It runs in the IDE,
+		/// so it needs <c>RequiresInProcessHosting</c> for now.
 		/// </summary>
 		public Type? HostLauncher { get; init; }
 

@@ -25,10 +25,14 @@ public sealed record ContributedDesignerLaunch(string DesignerId, string HostDll
 	/// <summary>The host is a native program, started without <c>dotnet</c>.</summary>
 	public bool IsExecutable { get; init; }
 
+	/// <summary>What the launcher says this document's host needs (<see cref="DesignerHostLauncher.GetVariantAsync"/>).</summary>
+	public string Variant { get; init; } = "";
+
 	/// <summary>Documents with equal keys share one host process.</summary>
-	public string BrokerKey => RuntimeConfigPath == null
+	public string BrokerKey => (RuntimeConfigPath == null
 		? $"{PoolKey}|{HostDll}"
-		: $"{PoolKey}|{HostDll}|{Path.GetFullPath(RuntimeConfigPath)}|{Path.GetFullPath(DepsFilePath ?? "")}";
+		: $"{PoolKey}|{HostDll}|{Path.GetFullPath(RuntimeConfigPath)}|{Path.GetFullPath(DepsFilePath ?? "")}")
+		+ (Variant.Length > 0 ? "|" + Variant : "");
 }
 
 public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentHostClient
@@ -87,9 +91,12 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 
 	public event EventHandler<Exception>? RecoveryFailed;
 
-	public static async Task<ContributedDesignerHostClient> CreateAsync(ContributedDesignerLaunch launch, CancellationToken token = default)
+	/// <param name="documentPath">The document to design; its launcher may choose a host by it.</param>
+	public static async Task<ContributedDesignerHostClient> CreateAsync(ContributedDesignerLaunch launch, string documentPath = "", CancellationToken token = default)
 	{
 		ArgumentNullException.ThrowIfNull(launch);
+		if (launch.Launcher != null && documentPath.Length > 0)
+			launch = launch with { Variant = await launch.Launcher.GetVariantAsync(documentPath, token).ConfigureAwait(false) };
 		var pool = pools.GetOrAdd(launch.BrokerKey, _ => new Pool(launch));
 		var connection = await pool.Broker.AcquireAsync(token).ConfigureAwait(false);
 		return new ContributedDesignerHostClient(pool, connection, launch);
@@ -102,7 +109,7 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 		if (launch.IsExecutable)
 			WorkspaceTrust.ThrowIfDenied(TrustCapability.LoadProjectAssemblies);
 		if (launch.Launcher != null)
-			launch = launch with { HostDll = await launch.Launcher.PrepareAsync(launch.HostDll, token).ConfigureAwait(false) };
+			launch = launch with { HostDll = await launch.Launcher.PrepareAsync(launch.HostDll, launch.Variant, token).ConfigureAwait(false) };
 		if (launch.IsExecutable) {
 			// An add-in may have programs for some platforms only.
 			if (!File.Exists(launch.HostDll))

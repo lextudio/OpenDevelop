@@ -1548,7 +1548,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			await operations.Run(async () => {
 				if (Stale()) return false;
 				if (host == null) {
-					var started = await ContributedDesignerHostClient.CreateAsync(descriptor.ResolveLaunch(designedFile.FileName));
+					var started = await ContributedDesignerHostClient.CreateAsync(descriptor.ResolveLaunch(designedFile.FileName), designedFile.FileName);
 					if (disposed) { started.Dispose(); return false; }
 					host = started;
 					host.Recovered += HostRecovered;

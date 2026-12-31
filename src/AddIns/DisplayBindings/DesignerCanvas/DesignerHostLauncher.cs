@@ -27,6 +27,19 @@ public abstract class DesignerHostLauncher
 		return Task.FromResult(hostPath);
 	}
 
+	/// <summary>
+	/// What the host for this document needs besides the designer itself, as a text of the launcher's own, such as the component
+	/// packages of the document's project. Documents with the same text share one host process; the text goes to
+	/// <see cref="PrepareAsync(string, string, CancellationToken)"/>. Empty (the default) is the host for every document. It is
+	/// asked each time a design view starts its host, also in a workspace that is not trusted, so it only reads files and builds nothing.
+	/// </summary>
+	public virtual Task<string> GetVariantAsync(string documentPath, CancellationToken cancellationToken) => Task.FromResult("");
+
+	/// <summary>As <see cref="PrepareAsync(string, CancellationToken)"/>, for the host of one variant (<see cref="GetVariantAsync"/>).
+	/// The one that the IDE calls.</summary>
+	public virtual Task<string> PrepareAsync(string hostPath, string variant, CancellationToken cancellationToken)
+		=> PrepareAsync(hostPath, cancellationToken);
+
 	/// <summary>Adjusts the child process: environment variables, typically. The IDE's own environment is not changed.</summary>
 	public virtual void ConfigureProcess(ProcessStartInfo startInfo) { }
 
