@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "WPF"
+  ],
+  "identity": "OpenDevelop.Templates.WpfResourceDictionary.Item",
+  "groupIdentity": "OpenDevelop.Templates.WpfResourceDictionary.Item",
+  "name": "${res:NewItem.WpfResourceDictionary.Name}",
+  "description": "${res:NewItem.WpfResourceDictionary.Description}",
+  "shortName": "od-wpf-resources",
+  "sourceName": "WpfResourceDictionary1",
+  "defaultName": "Dictionary1",
+  "preferNameDirectory": false,
+  "tags": {
+    "requires": "UseWPF",
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "WpfResourceDictionary1.xaml"
+    }
+  ]
+}

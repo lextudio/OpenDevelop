@@ -175,9 +175,22 @@ namespace ICSharpCode.SharpDevelop.Templates
         /// The templates for new files of a project: those of its language, those without a language, then the others, each by name.
         /// </summary>
         /// <param name="language">The language of the project; null for a file that belongs to none, where only the name counts.</param>
-        public static IEnumerable<TemplateSummary> OrderItemsFor(string? language, IEnumerable<TemplateSummary> templates) =>
-            templates.OrderBy(t => string.IsNullOrEmpty(language) || t.IsFor(language) ? 0 : t.Language is null ? 1 : 2)
+        /// <param name="isSet">
+        /// Whether the project sets a property to true. The templates that require one, such as a WPF window, come first where it is set and
+        /// fits their language, and are left out elsewhere.
+        /// </param>
+        public static IEnumerable<TemplateSummary> OrderItemsFor(string? language, IEnumerable<TemplateSummary> templates, Func<string, bool>? isSet = null)
+        {
+            var set = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            bool IsSet(string property) => set.TryGetValue(property, out var known) ? known : set[property] = isSet?.Invoke(property) == true;
+            return templates.Where(t => t.RequiredProperty is not { } property || (t.Language is null || t.IsFor(language)) && IsSet(property))
+                .OrderBy(t => t.RequiredProperty is null ? 1 : 0)
+                .ThenBy(t => string.IsNullOrEmpty(language) || t.IsFor(language) ? 0 : t.Language is null ? 1 : 2)
                 .ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>The property that a project has to set to true for this template, such as UseWPF; null when it fits every project.</summary>
+        public string? RequiredProperty => Tags.TryGetValue("requires", out var property) ? property : null;
 
         /// <summary>
         /// How well the template fits a search: 0 when its name or short name was typed, 1 when they contain the text,

@@ -8961,6 +8961,78 @@ Doriți să opriți depanarea?</target>
         <target>Introduceți un nume de element valid. Nu poate conține caractere de punctuație specifice numelor de fișiere.</target>
       </segment>
     </unit>
+    <unit id="u-67e0bd54318e" name="NewItem.WpfWindow.Name" its:tool="Claude Opus 5.6" lx:written="3b2a7b681da8">
+      <segment state="translated">
+        <source>WPF Window</source>
+        <target>Fereastră WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-77e981f6a068" name="NewItem.WpfWindow.Description" its:tool="Claude Opus 5.6" lx:written="414117789275">
+      <segment state="translated">
+        <source>A WPF window and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>O fereastră WPF și fișierul ei de cod.</target>
+      </segment>
+    </unit>
+    <unit id="u-b8d4fbc9afcd" name="NewItem.WpfUserControl.Name" its:tool="Claude Opus 5.6" lx:written="8d7c0baf6503">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Control <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">utilizator</mrk> WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-75a1cb2598f4" name="NewItem.WpfUserControl.Description" its:tool="Claude Opus 5.6" lx:written="e7761300fa2c">
+      <segment state="translated">
+        <source>A WPF control made of other controls, and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Un control WPF alcătuit din alte controale și fișierul lui de cod.</target>
+      </segment>
+    </unit>
+    <unit id="u-033af4a43bb6" name="NewItem.WpfPage.Name" its:tool="Claude Opus 5.6" lx:written="1a40d3859d48">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Pagină</mrk> WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-18d6687eb1fe" name="NewItem.WpfPage.Description" its:tool="Claude Opus 5.6" lx:written="50041654173c">
+      <segment state="translated">
+        <source>A WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that a Frame or a NavigationWindow shows, and its code <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>O <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pagină</mrk> WPF afișată de un Frame sau NavigationWindow și fișierul ei de cod.</target>
+      </segment>
+    </unit>
+    <unit id="u-1a428b1d83f8" name="NewItem.WpfResourceDictionary.Name" its:tool="Claude Opus 5.6" lx:written="baef7d240b29">
+      <segment state="translated">
+        <source>WPF Resource Dictionary</source>
+        <target>Dicționar de resurse WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-b97d49fd840f" name="NewItem.WpfResourceDictionary.Description" its:tool="Claude Opus 5.6" lx:written="1a6fbfbd2947">
+      <segment state="translated">
+        <source>WPF styles, brushes and other resources that several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> share.</source>
+        <target>Stiluri, pensule și alte resurse WPF folosite în comun de mai multe fișiere.</target>
+      </segment>
+    </unit>
+    <unit id="u-96653acdee6e" name="NewItem.FormsForm.Name" its:tool="Claude Opus 5.6" lx:written="0708d4a54d35">
+      <segment state="translated">
+        <source>Windows Form</source>
+        <target>Formular Windows</target>
+      </segment>
+    </unit>
+    <unit id="u-633e5b05550d" name="NewItem.FormsForm.Description" its:tool="Claude Opus 5.6" lx:written="14d3a7a7cc99">
+      <segment state="translated">
+        <source>A window of a Windows Forms program, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>O fereastră a unui program Windows Forms, pentru <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-cb88abb6579b" name="NewItem.FormsUserControl.Name" its:tool="Claude Opus 5.6" lx:written="43d3f94be3da">
+      <segment state="translated">
+        <source>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Control <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">utilizator</mrk> Windows Forms</target>
+      </segment>
+    </unit>
+    <unit id="u-13f921e404c4" name="NewItem.FormsUserControl.Description" its:tool="Claude Opus 5.6" lx:written="dc40f61a16c8">
+      <segment state="translated">
+        <source>A Windows Forms control made of other controls, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Un control Windows Forms alcătuit din alte controale, pentru <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-66d0711b3b19" name="UpdatesOptions.Checking" lx:written="4ccf1d4109b6" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Checking...</source>

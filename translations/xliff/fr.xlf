@@ -9234,6 +9234,78 @@ Erreur lors du démarrage :
         <target>Saisissez un nom d'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">élément</mrk> valide. Il ne peut pas contenir de signes de ponctuation interdits dans les noms de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-67e0bd54318e" name="NewItem.WpfWindow.Name" its:tool="Claude Opus 5.6" lx:written="5ee90e78140f">
+      <segment state="translated">
+        <source>WPF Window</source>
+        <target>Fenêtre WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-77e981f6a068" name="NewItem.WpfWindow.Description" its:tool="Claude Opus 5.6" lx:written="816731e32d4c">
+      <segment state="translated">
+        <source>A WPF window and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Une fenêtre WPF et son <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> de code.</target>
+      </segment>
+    </unit>
+    <unit id="u-b8d4fbc9afcd" name="NewItem.WpfUserControl.Name" its:tool="Claude Opus 5.6" lx:written="3812762be715">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Contrôle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">utilisateur</mrk> WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-75a1cb2598f4" name="NewItem.WpfUserControl.Description" its:tool="Claude Opus 5.6" lx:written="a72b20360b29">
+      <segment state="translated">
+        <source>A WPF control made of other controls, and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Un contrôle WPF composé d'autres contrôles, et son <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> de code.</target>
+      </segment>
+    </unit>
+    <unit id="u-033af4a43bb6" name="NewItem.WpfPage.Name" its:tool="Claude Opus 5.6" lx:written="069c63fe0f48">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk> WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-18d6687eb1fe" name="NewItem.WpfPage.Description" its:tool="Claude Opus 5.6" lx:written="3d8e9a7a4676">
+      <segment state="translated">
+        <source>A WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that a Frame or a NavigationWindow shows, and its code <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Une <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> WPF qu'affiche un Frame ou un NavigationWindow, et son <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> de code.</target>
+      </segment>
+    </unit>
+    <unit id="u-1a428b1d83f8" name="NewItem.WpfResourceDictionary.Name" its:tool="Claude Opus 5.6" lx:written="055c309966af">
+      <segment state="translated">
+        <source>WPF Resource Dictionary</source>
+        <target>Dictionnaire de ressources WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-b97d49fd840f" name="NewItem.WpfResourceDictionary.Description" its:tool="Claude Opus 5.6" lx:written="787ae5c1009b">
+      <segment state="translated">
+        <source>WPF styles, brushes and other resources that several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> share.</source>
+        <target>Styles, pinceaux et autres ressources WPF que plusieurs <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>s partagent.</target>
+      </segment>
+    </unit>
+    <unit id="u-96653acdee6e" name="NewItem.FormsForm.Name" its:tool="Claude Opus 5.6" lx:written="6307e876e43a">
+      <segment state="translated">
+        <source>Windows Form</source>
+        <target>Formulaire Windows</target>
+      </segment>
+    </unit>
+    <unit id="u-633e5b05550d" name="NewItem.FormsForm.Description" its:tool="Claude Opus 5.6" lx:written="1bd7f488b811">
+      <segment state="translated">
+        <source>A window of a Windows Forms program, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Une fenêtre d'un programme Windows Forms, pour le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">concepteur</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-cb88abb6579b" name="NewItem.FormsUserControl.Name" its:tool="Claude Opus 5.6" lx:written="0c59b10eca2d">
+      <segment state="translated">
+        <source>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Contrôle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">utilisateur</mrk> Windows Forms</target>
+      </segment>
+    </unit>
+    <unit id="u-13f921e404c4" name="NewItem.FormsUserControl.Description" its:tool="Claude Opus 5.6" lx:written="77e8903531b0">
+      <segment state="translated">
+        <source>A Windows Forms control made of other controls, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Un contrôle Windows Forms composé d'autres contrôles, pour le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">concepteur</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-66d0711b3b19" name="UpdatesOptions.Checking" lx:written="037888616268" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Checking...</source>

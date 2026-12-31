@@ -9235,6 +9235,78 @@ Do you want to stop debugging?</source>
         <target>Введите допустимое имя <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">элемент</mrk>а. Оно не должно содержать знаков препинания, недопустимых в именах <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>ов.</target>
       </segment>
     </unit>
+    <unit id="u-67e0bd54318e" name="NewItem.WpfWindow.Name" its:tool="Claude Opus 5.6" lx:written="0994cf9f75bc">
+      <segment state="translated">
+        <source>WPF Window</source>
+        <target>Окно WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-77e981f6a068" name="NewItem.WpfWindow.Description" its:tool="Claude Opus 5.6" lx:written="b234a6d2a2e4">
+      <segment state="translated">
+        <source>A WPF window and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Окно WPF и его <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk> кода.</target>
+      </segment>
+    </unit>
+    <unit id="u-b8d4fbc9afcd" name="NewItem.WpfUserControl.Name" its:tool="Claude Opus 5.6" lx:written="f498790aa1eb">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Пользовательский элемент управления WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-75a1cb2598f4" name="NewItem.WpfUserControl.Description" its:tool="Claude Opus 5.6" lx:written="5db0466f7d96">
+      <segment state="translated">
+        <source>A WPF control made of other controls, and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Элемент управления WPF, составленный из других элементов управления, и его <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk> кода.</target>
+      </segment>
+    </unit>
+    <unit id="u-033af4a43bb6" name="NewItem.WpfPage.Name" its:tool="Claude Opus 5.6" lx:written="f0aabc403b5b">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Страница</mrk> WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-18d6687eb1fe" name="NewItem.WpfPage.Description" its:tool="Claude Opus 5.6" lx:written="13a72cddaaf8">
+      <segment state="translated">
+        <source>A WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that a Frame or a NavigationWindow shows, and its code <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Страница</mrk> WPF, которую показывает Frame или NavigationWindow, и её <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk> кода.</target>
+      </segment>
+    </unit>
+    <unit id="u-1a428b1d83f8" name="NewItem.WpfResourceDictionary.Name" its:tool="Claude Opus 5.6" lx:written="b13dce7b7c70">
+      <segment state="translated">
+        <source>WPF Resource Dictionary</source>
+        <target>Словарь ресурсов WPF</target>
+      </segment>
+    </unit>
+    <unit id="u-b97d49fd840f" name="NewItem.WpfResourceDictionary.Description" its:tool="Claude Opus 5.6" lx:written="e4b3ec3f669a">
+      <segment state="translated">
+        <source>WPF styles, brushes and other resources that several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> share.</source>
+        <target>Стили, кисти и другие ресурсы WPF, общие для нескольких <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>ов.</target>
+      </segment>
+    </unit>
+    <unit id="u-96653acdee6e" name="NewItem.FormsForm.Name" its:tool="Claude Opus 5.6" lx:written="36f47e15c00d">
+      <segment state="translated">
+        <source>Windows Form</source>
+        <target>Форма Windows</target>
+      </segment>
+    </unit>
+    <unit id="u-633e5b05550d" name="NewItem.FormsForm.Description" its:tool="Claude Opus 5.6" lx:written="b6c227174c0e">
+      <segment state="translated">
+        <source>A window of a Windows Forms program, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Окно программы Windows Forms для <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">конструктор</mrk>а.</target>
+      </segment>
+    </unit>
+    <unit id="u-cb88abb6579b" name="NewItem.FormsUserControl.Name" its:tool="Claude Opus 5.6" lx:written="19a9e5243c9b">
+      <segment state="translated">
+        <source>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Пользовательский элемент управления Windows Forms</target>
+      </segment>
+    </unit>
+    <unit id="u-13f921e404c4" name="NewItem.FormsUserControl.Description" its:tool="Claude Opus 5.6" lx:written="f70e958a80fe">
+      <segment state="translated">
+        <source>A Windows Forms control made of other controls, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Элемент управления Windows Forms, составленный из других элементов управления, для <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">конструктор</mrk>а.</target>
+      </segment>
+    </unit>
     <unit id="u-66d0711b3b19" name="UpdatesOptions.Checking" lx:written="f325c5cc0086" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Checking...</source>

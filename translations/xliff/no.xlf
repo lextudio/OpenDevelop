@@ -8960,6 +8960,78 @@ Vil du stoppe feilsøkingen?</target>
         <target>Angi et gyldig <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">element</mrk>navn. Det kan ikke inneholde tegnsetting som er ugyldig i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>navn.</target>
       </segment>
     </unit>
+    <unit id="u-67e0bd54318e" name="NewItem.WpfWindow.Name" its:tool="Claude Opus 5.6" lx:written="48bba83c13d8">
+      <segment state="translated">
+        <source>WPF Window</source>
+        <target>WPF-vindu</target>
+      </segment>
+    </unit>
+    <unit id="u-77e981f6a068" name="NewItem.WpfWindow.Description" its:tool="Claude Opus 5.6" lx:written="ffeb6b370d6a">
+      <segment state="translated">
+        <source>A WPF window and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Et WPF-vindu og kode<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en til det.</target>
+      </segment>
+    </unit>
+    <unit id="u-b8d4fbc9afcd" name="NewItem.WpfUserControl.Name" its:tool="Claude Opus 5.6" lx:written="1eb906347df4">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>WPF-brukerkontroll</target>
+      </segment>
+    </unit>
+    <unit id="u-75a1cb2598f4" name="NewItem.WpfUserControl.Description" its:tool="Claude Opus 5.6" lx:written="c7d531fb64bd">
+      <segment state="translated">
+        <source>A WPF control made of other controls, and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>En WPF-kontroll som består av andre kontroller, og kode<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en til den.</target>
+      </segment>
+    </unit>
+    <unit id="u-033af4a43bb6" name="NewItem.WpfPage.Name" its:tool="Claude Opus 5.6" lx:written="c4273f2daa13">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>WPF-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-18d6687eb1fe" name="NewItem.WpfPage.Description" its:tool="Claude Opus 5.6" lx:written="9746f284faa1">
+      <segment state="translated">
+        <source>A WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that a Frame or a NavigationWindow shows, and its code <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>En WPF-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">side</mrk> som vises av en Frame eller et NavigationWindow, og kode<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en til den.</target>
+      </segment>
+    </unit>
+    <unit id="u-1a428b1d83f8" name="NewItem.WpfResourceDictionary.Name" its:tool="Claude Opus 5.6" lx:written="c166ffd6bfa3">
+      <segment state="translated">
+        <source>WPF Resource Dictionary</source>
+        <target>WPF-ressursordliste</target>
+      </segment>
+    </unit>
+    <unit id="u-b97d49fd840f" name="NewItem.WpfResourceDictionary.Description" its:tool="Claude Opus 5.6" lx:written="da840b58cc98">
+      <segment state="translated">
+        <source>WPF styles, brushes and other resources that several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> share.</source>
+        <target>WPF-stiler, -pensler og andre ressurser som flere <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>er deler.</target>
+      </segment>
+    </unit>
+    <unit id="u-96653acdee6e" name="NewItem.FormsForm.Name" its:tool="Claude Opus 5.6" lx:written="925fdefb8e91">
+      <segment state="translated">
+        <source>Windows Form</source>
+        <target>Windows-skjema</target>
+      </segment>
+    </unit>
+    <unit id="u-633e5b05550d" name="NewItem.FormsForm.Description" its:tool="Claude Opus 5.6" lx:written="0537e5f71126">
+      <segment state="translated">
+        <source>A window of a Windows Forms program, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Et vindu i et Windows Forms-program, for utformingen.</target>
+      </segment>
+    </unit>
+    <unit id="u-cb88abb6579b" name="NewItem.FormsUserControl.Name" its:tool="Claude Opus 5.6" lx:written="6978ea61a127">
+      <segment state="translated">
+        <source>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Windows Forms-brukerkontroll</target>
+      </segment>
+    </unit>
+    <unit id="u-13f921e404c4" name="NewItem.FormsUserControl.Description" its:tool="Claude Opus 5.6" lx:written="547e09d36277">
+      <segment state="translated">
+        <source>A Windows Forms control made of other controls, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>En Windows Forms-kontroll som består av andre kontroller, for utformingen.</target>
+      </segment>
+    </unit>
     <unit id="u-66d0711b3b19" name="UpdatesOptions.Checking" lx:written="784c58612cfa" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Checking...</source>

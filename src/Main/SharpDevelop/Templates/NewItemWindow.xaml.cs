@@ -75,7 +75,7 @@ namespace ICSharpCode.SharpDevelop.Templates
                 var language = service.ProjectLanguage;
                 var itemTemplates = TemplateSummary.OrderItemsFor(language, templates
                     .Where(t => t.Tags.TryGetValue("type", out var type)
-                        && type.Equals("item", StringComparison.OrdinalIgnoreCase)))
+                        && type.Equals("item", StringComparison.OrdinalIgnoreCase)), service.IsSetInProject)
                     .ToArray();
 
                 dialog.Templates = itemTemplates;

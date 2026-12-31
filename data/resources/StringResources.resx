@@ -4702,6 +4702,42 @@ Error while starting:
   <data name="NewItem.InvalidItemName" xml:space="preserve">
     <value>Enter a valid item name. It cannot contain file-name punctuation.</value>
   </data>
+  <data name="NewItem.WpfWindow.Name" xml:space="preserve">
+    <value>WPF Window</value>
+  </data>
+  <data name="NewItem.WpfWindow.Description" xml:space="preserve">
+    <value>A WPF window and its code file.</value>
+  </data>
+  <data name="NewItem.WpfUserControl.Name" xml:space="preserve">
+    <value>WPF User Control</value>
+  </data>
+  <data name="NewItem.WpfUserControl.Description" xml:space="preserve">
+    <value>A WPF control made of other controls, and its code file.</value>
+  </data>
+  <data name="NewItem.WpfPage.Name" xml:space="preserve">
+    <value>WPF Page</value>
+  </data>
+  <data name="NewItem.WpfPage.Description" xml:space="preserve">
+    <value>A WPF page that a Frame or a NavigationWindow shows, and its code file.</value>
+  </data>
+  <data name="NewItem.WpfResourceDictionary.Name" xml:space="preserve">
+    <value>WPF Resource Dictionary</value>
+  </data>
+  <data name="NewItem.WpfResourceDictionary.Description" xml:space="preserve">
+    <value>WPF styles, brushes and other resources that several files share.</value>
+  </data>
+  <data name="NewItem.FormsForm.Name" xml:space="preserve">
+    <value>Windows Form</value>
+  </data>
+  <data name="NewItem.FormsForm.Description" xml:space="preserve">
+    <value>A window of a Windows Forms program, for the designer.</value>
+  </data>
+  <data name="NewItem.FormsUserControl.Name" xml:space="preserve">
+    <value>Windows Forms User Control</value>
+  </data>
+  <data name="NewItem.FormsUserControl.Description" xml:space="preserve">
+    <value>A Windows Forms control made of other controls, for the designer.</value>
+  </data>
   <data name="UpdatesOptions.Checking" xml:space="preserve">
     <value>Checking...</value>
   </data>

@@ -9255,6 +9255,78 @@ Do you want to stop debugging?</source>
         <target>請輸入有效的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>名稱。不能包含<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>名稱的標點符號。</target>
       </segment>
     </unit>
+    <unit id="u-67e0bd54318e" name="NewItem.WpfWindow.Name" its:tool="Claude Opus 5.6" lx:written="4c6d98280025">
+      <segment state="translated">
+        <source>WPF Window</source>
+        <target>WPF 視窗</target>
+      </segment>
+    </unit>
+    <unit id="u-77e981f6a068" name="NewItem.WpfWindow.Description" its:tool="Claude Opus 5.6" lx:written="205c50a1f7b8">
+      <segment state="translated">
+        <source>A WPF window and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>WPF 視窗及其程式碼<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-b8d4fbc9afcd" name="NewItem.WpfUserControl.Name" its:tool="Claude Opus 5.6" lx:written="fe824c4aa2f2">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">使用者</mrk>控制項</target>
+      </segment>
+    </unit>
+    <unit id="u-75a1cb2598f4" name="NewItem.WpfUserControl.Description" its:tool="Claude Opus 5.6" lx:written="f9ab768bdf3f">
+      <segment state="translated">
+        <source>A WPF control made of other controls, and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>由其他控制項組成的 WPF 控制項及其程式碼<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-033af4a43bb6" name="NewItem.WpfPage.Name" its:tool="Claude Opus 5.6" lx:written="aedadb90e30c">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面</target>
+      </segment>
+    </unit>
+    <unit id="u-18d6687eb1fe" name="NewItem.WpfPage.Description" its:tool="Claude Opus 5.6" lx:written="d02e79de1581">
+      <segment state="translated">
+        <source>A WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that a Frame or a NavigationWindow shows, and its code <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>在 Frame 或 NavigationWindow 中顯示的 WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">頁</mrk>面及其程式碼<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-1a428b1d83f8" name="NewItem.WpfResourceDictionary.Name" its:tool="Claude Opus 5.6" lx:written="683fe4efee93">
+      <segment state="translated">
+        <source>WPF Resource Dictionary</source>
+        <target>WPF 資源字典</target>
+      </segment>
+    </unit>
+    <unit id="u-b97d49fd840f" name="NewItem.WpfResourceDictionary.Description" its:tool="Claude Opus 5.6" lx:written="119b9cc3de2e">
+      <segment state="translated">
+        <source>WPF styles, brushes and other resources that several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> share.</source>
+        <target>供多個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>共用的 WPF 樣式、筆刷和其他資源。</target>
+      </segment>
+    </unit>
+    <unit id="u-96653acdee6e" name="NewItem.FormsForm.Name" its:tool="Claude Opus 5.6" lx:written="edef8e2c66c3">
+      <segment state="translated">
+        <source>Windows Form</source>
+        <target>Windows 表單</target>
+      </segment>
+    </unit>
+    <unit id="u-633e5b05550d" name="NewItem.FormsForm.Description" its:tool="Claude Opus 5.6" lx:written="b36d13504371">
+      <segment state="translated">
+        <source>A window of a Windows Forms program, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Windows Forms 程式的視窗，可在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">設計工具</mrk>中編輯。</target>
+      </segment>
+    </unit>
+    <unit id="u-cb88abb6579b" name="NewItem.FormsUserControl.Name" its:tool="Claude Opus 5.6" lx:written="da0c9c4414ce">
+      <segment state="translated">
+        <source>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">使用者</mrk>控制項</target>
+      </segment>
+    </unit>
+    <unit id="u-13f921e404c4" name="NewItem.FormsUserControl.Description" its:tool="Claude Opus 5.6" lx:written="e25c5421a6d4">
+      <segment state="translated">
+        <source>A Windows Forms control made of other controls, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>由其他控制項組成的 Windows Forms 控制項，可在<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">設計工具</mrk>中編輯。</target>
+      </segment>
+    </unit>
     <unit id="u-66d0711b3b19" name="UpdatesOptions.Checking" lx:written="d207126b6986" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>Checking...</source>

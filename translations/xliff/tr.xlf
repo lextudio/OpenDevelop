@@ -9222,6 +9222,78 @@ Başlatılırken <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">hata<
         <target>Geçerli bir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">öğe</mrk> adı girin. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Dosya</mrk> adı noktalama işaretleri içeremez.</target>
       </segment>
     </unit>
+    <unit id="u-67e0bd54318e" name="NewItem.WpfWindow.Name" its:tool="Claude Opus 5.6" lx:written="5eec3356cac9">
+      <segment state="translated">
+        <source>WPF Window</source>
+        <target>WPF Penceresi</target>
+      </segment>
+    </unit>
+    <unit id="u-77e981f6a068" name="NewItem.WpfWindow.Description" its:tool="Claude Opus 5.6" lx:written="f8918a0c77eb">
+      <segment state="translated">
+        <source>A WPF window and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Bir WPF penceresi ve kod <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>sı.</target>
+      </segment>
+    </unit>
+    <unit id="u-b8d4fbc9afcd" name="NewItem.WpfUserControl.Name" its:tool="Claude Opus 5.6" lx:written="aa7d7843db4c">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">Kullanıcı</mrk> Denetimi</target>
+      </segment>
+    </unit>
+    <unit id="u-75a1cb2598f4" name="NewItem.WpfUserControl.Description" its:tool="Claude Opus 5.6" lx:written="fda09d97089b">
+      <segment state="translated">
+        <source>A WPF control made of other controls, and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Başka denetimlerden oluşan bir WPF denetimi ve kod <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>sı.</target>
+      </segment>
+    </unit>
+    <unit id="u-033af4a43bb6" name="NewItem.WpfPage.Name" its:tool="Claude Opus 5.6" lx:written="e502701a8f16">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Sayfa</mrk>sı</target>
+      </segment>
+    </unit>
+    <unit id="u-18d6687eb1fe" name="NewItem.WpfPage.Description" its:tool="Claude Opus 5.6" lx:written="4860c52ebdf8">
+      <segment state="translated">
+        <source>A WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that a Frame or a NavigationWindow shows, and its code <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Bir Frame veya NavigationWindow içinde gösterilen WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">sayfa</mrk>sı ve kod <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>sı.</target>
+      </segment>
+    </unit>
+    <unit id="u-1a428b1d83f8" name="NewItem.WpfResourceDictionary.Name" its:tool="Claude Opus 5.6" lx:written="6b23ab7a3875">
+      <segment state="translated">
+        <source>WPF Resource Dictionary</source>
+        <target>WPF Kaynak Sözlüğü</target>
+      </segment>
+    </unit>
+    <unit id="u-b97d49fd840f" name="NewItem.WpfResourceDictionary.Description" its:tool="Claude Opus 5.6" lx:written="3f5a61510cec">
+      <segment state="translated">
+        <source>WPF styles, brushes and other resources that several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> share.</source>
+        <target>Birden çok <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>nın paylaştığı WPF stilleri, fırçaları ve diğer kaynaklar.</target>
+      </segment>
+    </unit>
+    <unit id="u-96653acdee6e" name="NewItem.FormsForm.Name" its:tool="Claude Opus 5.6" lx:written="481fcd2d5ae4">
+      <segment state="translated">
+        <source>Windows Form</source>
+        <target>Windows Formu</target>
+      </segment>
+    </unit>
+    <unit id="u-633e5b05550d" name="NewItem.FormsForm.Description" its:tool="Claude Opus 5.6" lx:written="f3d80a73780c">
+      <segment state="translated">
+        <source>A window of a Windows Forms program, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Tasarımcı</mrk> için bir Windows Forms programı penceresi.</target>
+      </segment>
+    </unit>
+    <unit id="u-cb88abb6579b" name="NewItem.FormsUserControl.Name" its:tool="Claude Opus 5.6" lx:written="dcff0957495b">
+      <segment state="translated">
+        <source>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">Kullanıcı</mrk> Denetimi</target>
+      </segment>
+    </unit>
+    <unit id="u-13f921e404c4" name="NewItem.FormsUserControl.Description" its:tool="Claude Opus 5.6" lx:written="884a43e76431">
+      <segment state="translated">
+        <source>A Windows Forms control made of other controls, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Tasarımcı</mrk> için başka denetimlerden oluşan bir Windows Forms denetimi.</target>
+      </segment>
+    </unit>
     <unit id="u-66d0711b3b19" name="UpdatesOptions.Checking" lx:written="7cb2f3b7798c" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Checking...</source>

@@ -366,7 +366,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
         try
         {
             var targetProject = FindProjectOfDirectory(targetDirectory);
-            using var service = new TemplateDiscoveryService(targetProject);
+            using var service = new TemplateDiscoveryService(targetProject, targetDirectory);
             var dialog = await ShowNewItemDialogAsync(service, targetDirectory, canChooseDirectory: targetProject is null);
             if (dialog is null)
                 return;

@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "WPF"
+  ],
+  "identity": "OpenDevelop.Templates.WpfUserControl.CSharp.Item",
+  "groupIdentity": "OpenDevelop.Templates.WpfUserControl.Item",
+  "name": "${res:NewItem.WpfUserControl.Name}",
+  "description": "${res:NewItem.WpfUserControl.Description}",
+  "shortName": "od-wpf-usercontrol",
+  "sourceName": "WpfUserControl1",
+  "defaultName": "UserControl1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "C#",
+    "requires": "UseWPF",
+    "type": "item"
+  },
+  "symbols": {
+    "UseWindowsForms": {
+      "type": "bind",
+      "binding": "msbuild:UseWindowsForms",
+      "datatype": "string",
+      "defaultValue": "false"
+    },
+    "ItemNamespace": {
+      "type": "bind",
+      "binding": "msbuild:ItemNamespace",
+      "replaces": "Company.ItemNamespace"
+    },
+    "ImplicitUsings": {
+      "type": "bind",
+      "binding": "msbuild:ImplicitUsings",
+      "datatype": "string",
+      "defaultValue": "disable"
+    },
+    "evaluatedLangVersion": {
+      "type": "bind",
+      "binding": "msbuild:LangVersion",
+      "dataType": "string"
+    },
+    "latestLangVersion": {
+      "type": "generated",
+      "generator": "constant",
+      "parameters": {
+        "value": "latest"
+      }
+    },
+    "langVersion": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "evaluatedLangVersion",
+        "fallbackVariableName": "latestLangVersion"
+      }
+    },
+    "csharp9orOlder": {
+      "type": "generated",
+      "generator": "regexMatch",
+      "datatype": "bool",
+      "parameters": {
+        "pattern": "^(ISO-1|ISO-2|[1-7]|[8-9]|[8-9]\\.0|7\\.[0-3])$",
+        "source": "langVersion"
+      }
+    },
+    "fileScopedNamespace": {
+      "type": "computed",
+      "value": "csharp9orOlder != \"true\""
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "WpfUserControl1.xaml"
+    },
+    {
+      "path": "WpfUserControl1.xaml.cs"
+    }
+  ]
+}

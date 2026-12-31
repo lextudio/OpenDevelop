@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "Windows Forms"
+  ],
+  "identity": "OpenDevelop.Templates.FormsForm.VisualBasic.Item",
+  "groupIdentity": "OpenDevelop.Templates.FormsForm.Item",
+  "name": "${res:NewItem.FormsForm.Name}",
+  "description": "${res:NewItem.FormsForm.Description}",
+  "shortName": "od-forms-form",
+  "sourceName": "FormsForm1",
+  "defaultName": "Form1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "VB",
+    "requires": "UseWindowsForms",
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "FormsForm1.vb"
+    },
+    {
+      "path": "FormsForm1.Designer.vb"
+    }
+  ]
+}

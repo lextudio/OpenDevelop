@@ -11,6 +11,7 @@ using Microsoft.TemplateEngine.Abstractions.Installer;
 using Microsoft.TemplateEngine.Edge.Settings;
 using Microsoft.TemplateEngine.Edge.Template;
 using Microsoft.TemplateEngine.IDE;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 
@@ -44,12 +45,20 @@ namespace ICSharpCode.SharpDevelop.Templates
         }
 
         /// <param name="project">The project that gets the new files: item templates take its root namespace. Null if there is none.</param>
-        public TemplateDiscoveryService(IProject? project)
+        /// <param name="targetDirectory">The folder of the new files, which is part of their namespace. Null for the project's own.</param>
+        public TemplateDiscoveryService(IProject? project, string? targetDirectory = null)
             : this(TemplateEngineHost.Create("opendevelop", new ProductTemplatePackages(ProductPackages),
-                project: project is null ? null : new ProjectBindSource(project)))
+                project: project is null ? null : new ProjectBindSource(project, targetDirectory)))
         {
             ProjectLanguage = project?.Language;
+            _project = project as MSBuildBasedProject;
         }
+
+        readonly MSBuildBasedProject? _project;
+
+        /// <summary>Whether the project that gets the new files sets this property to true, such as UseWPF.</summary>
+        public bool IsSetInProject(string property) =>
+            string.Equals(_project?.GetEvaluatedProperty(property)?.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>The language of the project that gets the new files, as templates name it, such as F#. Null without a project.</summary>
         public string? ProjectLanguage { get; }
@@ -84,8 +93,9 @@ namespace ICSharpCode.SharpDevelop.Templates
                 .Select(template => new TemplateSummary(
                     template.Identity,
                     template.ShortNameList.FirstOrDefault() ?? template.Identity,
-                    template.Name,
-                    template.Description,
+                    // The IDE's own templates can name one of its texts, ${res:...}.
+                    StringParser.Parse(template.Name),
+                    StringParser.Parse(template.Description),
                     template.TagsCollection ?? new Dictionary<string, string>(),
                     template.GroupIdentity,
                     template.Classifications?.ToArray() ?? Array.Empty<string>(),

@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "Windows Forms"
+  ],
+  "identity": "OpenDevelop.Templates.FormsUserControl.VisualBasic.Item",
+  "groupIdentity": "OpenDevelop.Templates.FormsUserControl.Item",
+  "name": "${res:NewItem.FormsUserControl.Name}",
+  "description": "${res:NewItem.FormsUserControl.Description}",
+  "shortName": "od-forms-usercontrol",
+  "sourceName": "FormsUserControl1",
+  "defaultName": "UserControl1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "VB",
+    "requires": "UseWindowsForms",
+    "type": "item"
+  },
+  "primaryOutputs": [
+    {
+      "path": "FormsUserControl1.vb"
+    },
+    {
+      "path": "FormsUserControl1.Designer.vb"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OpenDevelop Contributors",
+  "classifications": [
+    "Windows Forms"
+  ],
+  "identity": "OpenDevelop.Templates.FormsForm.CSharp.Item",
+  "groupIdentity": "OpenDevelop.Templates.FormsForm.Item",
+  "name": "${res:NewItem.FormsForm.Name}",
+  "description": "${res:NewItem.FormsForm.Description}",
+  "shortName": "od-forms-form",
+  "sourceName": "FormsForm1",
+  "defaultName": "Form1",
+  "preferNameDirectory": false,
+  "tags": {
+    "language": "C#",
+    "requires": "UseWindowsForms",
+    "type": "item"
+  },
+  "symbols": {
+    "ItemNamespace": {
+      "type": "bind",
+      "binding": "msbuild:ItemNamespace",
+      "replaces": "Company.ItemNamespace"
+    },
+    "ImplicitUsings": {
+      "type": "bind",
+      "binding": "msbuild:ImplicitUsings",
+      "datatype": "string",
+      "defaultValue": "disable"
+    },
+    "evaluatedLangVersion": {
+      "type": "bind",
+      "binding": "msbuild:LangVersion",
+      "dataType": "string"
+    },
+    "latestLangVersion": {
+      "type": "generated",
+      "generator": "constant",
+      "parameters": {
+        "value": "latest"
+      }
+    },
+    "langVersion": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "evaluatedLangVersion",
+        "fallbackVariableName": "latestLangVersion"
+      }
+    },
+    "csharp9orOlder": {
+      "type": "generated",
+      "generator": "regexMatch",
+      "datatype": "bool",
+      "parameters": {
+        "pattern": "^(ISO-1|ISO-2|[1-7]|[8-9]|[8-9]\\.0|7\\.[0-3])$",
+        "source": "langVersion"
+      }
+    },
+    "fileScopedNamespace": {
+      "type": "computed",
+      "value": "csharp9orOlder != \"true\""
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "FormsForm1.cs"
+    },
+    {
+      "path": "FormsForm1.Designer.cs"
+    }
+  ]
+}

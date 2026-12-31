@@ -8961,6 +8961,78 @@ Hiba az indításkor:
         <target>Adjon meg érvényes elemnevet. Nem tartalmazhat <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>nevekben tiltott írásjeleket.</target>
       </segment>
     </unit>
+    <unit id="u-67e0bd54318e" name="NewItem.WpfWindow.Name" its:tool="Claude Opus 5.6" lx:written="2c35980d1952">
+      <segment state="translated">
+        <source>WPF Window</source>
+        <target>WPF-ablak</target>
+      </segment>
+    </unit>
+    <unit id="u-77e981f6a068" name="NewItem.WpfWindow.Description" its:tool="Claude Opus 5.6" lx:written="6d2eb887fde9">
+      <segment state="translated">
+        <source>A WPF window and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Egy WPF-ablak és a kód<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ja.</target>
+      </segment>
+    </unit>
+    <unit id="u-b8d4fbc9afcd" name="NewItem.WpfUserControl.Name" its:tool="Claude Opus 5.6" lx:written="870d469ba3f0">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">felhasználó</mrk>i vezérlő</target>
+      </segment>
+    </unit>
+    <unit id="u-75a1cb2598f4" name="NewItem.WpfUserControl.Description" its:tool="Claude Opus 5.6" lx:written="ec3fe882f2e7">
+      <segment state="translated">
+        <source>A WPF control made of other controls, and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Más vezérlőkből álló WPF-vezérlő és a kód<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ja.</target>
+      </segment>
+    </unit>
+    <unit id="u-033af4a43bb6" name="NewItem.WpfPage.Name" its:tool="Claude Opus 5.6" lx:written="95828dc41f46">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>WPF-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-18d6687eb1fe" name="NewItem.WpfPage.Description" its:tool="Claude Opus 5.6" lx:written="2ad0ed514a08">
+      <segment state="translated">
+        <source>A WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that a Frame or a NavigationWindow shows, and its code <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Egy Frame vagy NavigationWindow által megjelenített WPF-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">oldal</mrk> és a kód<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ja.</target>
+      </segment>
+    </unit>
+    <unit id="u-1a428b1d83f8" name="NewItem.WpfResourceDictionary.Name" its:tool="Claude Opus 5.6" lx:written="ef60f37f3036">
+      <segment state="translated">
+        <source>WPF Resource Dictionary</source>
+        <target>WPF-erőforrásszótár</target>
+      </segment>
+    </unit>
+    <unit id="u-b97d49fd840f" name="NewItem.WpfResourceDictionary.Description" its:tool="Claude Opus 5.6" lx:written="a39e58486939">
+      <segment state="translated">
+        <source>WPF styles, brushes and other resources that several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> share.</source>
+        <target>Több <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> által közösen használt WPF-stílusok, ecsetek és más erőforrások.</target>
+      </segment>
+    </unit>
+    <unit id="u-96653acdee6e" name="NewItem.FormsForm.Name" its:tool="Claude Opus 5.6" lx:written="65fea67b79ad">
+      <segment state="translated">
+        <source>Windows Form</source>
+        <target>Windows-űrlap</target>
+      </segment>
+    </unit>
+    <unit id="u-633e5b05550d" name="NewItem.FormsForm.Description" its:tool="Claude Opus 5.6" lx:written="992c7a547d2d">
+      <segment state="translated">
+        <source>A window of a Windows Forms program, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Egy Windows Forms-program ablaka, a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">tervező</mrk>höz.</target>
+      </segment>
+    </unit>
+    <unit id="u-cb88abb6579b" name="NewItem.FormsUserControl.Name" its:tool="Claude Opus 5.6" lx:written="9645b9a2bce9">
+      <segment state="translated">
+        <source>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">felhasználó</mrk>i vezérlő</target>
+      </segment>
+    </unit>
+    <unit id="u-13f921e404c4" name="NewItem.FormsUserControl.Description" its:tool="Claude Opus 5.6" lx:written="6dd966969dab">
+      <segment state="translated">
+        <source>A Windows Forms control made of other controls, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Más vezérlőkből álló Windows Forms-vezérlő, a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">tervező</mrk>höz.</target>
+      </segment>
+    </unit>
     <unit id="u-66d0711b3b19" name="UpdatesOptions.Checking" lx:written="48fdc5c70ec9" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Checking...</source>

@@ -9295,6 +9295,78 @@ Do you want to stop debugging?</source>
         <target>有効な<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>名を入力してください。<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>名に使えない記号は含められません。</target>
       </segment>
     </unit>
+    <unit id="u-67e0bd54318e" name="NewItem.WpfWindow.Name" its:tool="Claude Opus 5.6" lx:written="effc6d03b39f">
+      <segment state="translated">
+        <source>WPF Window</source>
+        <target>WPF ウィンドウ</target>
+      </segment>
+    </unit>
+    <unit id="u-77e981f6a068" name="NewItem.WpfWindow.Description" its:tool="Claude Opus 5.6" lx:written="d8996d4f7885">
+      <segment state="translated">
+        <source>A WPF window and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>WPF ウィンドウとそのコード <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-b8d4fbc9afcd" name="NewItem.WpfUserControl.Name" its:tool="Claude Opus 5.6" lx:written="b86732781a39">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>WPF ユーザー コントロール</target>
+      </segment>
+    </unit>
+    <unit id="u-75a1cb2598f4" name="NewItem.WpfUserControl.Description" its:tool="Claude Opus 5.6" lx:written="89ca7c716b2a">
+      <segment state="translated">
+        <source>A WPF control made of other controls, and its code <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>他のコントロールで構成される WPF コントロールとそのコード <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-033af4a43bb6" name="NewItem.WpfPage.Name" its:tool="Claude Opus 5.6" lx:written="76124fab3c23">
+      <segment state="translated">
+        <source>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Page</mrk></source>
+        <target>WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-18d6687eb1fe" name="NewItem.WpfPage.Description" its:tool="Claude Opus 5.6" lx:written="5c62b4ba1270">
+      <segment state="translated">
+        <source>A WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> that a Frame or a NavigationWindow shows, and its code <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>.</source>
+        <target>Frame または NavigationWindow に表示する WPF <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">ページ</mrk>とそのコード <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-1a428b1d83f8" name="NewItem.WpfResourceDictionary.Name" its:tool="Claude Opus 5.6" lx:written="427dd7125371">
+      <segment state="translated">
+        <source>WPF Resource Dictionary</source>
+        <target>WPF リソース ディクショナリ</target>
+      </segment>
+    </unit>
+    <unit id="u-b97d49fd840f" name="NewItem.WpfResourceDictionary.Description" its:tool="Claude Opus 5.6" lx:written="8deba9c06973">
+      <segment state="translated">
+        <source>WPF styles, brushes and other resources that several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> share.</source>
+        <target>複数の<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk>で共有する WPF のスタイル、ブラシなどのリソース。</target>
+      </segment>
+    </unit>
+    <unit id="u-96653acdee6e" name="NewItem.FormsForm.Name" its:tool="Claude Opus 5.6" lx:written="657db9bd421c">
+      <segment state="translated">
+        <source>Windows Form</source>
+        <target>Windows フォーム</target>
+      </segment>
+    </unit>
+    <unit id="u-633e5b05550d" name="NewItem.FormsForm.Description" its:tool="Claude Opus 5.6" lx:written="a6c7931b995f">
+      <segment state="translated">
+        <source>A window of a Windows Forms program, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>Windows フォーム プログラムのウィンドウ (<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">デザイナー</mrk>用)。</target>
+      </segment>
+    </unit>
+    <unit id="u-cb88abb6579b" name="NewItem.FormsUserControl.Name" its:tool="Claude Opus 5.6" lx:written="4a1825f14257">
+      <segment state="translated">
+        <source>Windows Forms <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-user">User</mrk> Control</source>
+        <target>Windows フォーム ユーザー コントロール</target>
+      </segment>
+    </unit>
+    <unit id="u-13f921e404c4" name="NewItem.FormsUserControl.Description" its:tool="Claude Opus 5.6" lx:written="436623dd3fdd">
+      <segment state="translated">
+        <source>A Windows Forms control made of other controls, for the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk>.</source>
+        <target>他のコントロールで構成される Windows フォーム コントロール (<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">デザイナー</mrk>用)。</target>
+      </segment>
+    </unit>
     <unit id="u-66d0711b3b19" name="UpdatesOptions.Checking" lx:written="f33701878344" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Checking...</source>
