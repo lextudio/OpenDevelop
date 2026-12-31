@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:od="http://opendevelop.net/extensibility/wpf"
         Title="{od:Localize MainWindow.ToolBars.ILSpy}"
-        Width="360" SizeToContent="{od:Localize Global.Height}" ResizeMode="NoResize"
+        Width="360" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
     <Grid Margin="12,10">

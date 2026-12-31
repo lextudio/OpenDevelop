@@ -62,6 +62,30 @@ public sealed class AddInStringResourcesTests
 	[Fact]
 	public void EveryTextTheIdeNames_IsTheIdes() => AssertKnown(Path.Combine(Root, "src", "Main"), IdeKeys());
 
+	// A property and its value: SizeToContent="{od:Localize Global.Height}", or the two attributes of a Setter.
+	static readonly Regex TextOfAProperty = new Regex("""
+		(?:Property="(?<name>[\w.]+)"\s+Value|(?<name>[\w.:]+))="\{(?:\w+:Localize\s|x:Static\s+\w+:Resources\.)
+		""".Trim(), RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+	/// <summary>SizeToContent="Height" was once taken for a text: in German "Höhe" sets nothing, and the window has its default height.</summary>
+	[Fact]
+	public void OnlyPropertiesThatShowAText_AreTranslated()
+	{
+		string[] textual = ["Content", "Header", "Text", "ToolTip", "Title", "Description", "AutomationProperties.Name"];
+		var wrong = new List<string>();
+		int found = 0;
+		foreach (string file in Sources(Path.Combine(Root, "src")).Where(file => file.EndsWith(".xaml", StringComparison.Ordinal))) {
+			foreach (Match match in TextOfAProperty.Matches(File.ReadAllText(file))) {
+				string name = match.Groups["name"].Value;
+				found++;
+				if (name == "SizeToContent" || !textual.Any(text => name.EndsWith(text, StringComparison.Ordinal)))
+					wrong.Add(name + " (" + Path.GetRelativePath(Root, file) + ")");
+			}
+		}
+		Assert.True(found > 500, "found " + found);
+		Assert.True(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
+	}
+
 	[Theory]
 	[MemberData(nameof(StringFiles))]
 	public void EveryLanguage_HasTheSameTexts(string file)
