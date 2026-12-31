@@ -715,7 +715,7 @@ namespace ICSharpCode.SharpDevelop.Services
 				// it ends (SessionExited). The debugger's text output (PrintDebugMessage) is only
 				// visible to the user if the pad is actually showing, and the DAP session's stdout/
 				// stderr is the primary way to see what the debuggee is doing.
-				ShowOutputOf(target);
+				ShowOutputOf(target, activate: true);
 			});
 		}
 
@@ -1105,12 +1105,15 @@ namespace ICSharpCode.SharpDevelop.Services
 		/// Brings the window with the program's own output to the front: the Terminal for one that runs there, or else the Debug
 		/// output, where also the reason is when it could not be started.
 		/// </summary>
-		static void ShowOutputOf(DebugTarget target)
+		/// <param name="activate">Whether the window gets the keyboard, as for the input of a program that starts.</param>
+		static void ShowOutputOf(DebugTarget target, bool activate)
 		{
 			if (target is { Session.TerminalLauncher: not null, Failure: null } && SD.Workbench.GetPad(TerminalPadClass) is { } terminal)
-				terminal.BringPadToFront();
-			else
+				terminal.BringPadToFront(activate);
+			else if (activate)
 				ActivateDebugCategory();
+			else
+				ShowDebugCategory();
 		}
 
 		const string TerminalPadClass = "OpenDevelop.Terminal.TerminalPad";
@@ -1140,7 +1143,8 @@ namespace ICSharpCode.SharpDevelop.Services
 				// user sees it instead of the session silently vanishing.
 				// The Terminal, which another layout than Debug may not show, is opened again: its program's last words are there.
 				PrintDebugMessage("> Debugging stopped.\n");
-				ShowOutputOf(target);
+				// The change back to the first layout has given the keyboard to the document that had it.
+				ShowOutputOf(target, activate: false);
 			});
 		}
 

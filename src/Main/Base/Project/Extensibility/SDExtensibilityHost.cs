@@ -1482,7 +1482,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						throw new ArgumentException("No tool window " + toolWindowType + " is registered.");
 					return;
 				}
-				// The workbench has no "show without activating", so the pad is always brought to the front.
+				// The pad gets the keyboard also without "activate"; BringPadToFront(false) would leave it where it is.
 				pad.BringPadToFront();
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}

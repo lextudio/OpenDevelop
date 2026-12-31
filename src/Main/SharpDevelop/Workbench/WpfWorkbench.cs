@@ -1446,6 +1446,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				workbenchLayout.ActivatePad(content);
 		}
 
+		public void BringPadForward(PadDescriptor content) => workbenchLayout?.BringPadForward(content);
+
 		public void HidePad(PadDescriptor content)
 		{
 			SD.MainThread.VerifyAccess();

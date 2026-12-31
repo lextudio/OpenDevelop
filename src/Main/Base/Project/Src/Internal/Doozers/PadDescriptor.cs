@@ -252,11 +252,17 @@ namespace ICSharpCode.SharpDevelop
 			}
 		}
 		
-		public void BringPadToFront()
+		public void BringPadToFront() => BringPadToFront(activate: true);
+
+		/// <param name="activate">Whether the pad gets the keyboard; else it stays where it is.</param>
+		public void BringPadToFront(bool activate)
 		{
 			CreatePad();
 			if (padContent == null) return;
-			SD.Workbench.ActivatePad(this);
+			if (activate)
+				SD.Workbench.ActivatePad(this);
+			else
+				SD.Workbench.BringPadForward(this);
 		}
 		
 		public override string ToString()

@@ -250,14 +250,27 @@ namespace ICSharpCode.SharpDevelop.Debugging
 
 		/// <summary>
 		/// Brings the Output pad's "Debug" category to the front so the user actually sees debug
-		/// output - used when a debug session ends (especially on an adapter error / premature
-		/// debuggee exit) so the reason is visible instead of the session just silently vanishing.
+		/// output.
 		/// </summary>
 		public static void ActivateDebugCategory()
 		{
 			SD.MainThread.InvokeIfRequired(() => {
 				EnsureDebugCategory();
 				((ICSharpCode.SharpDevelop.Workbench.IOutputCategory)debugCategory).Activate(true);
+			});
+		}
+
+		/// <summary>
+		/// As <see cref="ActivateDebugCategory"/>, but the keyboard stays where it is - used when a debug session ends
+		/// (especially on an adapter error / premature debuggee exit) so the reason is visible instead of the session just
+		/// silently vanishing.
+		/// </summary>
+		public static void ShowDebugCategory()
+		{
+			SD.MainThread.InvokeIfRequired(() => {
+				EnsureDebugCategory();
+				((ICSharpCode.SharpDevelop.Workbench.IOutputCategory)debugCategory).Activate(false);
+				SD.Workbench.GetPad("ICSharpCode.SharpDevelop.Gui.CompilerMessageView")?.BringPadToFront(activate: false);
 			});
 		}
 

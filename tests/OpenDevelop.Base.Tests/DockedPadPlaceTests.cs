@@ -102,9 +102,34 @@ public sealed class DockedPadPlaceTests
 		Assert.False(walkthroughs.IsActive);
 	}
 
+	/// <summary>The Terminal at the end of debugging, which the first layout does not show: the document in its own window keeps the keyboard.</summary>
+	[UIFact]
+	public void AHiddenPadIsBroughtForward_AndTheDocumentInAWindowStaysActive()
+	{
+		var output = new LayoutAnchorable { Title = "Output", Content = "output" };
+		var terminal = new LayoutAnchorable { Title = "Terminal", Content = "terminal" };
+		var bottom = new LayoutAnchorablePane(output);
+		var middle = new LayoutPanel(new LayoutDocumentPane()) { Orientation = System.Windows.Controls.Orientation.Vertical, Children = { bottom } };
+		var document = new LayoutDocument { Title = "Program.cs", Content = "program" };
+		var layout = new LayoutRoot { RootPanel = middle };
+		layout.FloatingWindows.Add(new LayoutDocumentFloatingWindow { RootPanel = new LayoutDocumentPaneGroup(new LayoutDocumentPane(document)) });
+		layout.Hidden.Add(terminal);
+		var manager = new DockingManager { Layout = layout, LayoutUpdateStrategy = new Strategy { Activates = true } };
+		document.IsActive = true;
+
+		DockedPadPlace.BringForward(manager, terminal);
+
+		Assert.Same(terminal, bottom.SelectedContent);
+		Assert.Equal("program", manager.ActiveContent);
+		Assert.True(document.IsActive);
+		Assert.False(terminal.IsActive);
+	}
+
 	/// <summary>What DockWorkspace does for a pad of the bottom, without the workbench.</summary>
 	sealed class Strategy : ILayoutUpdateStrategy
 	{
+		public bool Activates { get; init; }
+
 		public bool BeforeInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorable, ILayoutContainer destination)
 		{
 			if (DockedPadPlace.Remembers(layout, destination))
@@ -113,7 +138,13 @@ public sealed class DockedPadPlaceTests
 			return true;
 		}
 
-		public void AfterInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorable) => DockedPadSize.Set(anchorable, 188);
+		public void AfterInsertAnchorable(LayoutRoot layout, LayoutAnchorable anchorable)
+		{
+			if (Activates)
+				anchorable.IsActive = anchorable.IsSelected = true;
+			DockedPadSize.Set(anchorable, 188);
+		}
+
 		public bool BeforeInsertDocument(LayoutRoot layout, LayoutDocument document, ILayoutContainer destination) => false;
 		public void AfterInsertDocument(LayoutRoot layout, LayoutDocument document) { }
 	}

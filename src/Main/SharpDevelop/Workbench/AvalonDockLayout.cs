@@ -339,6 +339,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		public void ActivatePad(PadDescriptor padDescriptor) => dockWorkspace.ShowToolPane(FindToolPane(padDescriptor).ContentId);
 
+		public void BringPadForward(PadDescriptor padDescriptor) => dockWorkspace.BringForward(FindToolPane(padDescriptor));
+
 		public void HidePad(PadDescriptor padDescriptor) => dockWorkspace.Remove(FindToolPane(padDescriptor));
 
 		public void UnloadPad(PadDescriptor padDescriptor)

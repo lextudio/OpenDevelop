@@ -146,6 +146,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// Activates the specified pad.
 		/// </summary>
 		void ActivatePad(PadDescriptor content);
+
+		/// <summary>
+		/// Shows the specified pad in front of those that share its place, and leaves the keyboard where it is.
+		/// </summary>
+		void BringPadForward(PadDescriptor content) => ActivatePad(content);
 		
 		/// <summary>
 		/// Hides the specified pad (it stays loaded; showing or activating it again brings it back).
