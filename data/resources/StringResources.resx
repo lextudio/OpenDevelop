@@ -6280,6 +6280,9 @@ Error while starting:
   <data name="Dialog.Options.IDEOptions.Keyboard.Editor.Backspace" xml:space="preserve">
     <value>Backspace</value>
   </data>
+  <data name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteLine" xml:space="preserve">
+    <value>Delete Line</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteNextWord" xml:space="preserve">
     <value>Delete Next Word</value>
   </data>

@@ -12484,6 +12484,12 @@ Do you want to stop debugging?</source>
         <target>Удалить предыдущий символ</target>
       </segment>
     </unit>
+    <unit id="u-c4f8624bb767" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteLine" its:tool="Claude Opus 5.6" lx:written="21e358333395">
+      <segment state="translated">
+        <source>Delete <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Удалить <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">стро</mrk>ку</target>
+      </segment>
+    </unit>
     <unit id="u-38c7c2197113" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteNextWord" its:tool="Claude Opus 5.6" lx:written="777dc34d58d1">
       <segment state="translated">
         <source>Delete Next Word</source>

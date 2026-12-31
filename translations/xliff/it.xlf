@@ -12534,6 +12534,12 @@ Vuoi fermare il debug?</target>
         <target>Elimina il carattere precedente</target>
       </segment>
     </unit>
+    <unit id="u-c4f8624bb767" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteLine" its:tool="Claude Opus 5.6" lx:written="9072c478b56b">
+      <segment state="translated">
+        <source>Delete <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Line</mrk></source>
+        <target>Elimina la riga</target>
+      </segment>
+    </unit>
     <unit id="u-38c7c2197113" name="Dialog.Options.IDEOptions.Keyboard.Editor.DeleteNextWord" its:tool="Claude Opus 5.6" lx:written="a483310cb082">
       <segment state="translated">
         <source>Delete Next Word</source>
