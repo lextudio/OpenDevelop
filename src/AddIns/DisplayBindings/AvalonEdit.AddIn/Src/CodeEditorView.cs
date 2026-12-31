@@ -94,6 +94,8 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.TextArea.Caret.PositionChanged += HighlightBrackets;
 			this.TextArea.TextView.VisualLinesChanged += CodeEditorView_VisualLinesChanged;
 			ComponentDispatcher.EnterThreadModal += EnterThreadModal;
+			Loaded += FollowWindow;
+			Unloaded += LeaveWindow;
 			
 			SetupTabSnippetHandler();
 			EditorKeyBindings.Attach(this.TextArea);
@@ -124,6 +126,9 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.TextArea.Caret.PositionChanged -= HighlightBrackets;
 			this.TextArea.TextView.VisualLinesChanged -= CodeEditorView_VisualLinesChanged;
 			ComponentDispatcher.EnterThreadModal -= EnterThreadModal;
+			Loaded -= FollowWindow;
+			Unloaded -= LeaveWindow;
+			SetWindow(null);
 			TryCloseExistingPopup(true);
 			contextActionsRenderer.Dispose();
 			languageServerDecorations.Dispose();
@@ -504,6 +509,29 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		{
 			CloseToolTips();
 			CloseCompletionAndInsightWindows();
+		}
+
+		Window window;
+
+		// Another one after the document was floated or docked.
+		void FollowWindow(object sender, RoutedEventArgs e) => SetWindow(Window.GetWindow(this));
+
+		void LeaveWindow(object sender, RoutedEventArgs e) => SetWindow(null);
+
+		void SetWindow(Window newWindow)
+		{
+			if (window != null)
+				window.LocationChanged -= WindowMoved;
+			window = newWindow;
+			if (window != null)
+				window.LocationChanged += WindowMoved;
+		}
+
+		// The tips and the light bulb are at a place on the screen and would stay there. The lists follow the window themselves.
+		void WindowMoved(object sender, EventArgs e)
+		{
+			CloseToolTips();
+			contextActionsRenderer.WindowMoved();
 		}
 
 		void CloseToolTips()

@@ -133,6 +133,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		{
 			StartTimer();
 		}
+
+		/// <summary>The window of the editor moved: the bulb closes, and opens again at the new place.</summary>
+		internal void WindowMoved() => StartTimer();
 		
 		CancellationTokenSource cancellationTokenSourceForPopupBeingOpened;
 		
