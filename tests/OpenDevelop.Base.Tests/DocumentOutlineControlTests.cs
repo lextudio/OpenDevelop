@@ -133,6 +133,65 @@ public class DocumentOutlineControlTests
 		Assert.Equal(DependencyProperty.UnsetValue, child.ReadLocalValue(Control.ForegroundProperty));
 	}
 
+	/// <summary>After Ctrl+V in the outline Del did nothing: the tree was built anew and the focus went with the old row.</summary>
+	[Xunit.UIFactAttribute]
+	public void The_focus_stays_in_the_outline_when_the_tree_is_built_anew()
+	{
+		var outline = CreateOutline(rootId: "0", childId: "1");
+		var other = new TextBox();
+		var panel = new StackPanel { Children = { outline, other } };
+		// The presentation source of OpenAvalon can have the keyboard without a window on the screen.
+		var source = (PresentationSource)Activator.CreateInstance(typeof(PresentationSource).Assembly.GetType("System.Windows.PortablePresentationSource", true)!, true)!;
+		using var end = (IDisposable)source;
+		source.RootVisual = panel;
+		void Show()
+		{
+			panel.Measure(new Size(400, 300));
+			panel.Arrange(new Rect(0, 0, 400, 300));
+			panel.UpdateLayout();
+			outline.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+		}
+		void Build(params string[] children)
+		{
+			var root = new DesignerElementNode { Id = "0", Type = "Page", Path = "0" };
+			root.Children.AddRange(children.Select(id => new DesignerElementNode { Id = id, Name = "element" + id, Type = "TextBlock", Path = id }));
+			outline.SetRoot(root);
+		}
+		string? Focused() => ((Keyboard.FocusedElement as TreeViewItem)?.Tag as DesignerElementNode)?.Id;
+		Show();
+		outline.SelectNodeById("1");
+		((TreeViewItem)outline.SelectedItem).Focus();
+		Assert.Equal("1", Focused());
+
+		// A copy is pasted: the tree is built anew, and then the copy is selected.
+		Build("1", "2");
+		Assert.True(outline.IsKeyboardFocusWithin);
+		outline.SelectNodeById("2");
+		Show();
+		Assert.Equal("2", Focused());
+
+		// Nothing is selected, as the element is deleted.
+		Build("1");
+		Show();
+		Assert.True(outline.IsKeyboardFocusWithin);
+		Assert.Null(outline.SelectedNode);
+		outline.SelectNodeById("0");
+		Assert.Equal("0", Focused());
+		outline.SetRoot(null!);
+		Show();
+		Assert.Same(outline, Keyboard.FocusedElement);
+
+		// The focus of another control is left alone.
+		Build("1", "2");
+		outline.SelectNodeById("1");
+		Show();
+		other.Focus();
+		Build("1");
+		outline.SelectNodeById("1");
+		Show();
+		Assert.Same(other, Keyboard.FocusedElement);
+	}
+
 	/// <summary>Makes elements visible, and so open to a hit test, without a window on the screen.</summary>
 	sealed class NoWindow : PresentationSource
 	{

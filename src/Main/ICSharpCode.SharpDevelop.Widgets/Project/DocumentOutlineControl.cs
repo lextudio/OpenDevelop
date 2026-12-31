@@ -14,6 +14,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 using ICSharpCode.Core.Presentation;
 
@@ -381,6 +382,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		public void SetRoots(IEnumerable<DesignerElementNode> roots)
 		{
 			var keepIds = selectedIds.ToArray();
+			var hadFocus = IsKeyboardFocusWithin;
 			rebuilding = true;
 			try {
 				Items.Clear();
@@ -393,6 +395,19 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			} finally {
 				rebuilding = false;
 			}
+			if (hadFocus)
+				KeepFocus();
+		}
+
+		/// <summary>The focus was on a row that is gone. A new row cannot take it before it is shown, so the tree has it until then:
+		/// the next key would go nowhere otherwise. A row that is selected later gets it from the TreeView.</summary>
+		void KeepFocus()
+		{
+			Focus();
+			Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => {
+				if (IsKeyboardFocused && SelectedItem is TreeViewItem row)
+					row.Focus();
+			});
 		}
 
 		/// <summary>Programmatically selects the node with the given id (or, when no row carries that
