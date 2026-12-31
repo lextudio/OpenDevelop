@@ -170,6 +170,17 @@ public class DocumentOutlineControlTests
 		Show();
 		Assert.Equal("2", Focused());
 
+		// The TreeView leaves the focus on a row below the one that is selected.
+		outline.SelectNodeById("0");
+		Show();
+		Assert.Equal("0", Focused());
+		// The row of the root is there at once, unlike those below it.
+		Assert.Equal("0", Focused());
+		Build("1", "2", "3");
+		outline.SelectNodeById("3");
+		Show();
+		Assert.Equal("3", Focused());
+
 		// Nothing is selected, as the element is deleted.
 		Build("1");
 		Show();

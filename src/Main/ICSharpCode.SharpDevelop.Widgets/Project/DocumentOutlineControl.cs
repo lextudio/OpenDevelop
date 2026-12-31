@@ -395,20 +395,21 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			} finally {
 				rebuilding = false;
 			}
-			if (hadFocus)
-				KeepFocus();
+			if (hadFocus) {
+				// The focus was on a row that is gone. A new row cannot take it before it is shown, so the tree has it until then:
+				// the next key would go nowhere otherwise.
+				Focus();
+				FocusSelectedRow();
+			}
 		}
 
-		/// <summary>The focus was on a row that is gone. A new row cannot take it before it is shown, so the tree has it until then:
-		/// the next key would go nowhere otherwise. A row that is selected later gets it from the TreeView.</summary>
-		void KeepFocus()
-		{
-			Focus();
-			Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => {
-				if (IsKeyboardFocused && SelectedItem is TreeViewItem row)
+		/// <summary>Moves the focus from another row, or from the tree, to the selected row once that is shown. The TreeView does not
+		/// when the row is new, or when the focus is on a row below it; the arrow keys then do nothing.</summary>
+		void FocusSelectedRow()
+			=> Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => {
+				if (IsKeyboardFocusWithin && SelectedItem is TreeViewItem { IsKeyboardFocused: false } row)
 					row.Focus();
 			});
-		}
 
 		/// <summary>Programmatically selects the node with the given id (or, when no row carries that
 		/// id, the row whose element has that name - see <see cref="ResolveDisplayedId"/>; no-op when
@@ -457,6 +458,8 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			} finally {
 				applyingSelection = false;
 			}
+			if (selectPrimary && IsKeyboardFocusWithin)
+				FocusSelectedRow();
 		}
 
 		/// <summary>
