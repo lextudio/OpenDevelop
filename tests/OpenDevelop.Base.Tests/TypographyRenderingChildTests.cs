@@ -26,12 +26,7 @@ internal static class TypographyRenderChild
 	{
 		string host = Environment.ProcessPath!;
 		Assert.True(File.Exists(host), host);
-		var start = new ProcessStartInfo(host)
-		{
-			RedirectStandardOutput = true,
-			RedirectStandardError = true,
-			UseShellExecute = false,
-		};
+		var start = new ProcessStartInfo(host);
 		if (string.Equals(Path.GetFileNameWithoutExtension(host), "dotnet", StringComparison.OrdinalIgnoreCase)) {
 			start.ArgumentList.Add("exec");
 			start.ArgumentList.Add(Assembly.GetEntryAssembly()!.Location);
@@ -43,14 +38,7 @@ internal static class TypographyRenderChild
 		start.Environment["LIBREWPF_TYPOGRAPHY_CHILD"] = mode;
 		start.Environment["DOTNET_ROLL_FORWARD"] = "LatestMajor";
 
-		using Process process = Process.Start(start)!;
-		Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
-		Task<string> errorTask = process.StandardError.ReadToEndAsync();
-		bool exited = process.WaitForExit(180_000);
-		string output = outputTask.GetAwaiter().GetResult();
-		string error = errorTask.GetAwaiter().GetResult();
-		Assert.True(exited, "The typography render child timed out.");
-		Assert.True(process.ExitCode == 0, "The typography render child failed." + Environment.NewLine + output + Environment.NewLine + error);
+		WpfTestChild.RunToEnd(start, TimeSpan.FromMinutes(3));
 	}
 }
 
