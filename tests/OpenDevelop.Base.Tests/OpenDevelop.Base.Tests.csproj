@@ -194,6 +194,8 @@
     <ProjectReference Include="..\OpenDevelop.ExtensibilitySample.AddIn\OpenDevelop.ExtensibilitySample.AddIn.csproj" ReferenceOutputAssembly="false" Private="false" />
     <!-- The Start Page, a shipped add-in on OpenDevelop.Extensibility, is run in the real add-in host (ExtensionProcessHostTests). -->
     <ProjectReference Include="..\..\src\AddIns\Misc\StartPage\Project\StartPage.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <!-- Built for GitTrustMessageTests, which loads it; not referenced, because some of its files are compiled in here. -->
+    <ProjectReference Include="..\..\src\AddIns\VersionControl\GitAddIn\GitAddIn.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="..\..\src\Main\LanguageServices\Roslyn.Host\Roslyn.Host.csproj" ReferenceOutputAssembly="false" />
     <!-- The design host NativeDesignerHostTests starts; its program is copied beside the tests. -->
     <ProjectReference Include="..\OpenDevelop.DesignerHost.Fixture\OpenDevelop.DesignerHost.Fixture.csproj" />

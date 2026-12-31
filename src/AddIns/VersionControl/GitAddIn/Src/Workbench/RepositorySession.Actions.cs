@@ -347,10 +347,8 @@ partial class RepositorySession
         if (FolderWithoutRepository is not { } folder || changing != null)
             return;
         ShowProblem(null);
-        if (!IsTrusted(folder)) {
-            ShowProblem(L("NotTrusted", folder));
+        if (!DemandTrust(folder))
             return;
-        }
         changing = new CancellationTokenSource();
         Busy = L("CreateRepository") + "…";
         StateChanged?.Invoke();

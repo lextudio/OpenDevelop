@@ -38,6 +38,7 @@ public sealed partial class RepositorySession
     RepositoryWatcher? watcher;
     CancellationTokenSource? loading, changing;
     string shownState = "";
+    string? untrustedFolder;
     int starts, startsRunning;
     bool solutionIsNew, tagsAreDue;
 
@@ -45,6 +46,8 @@ public sealed partial class RepositorySession
     {
         SD.ProjectService.CurrentSolutionChanged += (_, _) => WorkspaceChanged();
         FolderWorkspace.Changed += (_, _) => WorkspaceChanged();
+        if (SD.GetService<IWorkspaceTrustService>() is { } trust)
+            trust.TrustChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(TrustChanged);
     }
 
     /// <summary>The folder of the open solution, or the open folder.</summary>
@@ -160,6 +163,7 @@ public sealed partial class RepositorySession
     public void ShowProblem(string? text)
     {
         Problem = text ?? "";
+        untrustedFolder = null;
         ProblemView = activeView;
         StateChanged?.Invoke();
     }
@@ -361,10 +365,8 @@ public sealed partial class RepositorySession
             return false;
         Done = null;
         ShowProblem(null);
-        if (!IsTrusted(repository.Root)) {
-            ShowProblem(L("NotTrusted", repository.Root));
+        if (!DemandTrust(repository.Root))
             return false;
-        }
         if (usesFiles && !SaveFiles(repository.Root))
             return false;
         changing = new CancellationTokenSource();
@@ -396,6 +398,23 @@ public sealed partial class RepositorySession
     }
 
     static bool IsTrusted(string root) => SD.GetService<IWorkspaceTrustService>() is not { IsEnabled: true } trust || trust.GetState(root) == TrustState.Trusted;
+
+    /// <summary>False, with the reason as <see cref="Problem"/>, when the folder is not trusted.</summary>
+    bool DemandTrust(string root)
+    {
+        if (IsTrusted(root))
+            return true;
+        ShowProblem(L("NotTrusted", root));
+        untrustedFolder = root;
+        return false;
+    }
+
+    /// <summary>Takes that message away once the folder is trusted.</summary>
+    void TrustChanged()
+    {
+        if (untrustedFolder is { } root && IsTrusted(root))
+            ShowProblem(null);
+    }
 
     public void Cancel() => changing?.Cancel();
 

@@ -133,7 +133,7 @@ public class ExtensionProcessHostTests
 
 	static string Full(string name) => Path.Combine(Path.GetTempPath(), name);
 
-	static string RepositoryRoot()
+	internal static string RepositoryRoot()
 	{
 		for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
 			if (File.Exists(Path.Combine(dir.FullName, "OpenDevelop.Mvp.slnx")))
