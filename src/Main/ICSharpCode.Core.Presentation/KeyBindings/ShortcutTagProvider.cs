@@ -12,6 +12,8 @@ namespace ICSharpCode.Core.Presentation
 
 		const string Project = "class:ICSharpCode.SharpDevelop.Project.Commands.";
 
+		const string Editor = "class:ICSharpCode.SharpDevelop.Editor.Commands.";
+
 		/// <summary>The short names a text can use.</summary>
 		public static readonly IReadOnlyDictionary<string, string> Commands = new Dictionary<string, string> {
 			{ "Build", Project + "Build" },
@@ -22,7 +24,14 @@ namespace ICSharpCode.Core.Presentation
 			{ "StepOver", Project + "StepDebuggingCommand" },
 			{ "StepInto", Project + "StepIntoDebuggingCommand" },
 			{ "Breakpoint", Project + "ToggleBreakpointCommand" },
-			{ "GoTo", "class:ICSharpCode.SharpDevelop.Editor.Commands.GotoLineNumber" },
+			{ "StepOut", Project + "StepOutDebuggingCommand" },
+			{ "QuickWatch", "class:Debugger.AddIn.QuickWatchCommand" },
+			{ "GoTo", Editor + "GotoLineNumber" },
+			{ "GoToDefinition", Editor + "GoToDefinition" },
+			{ "FindReferences", Editor + "FindReferencesCommand" },
+			{ "Rename", Editor + "RenameSymbolCommand" },
+			{ "Format", Editor + "ReformatSelection" },
+			{ "SendToCSharpInteractive", "class:CSharpBinding.SendToCSharpInteractiveCommand" },
 		};
 
 		readonly KeyBindingService service;

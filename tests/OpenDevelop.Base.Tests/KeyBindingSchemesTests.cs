@@ -212,6 +212,36 @@ public sealed class KeyBindingSchemesTests : IDisposable
 	public void OnlyACharacterWithCtrlAndAltCanComeFromAltGr(Key key, ModifierKeys modifiers, bool expected)
 		=> Assert.Equal(expected, KeyBindingService.IsCharacterWithAltGr(key, modifiers));
 
+	/// <summary>Polish AltGr+L and AltGr+Z: Windows reports Ctrl+Alt. Everything that looks up a key press: the menus and the editor (gestures), the light bulb and the Forms designer (Matches), the design surfaces and the terminal (ShortcutMatcher).</summary>
+	[UIFact]
+	public void ACharacterTypedWithAltGrStartsNoCommand()
+	{
+		const ModifierKeys ctrlAlt = ModifierKeys.Control | ModifierKeys.Alt;
+		var service = NewService();
+		service.SetOverride(EditorKeyBindings.QuickActionsKey, "Ctrl+Alt+L");
+		bool Bulb() => service.Matches(EditorKeyBindings.QuickActionsKey, null, Key.L, ctrlAlt);
+		bool Undo() => ICSharpCode.SharpDevelop.Designer.Surface.DesignerShortcuts.Match(Key.Z, ctrlAlt, null) != null;
+		var original = KeyBindingService.IsAltGrDown;
+		try {
+			KeyBindingService.IsAltGrDown = () => false;
+			Assert.True(Bulb());
+			Assert.True(Undo());
+			KeyBindingService.IsAltGrDown = () => true;
+			Assert.False(Bulb());
+			Assert.False(Undo());
+			Assert.True(service.Matches(EditorKeyBindings.DeleteLineKey, "Ctrl+D", Key.L, ModifierKeys.Control | ModifierKeys.Shift));
+			// A binding of the editor and of the main window gets the gesture that asks for AltGr itself.
+			var gesture = Assert.Single(service.ResolveStrokes(EditorKeyBindings.QuickActionsKey, null));
+			Assert.NotEqual(typeof(KeyGesture), gesture.GetType());
+			var bindings = new List<InputBinding>();
+			var originals = new[] { new KeyBinding(ApplicationCommands.Undo, Key.Z, ModifierKeys.Control) };
+			ManagedBindings.Rebuild(bindings, originals, new List<InputBinding>(), _ => "x", _ => true, _ => new[] { gesture });
+			Assert.Same(gesture, Assert.Single(bindings).Gesture);
+		} finally {
+			KeyBindingService.IsAltGrDown = original;
+		}
+	}
+
 	/// <summary>The schemes against the commands that the add-ins of this build really have.</summary>
 	[UITheory]
 	[InlineData(KeyBindingSchemes.VisualStudio, false)]
@@ -233,6 +263,10 @@ public sealed class KeyBindingSchemesTests : IDisposable
 		wrong.AddRange(keys.Where(k => k.Value.Length > 0 && k.Key != ViewCode && model.Find(k.Key) is { } row && !WorksAtAnyTime(row)).Select(k => k.Key + " has no key before its menu was opened"));
 		if (onMac)
 			wrong.AddRange(model.Rows.Where(r => r.Gesture != null && !r.IsRouted && TakenByMacOS.Any(taken => KeyboardShortcutsModel.Overlap(r.Gesture, taken))).Select(r => r.Key + ": macOS takes " + r.Gesture));
+		// Option with such a key types a character there.
+		if (onMac)
+			wrong.AddRange(keys.Where(k => ShortcutGesture.TryParseList(k.Value, out var all) && all.Any(g => (g.First.Modifiers & ~ModifierKeys.Shift) == ModifierKeys.Alt && KeyBindingService.IsCharacterWithAltGr(g.First.Key, ModifierKeys.Control | ModifierKeys.Alt)))
+				.Select(k => k.Key + " types a character on macOS: " + k.Value));
 		Assert.True(wrong.Count == 0, string.Join("\n", wrong));
 	}
 

@@ -53,7 +53,7 @@ namespace ICSharpCode.Core.Presentation
 				if (!replaced.Add(key))
 					continue; // the command's new bindings are added once, however many original ones it had
 				foreach (KeyGesture gesture in resolveAll(key) ?? new KeyGesture[0]) { // none: "no shortcut"
-					var binding = new KeyBinding(original.Command, gesture.Key, gesture.Modifiers);
+					var binding = new KeyBinding(original.Command, gesture); // the gesture itself: it knows AltGr
 					bindings.Add(binding);
 					added.Add(binding);
 				}

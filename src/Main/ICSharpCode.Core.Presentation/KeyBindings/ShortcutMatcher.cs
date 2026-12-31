@@ -22,6 +22,10 @@ namespace ICSharpCode.Core.Presentation
 			if (commands == null) throw new ArgumentNullException("commands");
 			if (keyOf == null) throw new ArgumentNullException("keyOf");
 			if (matchesDefault == null) throw new ArgumentNullException("matchesDefault");
+			if (KeyBindingService.IsTypedWithAltGr(key, modifiers)) {
+				match = default(T);
+				return false;
+			}
 			if (overrides != null) {
 				foreach (T command in commands) {
 					string text;

@@ -37,7 +37,9 @@ The page offers whole sets of shortcuts: Visual Studio (the default, also for a 
   Ctrl+D deletes no line where people expect a duplicate.
 - **No key without an effect.** A command that is only in a context menu or in a pad's toolbar has its key only after that was built, so the tables leave it out (a test checks it). View Code (F7)
   is matched by the Forms designer itself.
-- **macOS.** Ctrl is the Command key, and the Control key works too. `KeysOf(id, onMac)` gives other keys where Cmd would hide or minimize the IDE or start VoiceOver. The scheme SharpDevelop has
+- **AltGr.** Windows reports it as Ctrl+Alt, so Polish AltGr+L would be Ctrl+Alt+L. `KeyBindingService.IsTypedWithAltGr` decides it for the menus, the editor, chords, the designers and the
+  terminal: a letter, digit or punctuation key with the right Alt key is text. Left Ctrl+left Alt runs the command. On Linux OpenAvalon reports AltGr as no modifier.
+- **macOS.** Option with a letter, digit or punctuation key types a character, so no scheme uses it. Ctrl is the Command key, and the Control key works too. `KeysOf(id, onMac)` gives other keys where Cmd would hide or minimize the IDE or start VoiceOver. The scheme SharpDevelop has
   the keys of 6.0.0 there as well.
 
 Facts below were read from the code and from the `.addin` manifests on that date.

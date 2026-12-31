@@ -97,6 +97,15 @@ namespace ICSharpCode.Core.Presentation
 		});
 		static readonly Lazy<Dictionary<string, string>> riderOnMac = new Lazy<Dictionary<string, string>>(() => new Dictionary<string, string>(rider) {
 			[Project + "AttachToProcessCommand"] = "",
+			// Option with a digit types a character (German: [ ] | { }), so the pads are at Cmd with a digit, as in Rider on macOS.
+			["class:ICSharpCode.GitAddIn.ShowGitWorkbenchCommand"] = "Ctrl+D9",
+			["pad:SearchResults"] = "Ctrl+D3",
+			["pad:OutputPad"] = "Ctrl+D4",
+			["pad:ICSharpCode.GitAddIn.Workbench.ChangesToolWindow"] = "Ctrl+D0",
+			["pad:ProjectBrowser"] = "Ctrl+D1",
+			["pad:ErrorList"] = "Ctrl+D6",
+			["pad:OutlinePad"] = "Ctrl+D7",
+			["pad:ICSharpCode.UnitTesting.UnitTestsPad"] = "Ctrl+Shift+D8",
 		});
 
 		// https://learn.microsoft.com/visualstudio/ide/default-keyboard-shortcuts-in-visual-studio, the profile "General"

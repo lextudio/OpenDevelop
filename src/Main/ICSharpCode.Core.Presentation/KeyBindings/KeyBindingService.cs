@@ -273,13 +273,13 @@ namespace ICSharpCode.Core.Presentation
 		public IReadOnlyList<KeyGesture> ResolveStrokes(string commandKey, string defaultGesture)
 		{
 			bool ofScheme = SchemeKeys.ContainsKey(commandKey) && !Data.Overrides.ContainsKey(commandKey);
-			return ResolveShortcuts(commandKey, defaultGesture).Where(g => !g.IsChord && !(ofScheme && IsTakenByUser(commandKey, g))).Select(g => g.First).ToList();
+			return ResolveShortcuts(commandKey, defaultGesture).Where(g => !g.IsChord && !(ofScheme && IsTakenByUser(commandKey, g))).Select(g => WithoutAltGr(g.First)).ToList();
 		}
 
 		/// <summary>Whether the key press is a shortcut of the command.</summary>
 		public bool Matches(string commandKey, string defaultGesture, Key key, ModifierKeys modifiers)
 		{
-			return ResolveStrokes(commandKey, defaultGesture).Any(g => g.Key == key && g.Modifiers == modifiers);
+			return !IsTypedWithAltGr(key, modifiers) && ResolveStrokes(commandKey, defaultGesture).Any(g => g.Key == key && g.Modifiers == modifiers);
 		}
 
 		/// <summary>The first shortcut of <see cref="ResolveShortcuts"/>; null when there is none.</summary>
@@ -522,7 +522,7 @@ namespace ICSharpCode.Core.Presentation
 					System.Windows.Input.ICommand command = Wrap(bound.Key, bound.Value);
 					combined = combined == null ? command : new AmbiguousCommandWrapper(combined, command);
 				}
-				var binding = new InputBinding(combined, IsCharacterWithAltGr(group.Key.Key, group.Key.Modifiers) ? new ShortcutKeyGesture(group.Key) : group.Key);
+				var binding = new InputBinding(combined, WithoutAltGr(group.Key));
 				owner.InputBindings.Add(binding);
 				state.Added.Add(binding);
 			}
@@ -547,7 +547,7 @@ namespace ICSharpCode.Core.Presentation
 		}
 
 		/// <summary>
-		/// A key with Ctrl+Alt of a menu command. Windows reports the AltGr key as Ctrl+Alt: with it a letter is a character of the keyboard layout (Polish AltGr+O), which has to
+		/// A key with Ctrl+Alt of a command. Windows reports the AltGr key as Ctrl+Alt: with it a letter is a character of the keyboard layout (Polish AltGr+O), which has to
 		/// reach the text and not the command on Ctrl+Alt+O.
 		/// </summary>
 		sealed class ShortcutKeyGesture : KeyGesture
@@ -556,8 +556,22 @@ namespace ICSharpCode.Core.Presentation
 
 			public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
 			{
-				return base.Matches(targetElement, inputEventArgs) && !(OperatingSystem.IsWindows() && Keyboard.IsKeyDown(System.Windows.Input.Key.RightAlt));
+				return base.Matches(targetElement, inputEventArgs) && !IsTypedWithAltGr(Key, Modifiers);
 			}
+		}
+
+		static KeyGesture WithoutAltGr(KeyGesture stroke)
+		{
+			return IsCharacterWithAltGr(stroke.Key, stroke.Modifiers) ? new ShortcutKeyGesture(stroke) : stroke;
+		}
+
+		/// <summary>Whether AltGr is down where it is reported as Ctrl+Alt. On Linux it is no modifier for WPF; on macOS Option alone types characters. Tests replace it.</summary>
+		internal static Func<bool> IsAltGrDown = () => OperatingSystem.IsWindows() && Keyboard.IsKeyDown(System.Windows.Input.Key.RightAlt);
+
+		/// <summary>Whether the key press types a character with AltGr. Then it is no shortcut: every place that looks up a key press asks this.</summary>
+		public static bool IsTypedWithAltGr(Key key, ModifierKeys modifiers)
+		{
+			return IsCharacterWithAltGr(key, modifiers) && IsAltGrDown();
 		}
 
 		/// <summary>Whether the stroke is one that types a character with the AltGr key.</summary>
@@ -590,6 +604,10 @@ namespace ICSharpCode.Core.Presentation
 				return;
 			System.Windows.Input.Key key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
 			System.Windows.Input.ICommand command;
+			if (IsTypedWithAltGr(key, System.Windows.Input.Keyboard.Modifiers)) {
+				router.Cancel();
+				return;
+			}
 			switch (router.Press(key, System.Windows.Input.Keyboard.Modifiers, DateTime.UtcNow, out command)) {
 				case ChordOutcome.Started:
 					e.Handled = true;

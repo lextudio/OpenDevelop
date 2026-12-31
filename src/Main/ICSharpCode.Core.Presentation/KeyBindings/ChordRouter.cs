@@ -56,6 +56,12 @@ namespace ICSharpCode.Core.Presentation
 			pending = null;
 		}
 
+		/// <summary>Forgets the pending first stroke: a character was typed instead of the second one.</summary>
+		public void Cancel()
+		{
+			pending = null;
+		}
+
 		/// <summary>Adds a chord; chords with the same two strokes run the first of their commands that can execute.</summary>
 		public void Add(ShortcutGesture chord, ICommand command)
 		{
