@@ -860,6 +860,12 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (e.Handled)
 				return;
 			
+			if (e.Text == "}" && TypingAssistance.TypeOver(GetAdapterFromSender(sender), '}')) {
+				e.Handled = true;
+				CompleteTyped(GetAdapterFromSender(sender), '}'); // formats the block
+				return;
+			}
+
 			// disable all code completion bindings when CC is disabled
 			// In a large file completion opens when it is asked for (Ctrl+Space), not on a typed character: every
 			// request sends the whole text to the language service.
@@ -923,21 +929,25 @@ namespace ICSharpCode.AvalonEdit.AddIn
 						if (!LargeFileMode.IsOn(this.document))
 							SD.ParserService.ParseAsync(this.FileName, this.Document.CreateSnapshot()).FireAndForget();
 					} else {
-						if (e.Text.Length == 1) {
-							// disable all code completion bindings when CC is disabled
-							if (!CodeCompletionOptions.EnableCodeCompletion)
-								return;
-							
-							foreach (ICodeCompletionBinding cc in CodeCompletionBindings) {
-								if (cc.HandleKeyPressed(adapter, c))
-									break;
-							}
-						}
+						if (e.Text.Length == 1)
+							CompleteTyped(adapter, c);
 					}
 				}
 			}
 		}
 		
+		void CompleteTyped(ITextEditor adapter, char c)
+		{
+			// disable all code completion bindings when CC is disabled
+			if (!CodeCompletionOptions.EnableCodeCompletion)
+				return;
+
+			foreach (ICodeCompletionBinding cc in CodeCompletionBindings) {
+				if (cc.HandleKeyPressed(adapter, c))
+					break;
+			}
+		}
+
 		ITextEditor GetAdapterFromSender(object sender)
 		{
 			ITextEditorComponent textArea = (ITextEditorComponent)sender;

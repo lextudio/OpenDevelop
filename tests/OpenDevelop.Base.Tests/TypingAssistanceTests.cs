@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -117,7 +118,11 @@ public sealed class TypingAssistanceTests : IDisposable
 		public TaskCompletionSource Gate = new();
 
 		protected override object? Invoke(MethodInfo? method, object?[]? args)
-			=> method!.Name == nameof(ILanguageServerFeatures.CompleteTypingAsync) ? AnswerAsync(args!) : throw new NotSupportedException(method.Name);
+			=> method!.Name switch {
+				nameof(ILanguageServerFeatures.CompleteTypingAsync) => AnswerAsync(args!),
+				nameof(ILanguageServerFeatures.FormatOnTypeAsync) => Real!.FormatOnTypeAsync((DocumentId)args![0]!, (int)args[1]!, (char)args[2]!, Options, default),
+				_ => throw new NotSupportedException(method.Name),
+			};
 
 		async Task<TypingResult?> AnswerAsync(object?[] args)
 		{
@@ -145,6 +150,81 @@ public sealed class TypingAssistanceTests : IDisposable
 		await completing;
 
 		Assert.Equal(expected, control.Text.Insert(control.CaretOffset, "|"));
+	}
+
+	/// <summary>Types into an editor as CodeEditor passes it on. "\b" is Backspace, "\u001a" Undo.</summary>
+	/// <param name="waits">False for a user who types on before any answer has come.</param>
+	async Task<string> TypeAsync(string source, string keys, bool waits)
+	{
+		int offset = source.IndexOf('|');
+		var control = new TextEditor { Text = source.Remove(offset, 1), CaretOffset = offset };
+		var editor = new NamedEditor(control, NewId(".cs").FileName);
+		var features = DispatchProxy.Create<ILanguageServerFeatures, Late>();
+		var late = (Late)(object)features;
+		late.Real = service;
+		if (waits)
+			late.Gate.SetResult();
+		var completions = new System.Collections.Generic.List<Task>();
+		void Format(char c)
+		{
+			if (service.FormattingTriggerCharacters.Contains(c))
+				completions.Add(TypingAssistance.FormatAsync(editor, service, features, c));
+		}
+		control.TextArea.TextEntering += (_, e) => {
+			if (e.Handled = e.Text == "}" && TypingAssistance.TypeOver(editor, '}'))
+				Format('}');
+		};
+		control.TextArea.TextEntered += (_, e) => {
+			if (service.TypingCharacters.Contains(e.Text[0]))
+				completions.Add(TypingAssistance.CompleteAsync(editor, service, features, e.Text[0]));
+			Format(e.Text[0]);
+		};
+		foreach (char key in keys) {
+			if (key == '\b')
+				control.Document.Remove(--control.CaretOffset, 1);
+			else if (key == '\u001a')
+				control.Undo();
+			else
+				control.TextArea.PerformTextInput(key.ToString());
+			if (waits)
+				await Task.WhenAll(completions);
+		}
+		if (!waits)
+			late.Gate.SetResult();
+		await Task.WhenAll(completions);
+		return control.Text.Insert(control.CaretOffset, "|").ReplaceLineEndings("\n");
+	}
+
+	[UITheory]
+	[InlineData("|", "if (true)\n{\nF();\n}", "if (true)\n{\n    F();\n}|")]
+	[InlineData("class A\n{\n    void M()\n    {\n        |\n    }\n}\n", "if (true)\n{\nF();\n}", "class A\n{\n    void M()\n    {\n        if (true)\n        {\n            F();\n        }|\n    }\n}\n")]
+	// Blocks in a block.
+	[InlineData("|", "class A\n{\nvoid M()\n{\nF();\n}\n}", "class A\n{\n    void M()\n    {\n        F();\n    }\n}|")]
+	// The end of a block that was opened in its line is typed, and so is a brace that the user wrote.
+	[InlineData("|", "if (true)\n{\nF(new[] { 1 });\n}", "if (true)\n{\n    F(new[] { 1 });\n}|")]
+	[InlineData("|", "class A\n{\npublic int X { get; set; }\n}", "class A\n{\n    public int X { get; set; }\n}|")]
+	[InlineData("class A\n{\n    void M() { F(); |\n}\n", "}", "class A\n{\n    void M() { F(); }|\n}\n")]
+	public async Task ATypedClosingBrace_GoesOverTheOneThatWasInserted(string source, string keys, string expected)
+	{
+		Assert.Equal(expected, await TypeAsync(source, keys, waits: true));
+		// The same text for a fast typist, or a slow language service.
+		Assert.Equal(expected.Replace("|", ""), (await TypeAsync(source, keys, waits: false)).Replace("|", ""));
+	}
+
+	[UITheory]
+	[InlineData("{", "{|")]
+	[InlineData("{\n", "{\n    |\n}")]
+	[InlineData("{\n}\b", "{\n|")] // Backspace takes the brace
+	[InlineData("{\n}\b}", "{\n}|")]
+	[InlineData("{\n}\u001a", "{\n    |\n}")] // Undo gives the empty line back
+	[InlineData("{\n}}", "{\n}}|")] // only once
+	public async Task TheInsertedBrace_IsAnOrdinaryOneAfterwards(string keys, string expected)
+	{
+		string result = await TypeAsync("|", keys, waits: true);
+		if (keys.EndsWith('\u001a')) // where Undo leaves the caret is the editor's matter
+			Assert.Equal(expected.Replace("|", ""), result.Replace("|", ""));
+		else
+			Assert.Equal(expected, result);
 	}
 }
 

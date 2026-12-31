@@ -45,7 +45,7 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			var features = service as ILanguageServerFeatures;
 			// Both go on next to completion: they belong to the same key press and show elsewhere, or nothing.
 			if (features?.FormattingTriggerCharacters.Contains(ch) == true && TypingAssistance.IsWanted(ch))
-				FormatTypedAsync(editor, service, features, ch);
+				TypingAssistance.FormatAsync(editor, service, features, ch).FireAndForget();
 			if (features?.SignatureTriggerCharacters.Contains(ch) == true)
 				SignatureHelp.Show(editor, service, features);
 
@@ -78,29 +78,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		{
 			service = null!;
 			return editor?.FileName != null && SD.GetService<LanguageServiceRegistry>() is { } registry && registry.TryGetService(editor.FileName, out service);
-		}
-
-		// Formats what was typed (a closing brace, a semicolon) where the server offers to.
-		static async void FormatTypedAsync(ITextEditor editor, ILanguageService service, ILanguageServerFeatures features, char ch)
-		{
-			try {
-				var document = editor.Document;
-				var version = document.Version;
-				var documentId = new DocumentId(editor.FileName);
-				int offset = editor.Caret.Offset;
-				await service.UpsertDocumentAsync(documentId, document.Text, CancellationToken.None);
-				var edits = await features.FormatOnTypeAsync(documentId, offset, ch, TypingAssistance.OptionsOf(editor), CancellationToken.None);
-				if (edits.Count == 0 || editor.Document != document || !document.Version.Equals(version))
-					return;
-				using (document.OpenUndoGroup()) {
-					foreach (var edit in edits.OrderByDescending(e => e.Span.Start.Line).ThenByDescending(e => e.Span.Start.Column)) {
-						int start = document.GetOffset(edit.Span.Start.Line, edit.Span.Start.Column);
-						document.Replace(start, document.GetOffset(edit.Span.End.Line, edit.Span.End.Column) - start, edit.NewText);
-					}
-				}
-			} catch (Exception ex) {
-				LoggingService.Warn("Formatting while typing failed. " + ex.Message);
-			}
 		}
 
 		bool ShowCompletion(ITextEditor editor, ILanguageService service, char? typedCharacter)
