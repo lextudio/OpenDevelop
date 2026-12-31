@@ -19689,10 +19689,10 @@ static int Square(int n)
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk> 검사 및 변경</target>
       </segment>
     </unit>
-    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="f9c91e12e22a" its:tool="Claude Opus 5.6">
+    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="75f113f6660d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Put the caret on total and press <mrk id="m1" translate="no">${Key:QuickWatch}</mrk>. QuickWatch shows its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> and also evaluates <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk> such as total / i. In the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) you can give i another <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>; the program goes on with it.</source>
-        <target>캐럿을 total에 놓고 <mrk id="m1" translate="no">${Key:QuickWatch}</mrk>를 누릅니다. "간략한 조사<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-expression">식</mrk>"은 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 보여 주고 total / i 같은 식도 계산합니다. "지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)에서 i에 다른 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 주면 프로그램이 그 값으로 계속 실행됩니다.</target>
+        <target>캐럿을 total에 놓고 <mrk id="m1" translate="no">${Key:QuickWatch}</mrk> 키를 누릅니다. "간략한 조사<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-expression">식</mrk>"은 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 보여 주고 total / i 같은 식도 계산합니다. "지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)에서 i에 다른 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 주면 프로그램이 그 값으로 계속 실행됩니다.</target>
       </segment>
     </unit>
     <unit id="u-513b7509ecab" name="Walkthrough.Debugging.Step.Title" lx:written="0cba4ea3e555" its:tool="Claude Opus 5.6">
