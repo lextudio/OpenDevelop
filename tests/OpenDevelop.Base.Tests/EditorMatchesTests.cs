@@ -48,6 +48,23 @@ public sealed class EditorMatchesTests
 		=> Assert.Equal(expected, EditorMatches.Next(Strategy(pattern, SearchMode.RegEx), new StringTextSource(text), caret, text.Length)?.Offset ?? -1);
 
 	[Theory]
+	[InlineData(1, new[] { false, false, false }, null, "201")] // none can be read
+	[InlineData(-1, new[] { false, false }, null, "01")]
+	[InlineData(1, new[] { false, false, false, true }, "3", "23")]
+	[InlineData(1, new[] { true, false, false }, "0", "20")]
+	[InlineData(0, new bool[0], null, "")]
+	public void AFileThatCannotBeReadIsLookedAtOnce(int start, bool[] hasMatch, string? expected, string expectedVisits)
+	{
+		string visits = "";
+		var found = EditorMatches.FirstInFiles(start, hasMatch.Length, i => {
+			visits += i;
+			Assert.True(visits.Length <= hasMatch.Length, visits);
+			return hasMatch[i] ? i.ToString() : null;
+		});
+		Assert.Equal((expected, expectedVisits), (found, visits));
+	}
+
+	[Theory]
 	// In one document the first look goes to its end, so whatever is found after it comes from the beginning.
 	[InlineData(0, 0, true)]
 	// Several files: the ones after the first look are not passed the end yet, the ones before it are.

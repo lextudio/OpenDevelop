@@ -1,3 +1,4 @@
+using System;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Search;
 
@@ -21,6 +22,17 @@ namespace SearchAndReplace
 				var match = strategy.FindNext(document, from, end - from);
 				if (match == null || match.Length > 0 || match.Offset > start)
 					return match;
+			}
+			return null;
+		}
+
+		/// <summary>The first result of <paramref name="find"/> in the files after <paramref name="start"/> (-1: from the first one on), that one last. A file
+		/// that has none, or cannot be read, is looked at once.</summary>
+		public static T FirstInFiles<T>(int start, int count, Func<int, T> find) where T : class
+		{
+			for (int i = 1; i <= count; i++) {
+				if (find((start + i) % count) is { } result)
+					return result;
 			}
 			return null;
 		}

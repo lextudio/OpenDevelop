@@ -328,9 +328,7 @@ namespace SearchAndReplace
 				// Setup search inside current or first file.
 				SearchableFileContentFinder finder = new SearchableFileContentFinder();
 				int index = GetCurrentFileIndex();
-				int startFile = index;
 				int selectionStart = 0, selectionLength = 0;
-				int i = 0;
 				int searchOffset = 0;
 
 				SearchResultMatch result = null;
@@ -360,15 +358,18 @@ namespace SearchAndReplace
 						result = Match(editor.FileName, document, EditorMatches.Next(strategy, document, searchOffset, searchOffset + length));
 				}
 				
+				if (result != null)
+					return result;
+
 				// try the other files until we find something, or have processed all of them
-				while (result == null && i < files.Length) {
-					index = (index + 1) % files.Length;
-					
-					FileName file = files[index];
+				int found = -1;
+				result = EditorMatches.FirstInFiles(index, files.Length, i => {
+					FileName file = files[i];
 					ITextSource buffer = finder.Create(file);
 					
 					if (buffer == null)
-						continue;
+						return null;
+					found = i;
 					int length;
 					if (location.Selection != null) {
 						searchOffset = location.Selection.Offset;
@@ -379,13 +380,10 @@ namespace SearchAndReplace
 					}
 					
 					// try to find a result
-					result = Find(file, new ReadOnlyDocument(buffer, file), searchOffset, length);
-					continued = result != null
-						&& EditorMatches.ContinuedFromBeginning(startFile, index, location.Selection, selectionStart, selectionLength);
-					
-					i++;
-				}
-				
+					return Find(file, new ReadOnlyDocument(buffer, file), searchOffset, length);
+				});
+				continued = result != null
+					&& EditorMatches.ContinuedFromBeginning(index, found, location.Selection, selectionStart, selectionLength);
 				return result;
 			}
 
