@@ -224,8 +224,8 @@ namespace ICSharpCode.PackageManagement
 			return IsPackageInstalled(package);
 		}
 		
-		public IEnumerable<PackageDependencySet> Dependencies {
-			get { return package.DependencySets; }
+		public IEnumerable<PackageDependencyGroup> Dependencies {
+			get { return PackageDependencyGroup.Create(package.DependencySets); }
 		}
 		
 		public bool HasDependencies {

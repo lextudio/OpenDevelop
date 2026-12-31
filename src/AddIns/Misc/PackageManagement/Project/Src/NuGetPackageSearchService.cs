@@ -86,7 +86,7 @@ namespace ICSharpCode.PackageManagement
 				return new global::NuGet.PackageDependency(dependency.Id, versionSpec);
 			}).ToList();
 
-			return new global::NuGet.PackageDependencySet(null, dependencies);
+			return new FrameworkDependencySet(group.TargetFramework, dependencies);
 		}
 	}
 }

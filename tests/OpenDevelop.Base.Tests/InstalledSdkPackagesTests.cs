@@ -46,6 +46,27 @@ public sealed class InstalledSdkPackagesTests : IDisposable
 		Assert.Equal("Dep.One", package.DependencySets.SelectMany(set => set.Dependencies).Single().Id);
 	}
 
+	// A package names the same dependency for several frameworks, so the list needs the framework above each group.
+	[Fact]
+	public void DependenciesAreGroupedByTargetFramework()
+	{
+		Restored("Grouped", "1.0.0", "<authors>A</authors><description>d</description><dependencies>" +
+			"<group targetFramework=\".NETStandard2.0\"><dependency id=\"Microsoft.CSharp\" version=\"4.3.0\" /></group>" +
+			"<group targetFramework=\"net8.0-windows7.0\"><dependency id=\"Microsoft.CSharp\" version=\"4.7.0\" /></group>" +
+			"<group targetFramework=\"net8.0\" /></dependencies>");
+		Restored("Flat", "1.0.0", "<authors>A</authors><description>d</description><dependencies><dependency id=\"Dep\" version=\"1.0.0\" /></dependencies>");
+		Restored("Empty", "1.0.0", "<authors>A</authors><description>d</description><dependencies><group targetFramework=\"net8.0\" /></dependencies>");
+
+		IReadOnlyList<PackageDependencyGroup> Groups(string id) => PackageDependencyGroup.Create(
+			Assert.Single(InstalledSdkPackages.Read(References((id, "1.0.0")), packagesFolder)).DependencySets);
+
+		Assert.Equal(new[] { "netstandard2.0: Microsoft.CSharp", "net8.0-windows7.0: Microsoft.CSharp", "net8.0: " },
+			Groups("Grouped").Select(group => group.Framework + ": " + string.Join(", ", group.Dependencies.Select(dependency => dependency.Id))));
+		Assert.Equal(new[] { false, false, true }, Groups("Grouped").Select(group => group.HasNoDependencies));
+		Assert.False(Assert.Single(Groups("Flat")).HasFramework);
+		Assert.Empty(Groups("Empty"));
+	}
+
 	[Fact]
 	public void TheTitleDefaultsToTheIdWhenTheNuspecHasNone()
 	{

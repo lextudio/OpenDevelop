@@ -23,9 +23,19 @@
 		</DataTemplate>
 		
 		<DataTemplate x:Key="PackageDependencySetItemTemplate">
-			<Grid>
-				<ItemsControl ItemsSource="{Binding Path=Dependencies}"/>
-			</Grid>
+			<StackPanel Margin="0, 0, 0, 4">
+				<TextBlock
+					Text="{Binding Path=Framework, Mode=OneWay}"
+					FontWeight="Bold"
+					Visibility="{Binding Path=HasFramework, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+				<TextBlock
+					Margin="8, 0, 0, 0"
+					Text="{od:Localize PackageManagement.None}"
+					Visibility="{Binding Path=HasNoDependencies, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+				<ItemsControl
+					Margin="8, 0, 0, 0"
+					ItemsSource="{Binding Path=Dependencies}"/>
+			</StackPanel>
 		</DataTemplate>
 		
 		<DataTemplate x:Key="PackageListBoxItemTemplate">
