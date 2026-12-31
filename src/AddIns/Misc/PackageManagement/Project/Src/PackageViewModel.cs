@@ -389,7 +389,8 @@ namespace ICSharpCode.PackageManagement
 				ex => {
 					ReportError(ex);
 					logger.LogError(ex);
-				});
+				},
+				logger: logger);
 			if (backgroundOperation == null) {
 				throw new InvalidOperationException("Another package operation is still running. Wait for it to finish.");
 			}

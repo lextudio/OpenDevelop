@@ -58,7 +58,8 @@
 						Value="{Binding Path=ProgressValue, Mode=OneWay}"
 						Visibility="{Binding Path=IsBusy, Converter={StaticResource BoolToVisibility}}"/>
 				</Grid>
-				<!-- Its name leaves the seconds out: a screen reader says each step once, not every second. -->
+				<!-- Its name leaves the seconds out: a screen reader says each step once, not every second. A result or an error may take
+				     several lines; while an operation runs it is one line, so that nothing moves with each step. The tooltip has all of it. -->
 				<TextBlock
 					x:Name="StatusLine"
 					Margin="0, 3, 0, 0"
@@ -67,20 +68,24 @@
 					AutomationProperties.Name="{Binding Path=StatusAnnouncement, Mode=OneWay}"
 					TextTrimming="CharacterEllipsis"
 					Text="{Binding Path=StatusText, Mode=OneWay}">
+					<TextBlock.ToolTip>
+						<ToolTip DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+							<TextBlock
+								Text="{Binding StatusText, Mode=OneWay}"
+								TextWrapping="Wrap"
+								MaxWidth="500" />
+						</ToolTip>
+					</TextBlock.ToolTip>
 					<TextBlock.Style>
 						<Style TargetType="TextBlock">
-							<Setter Property="ToolTip">
-								<Setter.Value>
-									<TextBlock
-										Text="{Binding StatusText, Mode=OneWay}"
-										TextWrapping="WrapWithOverflow"
-										TextTrimming="CharacterEllipsis"
-										MaxWidth="400" />
-								</Setter.Value>
-							</Setter>
+							<Setter Property="TextWrapping" Value="Wrap" />
+							<Setter Property="MaxHeight" Value="80" />
 							<Style.Triggers>
-								<DataTrigger Binding="{Binding StatusText}" Value="">
-									<Setter Property="ToolTip" Value="{x:Null}" />
+								<DataTrigger Binding="{Binding IsBusy, Mode=OneWay}" Value="True">
+									<Setter Property="TextWrapping" Value="NoWrap" />
+								</DataTrigger>
+								<DataTrigger Binding="{Binding StatusText, Mode=OneWay}" Value="">
+									<Setter Property="ToolTipService.IsEnabled" Value="False" />
 								</DataTrigger>
 							</Style.Triggers>
 						</Style>

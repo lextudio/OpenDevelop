@@ -25,8 +25,11 @@ namespace ICSharpCode.PackageManagement
 		int disposed;
 		CancellationTokenSource scanCancellation = new CancellationTokenSource();
 
-		public ResolvedDependenciesViewModel(IPackageManagementSolution solution)
+		readonly NuGet.ILogger logger;
+
+		public ResolvedDependenciesViewModel(IPackageManagementSolution solution, NuGet.ILogger logger = null)
 		{
+			this.logger = logger ?? NuGet.NullLogger.Instance;
 			this.solution = solution ?? throw new ArgumentNullException(nameof(solution));
 			Dependencies = new ObservableCollection<ResolvedDependencyRow>();
 			Consolidations = new ObservableCollection<PackageConsolidationRow>();
@@ -184,8 +187,12 @@ namespace ICSharpCode.PackageManagement
 			int succeeded = 0;
 			_ = PackageOperationGate.Run(
 				() => { PackageConsolidationService.Apply(solution, consolidation); Interlocked.Exchange(ref succeeded, 1); },
-				ex => Message = PackageManagementText.Format("Message.ConsolidationFailed", "Consolidation failed and was rolled back: {0}", ex.Message),
-				() => { if (Interlocked.CompareExchange(ref succeeded, 0, 0) != 0) ReadDependencies(); });
+				ex => {
+					Message = PackageManagementText.Format("Message.ConsolidationFailed", "Consolidation failed and was rolled back: {0}", ex.Message);
+					PackageViewModelOperationLogger.LogError(logger, ex);
+				},
+				() => { if (Interlocked.CompareExchange(ref succeeded, 0, 0) != 0) ReadDependencies(); },
+				logger);
 		}
 
 		static void ReadCentralVersions(MSBuildBasedProject project, Dictionary<string, (string PropsFile, CentralPackageVersionsFile.Entry Entry, HashSet<string> Projects)> entries)

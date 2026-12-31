@@ -40,7 +40,7 @@ namespace ICSharpCode.PackageManagement
 			InstalledPackagesViewModel = new InstalledPackagesViewModel(solution, packageManagementEvents, registeredPackageRepositories, packageViewModelFactory, taskFactory);
 			UpdatedPackagesViewModel = new UpdatedPackagesViewModel(solution, packageManagementEvents, registeredPackageRepositories, updatedPackageViewModelFactory, taskFactory);
 			RecentPackagesViewModel = new RecentPackagesViewModel(solution, packageManagementEvents, registeredPackageRepositories, packageViewModelFactory, taskFactory);
-			ResolvedDependenciesViewModel = new ResolvedDependenciesViewModel(solution);
+			ResolvedDependenciesViewModel = new ResolvedDependenciesViewModel(solution, new PackageManagementLogger(packageManagementEvents));
 		}
 		
 		public AvailablePackagesViewModel AvailablePackagesViewModel { get; protected set; }

@@ -104,6 +104,39 @@ public sealed class PackageOperationProgressTests
 		Assert.Equal("", PackageOperationProgress.Result);
 	}
 
+	/// <summary>The dialog with the status line may be closed before the operation ends.</summary>
+	[Fact]
+	public async Task TheOutputHasTheResultButNotOfAFailure()
+	{
+		var output = new OutputLines();
+		await RunLogged(Change(PackageChange.Update, "Polly", "8.0.0", "{Lib}"));
+		await RunLogged(() => {
+			Change(PackageChange.Update, "Polly", "8.0.0", "App")();
+			Change(PackageChange.Update, "Serilog", "4.0.0", "App")();
+		});
+		await RunLogged(() => { Change(PackageChange.Install, "Polly", "8.0.0", "App")(); throw new IOException("The file is locked."); });
+		await RunLogged(() => {
+			PackageOperationGate.Cancel();
+			throw new OperationCanceledException("Cancelled. Set back: App.");
+		});
+
+		Assert.Equal(new[] {
+			"Info: Updated Polly to 8.0.0 in {Lib}",
+			"Info: Done. Packages changed: 2. Projects changed: 1.",
+			"Info: Cancelled. Set back: App.",
+		}, output.Lines);
+
+		Task RunLogged(Action work) =>
+			Assert.IsAssignableFrom<Task>(PackageOperationGate.Run(work, _ => { }, logger: output)).WaitAsync(TimeSpan.FromSeconds(10));
+	}
+
+	sealed class OutputLines : ILogger
+	{
+		public List<string> Lines { get; } = new();
+		public void Log(MessageLevel level, string message, params object[] args) => Lines.Add(level + ": " + string.Format(message, args));
+		public FileConflictResolution ResolveFileConflict(string message) => FileConflictResolution.Ignore;
+	}
+
 	[Fact]
 	public async Task WorkOutsideOfAnOperationReportsNothing()
 	{

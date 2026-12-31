@@ -62,9 +62,10 @@ namespace ICSharpCode.PackageManagement
 		/// <summary>
 		/// Starts <paramref name="work"/> on a pool thread. <paramref name="failed"/> and <paramref name="completed"/> run on
 		/// the UI thread afterwards (failed only when the work threw, and not when the user cancelled it). Returns null, running nothing, when an operation is
-		/// already in progress.
+		/// already in progress. <paramref name="logger"/> gets what the operation did, or what is left of it after a cancel: the dialog
+		/// that shows it may be closed by then.
 		/// </summary>
-		public static Task? Run(Action work, Action<Exception> failed, Action? completed = null)
+		public static Task? Run(Action work, Action<Exception> failed, Action? completed = null, NuGet.ILogger? logger = null)
 		{
 			if (System.Threading.Interlocked.CompareExchange(ref busy, 1, 0) != 0) {
 				return null;
@@ -76,8 +77,9 @@ namespace ICSharpCode.PackageManagement
 			return Task.Run(() => {
 				try {
 					PackageOperationProgress.Run(work, source.Token);
+					LogResult(logger);
 				} catch (OperationCanceledException) when (source.IsCancellationRequested) {
-					// PackageOperationProgress.Result says what has changed.
+					LogResult(logger);
 				} catch (Exception ex) {
 					UiThread.Invoke(() => failed(ex));
 				} finally {
@@ -93,6 +95,12 @@ namespace ICSharpCode.PackageManagement
 					});
 				}
 			});
+		}
+
+		static void LogResult(NuGet.ILogger? logger)
+		{
+			if (PackageOperationProgress.Result.Length > 0)
+				logger?.Log(NuGet.MessageLevel.Info, "{0}", PackageOperationProgress.Result);
 		}
 
 		static void Raise()

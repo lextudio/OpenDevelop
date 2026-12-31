@@ -115,11 +115,8 @@ namespace ICSharpCode.PackageManagement
 				if (still.Count > 0)
 					messages.Add(PackageManagementText.Format("Result.NotRestored", "The packages are not restored yet: {0}.", Names(still.Select(failure => failure.Project))));
 			}
-			if (isCancelled) {
-				string text = string.Join(" ", messages);
-				logger?.Log(MessageLevel.Info, "{0}", text);
-				throw new OperationCanceledException(text);
-			}
+			if (isCancelled)
+				throw new OperationCanceledException(string.Join(" ", messages));
 			if (messages.Count > 0)
 				throw new PackageChangesFailedException(messages);
 		}
