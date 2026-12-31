@@ -113,6 +113,14 @@ public class ProjectFilePropertiesTests
 		}
 	}
 
+	[Fact]
+	public void TheHeadOfThePadShowsTheNameAndNoClassOfTheIde()
+		=> With(false, (properties, _) => {
+			var converter = new Xceed.Wpf.Toolkit.PropertyGrid.Converters.SelectedObjectConverter();
+			string? Head(string part) => (string?)converter.Convert(properties, typeof(string), part, System.Globalization.CultureInfo.InvariantCulture);
+			Assert.Equal(("a.txt", ""), PropertyPadLook.HeadOf(Head("SelectedObjectName"), Head("TypeName")));
+		});
+
 	static string[] Rows(ICustomTypeDescriptor properties) => properties.GetProperties().Cast<PropertyDescriptor>()
 		.Where(row => row.Name is "ItemType" or "BuildAction" or "CopyToOutputDirectory" or "CustomTool" or "CustomToolNamespace").Select(row => row.Name + (row.IsReadOnly ? " (read only)" : "")).Order().ToArray();
 

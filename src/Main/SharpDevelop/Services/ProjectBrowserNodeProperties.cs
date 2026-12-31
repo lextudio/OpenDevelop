@@ -14,6 +14,7 @@ namespace ICSharpCode.SharpDevelop.Services;
 // Explorer node. Kept separate from ProjectBrowserNodeContext so the grid
 // shows only meaningful, user-facing fields (not IconUri/State/etc.).
 // The categories are English here: the pad groups by them and translates its headers (DesignerText.CategoryWords).
+[DisplayName("")] // The grid asks for it when there is no class name.
 internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
 {
     private readonly ProjectBrowserNodeContext _node;
@@ -35,6 +36,11 @@ internal sealed class ProjectBrowserNodeProperties : CustomTypeDescriptor
     private readonly IProject? _project;
 
     public override object GetPropertyOwner(PropertyDescriptor? pd) => this;
+
+    /// <summary>The head of the pad shows the name only: this class says nothing to a user.</summary>
+    public override string GetClassName() => "";
+
+    public override string GetComponentName() => Name;
 
     public override PropertyDescriptorCollection GetProperties(Attribute[]? attributes) => GetProperties();
 
