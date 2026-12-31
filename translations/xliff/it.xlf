@@ -5431,10 +5431,10 @@ Potresti volerla aggiornare così da utilizzare le nuove funzionalità del <mrk 
         <target>Includi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">string</mrk>he</target>
       </segment>
     </unit>
-    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="9753aad1cd39" its:tool="Claude Opus 5.6">
+    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="c21ad6d7926d" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Enter the new name of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk></source>
-        <target>Inserisci il nuovo nome del <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">membro</mrk></target>
+        <source>Enter the new name</source>
+        <target>Inserisci il nuovo nome</target>
       </segment>
     </unit>
     <unit id="u-6d4ec0d0052d" name="SharpDevelop.Refactoring.RenameOverloads" lx:written="e7d83b0c3a3c" its:tool="Claude Opus 5.5">

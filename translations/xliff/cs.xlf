@@ -5479,10 +5479,10 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Zahrnout řetězce</target>
       </segment>
     </unit>
-    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="28c414f714b1" its:tool="Claude Opus 5.6">
+    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="91704af48789" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Enter the new name of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk></source>
-        <target>Zadejte nový název <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>a</target>
+        <source>Enter the new name</source>
+        <target>Zadejte nový název</target>
       </segment>
     </unit>
     <unit id="u-6d4ec0d0052d" name="SharpDevelop.Refactoring.RenameOverloads" lx:written="7ce5bf6b2909" its:tool="Claude Opus 5.5">

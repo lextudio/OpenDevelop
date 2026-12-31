@@ -5381,10 +5381,10 @@ Bitte einen anderen verwenden.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">Zeichenfolge</mrk>n einbeziehen</target>
       </segment>
     </unit>
-    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="81ecfdaae7e8" its:tool="Claude Opus 5.6">
+    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="460b9febb23a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Enter the new name of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk></source>
-        <target>Geben Sie den neuen Namen des Elements ein</target>
+        <source>Enter the new name</source>
+        <target>Geben Sie den neuen Namen ein</target>
       </segment>
     </unit>
     <unit id="u-6d4ec0d0052d" name="SharpDevelop.Refactoring.RenameOverloads" lx:written="08d4370f6853" its:tool="Claude Opus 5.5">

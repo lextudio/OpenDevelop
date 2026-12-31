@@ -5435,10 +5435,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-string">문자열</mrk> 포함</target>
       </segment>
     </unit>
-    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="b2bae56fef23" its:person="SharpDevelop translators">
+    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="05a0c24dda12" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Enter the new name of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk></source>
-        <target>새로운 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">멤버</mrk> 이름을 입력하십시오</target>
+        <source>Enter the new name</source>
+        <target>새 이름을 입력하십시오</target>
       </segment>
     </unit>
     <unit id="u-6d4ec0d0052d" name="SharpDevelop.Refactoring.RenameOverloads" lx:written="0c40fb52da57" its:tool="Claude Opus 5.5">

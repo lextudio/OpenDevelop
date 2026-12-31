@@ -5203,10 +5203,10 @@ Poate doriți să o actualizați pentru a putea folosi noile funcții de <mrk id
         <target>Include șirurile de caractere</target>
       </segment>
     </unit>
-    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="487aa3676de3" its:tool="Claude Opus 5.6">
+    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="532737f0f199" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Enter the new name of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk></source>
-        <target>Introduceți noul nume al <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">membru</mrk>lui</target>
+        <source>Enter the new name</source>
+        <target>Introduceți noul nume</target>
       </segment>
     </unit>
     <unit id="u-6d4ec0d0052d" name="SharpDevelop.Refactoring.RenameOverloads" lx:written="643b20d954af" its:tool="Claude Opus 5.5">

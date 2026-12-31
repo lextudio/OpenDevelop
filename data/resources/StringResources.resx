@@ -2795,7 +2795,7 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
     <value>Include strings</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameMemberText" xml:space="preserve">
-    <value>Enter the new name of the member</value>
+    <value>Enter the new name</value>
   </data>
   <data name="SharpDevelop.Refactoring.RenameOverloads" xml:space="preserve">
     <value>Rename overloads</value>

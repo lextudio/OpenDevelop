@@ -71,6 +71,14 @@ namespace ICSharpCode.SharpDevelop.Editor.Dialogs
 		/// RoslynWorkspaceHelper.RenameSymbolAsync for why these are opt-in.
 		/// </summary>
 		public bool RenameOverloads { get; set; }
+
+		/// <summary>Whether the dialog offers <see cref="RenameOverloads"/>.</summary>
+		public bool HasOverloadChoice
+		{
+			get => renameOverloadsCheckBox.Visibility == Visibility.Visible;
+			set => renameOverloadsCheckBox.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+		}
+
 		public bool RenameInStrings { get; set; }
 		public bool RenameInComments { get; set; }
 		

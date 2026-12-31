@@ -5389,10 +5389,10 @@ Eğer yükseltmek isterseniz, yeni bir <mrk id="m3" type="term" ref="../OpenDeve
         <target>Dizeleri dahil et</target>
       </segment>
     </unit>
-    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="d682f47b12fa" its:person="SharpDevelop translators">
+    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="51f560cd9a17" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Enter the new name of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">Üye</mrk>nin yeni adını girin</target>
+        <source>Enter the new name</source>
+        <target>Yeni adı girin</target>
       </segment>
     </unit>
     <unit id="u-6d4ec0d0052d" name="SharpDevelop.Refactoring.RenameOverloads" lx:written="9f39d123c25c" its:tool="Claude Opus 5.5">

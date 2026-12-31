@@ -5458,10 +5458,10 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>包括字符串</target>
       </segment>
     </unit>
-    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="3c9e40844136" its:tool="AI (model unknown)">
+    <unit id="u-ad4bbc247e74" name="SharpDevelop.Refactoring.RenameMemberText" lx:written="f5d96b0a35d2" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Enter the new name of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk></source>
-        <target>输入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-member">成员</mrk>的新名称</target>
+        <source>Enter the new name</source>
+        <target>输入新名称</target>
       </segment>
     </unit>
     <unit id="u-6d4ec0d0052d" name="SharpDevelop.Refactoring.RenameOverloads" lx:written="3e1fa5d7e4ab" its:tool="AI (model unknown)">

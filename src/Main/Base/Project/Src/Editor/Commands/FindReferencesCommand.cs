@@ -192,9 +192,11 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 
 			var id = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(editor.FileName.ToString());
 			string oldName;
+			SymbolKindInfo kind;
 			try {
 				await service.UpsertDocumentAsync(id, editor.Document.Text, CancellationToken.None);
 				oldName = await service.GetSymbolNameAsync(id, editor.Caret.Offset, CancellationToken.None);
+				kind = await service.GetSymbolKindAsync(id, editor.Caret.Offset, CancellationToken.None);
 			} catch (Exception ex) {
 				SD.MessageService.ShowException(ex, "${res:SharpDevelop.Refactoring.RenameError}");
 				return;
@@ -210,7 +212,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			var dialog = new RenameSymbolDialog(name => IsIdentifierShaped(name, oldName)) {
 				Owner = SD.Workbench.MainWindow,
 				OldSymbolName = oldName,
-				NewSymbolName = oldName
+				NewSymbolName = oldName,
+				HasOverloadChoice = CanHaveOverloads(kind)
 			};
 			if (dialog.ShowDialog() != true)
 				return;
@@ -257,6 +260,9 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			}
 			return true;
 		}
+
+		/// <summary>Not a local variable, a parameter or a type. A language server tells no kinds, and does not take the choice either.</summary>
+		internal static bool CanHaveOverloads(SymbolKindInfo kind) => kind is { IsMember: true };
 
 		static Task<bool> IsValidIdentifierAsync(SemanticLanguageService service, ICSharpCode.SharpDevelop.LanguageServices.DocumentId id, string name)
 		{
