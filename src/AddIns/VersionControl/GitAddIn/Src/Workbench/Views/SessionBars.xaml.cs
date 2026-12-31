@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.GitAddIn.Repositories;
+using ICSharpCode.SharpDevelop;
 using static ICSharpCode.GitAddIn.Repositories.Texts;
 
 namespace ICSharpCode.GitAddIn.Workbench.Views;
@@ -18,13 +19,20 @@ public partial class SessionBars : UserControl, IDisposable
     {
         InitializeComponent();
         session.StateChanged += ShowState;
+        SD.ResourceService.LanguageChanged += LanguageChanged;
         ShowState();
     }
 
     /// <summary>The view the bars are in.</summary>
     internal FrameworkElement? Host { get; set; }
 
-    public void Dispose() => session.StateChanged -= ShowState;
+    public void Dispose()
+    {
+        session.StateChanged -= ShowState;
+        SD.ResourceService.LanguageChanged -= LanguageChanged;
+    }
+
+    void LanguageChanged(object? sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(ShowState);
 
     void ShowState()
     {

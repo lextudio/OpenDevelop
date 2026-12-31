@@ -53,14 +53,13 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 
 			ToolBar toolbar = ToolBarService.CreateToolBar(control, this, "/SharpDevelop/Pads/BreakpointPad/Toolbar");
 			// The toolbar's items come from its commands, so the search box sits beside it: it searches the locations, conditions and labels
-			search = new TextBox { Width = 160, Margin = new System.Windows.Thickness(4, 2, 2, 2), VerticalContentAlignment = System.Windows.VerticalAlignment.Center,
-				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.Search}") };
+			search = new TextBox { Width = 160, Margin = new System.Windows.Thickness(4, 2, 2, 2), VerticalContentAlignment = System.Windows.VerticalAlignment.Center };
 			search.TextChanged += (_, _) => Search(search.Text);
 			// Breakpoint groups, as in Visual Studio: by label or by file, each with a check box for the whole group
-			groupBy = new ComboBox { Margin = new System.Windows.Thickness(4, 2, 2, 2), VerticalContentAlignment = System.Windows.VerticalAlignment.Center,
-				ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.GroupBy}") };
+			groupBy = new ComboBox { Margin = new System.Windows.Thickness(4, 2, 2, 2), VerticalContentAlignment = System.Windows.VerticalAlignment.Center };
 			foreach (var grouping in new[] { BreakpointGrouping.None, BreakpointGrouping.Label, BreakpointGrouping.File })
-				groupBy.Items.Add(new ComboBoxItem { Tag = grouping, Content = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.GroupBy." + grouping + "}") });
+				groupBy.Items.Add(new ComboBoxItem { Tag = grouping });
+			SetTexts();
 			control.listView.GroupStyle.Add(new GroupStyle {
 				HeaderTemplate = new System.Windows.DataTemplate { VisualTree = new System.Windows.FrameworkElementFactory(typeof(BreakpointGroupHeader)) }
 			});
@@ -90,6 +89,24 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				foreach (var breakpoint in FunctionBreakpoints.All)
 					Rows.Add(breakpoint);
 			};
+		}
+
+		void SetTexts()
+		{
+			search.ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.Search}");
+			groupBy.ToolTip = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.GroupBy}");
+			foreach (ComboBoxItem item in groupBy.Items)
+				item.Content = StringParser.Parse("${res:MainWindow.Windows.Debug.Breakpoints.GroupBy." + item.Tag + "}");
+		}
+
+		protected override void Relocalize()
+		{
+			SetTexts();
+			// The closed box shows the text of the item from when it was selected.
+			var selected = groupBy.SelectedItem;
+			groupBy.SelectedItem = null;
+			groupBy.SelectedItem = selected;
+			base.Relocalize();
 		}
 
 		TextBox search;

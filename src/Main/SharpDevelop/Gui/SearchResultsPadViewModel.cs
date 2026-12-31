@@ -3,6 +3,7 @@ using ICSharpCode.Core;
 using System.Collections;
 using System.Collections.Generic;
 using System.Composition;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -79,12 +80,24 @@ internal sealed class SearchResultsPadViewModel : ToolPaneModel, ISearchResultsH
 
         // The results name files of the solution that is gone.
         SD.ProjectService.SolutionClosed += delegate { ClearLastSearchesList(); };
+        SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(() => {
+            if (contentPlaceholder.Content is ResultsTreeView { ItemsSource: IEnumerable nodes })
+                Relocalize(nodes.OfType<SearchNode>());
+        });
 
         contentPanel.Children.Add(toolBar);
         contentPanel.Children.Add(contentPlaceholder);
         contentPanel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         contentPanel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Grid.SetRow(contentPlaceholder, 1);
+    }
+
+    static void Relocalize(IEnumerable<SearchNode> nodes)
+    {
+        foreach (var node in nodes) {
+            node.InvalidateText();
+            Relocalize(node.Children ?? []);
+        }
     }
 
     public override void Show()

@@ -32,13 +32,22 @@ public class SelectScopeComboBox : ComboBox
             if (Style == null && Application.Current != null)
                 Style = Application.Current.TryFindResource(typeof(ComboBox)) as Style;
         };
-        this.ItemsSource = viewTypes.Select(s => StringParser.Parse(s));
-        this.SelectedIndex = 0;
+        SetItems();
+        SD.ResourceService.LanguageChanged += (_, _) => SetItems();
+    }
+
+    void SetItems()
+    {
+        int selected = Math.Max(SelectedIndex, 0);
+        this.ItemsSource = viewTypes.Select(s => StringParser.Parse(s)).ToArray();
+        this.SelectedIndex = selected;
     }
 
     protected override void OnSelectionChanged(SelectionChangedEventArgs e)
     {
         base.OnSelectionChanged(e);
+        if (SelectedIndex < 0)
+            return; // SetItems selects one again
         var model = OpenDevelopMefHost.ExportProvider.GetExportedValue<TaskListViewModel>();
         if (this.SelectedIndex != model.SelectedScopeIndex) {
             model.SelectedScopeIndex = this.SelectedIndex;

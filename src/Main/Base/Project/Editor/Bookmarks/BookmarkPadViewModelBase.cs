@@ -16,6 +16,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 // DEALINGS IN THE SOFTWARE.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
@@ -82,6 +83,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 
 			SD.BookmarkManager.BookmarkAdded += BookmarkManagerAdded;
 			SD.BookmarkManager.BookmarkRemoved += BookmarkManagerRemoved;
+			SD.ResourceService.LanguageChanged += LanguageChanged;
 
 			foreach (SDBookmark bookmark in SD.BookmarkManager.Bookmarks) {
 				if (ShowBookmarkInThisPad(bookmark)) {
@@ -131,7 +133,13 @@ namespace ICSharpCode.SharpDevelop.Editor.Bookmarks
 				return;
 			SD.BookmarkManager.BookmarkAdded -= BookmarkManagerAdded;
 			SD.BookmarkManager.BookmarkRemoved -= BookmarkManagerRemoved;
+			SD.ResourceService.LanguageChanged -= LanguageChanged;
 		}
+
+		void LanguageChanged(object sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(Relocalize);
+
+		/// <summary>Shows the texts of the pad in the language that the IDE has now. The rows and the names of their groups are read again.</summary>
+		protected virtual void Relocalize() => Items.Refresh();
 
 		protected abstract bool ShowBookmarkInThisPad(SDBookmark mark);
 

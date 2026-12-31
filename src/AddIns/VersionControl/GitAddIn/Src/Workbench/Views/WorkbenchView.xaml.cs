@@ -42,6 +42,7 @@ public partial class WorkbenchView : UserControl, IDisposable
         session.RepositoryChanged += ShowRepository;
         session.Loaded += ShowGraph;
         session.StateChanged += ShowState;
+        SD.ResourceService.LanguageChanged += LanguageChanged;
         session.Attach(this);
         ShowRepository();
         // The Git Changes window may have loaded it already.
@@ -55,10 +56,19 @@ public partial class WorkbenchView : UserControl, IDisposable
         session.RepositoryChanged -= ShowRepository;
         session.Loaded -= ShowGraph;
         session.StateChanged -= ShowState;
+        SD.ResourceService.LanguageChanged -= LanguageChanged;
         session.Detach(this);
         bars.Dispose();
         loadingDetails?.Cancel();
     }
+
+    // Most texts here have numbers and names in them, so they are not bound.
+    void LanguageChanged(object? sender, EventArgs e) => SD.MainThread.InvokeAsyncAndForget(() => {
+        notFound = "";
+        if (session.Snapshot != null)
+            ShowGraph();
+        ShowState();
+    });
 
     /// <summary>The description takes the room that the other columns leave. In a narrow window the less important ones make way.</summary>
     void FitColumns()
