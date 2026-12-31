@@ -59,11 +59,9 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			listView = new ListView();
 			listView.View = (GridView)res["threadsGridView"];
 			listView.MouseDoubleClick += listView_MouseDoubleClick;
-			listView.MouseRightButtonUp += (_, e) => {
-				if (ContextMenuPath is { } path) {
-					MenuService.ShowContextMenu(listView, this, path);
-					e.Handled = true;
-				}
+			listView.ContextMenuOpening += (_, e) => {
+				if (ContextMenuPath is { } path)
+					MenuService.ShowContextMenu(listView, this, path, e);
 			};
 			listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "50;70;100%;75;75");
 

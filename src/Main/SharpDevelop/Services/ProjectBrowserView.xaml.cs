@@ -37,6 +37,7 @@ internal partial class ProjectBrowserView : UserControl
         treeView.Tree.PreviewMouseLeftButtonUp += TreeViewOnPreviewMouseLeftButtonUp;
         // Of the pinned rows too.
         treeView.PreviewMouseRightButtonDown += TreeViewOnPreviewMouseRightButtonDown;
+        treeView.Tree.ContextMenuOpening += TreeViewOnContextMenuOpening;
         treeView.Tree.PreviewMouseLeftButtonDown += TreeViewOnPreviewMouseLeftButtonDown;
         treeView.Tree.PreviewMouseMove += TreeViewOnPreviewMouseMove;
         treeView.Tree.SelectedItemChanged += TreeViewOnSelectedItemChanged;
@@ -476,6 +477,19 @@ internal partial class ProjectBrowserView : UserControl
         if (menu == null)
             return;
         menu.PlacementTarget = item;
+        menu.IsOpen = true;
+    }
+
+    // Shift+F10 and the menu key: the menu of what is selected, below its row. A right click has its menu above already.
+    private void TreeViewOnContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (!ICSharpCode.Core.Presentation.MenuService.IsFromKeyboard(e) || Controls.InPlaceNameEditor.IsIn(e.OriginalSource as DependencyObject))
+            return;
+        if (ViewModel.SelectedNode is not { } node || CreateMenuOfRow(node) is not { } menu)
+            return;
+        e.Handled = true;
+        menu.PlacementTarget = treeView.ContainerOf(node) is { } row ? Controls.StickyTreeView.HeaderOf(row) : treeView;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
         menu.IsOpen = true;
     }
 

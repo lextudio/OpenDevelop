@@ -188,6 +188,32 @@ namespace ICSharpCode.Core.Presentation
 			return menu;
 		}
 		
+		/// <summary>
+		/// The same for a ContextMenuOpening event, which comes for a right click and also for Shift+F10 and the menu key.
+		/// Those have no place, so the menu opens below the row that has the keyboard focus.
+		/// </summary>
+		public static ContextMenu ShowContextMenu(FrameworkElement parent, object owner, string addInTreePath, ContextMenuEventArgs e)
+		{
+			var menu = new ContextMenu();
+			menu.ItemsSource = CreateMenuItems(menu, owner, addInTreePath, "ContextMenu");
+			menu.PlacementTarget = parent;
+			if (IsFromKeyboard(e))
+				PlaceBelow(menu, e.OriginalSource as FrameworkElement ?? parent, parent);
+			menu.IsOpen = true;
+			e.Handled = true;
+			return menu;
+		}
+
+		/// <summary>True for Shift+F10 and the menu key: the event has no position then.</summary>
+		public static bool IsFromKeyboard(ContextMenuEventArgs e) => e.CursorLeft == -1 && e.CursorTop == -1;
+
+		static void PlaceBelow(ContextMenu menu, FrameworkElement focused, FrameworkElement parent)
+		{
+			menu.PlacementTarget = focused;
+			// The list itself may have the focus, and its lower edge is far from its rows.
+			menu.Placement = focused == parent ? PlacementMode.Relative : PlacementMode.Bottom;
+		}
+
 		internal static ContextMenu CreateContextMenu(IList subItems) => CreateContextMenu(() => subItems);
 
 		static ContextMenu CreateContextMenu(Func<IList> getItems)

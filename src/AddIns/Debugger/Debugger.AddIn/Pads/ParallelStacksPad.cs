@@ -79,11 +79,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
 			};
 			scrollViewer.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, SystemColors.WindowBrushKey);
-			scrollViewer.MouseRightButtonUp += (_, e) => {
-				// Show External Code
-				MenuService.ShowContextMenu(scrollViewer, this, DebuggerExtension.CallStackMenu.AddInTreePath);
-				e.Handled = true;
-			};
+			// Show External Code
+			scrollViewer.ContextMenuOpening += (_, e) => MenuService.ShowContextMenu(scrollViewer, this, DebuggerExtension.CallStackMenu.AddInTreePath, e);
 			viewBox = new ComboBox { Margin = new Thickness(4, 2, 4, 2), MinWidth = 100, HorizontalAlignment = HorizontalAlignment.Left };
 			viewBox.Items.Add(StringParser.Parse("${res:MainWindow.Windows.Debug.Threads}"));
 			viewBox.Items.Add(StringParser.Parse("${res:MainWindow.Windows.Debug.Tasks}"));

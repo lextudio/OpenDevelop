@@ -75,7 +75,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			listView = new ListView();
 			listView.View = (GridView)res["callstackGridView"];
 			listView.MouseDoubleClick += listView_MouseDoubleClick;
-			listView.MouseRightButtonUp += listView_MouseRightButtonUp;
+			listView.ContextMenuOpening += OnListViewContextMenuOpening;
 			listView.SetValue(GridViewColumnAutoSize.AutoWidthProperty, "100%");
 			Control = listView;
 
@@ -85,11 +85,8 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 			RefreshPad();
 		}
 
-		void listView_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
-		{
-			MenuService.ShowContextMenu(listView, this, global::Debugger.AddIn.DebuggerExtension.CallStackMenu.AddInTreePath);
-			e.Handled = true;
-		}
+		void OnListViewContextMenuOpening(object sender, ContextMenuEventArgs e)
+			=> MenuService.ShowContextMenu(listView, this, global::Debugger.AddIn.DebuggerExtension.CallStackMenu.AddInTreePath, e);
 
 		async void listView_MouseDoubleClick(object sender, MouseButtonEventArgs e)
 		{

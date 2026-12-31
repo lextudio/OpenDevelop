@@ -422,6 +422,9 @@ internal partial class StickyTreeView : UserControl
     /// <summary>The row of an item; null while it is scrolled out of view.</summary>
     public TreeViewItem? ContainerOf(object item) => FindContainer(tree, item);
 
+    /// <summary>The row itself, without the rows below its node.</summary>
+    public static FrameworkElement HeaderOf(TreeViewItem item) => GetHeaderElement(item) ?? item;
+
     private void StickyHeadersOnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
         if (scrollViewer == null)
