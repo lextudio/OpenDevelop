@@ -31,6 +31,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -92,6 +93,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.TextArea.TextView.MouseUp += TextViewMouseUp;
 			this.TextArea.Caret.PositionChanged += HighlightBrackets;
 			this.TextArea.TextView.VisualLinesChanged += CodeEditorView_VisualLinesChanged;
+			ComponentDispatcher.EnterThreadModal += EnterThreadModal;
 			
 			SetupTabSnippetHandler();
 			EditorKeyBindings.Attach(this.TextArea);
@@ -121,6 +123,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.TextArea.TextView.MouseUp -= TextViewMouseUp;
 			this.TextArea.Caret.PositionChanged -= HighlightBrackets;
 			this.TextArea.TextView.VisualLinesChanged -= CodeEditorView_VisualLinesChanged;
+			ComponentDispatcher.EnterThreadModal -= EnterThreadModal;
 			TryCloseExistingPopup(true);
 			contextActionsRenderer.Dispose();
 			languageServerDecorations.Dispose();
@@ -495,6 +498,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		// Also a change that is not typed here, such as one of the light bulb: the tooltip is about the old code.
 		void TextEditorTextChanged(object sender, EventArgs e) => CloseToolTips();
+
+		// A dialog opens, also one from a data tip, such as a visualizer: these are windows of their own and would stay above it.
+		void EnterThreadModal(object sender, EventArgs e)
+		{
+			CloseToolTips();
+			CloseCompletionAndInsightWindows();
+		}
 
 		void CloseToolTips()
 		{
