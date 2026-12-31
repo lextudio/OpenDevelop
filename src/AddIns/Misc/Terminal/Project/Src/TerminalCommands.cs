@@ -177,7 +177,7 @@ namespace OpenDevelop.Terminal
 
 		protected override void Run()
 		{
-			TerminalWorkspace.ShowAsync().ContinueWith(_ => {
+			TerminalWorkspace.ShowAsync(activate: true).ContinueWith(_ => {
 				// The window stays empty when it was first shown in Restricted Mode.
 				TerminalPaneModel.Current?.EnsureSession();
 				TerminalPaneModel.Current?.View?.Focus();
@@ -195,7 +195,7 @@ namespace OpenDevelop.Terminal
 
 		protected override void Run()
 		{
-			TerminalWorkspace.ShowAsync().FireAndForget();
+			TerminalWorkspace.ShowAsync(activate: true).FireAndForget();
 			TerminalPaneModel.Instance.StartSession();
 		}
 	}
@@ -246,7 +246,7 @@ namespace OpenDevelop.Terminal
 		public async Task OpenTerminalAsync(string workingDirectory)
 		{
 			// The window starts a terminal when it shows and has none; the requested one is there by then.
-			await TerminalWorkspace.ShowAsync();
+			await TerminalWorkspace.ShowAsync(activate: true);
 			TerminalPaneModel pad = TerminalPaneModel.Instance;
 			await pad.NewSessionAsync(null, workingDirectory);
 		}
@@ -256,7 +256,7 @@ namespace OpenDevelop.Terminal
 			ArgumentNullException.ThrowIfNull(request);
 			if (string.IsNullOrWhiteSpace(request.Executable))
 				throw new ArgumentException("A terminal launch request requires an executable.", nameof(request));
-			await TerminalWorkspace.ShowAsync();
+			await TerminalWorkspace.ShowAsync(request.Activate);
 			TerminalPaneModel pad = TerminalPaneModel.Instance;
 			if (!string.IsNullOrWhiteSpace(request.SessionKey) && pad.ActivateSession(request.SessionKey, request.Activate))
 				return;
@@ -270,7 +270,7 @@ namespace OpenDevelop.Terminal
 			ArgumentNullException.ThrowIfNull(request);
 			if (string.IsNullOrWhiteSpace(request.Executable))
 				throw new ArgumentException("A terminal launch request requires an executable.", nameof(request));
-			await TerminalWorkspace.ShowAsync();
+			await TerminalWorkspace.ShowAsync(activate: true);
 			var pane = await TerminalPaneModel.Instance.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey, request.Starter, outputReceived: request.OutputReceived);
 			return pane?.Session?.Pid;
 		}

@@ -1482,8 +1482,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						throw new ArgumentException("No tool window " + toolWindowType + " is registered.");
 					return;
 				}
-				// The pad gets the keyboard also without "activate"; BringPadToFront(false) would leave it where it is.
-				pad.BringPadToFront();
+				pad.BringPadToFront(activate);
 			}, System.Windows.Threading.DispatcherPriority.Normal, cancellationToken);
 		}
 
