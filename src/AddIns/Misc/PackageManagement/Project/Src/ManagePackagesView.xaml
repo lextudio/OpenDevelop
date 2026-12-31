@@ -118,7 +118,7 @@
 				Content="{od:Localize Global.CloseButtonText}"
 				Click="CloseButton_Click"/>
 		</Grid>
-		<TabControl x:Name="PackageTabs" IsEnabled="{Binding Path=IsIdle}">
+		<TabControl x:Name="PackageTabs" IsEnabled="{Binding Path=IsIdle}" SelectionChanged="PackageTabs_SelectionChanged">
 			<TabItem Header="{od:Localize PackageManagement.Available}">
 				<pm:PackagesView
 					x:Name="AvailablePackagesView"

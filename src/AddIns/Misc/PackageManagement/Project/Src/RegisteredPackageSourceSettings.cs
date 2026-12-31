@@ -209,6 +209,11 @@ namespace ICSharpCode.PackageManagement
 		
 		void SettingsChanged(object sender, EventArgs e)
 		{
+			ReadSettings();
+		}
+
+		public void ReadSettings()
+		{
 			settings = settingsProvider.LoadSettings();
 			LoadNuGetSettings();
 			ReadActivePackageSource();

@@ -123,6 +123,21 @@ public sealed class PackageListsTests
 		=> WpfTestChild.Run("-method", "*PackageListsChildTests.TabRow_Child");
 
 	[Fact]
+	public void AnErrorIsGoneOnAnotherTab()
+	{
+		// Its constructor reads the packages of the open solution, for which there are no services here.
+		var dialog = (ManagePackagesViewModel)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(ManagePackagesViewModel));
+		dialog.Message = "No such package";
+		dialog.HasError = true;
+		Assert.Equal("No such package", dialog.StatusText);
+
+		dialog.TabChanged();
+
+		Assert.False(dialog.HasError);
+		Assert.Equal("", dialog.StatusText);
+	}
+
+	[Fact]
 	public void AProjectThatWasChangedOutsideIsReadAgain()
 	{
 		MessageBus.Send(this, new ProjectReloadedMessageEventArgs(DispatchProxy.Create<IProject, Silent>(), 1));

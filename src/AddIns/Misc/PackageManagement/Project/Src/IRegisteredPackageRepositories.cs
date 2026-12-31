@@ -34,6 +34,9 @@ namespace ICSharpCode.PackageManagement
 		PackageSource ActivePackageSource { get; set; }
 		RegisteredPackageSources PackageSources { get; }
 
+		/// <summary>Reads the NuGet configuration again: it may have been changed outside the IDE.</summary>
+		void ReadPackageSources();
+
 		void UpdatePackageSources(IEnumerable<PackageSource> updatedPackageSources);
 	}
 }

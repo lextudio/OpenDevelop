@@ -63,6 +63,13 @@ namespace ICSharpCode.PackageManagement
 				UIElementAutomationPeer.CreatePeerForElement(StatusLine)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
 		}
 
+		void PackageTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+		{
+			// The lists and boxes inside the tabs raise the same event.
+			if (e.OriginalSource == PackageTabs)
+				(DataContext as ManagePackagesViewModel)?.TabChanged();
+		}
+
 		void CancelButton_Click(object sender, RoutedEventArgs e)
 		{
 			(DataContext as ManagePackagesViewModel)?.CancelOperation();

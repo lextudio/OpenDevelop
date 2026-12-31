@@ -178,6 +178,27 @@ public sealed class RegisteredPackageSourceSettingsTests : IDisposable
 		Assert.Equal(new[] { "Inherited", "Other", "Own" }, Names(Load()));
 	}
 
+	/// <summary>The configuration is changed outside the IDE while the solution is open.</summary>
+	[Fact]
+	public void TheSourcesAreReadAgain()
+	{
+		Write(ParentFile, "  <packageSources>\n    <clear />\n  </packageSources>\n");
+		Write(WorkFile, "  <packageSources>\n" + Add("Own", "https://own.example/index.json") + "  </packageSources>\n");
+		var repositories = LoadRepositories();
+		Assert.Equal("Own", Assert.Single(repositories.PackageSources).Name);
+		Assert.False(repositories.HasMultiplePackageSources);
+
+		string outside = "  <packageSources>\n" + Add("Own", "https://moved.example/index.json") + Add("New", "https://new.example/index.json") + "  </packageSources>\n";
+		Write(WorkFile, outside);
+		string written = File.ReadAllText(WorkFile);
+		repositories.ReadPackageSources();
+
+		Assert.Equal(["Own https://moved.example/index.json", "New https://new.example/index.json"], repositories.PackageSources.Select(s => s.Name + " " + s.Source));
+		Assert.True(repositories.HasMultiplePackageSources);
+		Assert.Equal("https://moved.example/index.json", repositories.ActivePackageSource.Source);
+		Assert.Equal(written, File.ReadAllText(WorkFile));
+	}
+
 	[Fact]
 	public void ConfirmingTheDialogAfterRemovingOneSourceTouchesOnlyTheFileThatDefinedIt()
 	{

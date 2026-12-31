@@ -63,6 +63,11 @@ namespace ICSharpCode.PackageManagement
 			get { return registeredPackageSourceSettings.PackageSources; }
 		}
 		
+		public void ReadPackageSources()
+		{
+			registeredPackageSourceSettings.ReadSettings();
+		}
+
 		public string PackagesDirectory {
 			get { return properties.Get(PackageDirectoryPropertyName, "packages"); }
 			set { properties.Set(PackageDirectoryPropertyName, value); }

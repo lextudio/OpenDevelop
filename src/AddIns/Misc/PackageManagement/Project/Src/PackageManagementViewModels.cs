@@ -42,6 +42,7 @@ namespace ICSharpCode.PackageManagement
 		void CreateManagePackagesViewModel()
 		{
 			CreateRegisteredPackageRepositories();
+			registeredPackageRepositories.ReadPackageSources();
 			CreateSolution();
 			ThreadSafePackageManagementEvents packageManagementEvents = CreateThreadSafePackageManagementEvents();
 			PackagesViewModels packagesViewModels = CreatePackagesViewModels(packageManagementEvents);
@@ -128,6 +129,8 @@ namespace ICSharpCode.PackageManagement
 			if (IsInDesignMode()) {
 				return new DesignTimeRegisteredPackageSourcesViewModel();
 			} else {
+				// Saving an old list would delete a source that was added outside the IDE.
+				registeredPackageRepositories.ReadPackageSources();
 				return new RegisteredPackageSourcesViewModel(registeredPackageRepositories);
 			}
 		}

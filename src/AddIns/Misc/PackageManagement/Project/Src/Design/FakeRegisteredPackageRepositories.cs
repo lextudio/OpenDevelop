@@ -47,6 +47,10 @@ namespace ICSharpCode.PackageManagement.Design
 		
 		public RegisteredPackageSources PackageSources { get; set; }
 		
+		public void ReadPackageSources()
+		{
+		}
+
 		public FakePackageRepository FakePackageRepository = new FakePackageRepository();
 		public PackageSource PackageSourcePassedToCreateRepository;
 		

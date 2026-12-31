@@ -211,6 +211,13 @@ namespace ICSharpCode.PackageManagement
 			ClearMessage();
 		}
 		
+		/// <summary>Another tab is shown: what failed or was done on the last one is over.</summary>
+		public void TabChanged()
+		{
+			if (!IsBusy)
+				ClearMessage();
+		}
+
 		void ClearMessage()
 		{
 			result = string.Empty;
