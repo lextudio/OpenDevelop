@@ -287,6 +287,7 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         Documents = new ReadOnlyObservableCollection<AvalonWorkbenchWindow>(documents);
         dockingManager.DataContext = this;
         dockingManager.LayoutUpdateStrategy = this;
+        LocalizeMenus();
     }
 
     public void BindSources()
@@ -294,6 +295,14 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         dockingManager.SetBinding(DockingManager.AnchorablesSourceProperty, new Binding(nameof(ToolPanes)) { Source = this });
         dockingManager.SetBinding(DockingManager.DocumentsSourceProperty, new Binding(nameof(Documents)) { Source = this });
         HookDocumentTabContextMenu();
+    }
+
+    /// <summary>Gives AvalonDock's menus, which it makes once, the texts of the present UI language.</summary>
+    public void LocalizeMenus()
+    {
+        DockMenuTexts.UseLanguage();
+        DockMenuTexts.Update(dockingManager.DocumentContextMenu, "Document");
+        DockMenuTexts.Update(dockingManager.AnchorableContextMenu, "Anchorable");
     }
 
     // AvalonDock's DockingManager.DocumentContextMenu is a single ContextMenu instance shared by

@@ -239,6 +239,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		// so pad headers follow a UI language switch instead of waiting for a restart.
 		void OnLanguageChanged(object sender, EventArgs e)
 		{
+			dockWorkspace.LocalizeMenus();
 			foreach (var pane in dockWorkspace.ToolPanes) {
 				if (pane.LegacyPadClass == null)
 					continue;
