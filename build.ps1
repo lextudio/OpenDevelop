@@ -234,7 +234,9 @@ foreach ($project in $targets) {
     if ($project -like '*.slnx' -or $project -like '*.slnf') {
         Write-Host "==> Building solution $relative ($Configuration)..."
         Restore-Solution -DotNet $dotnet -Solution $project
-        Build-Solution -DotNet $dotnet -Solution $project -Configuration $Configuration -ExtraProperties $commonProperties
+        # A solution build unsets Configuration for a referenced project that the solution does not list (about 20, such as the
+        # AddIn SDK resolver), so those would build as Debug in a Release build. dist.ps1 does the same.
+        Build-Solution -DotNet $dotnet -Solution $project -Configuration $Configuration -ExtraProperties ($commonProperties + '-p:ShouldUnsetParentConfigurationAndPlatform=false')
         continue
     }
 
