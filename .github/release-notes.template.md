@@ -1,4 +1,4 @@
-![Downloads](https://img.shields.io/github/downloads/{{REPO_LOWER}}/{{TAG}}/total?label=Downloads&logo=github)
+![Downloads](https://img.shields.io/github/downloads/{{REPO_LOWER}}/{{TAG}}/total?label=Downloads&logo=github) ![Total downloads](https://img.shields.io/github/downloads/lextudio/OpenDevelop/total?label=Total%20downloads&logo=github)
 
 {{CHANGES_HEADING}}
 
