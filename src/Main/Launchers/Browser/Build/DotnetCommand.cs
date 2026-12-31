@@ -74,7 +74,9 @@ static class DotnetCommand
 		if (command == "build" && !arguments.Contains("--no-restore"))
 			yield return "-restore";
 		foreach (string argument in arguments) {
-			if (argument != "--no-restore" && !argument.StartsWith("-m:") && !argument.StartsWith("-nodeReuse"))
+			if (argument == "--no-incremental")
+				yield return "-t:Rebuild"; // MSBuild does not know the option of dotnet build.
+			else if (argument != "--no-restore" && !argument.StartsWith("-m:") && !argument.StartsWith("-nodeReuse"))
 				yield return argument;
 		}
 	}
