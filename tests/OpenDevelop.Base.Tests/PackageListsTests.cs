@@ -171,7 +171,7 @@ public sealed class PackageListsChildTests
 			var plate = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Red);
 			var row = new ContentPresenter {
 				ContentTemplate = (DataTemplate)new PackagesView().Resources["PackageListBoxItemTemplate"],
-				Content = new { IconUrl = icon == null ? null : new Uri(icon) },
+				Content = new { IconUrl = icon == null ? null : new Uri(icon), Name = "A.Package.With.A.Long.Name" },
 			};
 			row.Resources["PackageIconPlate"] = plate;
 			row.ApplyTemplate();
@@ -179,6 +179,10 @@ public sealed class PackageListsChildTests
 
 			var border = Assert.IsType<Border>(row.ContentTemplate.FindName("iconPlate", row));
 			Assert.Equal(hasPlate ? plate : null, border.Background);
+
+			// The whole name is in the tool tip when the row is too narrow for it.
+			var name = ((Grid)border.Parent).Children.OfType<StackPanel>().First().Children.OfType<TextBlock>().First();
+			Assert.Equal(("A.Package.With.A.Long.Name", "A.Package.With.A.Long.Name", TextTrimming.CharacterEllipsis), (name.Text, name.ToolTip, name.TextTrimming));
 		} finally {
 			ICSharpCode.SharpDevelop.SD.TearDownForUnitTests();
 		}

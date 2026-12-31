@@ -66,6 +66,8 @@
 					Margin="4, 0">
 					<TextBlock
 						Text="{Binding Path=Name}"
+						ToolTip="{Binding Path=Name}"
+						TextTrimming="CharacterEllipsis"
 						FontWeight="Bold"/>
 					<TextBlock
 						Text="{Binding Path=Summary}"
