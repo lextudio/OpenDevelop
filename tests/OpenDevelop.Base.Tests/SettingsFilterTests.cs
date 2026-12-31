@@ -144,6 +144,30 @@ public class SettingsFilterTests
 		Assert.Equal("Stepping,Exceptions", Headings());
 	}
 
+	[Fact]
+	public void TheFilter_LeavesNoGapForHiddenSettings()
+		=> WpfTestChild.Run("-method", "*SettingsFilterTests.TheFilter_LeavesNoGapForHiddenSettings_Child");
+
+	[Xunit.UIFactAttribute]
+	public void TheFilter_LeavesNoGapForHiddenSettings_Child()
+	{
+		if (System.Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by TheFilter_LeavesNoGapForHiddenSettings in a fresh process.");
+		var panel = new ExtensionSettingsPanel(System.Text.Json.JsonSerializer.Serialize(Enumerable.Range(0, 40).Select(i =>
+			new ExtensionSettingsPanel.SettingDescription("a.s" + i, ExtensionSettingsPanel.BooleanKind, i == 39 ? "Last" : "Other", "False"))), _ => null!, (_, _) => { }, _ => { });
+		panel.LoadOptions();
+		panel.Filter = "last";
+		// As in the Options dialog: rounded layout, and more height than the page needs.
+		var host = new System.Windows.Controls.ContentControl { UseLayoutRounding = true, Content = panel.Control };
+		host.Measure(new Size(500, 400));
+		host.Arrange(new Rect(0, 0, 500, 400));
+		host.UpdateLayout();
+		var last = panel.Editor("a.s39");
+		var grid = (System.Windows.Controls.Grid)last.Parent;
+		Assert.True(last.ActualHeight > 0);
+		Assert.All(grid.RowDefinitions.SkipLast(1), row => Assert.Equal(0, row.ActualHeight));
+	}
+
 	[Xunit.UIFactAttribute]
 	public void TheFilter_HidesSettingsThatDoNotMatch_AndKeepsTheirRules()
 	{

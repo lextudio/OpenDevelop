@@ -300,7 +300,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		readonly Func<IReadOnlyDictionary<string, string>, Task<string[]>> writeBatch;
 		// Shown and enabled as an external provider reported it.
 		readonly Dictionary<string, (bool Visible, bool Enabled)> availability = new Dictionary<string, (bool, bool)>(StringComparer.Ordinal);
-		readonly Grid grid = new Grid { Margin = new Thickness(8) };
+		// Not stretched: with layout rounding a Grid gives the height it has to spare to its rows, a pixel each, to those the filter hides too.
+		readonly Grid grid = new Grid { Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Top };
 		readonly Dictionary<string, (SettingDescription Setting, Control Editor)> editors = new Dictionary<string, (SettingDescription, Control)>(StringComparer.Ordinal);
 		// Each setting's label, editor and description, hidden together by its VisibleWhen rule.
 		readonly Dictionary<string, List<UIElement>> parts = new Dictionary<string, List<UIElement>>(StringComparer.Ordinal);
