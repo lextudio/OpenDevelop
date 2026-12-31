@@ -15453,6 +15453,66 @@ Esc avbryter redigeringen.</target>
         <target>Välj en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">katalog</mrk> som innehåller sammansättningar med WinForms-komponenter</target>
       </segment>
     </unit>
+    <unit id="u-24794e828c67" name="Designer.Menu.AddColumn" its:tool="Claude Opus 5.6" lx:written="820676d20bd2">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Lägg till <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-042f33632534" name="Designer.Menu.AddRow" its:tool="Claude Opus 5.6" lx:written="c575e6171db2">
+      <segment state="translated">
+        <source>Add Row</source>
+        <target>Lägg till rad</target>
+      </segment>
+    </unit>
+    <unit id="u-d2bb376870a3" name="Designer.Menu.InsertColumnBefore" its:tool="Claude Opus 5.6" lx:written="46847d5a10c3">
+      <segment state="translated">
+        <source>Insert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Before</source>
+        <target>Infoga <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk> före</target>
+      </segment>
+    </unit>
+    <unit id="u-31e210dbb188" name="Designer.Menu.InsertRowBefore" its:tool="Claude Opus 5.6" lx:written="ebc0b8b5cb48">
+      <segment state="translated">
+        <source>Insert Row Before</source>
+        <target>Infoga rad före</target>
+      </segment>
+    </unit>
+    <unit id="u-d48741b355df" name="Designer.Menu.RemoveLastColumn" its:tool="Claude Opus 5.6" lx:written="51b9e2a2e1e7">
+      <segment state="translated">
+        <source>Remove Last <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Ta bort sista <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>en</target>
+      </segment>
+    </unit>
+    <unit id="u-5e61f2103800" name="Designer.Menu.RemoveLastRow" its:tool="Claude Opus 5.6" lx:written="d5ab8f967223">
+      <segment state="translated">
+        <source>Remove Last Row</source>
+        <target>Ta bort sista raden</target>
+      </segment>
+    </unit>
+    <unit id="u-477a276baafa" name="Designer.Menu.RemoveThisColumn" its:tool="Claude Opus 5.6" lx:written="97d94e486ae7">
+      <segment state="translated">
+        <source>Remove This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Ta bort den här <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">kolumn</mrk>en</target>
+      </segment>
+    </unit>
+    <unit id="u-356b7db1f146" name="Designer.Menu.RemoveThisRow" its:tool="Claude Opus 5.6" lx:written="84b6817facbd">
+      <segment state="translated">
+        <source>Remove This Row</source>
+        <target>Ta bort den här raden</target>
+      </segment>
+    </unit>
+    <unit id="u-43db2b225715" name="Designer.Grid.ColumnSize" its:tool="Claude Opus 5.6" lx:written="999de2b4c33c">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Size: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Kolumn</mrk>storlek: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-164c97b65ce0" name="Designer.Grid.RowSize" its:tool="Claude Opus 5.6" lx:written="e4f7c8c609ce">
+      <segment state="translated">
+        <source>Row Size: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Radstorlek: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-55244ac2c7dd" name="Designer.Grid.EditRowsAndColumns" its:tool="Claude Opus 5.6" lx:written="e4c90e55304a">
       <segment state="translated">
         <source>Edit Rows and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>

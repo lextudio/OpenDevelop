@@ -15861,6 +15861,66 @@ Esc to cancel editing.</source>
         <target>選取包含 WinForms 元件組件的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目錄</mrk></target>
       </segment>
     </unit>
+    <unit id="u-24794e828c67" name="Designer.Menu.AddColumn" its:tool="Claude Opus 5.6" lx:written="5a3ad84e88c9">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>新增<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">欄</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-042f33632534" name="Designer.Menu.AddRow" its:tool="Claude Opus 5.6" lx:written="67bf0b6526cd">
+      <segment state="translated">
+        <source>Add Row</source>
+        <target>新增列</target>
+      </segment>
+    </unit>
+    <unit id="u-d2bb376870a3" name="Designer.Menu.InsertColumnBefore" its:tool="Claude Opus 5.6" lx:written="2ec8d7a69912">
+      <segment state="translated">
+        <source>Insert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Before</source>
+        <target>在前面插入<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">欄</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-31e210dbb188" name="Designer.Menu.InsertRowBefore" its:tool="Claude Opus 5.6" lx:written="4e9ddf812471">
+      <segment state="translated">
+        <source>Insert Row Before</source>
+        <target>在前面插入列</target>
+      </segment>
+    </unit>
+    <unit id="u-d48741b355df" name="Designer.Menu.RemoveLastColumn" its:tool="Claude Opus 5.6" lx:written="b7448a5d755c">
+      <segment state="translated">
+        <source>Remove Last <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>移除最後一<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">欄</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5e61f2103800" name="Designer.Menu.RemoveLastRow" its:tool="Claude Opus 5.6" lx:written="235f33c7c4da">
+      <segment state="translated">
+        <source>Remove Last Row</source>
+        <target>移除最後一列</target>
+      </segment>
+    </unit>
+    <unit id="u-477a276baafa" name="Designer.Menu.RemoveThisColumn" its:tool="Claude Opus 5.6" lx:written="aa84e3320ab7">
+      <segment state="translated">
+        <source>Remove This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>移除此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">欄</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-356b7db1f146" name="Designer.Menu.RemoveThisRow" its:tool="Claude Opus 5.6" lx:written="3648857fa633">
+      <segment state="translated">
+        <source>Remove This Row</source>
+        <target>移除此列</target>
+      </segment>
+    </unit>
+    <unit id="u-43db2b225715" name="Designer.Grid.ColumnSize" its:tool="Claude Opus 5.6" lx:written="ed471e2d4967">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Size: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">欄</mrk>大小: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-164c97b65ce0" name="Designer.Grid.RowSize" its:tool="Claude Opus 5.6" lx:written="6c977abf88cc">
+      <segment state="translated">
+        <source>Row Size: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>列大小: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-55244ac2c7dd" name="Designer.Grid.EditRowsAndColumns" its:tool="Claude Opus 5.6" lx:written="d19fb75adb03">
       <segment state="translated">
         <source>Edit Rows and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>

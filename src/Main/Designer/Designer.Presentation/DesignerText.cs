@@ -14,16 +14,24 @@ public static class DesignerText
 	/// <summary>The words of the context menus that have a translation (<c>Designer.Menu.*</c>, the text without its blanks). The
 	/// names of controls and of the Grid's units Auto and Star are not among them, nor is what a design host adds itself.</summary>
 	public static readonly IReadOnlyCollection<string> MenuWords = new HashSet<string>(StringComparer.Ordinal) {
-		"Align", "Bottom", "Bring Forward", "Bring to Front", "Center", "Copy", "Create Based On Current", "Create Empty", "Cut", "Delete",
+		"Add Column", "Add Row", "Align", "Bottom", "Bring Forward", "Bring to Front", "Center", "Copy", "Create Based On Current", "Create Empty", "Cut", "Delete",
 		"Dock", "Duplicate", "Edit a Copy", "Edit a Copy (Project Theme)", "Edit Style", "Edit Template", "Fixed", "Go to Definition", "Grid Column", "Grid Row",
-		"Horizontal", "Horizontal Alignment", "Left", "Middle", "Move Earlier", "Move First", "Move Last", "Move Later", "Order",
-		"Orientation", "Paste", "Paste Here", "Right", "Send Backward", "Send to Back", "Stretch", "Top", "Unwrap", "Vertical",
+		"Horizontal", "Horizontal Alignment", "Insert Column Before", "Insert Row Before", "Left", "Middle", "Move Earlier", "Move First", "Move Last", "Move Later", "Order",
+		"Orientation", "Paste", "Paste Here", "Remove Last Column", "Remove Last Row", "Remove This Column", "Remove This Row", "Right", "Send Backward", "Send to Back", "Stretch", "Top", "Unwrap", "Vertical",
 		"Vertical Alignment", "Wrap"
 	};
 
 	/// <summary>One level of a menu's path in the user's language; a text that is not one of <see cref="MenuWords"/> stays as it is.</summary>
 	public static string Menu(string english)
 		=> MenuWords.Contains(english) ? Get(MenuResource(english), english) : english;
+
+	/// <summary>A row or column command of a TableLayoutPanel in the user's language. The size types stay as they are written in code, as in the dialog.</summary>
+	public static string TableCommand(string english) => english.Split(": ") switch {
+		["Column Size", var type] => string.Format(Get("Designer.Grid.ColumnSize", "Column Size: {0}"), type),
+		["Row Size", var type] => string.Format(Get("Designer.Grid.RowSize", "Row Size: {0}"), type),
+		["Edit Rows and Columns..."] => Get("Designer.Grid.EditRowsAndColumns", "Edit Rows and Columns") + "...",
+		_ => Menu(english)
+	};
 
 	public static string MenuResource(string english) => "Designer.Menu." + string.Concat(english.Where(char.IsAsciiLetter));
 

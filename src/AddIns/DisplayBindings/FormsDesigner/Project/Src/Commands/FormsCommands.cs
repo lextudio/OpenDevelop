@@ -235,7 +235,7 @@ namespace ICSharpCode.FormsDesigner.Commands
 				return Array.Empty<DynamicMenuItem>();
 			var items = new List<DynamicMenuItem>();
 			foreach (var entry in entries)
-				items.Add(new DynamicMenuCommand(entry.Text, (_, _) => SD.MainThread.InvokeAsync(() => entry.Invoke())) {
+				items.Add(new DynamicMenuCommand(entry.Header, (_, _) => SD.MainThread.InvokeAsync(() => entry.Invoke())) {
 					IsEnabled = entry.Enabled,
 					TooltipText = entry.Description,
 				});

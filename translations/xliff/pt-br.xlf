@@ -15813,6 +15813,66 @@ Esc cancela a edição.</target>
         <target>Selecione um <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">diretório</mrk> que contenha assemblies de componentes WinForms</target>
       </segment>
     </unit>
+    <unit id="u-24794e828c67" name="Designer.Menu.AddColumn" its:tool="Claude Opus 5.6" lx:written="d0dd6c4b7d03">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Adicionar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coluna</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-042f33632534" name="Designer.Menu.AddRow" its:tool="Claude Opus 5.6" lx:written="1877689abf19">
+      <segment state="translated">
+        <source>Add Row</source>
+        <target>Adicionar linha</target>
+      </segment>
+    </unit>
+    <unit id="u-d2bb376870a3" name="Designer.Menu.InsertColumnBefore" its:tool="Claude Opus 5.6" lx:written="d0ca6aa0bb2f">
+      <segment state="translated">
+        <source>Insert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Before</source>
+        <target>Inserir <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coluna</mrk> antes</target>
+      </segment>
+    </unit>
+    <unit id="u-31e210dbb188" name="Designer.Menu.InsertRowBefore" its:tool="Claude Opus 5.6" lx:written="ccfb189c27b1">
+      <segment state="translated">
+        <source>Insert Row Before</source>
+        <target>Inserir linha antes</target>
+      </segment>
+    </unit>
+    <unit id="u-d48741b355df" name="Designer.Menu.RemoveLastColumn" its:tool="Claude Opus 5.6" lx:written="7f4ef2de1734">
+      <segment state="translated">
+        <source>Remove Last <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Remover a última <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coluna</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5e61f2103800" name="Designer.Menu.RemoveLastRow" its:tool="Claude Opus 5.6" lx:written="ae844a57335f">
+      <segment state="translated">
+        <source>Remove Last Row</source>
+        <target>Remover a última linha</target>
+      </segment>
+    </unit>
+    <unit id="u-477a276baafa" name="Designer.Menu.RemoveThisColumn" its:tool="Claude Opus 5.6" lx:written="46cd01d463d7">
+      <segment state="translated">
+        <source>Remove This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Remover esta <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coluna</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-356b7db1f146" name="Designer.Menu.RemoveThisRow" its:tool="Claude Opus 5.6" lx:written="18a7b6163852">
+      <segment state="translated">
+        <source>Remove This Row</source>
+        <target>Remover esta linha</target>
+      </segment>
+    </unit>
+    <unit id="u-43db2b225715" name="Designer.Grid.ColumnSize" its:tool="Claude Opus 5.6" lx:written="296eccfdc48d">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Size: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Tamanho da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coluna</mrk>: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-164c97b65ce0" name="Designer.Grid.RowSize" its:tool="Claude Opus 5.6" lx:written="4012dd36d9c5">
+      <segment state="translated">
+        <source>Row Size: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Tamanho da linha: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-55244ac2c7dd" name="Designer.Grid.EditRowsAndColumns" its:tool="Claude Opus 5.6" lx:written="ff4dcb2ea5cf">
       <segment state="translated">
         <source>Edit Rows and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>

@@ -15826,6 +15826,66 @@ Esc отменяет правку.</target>
         <target>Выберите <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">каталог</mrk> со сборками компонентов WinForms</target>
       </segment>
     </unit>
+    <unit id="u-24794e828c67" name="Designer.Menu.AddColumn" its:tool="Claude Opus 5.6" lx:written="c79821a155d9">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Добавить <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">столбец</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-042f33632534" name="Designer.Menu.AddRow" its:tool="Claude Opus 5.6" lx:written="fe310a4774f6">
+      <segment state="translated">
+        <source>Add Row</source>
+        <target>Добавить строку</target>
+      </segment>
+    </unit>
+    <unit id="u-d2bb376870a3" name="Designer.Menu.InsertColumnBefore" its:tool="Claude Opus 5.6" lx:written="5f8dddfa076e">
+      <segment state="translated">
+        <source>Insert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Before</source>
+        <target>Вставить <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">столбец</mrk> перед этим</target>
+      </segment>
+    </unit>
+    <unit id="u-31e210dbb188" name="Designer.Menu.InsertRowBefore" its:tool="Claude Opus 5.6" lx:written="de233b4268a3">
+      <segment state="translated">
+        <source>Insert Row Before</source>
+        <target>Вставить строку перед этой</target>
+      </segment>
+    </unit>
+    <unit id="u-d48741b355df" name="Designer.Menu.RemoveLastColumn" its:tool="Claude Opus 5.6" lx:written="76b02a061e9d">
+      <segment state="translated">
+        <source>Remove Last <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Удалить последний <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">столбец</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5e61f2103800" name="Designer.Menu.RemoveLastRow" its:tool="Claude Opus 5.6" lx:written="1991525d4ddf">
+      <segment state="translated">
+        <source>Remove Last Row</source>
+        <target>Удалить последнюю строку</target>
+      </segment>
+    </unit>
+    <unit id="u-477a276baafa" name="Designer.Menu.RemoveThisColumn" its:tool="Claude Opus 5.6" lx:written="73ba5f3b658c">
+      <segment state="translated">
+        <source>Remove This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Удалить этот <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">столбец</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-356b7db1f146" name="Designer.Menu.RemoveThisRow" its:tool="Claude Opus 5.6" lx:written="e7b6eb90c083">
+      <segment state="translated">
+        <source>Remove This Row</source>
+        <target>Удалить эту строку</target>
+      </segment>
+    </unit>
+    <unit id="u-43db2b225715" name="Designer.Grid.ColumnSize" its:tool="Claude Opus 5.6" lx:written="730b48a90b60">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Size: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Размер <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">столбц</mrk>а: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-164c97b65ce0" name="Designer.Grid.RowSize" its:tool="Claude Opus 5.6" lx:written="4e5648a026b9">
+      <segment state="translated">
+        <source>Row Size: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Размер строки: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-55244ac2c7dd" name="Designer.Grid.EditRowsAndColumns" its:tool="Claude Opus 5.6" lx:written="db82dcb8bd5a">
       <segment state="translated">
         <source>Edit Rows and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>

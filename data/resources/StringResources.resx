@@ -7944,6 +7944,36 @@ Esc to cancel editing.</value>
   <data name="Designer.Toolbox.SelectFolder" xml:space="preserve">
     <value>Select a directory containing WinForms component assemblies</value>
   </data>
+  <data name="Designer.Menu.AddColumn" xml:space="preserve">
+    <value>Add Column</value>
+  </data>
+  <data name="Designer.Menu.AddRow" xml:space="preserve">
+    <value>Add Row</value>
+  </data>
+  <data name="Designer.Menu.InsertColumnBefore" xml:space="preserve">
+    <value>Insert Column Before</value>
+  </data>
+  <data name="Designer.Menu.InsertRowBefore" xml:space="preserve">
+    <value>Insert Row Before</value>
+  </data>
+  <data name="Designer.Menu.RemoveLastColumn" xml:space="preserve">
+    <value>Remove Last Column</value>
+  </data>
+  <data name="Designer.Menu.RemoveLastRow" xml:space="preserve">
+    <value>Remove Last Row</value>
+  </data>
+  <data name="Designer.Menu.RemoveThisColumn" xml:space="preserve">
+    <value>Remove This Column</value>
+  </data>
+  <data name="Designer.Menu.RemoveThisRow" xml:space="preserve">
+    <value>Remove This Row</value>
+  </data>
+  <data name="Designer.Grid.ColumnSize" xml:space="preserve">
+    <value>Column Size: {0}</value>
+  </data>
+  <data name="Designer.Grid.RowSize" xml:space="preserve">
+    <value>Row Size: {0}</value>
+  </data>
   <data name="Designer.Grid.EditRowsAndColumns" xml:space="preserve">
     <value>Edit Rows and Columns</value>
   </data>

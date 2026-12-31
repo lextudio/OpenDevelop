@@ -15453,6 +15453,66 @@ Esc anulează editarea.</target>
         <target>Selectați un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">director</mrk> care conține ansambluri cu componente WinForms</target>
       </segment>
     </unit>
+    <unit id="u-24794e828c67" name="Designer.Menu.AddColumn" its:tool="Claude Opus 5.6" lx:written="498ee0f9e6e5">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Adaugă <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coloană</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-042f33632534" name="Designer.Menu.AddRow" its:tool="Claude Opus 5.6" lx:written="0ceeaa130e37">
+      <segment state="translated">
+        <source>Add Row</source>
+        <target>Adaugă rând</target>
+      </segment>
+    </unit>
+    <unit id="u-d2bb376870a3" name="Designer.Menu.InsertColumnBefore" its:tool="Claude Opus 5.6" lx:written="ff582b5bea35">
+      <segment state="translated">
+        <source>Insert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Before</source>
+        <target>Inserează o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coloană</mrk> înainte</target>
+      </segment>
+    </unit>
+    <unit id="u-31e210dbb188" name="Designer.Menu.InsertRowBefore" its:tool="Claude Opus 5.6" lx:written="f6fabc66c4ce">
+      <segment state="translated">
+        <source>Insert Row Before</source>
+        <target>Inserează un rând înainte</target>
+      </segment>
+    </unit>
+    <unit id="u-d48741b355df" name="Designer.Menu.RemoveLastColumn" its:tool="Claude Opus 5.6" lx:written="89590808c222">
+      <segment state="translated">
+        <source>Remove Last <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Elimină ultima <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coloană</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5e61f2103800" name="Designer.Menu.RemoveLastRow" its:tool="Claude Opus 5.6" lx:written="cfe875247752">
+      <segment state="translated">
+        <source>Remove Last Row</source>
+        <target>Elimină ultimul rând</target>
+      </segment>
+    </unit>
+    <unit id="u-477a276baafa" name="Designer.Menu.RemoveThisColumn" its:tool="Claude Opus 5.6" lx:written="3964eb4bb42d">
+      <segment state="translated">
+        <source>Remove This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Elimină această <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coloană</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-356b7db1f146" name="Designer.Menu.RemoveThisRow" its:tool="Claude Opus 5.6" lx:written="bde60f565d95">
+      <segment state="translated">
+        <source>Remove This Row</source>
+        <target>Elimină acest rând</target>
+      </segment>
+    </unit>
+    <unit id="u-43db2b225715" name="Designer.Grid.ColumnSize" its:tool="Claude Opus 5.6" lx:written="751a8ad7edd8">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Size: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Dimensiunea <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">coloan</mrk>ei: <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-164c97b65ce0" name="Designer.Grid.RowSize" its:tool="Claude Opus 5.6" lx:written="2127bfed5209">
+      <segment state="translated">
+        <source>Row Size: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Dimensiunea rândului: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-55244ac2c7dd" name="Designer.Grid.EditRowsAndColumns" its:tool="Claude Opus 5.6" lx:written="5aa8626cedbb">
       <segment state="translated">
         <source>Edit Rows and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>

@@ -2031,7 +2031,7 @@ namespace ICSharpCode.FormsDesigner
 			}
 			foreach (var task in tasks ?? []) {
 				var button = new System.Windows.Controls.Button {
-					Content = new System.Windows.Controls.TextBlock { Text = task.Text }, Margin = new Thickness(2), HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left
+					Content = new System.Windows.Controls.TextBlock { Text = task.Header }, Margin = new Thickness(2), HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left
 				};
 				button.Click += (_, _) => {
 					popup.IsOpen = false;
@@ -2089,7 +2089,10 @@ namespace ICSharpCode.FormsDesigner
 		/// the RPC itself.</summary>
 		internal sealed class VerbMenuEntry
 		{
+			/// <summary>The name in code; that of our own entries is English.</summary>
 			public string Text { get; set; }
+			/// <summary>What the user reads.</summary>
+			public string Header { get => field ?? Text; set; }
 			public string Description { get; set; }
 			public bool Enabled { get; set; }
 			public Action Invoke { get; set; }
@@ -2346,7 +2349,7 @@ namespace ICSharpCode.FormsDesigner
 		{
 			foreach (var task in TableLayoutTaskEntries(componentName)) yield return task;
 			VerbMenuEntry Entry(string text, Func<System.Threading.Tasks.Task<DesignerSessionState>> edit) => new() {
-				Text = text, Enabled = true,
+				Text = text, Header = DesignerText.TableCommand(text), Enabled = true,
 				Invoke = () => ReportRemoteErrors(ExecuteRemoteEditAsync(edit))
 			};
 			var none = System.Threading.CancellationToken.None;
@@ -2375,7 +2378,7 @@ namespace ICSharpCode.FormsDesigner
 		/// <summary>Those that need no place: they are in the tag of the table, too.</summary>
 		IEnumerable<VerbMenuEntry> TableLayoutTaskEntries(string componentName)
 		{
-			VerbMenuEntry Entry(string text, Func<System.Threading.Tasks.Task> edit) => new() { Text = text, Enabled = true, Invoke = () => ReportRemoteErrors(edit()) };
+			VerbMenuEntry Entry(string text, Func<System.Threading.Tasks.Task> edit) => new() { Text = text, Header = DesignerText.TableCommand(text), Enabled = true, Invoke = () => ReportRemoteErrors(edit()) };
 			var none = System.Threading.CancellationToken.None;
 			yield return Entry("Edit Rows and Columns...", () => EditTableLayoutTracksAsync(componentName));
 			yield return Entry("Add Column", () => ExecuteRemoteEditAsync(() => remoteClient.AddTableLayoutTrackAsync(remoteDocumentVersion, componentName, false, none)));

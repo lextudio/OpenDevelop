@@ -15822,6 +15822,66 @@ Maj+Entrée insère un saut de ligne,
         <target>Sélectionnez un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">répertoire</mrk> contenant des assemblys de composants WinForms</target>
       </segment>
     </unit>
+    <unit id="u-24794e828c67" name="Designer.Menu.AddColumn" its:tool="Claude Opus 5.6" lx:written="05a2d69fba86">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Ajouter une <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">colonne</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-042f33632534" name="Designer.Menu.AddRow" its:tool="Claude Opus 5.6" lx:written="164b99277886">
+      <segment state="translated">
+        <source>Add Row</source>
+        <target>Ajouter une ligne</target>
+      </segment>
+    </unit>
+    <unit id="u-d2bb376870a3" name="Designer.Menu.InsertColumnBefore" its:tool="Claude Opus 5.6" lx:written="651bc798dc55">
+      <segment state="translated">
+        <source>Insert <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Before</source>
+        <target>Insérer une <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">colonne</mrk> avant</target>
+      </segment>
+    </unit>
+    <unit id="u-31e210dbb188" name="Designer.Menu.InsertRowBefore" its:tool="Claude Opus 5.6" lx:written="36303b592022">
+      <segment state="translated">
+        <source>Insert Row Before</source>
+        <target>Insérer une ligne avant</target>
+      </segment>
+    </unit>
+    <unit id="u-d48741b355df" name="Designer.Menu.RemoveLastColumn" its:tool="Claude Opus 5.6" lx:written="5e3824aea675">
+      <segment state="translated">
+        <source>Remove Last <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Supprimer la dernière <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">colonne</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-5e61f2103800" name="Designer.Menu.RemoveLastRow" its:tool="Claude Opus 5.6" lx:written="4202f159a7fc">
+      <segment state="translated">
+        <source>Remove Last Row</source>
+        <target>Supprimer la dernière ligne</target>
+      </segment>
+    </unit>
+    <unit id="u-477a276baafa" name="Designer.Menu.RemoveThisColumn" its:tool="Claude Opus 5.6" lx:written="3e3da9f79c7e">
+      <segment state="translated">
+        <source>Remove This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk></source>
+        <target>Supprimer cette <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">colonne</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-356b7db1f146" name="Designer.Menu.RemoveThisRow" its:tool="Claude Opus 5.6" lx:written="ff1aaba47551">
+      <segment state="translated">
+        <source>Remove This Row</source>
+        <target>Supprimer cette ligne</target>
+      </segment>
+    </unit>
+    <unit id="u-43db2b225715" name="Designer.Grid.ColumnSize" its:tool="Claude Opus 5.6" lx:written="d4ef1c0651a0">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Column</mrk> Size: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Taille de la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">colonne</mrk> : <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-164c97b65ce0" name="Designer.Grid.RowSize" its:tool="Claude Opus 5.6" lx:written="1b340f4ed0c8">
+      <segment state="translated">
+        <source>Row Size: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Taille de la ligne : <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-55244ac2c7dd" name="Designer.Grid.EditRowsAndColumns" its:tool="Claude Opus 5.6" lx:written="4b6404b02153">
       <segment state="translated">
         <source>Edit Rows and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">Columns</mrk></source>

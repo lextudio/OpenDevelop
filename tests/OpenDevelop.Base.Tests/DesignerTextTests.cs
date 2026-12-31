@@ -70,6 +70,19 @@ public sealed class DesignerTextTests : IDisposable
 		Assert.Equal((expected, description), (DesignerText.Name(property), DesignerText.Description(property)));
 	}
 
+	/// <summary>The commands for the rows and columns of a TableLayoutPanel were English in every language.</summary>
+	[Theory]
+	[InlineData("Remove This Column", "Diese Spalte entfernen")]
+	[InlineData("Column Size: AutoSize", "Spaltengröße: AutoSize")]
+	[InlineData("Row Size: Percent", "Row Size: Percent")]
+	[InlineData("Edit Rows and Columns...", "Zeilen und Spalten bearbeiten...")]
+	[InlineData("Verb: of a control", "Verb: of a control")]
+	public void TableCommand_IsTranslated(string english, string expected)
+	{
+		Answer(new() { ["Designer.Menu.RemoveThisColumn"] = "Diese Spalte entfernen", ["Designer.Grid.ColumnSize"] = "Spaltengröße: {0}", ["Designer.Grid.EditRowsAndColumns"] = "Zeilen und Spalten bearbeiten" });
+		Assert.Equal(expected, DesignerText.TableCommand(english));
+	}
+
 	static void Answer(Dictionary<string, string> texts)
 	{
 		SD.InitializeForUnitTests();
