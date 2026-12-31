@@ -86,7 +86,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				new Action(
 					delegate {
 						// The user may have gone on to a pad or another document meanwhile.
-						if (!IsActive || LeavesKeyboard)
+						if (!IsActive || LeavesKeyboard || IsInOpenList(Keyboard.FocusedElement))
 							return;
 						IInputElement activeChild = activeChildFunc();
 						if (activeChild != null) {
@@ -94,6 +94,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						}
 					}));
 		}
+
+		/// <summary>The press that activated the window opened a list in it, such as the members above an editor. It closes when it loses the keyboard.</summary>
+		internal static bool IsInOpenList(IInputElement focused)
+			=> (focused as ComboBox ?? ItemsControl.ItemsControlFromItemContainer(focused as DependencyObject) as ComboBox) is { IsDropDownOpen: true };
 
 		public bool IsDisposed { get { return false; } }
 

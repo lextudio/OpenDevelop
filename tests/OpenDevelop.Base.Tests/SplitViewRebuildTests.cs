@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using ICSharpCode.Core;
@@ -136,6 +137,38 @@ public sealed class SplitViewRebuildTests : IDisposable
 		RunQueuedActions();
 
 		Assert.Equal(staysActive ? 1 : 0, secondary.FocusRequests);
+	}
+
+	/// <summary>A press on the members above an editor activates the document too: the editor took the keyboard, and the list closed at once.</summary>
+	[UIFact]
+	public void ActivatedWindow_LeavesTheKeyboardInAListThatIsOpen()
+	{
+		var list = new List { Items = { new ComboBoxItem(), new ComboBoxItem() } };
+		var source = (PresentationSource)Activator.CreateInstance(typeof(PresentationSource).Assembly.GetType("System.Windows.PortablePresentationSource", true)!, true)!;
+		using var end = (IDisposable)source;
+		source.RootVisual = list;
+		Assert.True(list.Focus());
+		var window = new Window();
+		var view = new FakeView("view", () => new TextBlock());
+		window.Views.Add(view);
+
+		list.SetCurrentValue(ComboBox.IsDropDownOpenProperty, true);
+		window.IsActive = true;
+		RunQueuedActions();
+		Assert.True(list.IsDropDownOpen);
+		Assert.Equal(0, view.FocusRequests);
+
+		list.IsDropDownOpen = false;
+		window.IsActive = false;
+		window.IsActive = true;
+		RunQueuedActions();
+		Assert.Equal(1, view.FocusRequests);
+	}
+
+	/// <summary>Can be open without a window on the screen.</summary>
+	sealed class List : ComboBox
+	{
+		static List() => IsDropDownOpenProperty.OverrideMetadata(typeof(List), new FrameworkPropertyMetadata(false, null, (_, value) => value));
 	}
 
 	static void RunQueuedActions()
