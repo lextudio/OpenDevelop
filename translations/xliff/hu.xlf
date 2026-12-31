@@ -28141,6 +28141,36 @@ A CurrentUICulture <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">sor
         <target>Nem ismert távoli tároló ehhez: <mrk id="m1" translate="no">{0}</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="2fd8b5404625">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Git-tároló létrehozása</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="a621a03d0b05">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target>Tárolót hoz létre a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ájában, <mrk id="m5" translate="no">.NET</mrk>-hez való <mrk id="m4" translate="no">.gitignore</mrk> fájllal, ha még nincs ilyen. Commit nem készül.</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="431bee318661">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> már a következő Git-tárolóban van: <mrk id="m3" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="d08fb8341e5b">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>A tároló nem hozható létre itt: <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="a82396813727">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Commit elkészült: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="4c5eae61a8ce" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -28807,16 +28837,10 @@ A CurrentUICulture <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">sor
         <target>Tárház megnyitása</target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="98fceb64849b" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="a74f85e4fadc" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target>Nyisson meg egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>t, amelynek <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ája Git-tárház. Új <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>nál előbb futtassa ezeket a <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">parancs</mrk>okat a „<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk>” panelen:
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target>Nyisson meg egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>t, amelynek <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ája Git-tároló. Új <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk>nál válassza a „Git-módosítások” panelen a „Git-tároló létrehozása” gombot.</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="53b3161e5e4d" its:tool="Claude Opus 5.6">

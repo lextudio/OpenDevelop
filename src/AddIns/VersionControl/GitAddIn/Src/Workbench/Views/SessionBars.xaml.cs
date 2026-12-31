@@ -38,6 +38,8 @@ public partial class SessionBars : UserControl, IDisposable
     {
         problemText.Text = session.Problem;
         problemBar.Visibility = Shown(session.Problem.Length > 0 && (session.ProblemView is not { IsVisible: true } view || view == Host));
+        // Another repository is still shown, and the problem is that of the solution opened since: each such message names its folder.
+        createButton.Visibility = Shown(Host is ChangesView && session.Snapshot != null && session.Busy == null && session.FolderWithoutRepository is { } folder && session.Problem.Contains(folder, StringComparison.Ordinal));
         var pending = session.Snapshot?.Pending ?? PendingOperation.None;
         pendingBar.Visibility = Shown(pending != PendingOperation.None && (Host is ChangesView || !ChangesView.IsShown));
         // The window at the side is too narrow for text and buttons in one line.
@@ -51,6 +53,8 @@ public partial class SessionBars : UserControl, IDisposable
 
     void DismissClick(object sender, RoutedEventArgs e) => session.ShowProblem(null);
 
+    void CreateRepositoryClick(object sender, RoutedEventArgs e) => session.Guard(session.CreateRepositoryAsync);
+
     void ContinueClick(object sender, RoutedEventArgs e) => session.Guard(session.ContinueAsync);
 
     void AbortClick(object sender, RoutedEventArgs e) => session.Guard(session.AbortAsync);
@@ -59,15 +63,21 @@ public partial class SessionBars : UserControl, IDisposable
 /// <summary>Fetch, Pull, Push and Stash, which are on both tool bars.</summary>
 static class RemoteButtons
 {
-    /// <summary>Enables them, and tells on Pull and Push what waits for them.</summary>
+    /// <summary>Enables them, and tells on Pull and Push what waits for them, or that there is no remote.</summary>
     public static void Update(Button fetch, Button pull, TextBlock pullCount, Button push, TextBlock pushCount, Button stash)
     {
         var session = RepositorySession.Current;
         var tree = session.Snapshot?.WorkingTree;
-        fetch.IsEnabled = pull.IsEnabled = push.IsEnabled = tree != null && session.Busy == null;
-        stash.IsEnabled = fetch.IsEnabled && tree!.Changes.Count > 0;
+        bool ready = tree != null && session.Busy == null, hasRemote = session.Snapshot?.Remotes.Count > 0;
+        fetch.IsEnabled = pull.IsEnabled = push.IsEnabled = ready && hasRemote;
+        stash.IsEnabled = ready && tree!.Changes.Count > 0;
         ShowCount(pullCount, tree?.Behind ?? 0);
         ShowCount(pushCount, tree?.Ahead ?? 0);
+        if (tree != null && !hasRemote) {
+            fetch.ToolTip = pull.ToolTip = push.ToolTip = L("NoRemote");
+            return;
+        }
+        fetch.ToolTip = L("Fetch");
         pull.ToolTip = tree is { Upstream: { } from, Behind: > 0 } ? L("Pull") + " (" + tree.Behind + ", " + from + ")…" : L("Pull") + "…";
         push.ToolTip = tree is { Upstream: { } to, Ahead: > 0 } ? L("Push") + " (" + tree.Ahead + ", " + to + ")…" : L("Push") + "…";
     }

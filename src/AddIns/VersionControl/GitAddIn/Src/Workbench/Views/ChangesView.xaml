@@ -145,6 +145,8 @@
     </ListBox>
 
     <DockPanel x:Name="busyPanel" Grid.Row="9" Margin="8,0,4,0" MinHeight="26" Visibility="Collapsed">
+      <Button x:Name="createButton" DockPanel.Dock="Bottom" Content="{core:Localize AddIns.Git.CreateRepository}" ToolTip="{core:Localize AddIns.Git.CreateRepositoryToolTip}"
+              HorizontalAlignment="Left" Padding="10,2" Margin="0,2,0,8" Click="CreateRepositoryClick" Visibility="Collapsed" />
       <Button x:Name="cancelButton" Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Cancel}" Click="CancelClick" DockPanel.Dock="Right">
         <Image Source="{core:GetBitmap KnownMonikers.Cancel}" Style="{StaticResource Icon}" />
       </Button>

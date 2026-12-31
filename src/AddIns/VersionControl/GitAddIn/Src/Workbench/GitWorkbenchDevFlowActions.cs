@@ -75,6 +75,14 @@ public static class GitWorkbenchDevFlowActions
         return new { success = true };
     });
 
+    [DevFlowAction("od.git-workbench.create-repository", Description = "Make a repository in the folder of the open solution, as the button of the Git Changes window does")]
+    public static Task<string> CreateRepositoryAsync() => OnChangesAsync(_ => {
+        var session = RepositorySession.Current;
+        bool possible = session.FolderWithoutRepository != null;
+        session.Guard(session.CreateRepositoryAsync);
+        return new { success = possible };
+    });
+
     static async Task<string> OnChangesAsync(Func<ChangesView, object> action)
     {
         await await SD.MainThread.InvokeAsync(() => ChangesToolWindow.ShowAsync(false));

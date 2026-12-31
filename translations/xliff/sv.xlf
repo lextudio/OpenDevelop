@@ -28141,6 +28141,36 @@ Utan <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk>en med C
         <target>Ingen remote är känd för <mrk id="m1" translate="no">{0}</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="fcbfcea17f5e">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Skapa Git-lagringsplats</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="fab8da1f6fdc">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target>Skapar en lagringsplats i lösningens <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>, med en <mrk id="m4" translate="no">.gitignore</mrk> för <mrk id="m5" translate="no">.NET</mrk> om det inte finns någon. Inget committas.</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="d917cb610023">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> finns redan i Git-lagringsplatsen <mrk id="m3" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="b666f30133a8">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Det gick inte att skapa lagringsplatsen i <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="8f67ada02c06">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Commit skapad: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="518e0fec0a18" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -28807,16 +28837,10 @@ Utan <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">rad</mrk>en med C
         <target>Öppna en lagringsplats</target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="52546d6a1b09" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="e7c190533219" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target>Öppna en lösning vars <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk> är en Git-lagringsplats. För en ny lösning kör du först de här <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">kommando</mrk>na i panelen "<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>":
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target>Öppna en lösning vars <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk> är en Git-lagringsplats. För en ny lösning väljer du "Skapa Git-lagringsplats" i panelen "Git-ändringar".</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="456060f6c46a" its:tool="Claude Opus 5.6">

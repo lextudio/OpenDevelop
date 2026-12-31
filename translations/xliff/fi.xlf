@@ -28141,6 +28141,36 @@ Ilman CurrentUICulture-<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">
         <target>Haaralle <mrk id="m1" translate="no">{0}</mrk> ei tunneta etäsäilöä.</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="d377667b7513">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Luo Git-säilö</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="a7af8b6784b0">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target>Luo säilön ratkaisun <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on ja lisää <mrk id="m4" translate="no">.gitignore</mrk>-tiedoston <mrk id="m5" translate="no">.NET</mrk>iä varten, jos sitä ei ole. Mitään ei commitoida.</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="ad1b4ca52449">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> on jo Git-säilössä <mrk id="m3" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="d9acab7cbae4">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Säilöä ei voitu luoda kansioon <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="26cc08c872df">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Commit tehty: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="0f5d360c2910" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -28807,16 +28837,10 @@ Ilman CurrentUICulture-<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">
         <target>Avaa säilö</target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="b72b96e7858e" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="a068eefa4c68" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target>Avaa ratkaisu, jonka <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk> on Git-säilö. Jos ratkaisu on uusi, suorita ensin nämä <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">komen</mrk>not <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminaali</mrk>-paneelissa:
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target>Avaa ratkaisu, jonka <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk> on Git-säilö. Jos ratkaisu on uusi, valitse Git-muutokset-paneelissa Luo Git-säilö.</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="d4133b548b1f" its:tool="Claude Opus 5.6">

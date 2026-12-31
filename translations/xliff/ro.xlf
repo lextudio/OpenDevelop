@@ -28141,6 +28141,36 @@ Fără <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a cu 
         <target>Nu se cunoaște niciun remote pentru <mrk id="m1" translate="no">{0}</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="f6a2411f8d3e">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Creează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">depozit</mrk> Git</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="3832e9df1cfb">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target>Creează un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">depozit</mrk> în <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ul <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>i, cu un <mrk id="m4" translate="no">.gitignore</mrk> pentru <mrk id="m5" translate="no">.NET</mrk> dacă nu există. Nu se face niciun commit.</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="58c39a027fcd">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> se află deja în <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">depozit</mrk>ul Git <mrk id="m3" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="c9444d226324">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Depozit</mrk>ul nu a putut fi creat în <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="af7b94c76aa4">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Commit efectuat: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="2ca0d9fd11cb" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -28807,16 +28837,10 @@ Fără <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a cu 
         <target>Deschideți un <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">depozit</mrk></target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="4577237824c7" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="905f50ec2101" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target>Deschideți o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> al cărei <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> este un <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">depozit</mrk> Git. Pentru o <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> nouă, rulați întâi aceste <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">comen</mrk>zi în panoul „<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>”:
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target>Deschideți o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> al cărei <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> este un <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">depozit</mrk> Git. Pentru o <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> nouă, alegeți „Creează <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">depozit</mrk> Git” în panoul „Modificări Git”.</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="e91211334a50" its:tool="Claude Opus 5.6">

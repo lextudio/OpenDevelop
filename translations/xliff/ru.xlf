@@ -28653,6 +28653,36 @@ End Module
         <target>Для <mrk id="m1" translate="no">{0}</mrk> не известен внешний репозиторий.</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="ab0398c400b8">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Создать <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">репозиторий</mrk> Git</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="f9fa5f2f8b5f">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target>Создаёт <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">репозиторий</mrk> в <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">пап</mrk>ке <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">решени</mrk>я и добавляет <mrk id="m4" translate="no">.gitignore</mrk> для <mrk id="m5" translate="no">.NET</mrk>, если его нет. Коммит не делается.</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="7dfa433583f0">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> уже находится в <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">репозитори</mrk>и Git <mrk id="m3" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="16f585e05126">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Не удалось создать <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">репозиторий</mrk> в <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="fc4ed3a79b88">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Коммит создан: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="68cf313ba743" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -29319,16 +29349,10 @@ End Module
         <target>Откройте <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">репозиторий</mrk></target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="18d4c0cbf26a" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="20567bdceffb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target>Откройте <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">папка</mrk> которого является <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">репозитори</mrk>ем Git. Для нового <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">решени</mrk>я сначала выполните эти <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">команд</mrk>ы на панели «<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Терминал</mrk>»:
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target>Откройте <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решение</mrk>, <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">папка</mrk> которого является <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">репозитори</mrk>ем Git. Для нового <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">решени</mrk>я выберите «Создать <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">репозиторий</mrk> Git» на панели «Изменения Git».</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="ab377dc682a7" its:tool="Claude Opus 5.6">

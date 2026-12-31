@@ -28140,6 +28140,36 @@ Uten <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med 
         <target>Ingen remote er kjent for <mrk id="m1" translate="no">{0}</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="a6ffb3bfcacf">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Opprett Git-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repositor</mrk>ium</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="898eb48ad5dd">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target>Oppretter et <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repositor</mrk>ium i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n til <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk>en, med en <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> hvis det ikke finnes noen. Ingenting blir committet.</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="29eb8ec0209d">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> er allerede i Git-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repositor</mrk>iet <mrk id="m3" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="04bf40e3b8d2">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Kunne ikke opprette <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repositor</mrk>iet i <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="524e00541efb">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Commit laget: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="64c88bbf8344" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -28806,16 +28836,10 @@ Uten <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">linje</mrk>n med 
         <target>Åpne et <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repositor</mrk>ium</target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="7a27f2153119" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="51f57c8101a3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target>Åpne en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk> der <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n er et Git-<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repositor</mrk>ium. For en ny <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk> kjører du først disse <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">kommando</mrk>ene i panelet "<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>":
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target>Åpne en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk> der <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mappe</mrk>n er et Git-<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repositor</mrk>ium. For en ny <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">løsning</mrk> velger du "Opprett Git-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">repositor</mrk>ium" i panelet "Git-endringer".</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="6dd58ec6eab1" its:tool="Claude Opus 5.6">

@@ -16,6 +16,8 @@
         <Button Style="{StaticResource IconButton}" ToolTip="{core:Localize AddIns.Git.Dismiss}" Click="DismissClick" DockPanel.Dock="Right">
           <Image Source="{core:GetBitmap KnownMonikers.Close}" Style="{StaticResource Icon}" />
         </Button>
+        <Button x:Name="createButton" DockPanel.Dock="Bottom" Content="{core:Localize AddIns.Git.CreateRepository}" ToolTip="{core:Localize AddIns.Git.CreateRepositoryToolTip}"
+                HorizontalAlignment="Left" Padding="10,2" Margin="22,4,0,4" Click="CreateRepositoryClick" Visibility="Collapsed" />
         <Image DockPanel.Dock="Left" Source="{core:GetBitmap KnownMonikers.StatusError}" Style="{StaticResource Icon}" VerticalAlignment="Top" Margin="0,2,6,0" />
         <TextBox x:Name="problemText" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Foreground}"
                  TextWrapping="Wrap" MaxHeight="110" VerticalScrollBarVisibility="Auto" />

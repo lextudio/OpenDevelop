@@ -28690,6 +28690,36 @@ Bez <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk>a z Cu
         <target>Brak znanego zdalnego repozytorium dla <mrk id="m1" translate="no">{0}</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="abafc5f0c71c">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Utwórz <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repozytorium</mrk> Git</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="2e52d7c287e8">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target>Tworzy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repozytorium</mrk> w <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>ze <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">rozwiązani</mrk>a, z plikiem <mrk id="m4" translate="no">.gitignore</mrk> dla <mrk id="m5" translate="no">.NET</mrk>, jeśli go nie ma. Nic nie jest commitowane.</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="64e7586e52d1">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> znajduje się już w <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repozytorium</mrk> Git <mrk id="m3" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="0ffe477d8346">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Nie można utworzyć <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repozytorium</mrk> w <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="344efc2996ab">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Utworzono commit: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="0d1893382b35" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -29356,16 +29386,10 @@ Bez <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">wiersz</mrk>a z Cu
         <target>Otwórz <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repozytorium</mrk></target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="b83d0d5a90e0" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="03ebeb747b04" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target>Otwórz <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">rozwiązanie</mrk>, którego <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> jest <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repozytorium</mrk> Git. W przypadku nowego <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">rozwiązani</mrk>a najpierw uruchom te <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">poleceni</mrk>a w panelu „<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>”:
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target>Otwórz <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">rozwiązanie</mrk>, którego <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> jest <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repozytorium</mrk> Git. W przypadku nowego <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">rozwiązani</mrk>a wybierz „Utwórz <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">repozytorium</mrk> Git” w panelu „Zmiany Git”.</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="5ffc938779a5" its:tool="Claude Opus 5.6">

@@ -28141,6 +28141,36 @@ Zonder de <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> 
         <target>Er is geen remote bekend voor <mrk id="m1" translate="no">{0}</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="f49e1d4fd8fa">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Git-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">opslagplaats</mrk> maken</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="dccb06a9f257">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target>Maakt een <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">opslagplaats</mrk> in de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">map</mrk> van de <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">oplossing</mrk>, met een <mrk id="m4" translate="no">.gitignore</mrk> voor <mrk id="m5" translate="no">.NET</mrk> als die er niet is. Er wordt niets gecommit.</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="f318a5cd01e5">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> staat al in de Git-<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">opslagplaats</mrk> <mrk id="m3" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="d1c835ae725c">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Kan geen <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">opslagplaats</mrk> maken in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="5df6326bd1df">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Commit gemaakt: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="abf682ed5dc0" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -28807,16 +28837,10 @@ Zonder de <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">regel</mrk> 
         <target>Een <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">opslagplaats</mrk> openen</target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="026ba2aca510" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="5b16b62ccc74" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target>Open een <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">oplossing</mrk> waarvan de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">map</mrk> een Git-<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">opslagplaats</mrk> is. Voer voor een nieuwe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">oplossing</mrk> eerst deze <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">opdracht</mrk>en uit in het venster "<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>":
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target>Open een <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">oplossing</mrk> waarvan de <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">map</mrk> een Git-<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">opslagplaats</mrk> is. Kies voor een nieuwe <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">oplossing</mrk> "Git-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">opslagplaats</mrk> maken" in het venster "Git-wijzigingen".</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="78105a7fbace" its:tool="Claude Opus 5.6">

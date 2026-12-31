@@ -49,11 +49,14 @@ namespace ICSharpCode.GitAddIn
 			solutionOpenedSubscription = MessageBus<SolutionOpenedMessageEventArgs>.Subscribe(OnSolutionOpened);
 			solutionClosedSubscription = MessageBus<SolutionClosedMessageEventArgs>.Subscribe(OnSolutionClosed);
 			FileUtility.FileSaved += OnFileSaved;
+			ICSharpCode.GitAddIn.Workbench.RepositorySession.RepositoryCreated += OnRepositoryCreated;
 			if (SD.ProjectService.CurrentSolution != null)
 				CreateWatcherFor(SD.ProjectService.CurrentSolution.Directory);
 		}
 
 		void OnSolutionOpened(object sender, SolutionOpenedMessageEventArgs e) => CreateWatcherFor(e.Solution.Directory);
+
+		void OnRepositoryCreated(string folder) => CreateWatcherFor(DirectoryName.Create(folder));
 
 		void OnSolutionClosed(object sender, SolutionClosedMessageEventArgs e) => DisposeWatcher();
 
@@ -98,6 +101,7 @@ namespace ICSharpCode.GitAddIn
 			solutionOpenedSubscription?.Dispose();
 			solutionClosedSubscription?.Dispose();
 			FileUtility.FileSaved -= OnFileSaved;
+			ICSharpCode.GitAddIn.Workbench.RepositorySession.RepositoryCreated -= OnRepositoryCreated;
 			DisposeWatcher();
 		}
 	}

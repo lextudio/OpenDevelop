@@ -88,7 +88,9 @@ public partial class ChangesView : UserControl
         RemoteButtons.Update(fetchButton, pullButton, pullCount, pushButton, pushCount, stashButton);
         stageAllButton.IsEnabled = discardAllButton.IsEnabled = ready && unstagedList.Items.Count > 0;
         unstageAllButton.IsEnabled = ready && stagedList.Items.Count > 0;
-        busyText.Text = session.Busy ?? (session.Snapshot == null ? session.Notice : "");
+        busyText.Text = session.Busy ?? (session.Snapshot == null ? session.Notice : session.Done ?? "");
+        // With another repository still shown, the bar with the problem has the button.
+        createButton.Visibility = session.Busy == null && session.Snapshot == null && session.FolderWithoutRepository != null ? Visibility.Visible : Visibility.Collapsed;
         busyPanel.Visibility = busyText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         cancelButton.Visibility = session.Busy != null ? Visibility.Visible : Visibility.Collapsed;
         EnableCommit();
@@ -113,6 +115,8 @@ public partial class ChangesView : UserControl
     void RefreshClick(object sender, RoutedEventArgs e) => session.RefreshAll();
 
     void GraphClick(object sender, RoutedEventArgs e) => WorkbenchViewContent.Show(null);
+
+    void CreateRepositoryClick(object sender, RoutedEventArgs e) => session.Guard(session.CreateRepositoryAsync);
 
     void CancelClick(object sender, RoutedEventArgs e) => session.Cancel();
 
@@ -228,6 +232,9 @@ public partial class ChangesView : UserControl
         canCommit = commitButton.IsEnabled,
         pending = session.Snapshot?.Pending.ToString(),
         problem = session.Problem,
+        text = busyText.Text,
+        folderWithoutRepository = session.FolderWithoutRepository,
+        canFetch = fetchButton.IsEnabled,
         staged = stagedList.Items.Cast<FileRow>().Select(row => row.Letter + " " + row.Path).ToArray(),
         unstaged = unstagedList.Items.Cast<FileRow>().Select(row => row.Letter + " " + row.Path).ToArray(),
     };

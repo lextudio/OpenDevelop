@@ -40,7 +40,7 @@ public sealed class GitRepository
     public static async Task<GitRepository?> FindAsync(GitRunner git, string path, CancellationToken cancellationToken = default)
     {
         string? folder = Directory.Exists(path) ? path : Path.GetDirectoryName(path);
-        if (folder == null || !Directory.Exists(folder) || !IsInWorkingTree(folder))
+        if (folder == null || !Directory.Exists(folder) || FindRoot(folder) == null)
             return null;
         var result = await git.RunAsync(folder, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-dir", "--git-common-dir"], cancellationToken: cancellationToken).ConfigureAwait(false);
         if (!result.Success)
@@ -49,12 +49,13 @@ public sealed class GitRepository
         return lines.Length == 3 ? new GitRepository(git, Path.GetFullPath(lines[0]), Path.GetFullPath(lines[1]), Path.GetFullPath(lines[2])) : null;
     }
 
-    static bool IsInWorkingTree(string folder)
+    /// <summary>The folder with .git: this one or the next above it that has it, or null.</summary>
+    internal static string? FindRoot(string folder)
     {
         for (var parent = new DirectoryInfo(folder); parent != null; parent = parent.Parent)
             if (Path.Exists(Path.Combine(parent.FullName, ".git")))
-                return true;
-        return false;
+                return parent.FullName;
+        return null;
     }
 
     /// <summary>The folders of the submodules that are checked out, at any depth.</summary>
@@ -197,6 +198,9 @@ public sealed class GitRepository
     /// <summary>The content of a file in a commit.</summary>
     public Task<string> GetFileAsync(string hash, string path, CancellationToken cancellationToken = default)
         => ReadAsync(["cat-file", "blob", Hash(hash) + ":" + path], cancellationToken);
+
+    /// <summary>The short hash and the subject of the last commit.</summary>
+    public Task<string> DescribeHeadAsync(CancellationToken cancellationToken = default) => DescribeAsync("HEAD", cancellationToken);
 
     public async Task<string> GetLastMessageAsync(CancellationToken cancellationToken = default)
         => (await ReadAsync(["log", "-n", "1", "--format=%B", "HEAD", "--"], cancellationToken).ConfigureAwait(false)).TrimEnd();

@@ -28760,6 +28760,36 @@ CurrentUICulture のある<mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-li
         <target><mrk id="m1" translate="no">{0}</mrk> に対応するリモートが見つかりません。</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="8024c8b206e9">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>の作成</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="64c4a9d42ba2">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>の<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>に<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>を作成します。<mrk id="m4" translate="no">.gitignore</mrk> がない場合は <mrk id="m5" translate="no">.NET</mrk> 用のものを追加します。コミットは行いません。</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="cbed752c4aeb">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> は既に Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk> <mrk id="m3" translate="no">{1}</mrk> の中にあります。</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="ac12309d0146">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m2" translate="no">{0}</mrk> に<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>を作成できませんでした: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="0ea25ab9d15a">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>コミットしました: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="02759f55bd97" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -29426,16 +29456,10 @@ CurrentUICulture のある<mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-li
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>を開く</target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="e0b85af9fe77" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="189509023e86" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>が Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>である<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を開きます。新しい<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>の場合は、先に「<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>」パッドで次の 2 つの<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">コマンド</mrk>を順に実行します:
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">フォルダー</mrk>が Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>である<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>を開きます。新しい<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">ソリューション</mrk>の場合は、「Git 変更」パッドで「Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">リポジトリ</mrk>の作成」を選びます。</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="81cf39ac26fd" its:tool="Claude Opus 5.6">

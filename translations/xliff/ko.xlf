@@ -28723,6 +28723,36 @@ CurrentUICulture가 있는 <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-l
         <target><mrk id="m1" translate="no">{0}</mrk>에 해당하는 원격을 찾을 수 없습니다.</target>
       </segment>
     </unit>
+    <unit id="u-10d065a59577" name="AddIns.Git.CreateRepository" its:tool="Claude Opus 5.6" lx:written="fdca7491643d">
+      <segment state="translated">
+        <source>Create Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk></source>
+        <target>Git <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">저장소</mrk> 만들기</target>
+      </segment>
+    </unit>
+    <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="5c6e58b32d70">
+      <segment state="translated">
+        <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>에 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">저장소</mrk>를 만들고, <mrk id="m4" translate="no">.gitignore</mrk>가 없으면 <mrk id="m5" translate="no">.NET</mrk>용 파일을 추가합니다. 아무것도 커밋하지 않습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-c1e86b9ba970" name="AddIns.Git.CreateInRepository" its:tool="Claude Opus 5.6" lx:written="1922482ec93d">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is already in the Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m3" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>은(는) 이미 Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">저장소</mrk> <mrk id="m3" translate="no">{1}</mrk>에 있습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-4913fea1494c" name="AddIns.Git.CreateFailed" its:tool="Claude Opus 5.6" lx:written="6680bed4eaa0">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> could not be created in <mrk id="m2" translate="no">{0}</mrk>: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m2" translate="no">{0}</mrk>에 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">저장소</mrk>를 만들 수 없습니다: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6e849b3411dc" name="AddIns.Git.Committed" its:tool="Claude Opus 5.6" lx:written="f20c9a9e86ee">
+      <segment state="translated">
+        <source>Committed: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>커밋했습니다: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-b48e6228f75d" name="AddIns.Git.NotInRepository" lx:written="b4259a21c035" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is not in a Git <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>.</source>
@@ -29389,16 +29419,10 @@ CurrentUICulture가 있는 <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-l
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">리포지토리</mrk> 열기</target>
       </segment>
     </unit>
-    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="38071685588f" its:tool="Claude Opus 5.6">
+    <unit id="u-233c2313bd14" name="Walkthrough.Git.Open.Text" lx:written="ee5bf4f71342" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, run these <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> in the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad first:
-
-git init
-dotnet new gitignore</source>
-        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>가 Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">리포지토리</mrk>인 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 엽니다. 새 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>이라면 먼저 "<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk>" 패널에서 다음 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-command">명령</mrk>들을 실행하세요:
-
-git init
-dotnet new gitignore</target>
+        <source>Open a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> whose <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> is a Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk>. For a new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, choose Create Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">Repository</mrk> in the Git Changes pad.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>가 Git <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-repository">저장소</mrk>인 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>을 엽니다. 새 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>이라면 "Git 변경 내용" 패널에서 "Git <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-repository">저장소</mrk> 만들기"를 선택하세요.</target>
       </segment>
     </unit>
     <unit id="u-d1b45a391d57" name="Walkthrough.Git.Change.Title" lx:written="d31e4518fb57" its:tool="Claude Opus 5.6">

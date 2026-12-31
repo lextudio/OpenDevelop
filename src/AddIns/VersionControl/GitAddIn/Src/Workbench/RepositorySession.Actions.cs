@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -324,7 +325,48 @@ partial class RepositorySession
             (repo, token) => repo.ApplyAsync(patch, change, token), usesFiles: change != PartialChange.Unstage);
     }
 
-    public Task<bool> CommitAsync(string message, bool amend) => ChangeAsync(L("Commit"), (repo, token) => repo.CommitAsync(message, amend, token));
+    public async Task<bool> CommitAsync(string message, bool amend)
+    {
+        string? made = null;
+        bool done = await ChangeAsync(L("Commit"), async (repo, token) => {
+            await repo.CommitAsync(message, amend, token);
+            made = await repo.DescribeHeadAsync(CancellationToken.None);
+        });
+        if (done) {
+            Done = L("Committed", made);
+            StateChanged?.Invoke();
+        }
+        return done;
+    }
+
+    /// <summary>Makes a repository in the folder of the solution, which has none, and shows it.</summary>
+    public async Task CreateRepositoryAsync()
+    {
+        if (FolderWithoutRepository is not { } folder || changing != null)
+            return;
+        ShowProblem(null);
+        if (!IsTrusted(folder)) {
+            ShowProblem(L("NotTrusted", folder));
+            return;
+        }
+        changing = new CancellationTokenSource();
+        Busy = L("CreateRepository") + "…";
+        StateChanged?.Invoke();
+        try {
+            await NewRepository.CreateAsync(git, folder, changing.Token);
+        } finally {
+            changing = null;
+            Busy = null;
+            StateChanged?.Invoke();
+        }
+        RepositoryCreated?.Invoke(folder);
+        await StartAsync(folder);
+        // Also when this session has nothing new to show.
+        OverlayIconManager.Refresh(folder);
+    }
+
+    /// <summary>A folder has a repository now. For what looks for one only when a solution is opened.</summary>
+    public static event Action<string>? RepositoryCreated;
 
     // An operation that stopped
 

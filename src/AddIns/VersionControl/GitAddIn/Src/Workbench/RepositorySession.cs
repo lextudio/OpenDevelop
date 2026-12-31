@@ -41,13 +41,28 @@ public sealed partial class RepositorySession
     int starts, startsRunning;
     bool solutionIsNew, tagsAreDue;
 
-    RepositorySession() => SD.ProjectService.CurrentSolutionChanged += (_, e) => {
-        if (e.NewValue == null)
-            return;
-        solutionIsNew = true;
-        if (IsWatched)
-            Start(null);
-    };
+    RepositorySession()
+    {
+        SD.ProjectService.CurrentSolutionChanged += (_, _) => WorkspaceChanged();
+        FolderWorkspace.Changed += (_, _) => WorkspaceChanged();
+    }
+
+    /// <summary>The folder of the open solution, or the open folder.</summary>
+    static string? WorkspaceFolder => SD.ProjectService.CurrentSolution?.Directory?.ToString() ?? FolderWorkspace.Root;
+
+    void WorkspaceChanged()
+    {
+        if (WorkspaceFolder != null) {
+            solutionIsNew = true;
+            if (IsWatched)
+                Start(null);
+        } else if (FolderWithoutRepository != null) {
+            FolderWithoutRepository = null;
+            ShowProblem(null);
+            if (Repository == null)
+                ShowNotice(L("NothingOpen"));
+        }
+    }
 
     public GitRepository? Repository { get; private set; }
 
@@ -67,6 +82,12 @@ public sealed partial class RepositorySession
     public string Notice { get; private set; } = "";
 
     public string Problem { get; private set; } = "";
+
+    /// <summary>The folder of the open solution, or the open folder, when it is in no repository, so that one can be made there.</summary>
+    public string? FolderWithoutRepository { get; private set; }
+
+    /// <summary>What the last command did, when nothing else shows it: the commit that was made. Null after the next command.</summary>
+    public string? Done { get; private set; }
 
     /// <summary>The view in which the user did what led to <see cref="Problem"/>.</summary>
     public FrameworkElement? ProblemView { get; private set; }
@@ -188,16 +209,19 @@ public sealed partial class RepositorySession
     {
         int start = ++starts;
         solutionIsNew = false;
+        FolderWithoutRepository = null;
         if (!Git.IsComplete) {
             ShowNotice(L("Incomplete"));
             return;
         }
-        string? solution = SD.ProjectService.CurrentSolution?.Directory?.ToString();
+        string? solution = WorkspaceFolder;
         path ??= solution ?? SD.Workbench.ViewContentCollection.Select(view => view.PrimaryFileName?.ToString()).FirstOrDefault(name => name != null);
         var wanted = path == null ? null : await GitRepository.FindAsync(git, path);
         if (wanted == null) {
             if (start != starts)
                 return;
+            if (solution != null && solution == WorkspaceFolder && path != null && FileUtility.IsBaseDirectory(solution, path))
+                FolderWithoutRepository = solution;
             if (Repository == null)
                 ShowNotice(path == null ? L("NothingOpen") : L("NotInRepository", path));
             else if (path != null)
@@ -229,6 +253,7 @@ public sealed partial class RepositorySession
         bool isOther = Repository?.Root != found.Root;
         if (isOther) {
             ForgetTags();
+            Done = null;
             Repository = found;
             Snapshot = null;
             shownState = "";
@@ -314,6 +339,7 @@ public sealed partial class RepositorySession
     {
         if (Repository is not { } repository || changing != null)
             return false;
+        Done = null;
         ShowProblem(null);
         if (!IsTrusted(repository.Root)) {
             ShowProblem(L("NotTrusted", repository.Root));
