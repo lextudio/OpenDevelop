@@ -13,8 +13,10 @@ using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
-public sealed class DesignerTextTests
+public sealed class DesignerTextTests : IDisposable
 {
+	public void Dispose() => SD.TearDownForUnitTests();
+
 	/// <summary>Only what the design host says about a collection or a transform: a text of the user can look the same.</summary>
 	[Theory]
 	[InlineData("Collection", "ItemsCollection", "(0 items)", "({0} items) in German 0")]

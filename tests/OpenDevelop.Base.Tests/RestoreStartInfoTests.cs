@@ -1,12 +1,17 @@
 using ICSharpCode.PackageManagement;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project.Sdk;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
 [Collection(ProcessWideStateCollection.Name)]
-public sealed class RestoreStartInfoTests
+public sealed class RestoreStartInfoTests : IDisposable
 {
+	public RestoreStartInfoTests() => SD.InitializeForUnitTests(); // on Windows the program that restores is a setting
+
+	public void Dispose() => SD.TearDownForUnitTests();
+
 	static readonly string[] Inherited = { "DOTNET_ROOT", "DOTNET_HOST_PATH", "MSBuildSDKsPath", "MSBuildExtensionsPath", "MSBUILD_EXE_PATH", "DOTNET_ROOT_ARM64" };
 
 	static DotNetSdkService.SdkChoice Choice(string root) => new() {

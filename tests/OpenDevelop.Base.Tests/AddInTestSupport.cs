@@ -42,7 +42,7 @@ static class AddInTestSupport
 				var key = (string)args[0]!;
 				if (Overrides.TryGetValue(key, out string? text))
 					return text;
-				// The service stays for the tests that run later, and those of the designers expect the English text.
+				// The designers have their English text beside the key, as in the IDE.
 				return key.StartsWith("Designer.", StringComparison.Ordinal) ? throw new ResourceNotFoundException(key) : key;
 			}
 			Type returnType = targetMethod.ReturnType;

@@ -72,6 +72,7 @@ namespace OpenDevelop.Base.Tests
 				view.Resources = new ResourceStore(view);
 				test(Path.Combine(folder, "Form1.resx"), view);
 			} finally {
+				SD.TearDownForUnitTests();
 				Directory.Delete(folder, true);
 			}
 		}

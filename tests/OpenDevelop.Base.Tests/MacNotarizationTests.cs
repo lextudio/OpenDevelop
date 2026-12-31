@@ -116,6 +116,7 @@ public class MacNotarizationTests
 			Directory.CreateDirectory(Path.Combine(application, "Contents", "MacOS", "Sdks", "My.Sdk"));
 			Assert.Equal(Path.Combine("Contents", "MacOS", "Sdks", "My.Sdk"), MacNotarization.FindUnsignableFolder(application));
 		} finally {
+			ICSharpCode.SharpDevelop.SD.TearDownForUnitTests();
 			work.Delete(true);
 		}
 	}

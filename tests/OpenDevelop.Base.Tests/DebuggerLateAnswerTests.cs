@@ -55,6 +55,7 @@ public sealed class DebuggerLateAnswerTests : IDisposable
 		InstanceProperty.SetValue(null, instanceBefore);
 		session.Dispose();
 		listener.Dispose();
+		ICSharpCode.SharpDevelop.SD.TearDownForUnitTests();
 	}
 
 	[Theory]
