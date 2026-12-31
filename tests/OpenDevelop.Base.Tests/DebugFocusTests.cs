@@ -78,9 +78,28 @@ public class DebugFocusTests
 		Stop(a);
 		Stop(b);
 		focus.Stepping();
-		focus.Continuing();
-		a.IsStopped = false;
-		Assert.Same(b, focus.MoveToWaiting());
+		Assert.Same(b, focus.Continuing());
+	}
+
+	[Fact]
+	public void Continue_ShowsTheWaitingProgram_AlsoWhenTheOtherStopsAgainAtOnce()
+	{
+		Stop(a);
+		Stop(b);
+		Assert.Same(b, focus.Continuing());
+		// It never looked like a running one.
+		Assert.False(Stop(a));
+		Assert.Same(b, focus.Current);
+		Assert.Same(a, focus.Continuing());
+	}
+
+	[Fact]
+	public void Continue_DoesNotShowAProgramThatRunsOnToo()
+	{
+		Stop(a);
+		Stop(b);
+		Assert.Null(focus.Continuing(b));
+		Assert.Same(a, focus.Current);
 	}
 
 	[Fact]

@@ -97,11 +97,21 @@ namespace Debugger.AddIn.Service
 				stepUntil = now() + StepGrace;
 		}
 
-		/// <summary>The user let the current program run on.</summary>
-		public void Continuing()
+		/// <summary>
+		/// The user lets the current program run on, and <paramref name="others"/> with it. The one that has waited longest takes its place at
+		/// once: the program can stop again before anybody sees that it ran, and would keep the others waiting.
+		/// </summary>
+		/// <returns>The program to show now; null when the current one stays.</returns>
+		public T Continuing(params T[] others)
 		{
-			lock (gate)
+			lock (gate) {
 				stepUntil = default;
+				waiting.RemoveAll(others.Contains);
+				T next = TakeWaiting();
+				if (next != null)
+					current = next;
+				return next;
+			}
 		}
 
 		/// <summary>Moves on to the program that has waited longest, unless the current one is in use. Null when nothing changed.</summary>

@@ -1888,14 +1888,17 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			if (!ApplyPendingHotReloadBeforeResume())
 				return;
-			focus.Continuing();
 			var current = CurrentTarget;
-			current?.Session.Continue();
 			// Those that stood still for it run on with it
-			foreach (var other in Targets.Where(t => t != current && t.PausedWithOthers && !t.HasEnded && t.Session.IsPaused)) {
+			var others = Targets.Where(t => t != current && t.PausedWithOthers && !t.HasEnded && t.Session.IsPaused).ToArray();
+			var next = focus.Continuing(others);
+			current?.Session.Continue();
+			foreach (var other in others) {
 				other.PausedWithOthers = false;
 				other.Session.Continue();
 			}
+			if (next != null)
+				ShowCurrentTarget();
 		}
 
 		public override void StepInto()

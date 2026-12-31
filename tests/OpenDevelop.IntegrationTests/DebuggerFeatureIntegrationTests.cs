@@ -554,7 +554,8 @@ public sealed class DebuggerFeatureIntegrationTests
             var only = await _app.InvokeAsync("od.debug.threads-pad.flagged-only", true);
             Assert.Equal(new[] { workers[0] }, Ids(only));
             var all = await _app.InvokeAsync("od.debug.threads-pad.flagged-only", false);
-            Assert.Equal(threads.Length, Ids(all).Length);
+            // The list can have grown meanwhile.
+            Assert.Subset(Ids(all).ToHashSet(), threads.Select(t => t.GetProperty("ID").GetInt32()).ToHashSet());
 
             // A flag stays when the program stops again: the main thread's, which goes on after the step.
             int main = (await PadItemsAsync("ParallelStacksPad")).Single(b => b.GetProperty("Current").GetString() != null).GetProperty("Threads")[0].GetInt32();
