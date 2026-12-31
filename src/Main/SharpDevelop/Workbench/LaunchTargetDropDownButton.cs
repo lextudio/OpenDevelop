@@ -73,7 +73,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		protected override void OnClick()
 		{
-			base.OnClick();
+			// Not base.OnClick: the event Click closes the popup of the hidden items of the tool bar, and the menu belongs to it.
 			Refresh(); // picks up edits of launchSettings.json made outside the IDE
 			if (Visibility == Visibility.Visible)
 				menu.IsOpen = true;

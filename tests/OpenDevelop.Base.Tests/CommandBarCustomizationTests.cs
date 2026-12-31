@@ -284,6 +284,26 @@ public sealed class CommandBarCustomizationTests : IDisposable
 	}
 
 	[UIFact]
+	public void AButtonClosesThePopupOfTheHiddenItems()
+	{
+		SD.InitializeForUnitTests();
+		try {
+			InsertTestAddIn();
+			CommandBarCustomization.Use(FilePath);
+			var bar = ToolBarService.CreateToolBar(new Border(), null, TestBar);
+			var button = Assert.IsAssignableFrom<Button>(bar.Items[0]);
+			foreach (var (source, open) in new[] { (button, false), (new Button(), true) }) {
+				bar.IsOverflowOpen = true;
+				bar.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, source));
+				// The property itself is false as long as the bar is not shown.
+				Assert.Equal(open, bar.ReadLocalValue(ToolBar.IsOverflowOpenProperty));
+			}
+		} finally {
+			SD.TearDownForUnitTests();
+		}
+	}
+
+	[UIFact]
 	public void AToolBarFilledAgainKeepsItsControls()
 	{
 		SD.InitializeForUnitTests();

@@ -22,6 +22,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
 namespace ICSharpCode.Core.Presentation
@@ -151,6 +152,11 @@ namespace ICSharpCode.Core.Presentation
 
 			public CoreToolBar()
 			{
+				// WPF closes the popup of the hidden items only for a button that was put on the bar itself, not for one of its ItemsSource.
+				AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((_, e) => {
+					if (e.OriginalSource is ButtonBase button && Items.Contains(button))
+						IsOverflowOpen = false;
+				}), true);
 				LanguageChangeWeakEventManager.AddListener(this);
 				// LibreWPF's implicit-style lookup only queries the exact element type and does
 				// not walk BaseType like WPF does (see FrameworkElement.FindImplicitStyleResource),
