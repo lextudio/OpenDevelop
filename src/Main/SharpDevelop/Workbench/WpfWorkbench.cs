@@ -409,6 +409,16 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				pressedStrip = e.OriginalSource is System.Windows.Media.Visual visual ? strips.FirstOrDefault(strip => strip.IsAncestorOf(visual)) : null), true);
 			foreach (var strip in strips)
 				strip.ContextMenuOpening += (_, e) => e.Handled = e.CursorLeft >= 0 && pressedStrip != strip;
+			// The keys for it do nothing in the menu bar otherwise: WPF leaves the menu bar at any F10, and the menu bar holds the mouse
+			// capture, which a context menu needs. The Apps key counts when it is released, as everywhere.
+			topStrip.PreviewKeyDown += (_, e) => {
+				if ((e.Key == Key.System ? e.SystemKey : e.Key) == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift)
+					e.Handled = OpenToolBarMenuFromMenuBar();
+			};
+			topStrip.PreviewKeyUp += (_, e) => {
+				if (e.Key == Key.Apps)
+					e.Handled = OpenToolBarMenuFromMenuBar();
+			};
 			toolBarTray.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnToolBarDragged), true);
 			// ToolBarTray puts every strip on band 0 unless told otherwise, so all strips compete for
 			// a single row's width and whatever doesn't fit disappears into each strip's overflow
@@ -654,6 +664,29 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			AssignToolBarBands();
 		}
 
+
+		/// <summary>The list of the tool bars by the keyboard, below the menu bar that has the focus; not while one of its menus is open.</summary>
+		bool OpenToolBarMenuFromMenuBar()
+		{
+			if (!mainMenu.IsKeyboardFocusWithin || mainMenu.Items.OfType<MenuItem>().Any(item => item.IsSubmenuOpen) || topStrip.ContextMenu is not { } menu)
+				return false;
+			Mouse.Capture(null); // ends the menu mode and gives the focus back
+			Dispatcher.BeginInvoke(DispatcherPriority.Input, () => {
+				menu.PlacementTarget = mainMenu;
+				menu.Placement = PlacementMode.Bottom;
+				menu.Closed += Closed;
+				menu.IsOpen = true;
+			});
+			return true;
+
+			// The mouse opens the same menu where it points.
+			void Closed(object sender, RoutedEventArgs e)
+			{
+				menu.Closed -= Closed;
+				menu.ClearValue(ContextMenu.PlacementTargetProperty);
+				menu.ClearValue(ContextMenu.PlacementProperty);
+			}
+		}
 
 		// VS-style right-click on the toolbar area: toggle each registered strip on/off.
 		void BuildToolBarContextMenu()
