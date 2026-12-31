@@ -131,6 +131,20 @@ namespace ICSharpCode.SharpDevelop.Gui
 
 		bool initialPanelActivationScheduled;
 
+		/// <summary>The id of the page to open at, instead of the one that was open last.</summary>
+		internal string InitialPageId { get; set; }
+
+		static OptionPanelNode Find(IEnumerable<OptionPanelNode> nodes, string id)
+		{
+			foreach (var node in nodes) {
+				if (id.Equals(node.ID, StringComparison.Ordinal))
+					return node;
+				if (Find(node.Children, id) is { } child)
+					return child;
+			}
+			return null;
+		}
+
 		protected override void OnContentRendered(EventArgs e)
 		{
 			base.OnContentRendered(e);
@@ -161,6 +175,8 @@ namespace ICSharpCode.SharpDevelop.Gui
 					break;
 				lastOpenedPanelNode = nextNode;
 			}
+			if (InitialPageId != null && Find(topLevelList, InitialPageId) is { } page)
+				lastOpenedPanelNode = page;
 			if (lastOpenedPanelNode != null) {
 				lastOpenedPanelNode.IsSelected = true;
 			} else {

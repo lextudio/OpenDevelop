@@ -373,7 +373,7 @@ namespace OpenDevelop.AssemblyProjects
 			string index = SourceIndex.FileNameFor(path);
 			try {
 				using (var writer = new StreamWriter(temporary, append: false, Encoding.UTF8))
-					tree.AcceptVisitor(new CSharpOutputVisitor(TokenWriter.WrapInWriterThatSetsLocationsInAST(new TextWriterTokenWriter(writer)), settings.CSharpFormattingOptions));
+					tree.AcceptVisitor(new CSharpOutputVisitor(TokenWriter.WrapInWriterThatSetsLocationsInAST(new TextWriterTokenWriter(writer) { IndentationString = settings.CSharpFormattingOptions.IndentationString }), settings.CSharpFormattingOptions));
 				var result = new DecompiledTree(path, HashFile(temporary), tree, decompiler);
 				// The index first: where the source file is, everything is.
 				string temporaryIndex = temporary + ".map";

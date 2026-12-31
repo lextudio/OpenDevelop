@@ -63,12 +63,18 @@ namespace ICSharpCode.SharpDevelop.Commands
 		protected override void Run(IClientContext context) => ShowOptions();
 
 		/// <summary>Tools &gt; Options; saves the properties when the dialog is accepted.</summary>
-		public static void ShowOptions()
+		public static void ShowOptions() => ShowOptions(null);
+
+		/// <summary>The same, open at the page with the id <paramref name="pageId"/>.</summary>
+		internal static void ShowOptions(string pageId)
 		{
-			bool? result = ShowTreeOptions(
-				ResourceService.GetString("Dialog.Options.TreeViewOptions.DialogName"),
-				AddInTree.GetTreeNode("/SharpDevelop/Dialogs/OptionsDialog"));
-			if (result == true) {
+			var node = AddInTree.GetTreeNode("/SharpDevelop/Dialogs/OptionsDialog");
+			var dialog = new TreeViewOptionsDialog(node.BuildChildItems<IOptionPanelDescriptor>(null), TreeViewOptionsDialog.DefaultDialogName) {
+				Title = ResourceService.GetString("Dialog.Options.TreeViewOptions.DialogName"),
+				Owner = SD.Workbench.MainWindow,
+				InitialPageId = pageId
+			};
+			if (dialog.ShowDialog() == true) {
 				// save properties after changing options
 				SD.PropertyService.Save();
 			}

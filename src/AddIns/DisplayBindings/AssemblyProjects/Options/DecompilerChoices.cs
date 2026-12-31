@@ -21,6 +21,11 @@ namespace OpenDevelop.AssemblyProjects
 	{
 		public const string Latest = nameof(ICSharpCode.Decompiler.CSharp.LanguageVersion.Latest);
 
+		/// <summary>One level of indentation; a tab is the decompiler's own.</summary>
+		public string Indentation { get; init; } = "\t";
+
+		const string IndentationPrefix = "indent=";
+
 		/// <summary>The newest C# and nothing changed.</summary>
 		public static DecompilerChoices Default { get; } = new(Latest, new Dictionary<string, bool>());
 
@@ -64,6 +69,7 @@ namespace OpenDevelop.AssemblyProjects
 			foreach (var (name, value) in Switches)
 				if (properties.TryGetValue(name, out var property))
 					property.SetValue(settings, value);
+			settings.CSharpFormattingOptions.IndentationString = Indentation;
 			return settings;
 		}
 
@@ -73,7 +79,11 @@ namespace OpenDevelop.AssemblyProjects
 				var defaults = new DecompilerSettings(LanguageVersion);
 				var changed = Switches.Where(item => properties.TryGetValue(item.Key, out var property) && (bool)property.GetValue(defaults)! != item.Value)
 					.OrderBy(item => item.Key, StringComparer.Ordinal).Select(item => item.Key + "=" + (item.Value ? "1" : "0"));
-				return string.Join(";", changed.Prepend(((int)LanguageVersion).ToString(CultureInfo.InvariantCulture)));
+				var parts = changed.Prepend(((int)LanguageVersion).ToString(CultureInfo.InvariantCulture));
+				// Tabs and spaces, counted; nothing for one tab, so that the files of an earlier OpenDevelop are still found.
+				if (Indentation != "\t")
+					parts = parts.Append(IndentationPrefix + Indentation.Count(c => c == '\t').ToString(CultureInfo.InvariantCulture) + "," + Indentation.Count(c => c == ' ').ToString(CultureInfo.InvariantCulture));
+				return string.Join(";", parts);
 			}
 		}
 
@@ -83,7 +93,15 @@ namespace OpenDevelop.AssemblyProjects
 			var parts = fingerprint.Split(';');
 			if (!int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int version) || Enum.GetName((LanguageVersion)version) is not { } name)
 				return null;
-			var choices = Parse(name, parts.Skip(1).Select(part => part.EndsWith("=1", StringComparison.Ordinal) ? part[..^1] + "True" : part.EndsWith("=0", StringComparison.Ordinal) ? part[..^1] + "False" : part));
+			string indentation = "\t";
+			if (parts[^1].StartsWith(IndentationPrefix, StringComparison.Ordinal)) {
+				if (parts[^1][IndentationPrefix.Length..].Split(',') is not [var first, var second] || !int.TryParse(first, NumberStyles.None, CultureInfo.InvariantCulture, out int tabs)
+					|| !int.TryParse(second, NumberStyles.None, CultureInfo.InvariantCulture, out int spaces) || tabs > 99 || spaces > 99)
+					return null;
+				indentation = new string('\t', tabs) + new string(' ', spaces);
+				parts = parts[..^1];
+			}
+			var choices = Parse(name, parts.Skip(1).Select(part => part.EndsWith("=1", StringComparison.Ordinal) ? part[..^1] + "True" : part.EndsWith("=0", StringComparison.Ordinal) ? part[..^1] + "False" : part)) with { Indentation = indentation };
 			return choices.Fingerprint == fingerprint ? choices : null;
 		}
 

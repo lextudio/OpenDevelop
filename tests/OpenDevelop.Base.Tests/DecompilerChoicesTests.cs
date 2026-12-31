@@ -162,6 +162,28 @@ public class DecompilerChoicesTests
 			n => Assert.True(strings.ContainsKey(n[6..^1]), n));
 	}
 
+	[Fact]
+	public void TheDisplayPageOffersTheElevenWithTheirDefaultsAndNames()
+	{
+		var top = new DecompilerDisplayOptionsPage().ExternalSettingsProviderConfiguration.Settings;
+		var groups = top.Cast<OpenDevelop.Extensibility.Settings.ExternalSetting.Category>().ToArray();
+		var settings = groups.SelectMany(c => c.Settings).ToArray();
+
+		Assert.Equal(11, settings.Length);
+		Assert.All(settings, s => Assert.True(s switch {
+			OpenDevelop.Extensibility.Settings.ExternalSetting.Boolean flag => flag.HasDefaultValue,
+			OpenDevelop.Extensibility.Settings.ExternalSetting.Integer size => size.HasDefaultValue,
+			_ => false
+		}));
+
+		string root = AppContext.BaseDirectory;
+		while (!File.Exists(Path.Combine(root, "OpenDevelop.Mvp.slnx")))
+			root = Path.GetDirectoryName(root)!;
+		var strings = System.Xml.Linq.XElement.Load(Path.Combine(root, "data", "resources", "StringResources.resx")).Elements("data")
+			.Select(data => (string)data.Attribute("name")!).ToHashSet();
+		Assert.All(groups.Select(g => g.DisplayName).Concat(settings.Select(s => s.DisplayName)), n => Assert.Contains(n[6..^1], strings));
+	}
+
 	static XElement ILSpy(string version, string braces) => new("ILSpy",
 		new XElement("SessionSettings", new XElement("FilterSettings", new XElement("LanguageVersion", version))),
 		new XElement("DecompilerSettings", new XAttribute("AlwaysUseBraces", braces), new XAttribute("StringInterpolation", "false")));

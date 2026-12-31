@@ -37,7 +37,7 @@ namespace OpenDevelop.AssemblyProjects
 			nameof(DecompilerSettings.RemoveDeadStores),
 		};
 
-		const string VersionProperty = "LanguageVersion", SwitchesProperty = "Switches", DebuggingProperty = "DecompileWhileDebugging";
+		const string VersionProperty = "LanguageVersion", SwitchesProperty = "Switches", DebuggingProperty = "DecompileWhileDebugging", DisplayProperty = "Display";
 
 		static Properties Properties => ServiceSingleton.GetRequiredService<IPropertyService>().NestedProperties("DecompilerOptions");
 
@@ -57,6 +57,31 @@ namespace OpenDevelop.AssemblyProjects
 			}
 		}
 
+		/// <summary>The options of the Display page; what of them changes the text is part of <see cref="Current"/> too.</summary>
+		internal static DecompilerDisplayChoices Display {
+			get {
+				var properties = Properties;
+				if (properties.Contains(DisplayProperty))
+					return DecompilerDisplayChoices.Parse(properties.GetList<string>(DisplayProperty));
+				// Once, also for who has switches of our own already: from ILSpy's file.
+				var choices = ReadILSpySettings(DecompilerDisplayChoices.FromILSpy) ?? new DecompilerDisplayChoices();
+				properties.SetList(DisplayProperty, choices.Format());
+				return choices;
+			}
+			set {
+				var before = Display;
+				if (value == before)
+					return;
+				Properties.SetList(DisplayProperty, value.Format());
+				DisplayChanged?.Invoke();
+				if (value.IndentationString != before.IndentationString)
+					Changed?.Invoke();
+			}
+		}
+
+		/// <summary><see cref="Display"/> has other values than before.</summary>
+		internal static event Action? DisplayChanged;
+
 		/// <summary><see cref="Current"/> gives other code than before. An options page that is saved raises it for each of its switches.</summary>
 		internal static event Action? Changed;
 
@@ -68,6 +93,7 @@ namespace OpenDevelop.AssemblyProjects
 		{
 			var choices = Current;
 			choices.CopyTo(settings, Unversioned.Union(choices.Switches.Keys));
+			settings.CSharpFormattingOptions.IndentationString = choices.Indentation;
 			return settings;
 		}
 
@@ -75,11 +101,11 @@ namespace OpenDevelop.AssemblyProjects
 		{
 			var properties = Properties;
 			if (properties.Contains(VersionProperty))
-				return DecompilerChoices.Parse(properties.Get(VersionProperty, DecompilerChoices.Latest), properties.GetList<string>(SwitchesProperty));
+				return DecompilerChoices.Parse(properties.Get(VersionProperty, DecompilerChoices.Latest), properties.GetList<string>(SwitchesProperty)) with { Indentation = Display.IndentationString };
 			// Once: from now on there is a value of our own.
-			var choices = ReadILSpySettings() ?? DecompilerChoices.Default;
+			var choices = ReadILSpySettings(root => DecompilerChoices.FromILSpy(root, Switches)) ?? DecompilerChoices.Default;
 			Save(choices);
-			return choices;
+			return choices with { Indentation = Display.IndentationString };
 		}
 
 		static void Save(DecompilerChoices value)
@@ -89,14 +115,14 @@ namespace OpenDevelop.AssemblyProjects
 			properties.SetList(SwitchesProperty, value.FormatSwitches());
 		}
 
-		static DecompilerChoices? ReadILSpySettings()
+		static T? ReadILSpySettings<T>(Func<XElement, T?> read) where T : class
 		{
 			// Where the ILSpy add-in kept them. A test run never reads the user's.
 			string? file = ILSpySettingsFile.Isolated ?? (Environment.GetEnvironmentVariable("OD_TEST_MODE") == "1" ? null : ILSpySettingsFile.OfTheUser);
 			if (string.IsNullOrEmpty(file) || !File.Exists(file))
 				return null;
 			try {
-				return XDocument.Load(file).Root is { } root ? DecompilerChoices.FromILSpy(root, Switches) : null;
+				return XDocument.Load(file).Root is { } root ? read(root) : null;
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or XmlException) {
 				LoggingService.Warn("Could not read the settings of ILSpy", ex);
 				return null;

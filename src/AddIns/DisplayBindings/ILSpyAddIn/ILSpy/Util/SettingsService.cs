@@ -62,7 +62,38 @@ namespace ICSharpCode.ILSpy.Util
 		public DecompilerSettings DecompilerSettings => GetSettings<DecompilerSettings>();
 #endif
 
+#if OPOPENDEVELOP
+		// The IDE keeps the options that have an effect in it; the others stay as ILSpy's file has them.
+		public DisplaySettings DisplaySettings {
+			get {
+				var settings = GetSettings<DisplaySettings>();
+				if (!ILSpyAddIn.IlSpyMainMenus.Shown) {
+					if (!followingDisplayOptions) {
+						followingDisplayOptions = true;
+						// The tree and the views follow the properties of this one object.
+						OpenDevelop.AssemblyProjects.DecompilerOptions.DisplayChanged += () => _ = DisplaySettings;
+					}
+					var chosen = OpenDevelop.AssemblyProjects.DecompilerOptions.Display;
+					settings.IndentationUseTabs = chosen.IndentationUseTabs;
+					settings.IndentationTabSize = chosen.IndentationTabSize;
+					settings.IndentationSize = chosen.IndentationSize;
+					settings.ShowDebugInfo = chosen.ShowDebugInfo;
+					settings.ShowRawOffsetsAndBytesBeforeInstruction = chosen.ShowRawOffsetsAndBytesBeforeInstruction;
+					settings.DecodeCustomAttributeBlobs = chosen.DecodeCustomAttributeBlobs;
+					settings.ShowMetadataTokens = chosen.ShowMetadataTokens;
+					settings.ShowMetadataTokensInBase10 = chosen.ShowMetadataTokensInBase10;
+					settings.HideEmptyMetadataTables = chosen.HideEmptyMetadataTables;
+					settings.UseNestedNamespaceNodes = chosen.UseNestedNamespaceNodes;
+					settings.SortResults = chosen.SortResults;
+				}
+				return settings;
+			}
+		}
+
+		bool followingDisplayOptions;
+#else
 		public DisplaySettings DisplaySettings => GetSettings<DisplaySettings>();
+#endif
 
 		public MiscSettings MiscSettings => GetSettings<MiscSettings>();
 
