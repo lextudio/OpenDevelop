@@ -36,6 +36,7 @@
 				<ColumnDefinition Width="Auto"/>
 				<ColumnDefinition Width="*"/>
 				<ColumnDefinition Width="Auto"/>
+				<ColumnDefinition Width="Auto"/>
 			</Grid.ColumnDefinitions>
 			<StackPanel>
 					<Image
@@ -86,8 +87,28 @@
 					</TextBlock.Style>
 				</TextBlock>
 			</StackPanel>
+			<!-- Hidden, not collapsed: its place stays, so that nothing moves. -->
 			<Button
+				x:Name="CancelButton"
 				Grid.Column="2"
+				Margin="0, 0, 6, 0"
+				VerticalAlignment="Center"
+				Content="{od:Localize Global.CancelButtonText}"
+				IsEnabled="{Binding Path=CanCancel, Mode=OneWay}"
+				Click="CancelButton_Click">
+				<Button.Style>
+					<Style TargetType="Button" BasedOn="{x:Static core:GlobalStyles.ButtonStyle}">
+						<Setter Property="Visibility" Value="Hidden"/>
+						<Style.Triggers>
+							<DataTrigger Binding="{Binding Path=IsBusy, Mode=OneWay}" Value="True">
+								<Setter Property="Visibility" Value="Visible"/>
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</Button.Style>
+			</Button>
+			<Button
+				Grid.Column="3"
 				VerticalAlignment="Center"
 				Content="{od:Localize Global.CloseButtonText}"
 				Click="CloseButton_Click"/>

@@ -146,17 +146,11 @@ namespace ICSharpCode.PackageManagement
 			throw PackagesConfigNotSupported();
 		}
 		
-		/// <summary>Shows it in the dialog. Not an exception: the project was changed, and the dialog has to show that too.</summary>
-		void ReportRestoreFailure(string failure)
-		{
-			if (failure != null)
-				packageManagementEvents.OnPackageOperationError(new InvalidOperationException("The packages of '" + Name + "' were changed, but restoring them failed: " + failure));
-		}
 
 		public void InstallPackage(IPackage package, InstallPackageAction installAction)
 		{
 			if (sdkStylePackageReferenceService != null) {
-				ReportRestoreFailure(sdkStylePackageReferenceService.InstallPackage(package, SourceRepository, Logger));
+				sdkStylePackageReferenceService.InstallPackage(package, SourceRepository, Logger);
 				return;
 			}
 			throw PackagesConfigNotSupported();
@@ -165,7 +159,7 @@ namespace ICSharpCode.PackageManagement
 		public void UninstallPackage(IPackage package, UninstallPackageAction uninstallAction)
 		{
 			if (sdkStylePackageReferenceService != null) {
-				ReportRestoreFailure(sdkStylePackageReferenceService.UninstallPackage(package.Id, Logger));
+				sdkStylePackageReferenceService.UninstallPackage(package.Id, Logger);
 				return;
 			}
 			throw PackagesConfigNotSupported();
@@ -175,7 +169,7 @@ namespace ICSharpCode.PackageManagement
 		{
 			if (sdkStylePackageReferenceService != null) {
 				// Replacing the reference with the new version is what an update of a PackageReference is.
-				ReportRestoreFailure(sdkStylePackageReferenceService.UpdatePackages(new[] { package }, Logger));
+				sdkStylePackageReferenceService.UpdatePackages(new[] { package }, Logger);
 				return;
 			}
 			throw PackagesConfigNotSupported();
@@ -213,8 +207,8 @@ namespace ICSharpCode.PackageManagement
 		{
 			if (sdkStylePackageReferenceService != null) {
 				PackageOperationProgress.Expect(updateAction.Packages.Count());
-				ReportRestoreFailure(sdkStylePackageReferenceService.UpdatePackages(updateAction.Packages, Logger,
-					package => PackageOperationProgress.Change(PackageChange.Update, package.Id, package.Version.ToString(), Name)));
+				sdkStylePackageReferenceService.UpdatePackages(updateAction.Packages, Logger,
+					package => PackageOperationProgress.Change(PackageChange.Update, package.Id, package.Version.ToString(), Name));
 				return;
 			}
 			throw PackagesConfigNotSupported();
@@ -263,7 +257,7 @@ namespace ICSharpCode.PackageManagement
 		public void UpdatePackageReference(IPackage package, IUpdatePackageSettings settings)
 		{
 			if (sdkStylePackageReferenceService != null) {
-				ReportRestoreFailure(sdkStylePackageReferenceService.UpdatePackages(new[] { package }, Logger));
+				sdkStylePackageReferenceService.UpdatePackages(new[] { package }, Logger);
 				return;
 			}
 			throw PackagesConfigNotSupported();

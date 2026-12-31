@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Xml.Linq;
 
 using ICSharpCode.SharpDevelop;
@@ -59,34 +60,39 @@ namespace ICSharpCode.PackageManagement
 
 		/// <summary>Restores the project and returns when that is done: null on success, otherwise why it failed (also sent to the logger).</summary>
 		/// <param name="lineRead">Called with a line of the output as soon as it is there; when several come at once, with the last of them.</param>
-		public static string Run(string projectFile, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead = null)
+		/// <param name="cancelled">Ends the restore, with everything that it has started; the project counts as not restored then.</param>
+		/// <param name="started">Whether a program ran, and may have written something.</param>
+		public static string Run(string projectFile, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, CancellationToken cancelled, out bool started)
 		{
-			return Run(projectFile, null, logger, choice, lineRead, out _);
+			return Run(projectFile, null, logger, choice, lineRead, cancelled, out started, out _);
 		}
+
+		/// <summary>Begins the line that says which project is restored: the texts of <c>dotnet</c> are in the language of the system.</summary>
+		const string RestoredMark = "OpenDevelop-restored:";
 
 		/// <summary>
 		/// Restores the projects with one start of <c>dotnet</c>, each for itself, so that one that fails does not stop the
-		/// others. Returns why each project failed; the key is empty for a failure that names no project.
+		/// others. Returns why each project that is not restored failed.
 		/// </summary>
-		public static IReadOnlyDictionary<string, string> RunAll(IReadOnlyList<string> projectFiles, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead = null)
+		public static IReadOnlyDictionary<string, string> RunAll(IReadOnlyList<string> projectFiles, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, CancellationToken cancelled, out bool started)
 		{
+			started = false;
 			var failures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			string file = Path.Combine(Path.GetTempPath(), "OpenDevelop-restore-" + Guid.NewGuid().ToString("N") + ".proj");
 			try {
 				File.WriteAllText(file, CreateRestoreAllProject(projectFiles));
-				string failure = Run(file, Path.GetDirectoryName(projectFiles[0]), logger, choice, lineRead, out string output);
+				string failure = Run(file, Path.GetDirectoryName(projectFiles[0]), logger, choice, lineRead, cancelled, out started, out string output);
 				if (failure != null) {
-					string[] errors = SplitLines(output).Where(line => line.Contains(": error ", StringComparison.OrdinalIgnoreCase)).ToArray();
-					foreach (string projectFile in projectFiles) {
+					string[] lines = SplitLines(output);
+					string[] errors = lines.Where(line => line.Contains(ErrorMark, StringComparison.OrdinalIgnoreCase)).ToArray();
+					foreach (string projectFile in projectFiles.Where(projectFile => !lines.Contains(RestoredMark + projectFile, StringComparer.OrdinalIgnoreCase))) {
 						string error = errors.FirstOrDefault(line => line.Contains(projectFile, StringComparison.OrdinalIgnoreCase));
-						if (error != null)
-							failures[projectFile] = error;
+						failures[projectFile] = error == null ? failure : CleanError(error);
 					}
-					if (failures.Count == 0)
-						failures[string.Empty] = failure;
 				}
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-				failures[string.Empty] = ex.Message;
+				foreach (string projectFile in projectFiles)
+					failures[projectFile] = ex.Message;
 			} finally {
 				try {
 					File.Delete(file);
@@ -104,16 +110,26 @@ namespace ICSharpCode.PackageManagement
 				new XElement("ItemGroup", projectFiles.Select(file => new XElement("ProjectToRestore",
 					new XAttribute("Include", Microsoft.Build.Evaluation.ProjectCollection.Escape(file))))),
 				new XElement("Target", new XAttribute("Name", "Restore"),
+					// Once for each project, and never up to date.
+					new XAttribute("Inputs", "@(ProjectToRestore)"),
+					new XAttribute("Outputs", "%(ProjectToRestore.FullPath).none"),
 					new XElement("MSBuild",
-						new XAttribute("Projects", "%(ProjectToRestore.FullPath)"),
+						new XAttribute("Projects", "@(ProjectToRestore)"),
 						new XAttribute("Targets", "Restore"),
-						new XAttribute("ContinueOnError", "ErrorAndContinue")))).ToString();
+						new XAttribute("ContinueOnError", "ErrorAndContinue")),
+					new XElement("Message",
+						new XAttribute("Importance", "high"),
+						new XAttribute("Text", RestoredMark + "%(ProjectToRestore.FullPath)"),
+						new XAttribute("Condition", "'$(MSBuildLastTaskResult)' == 'true'")))).ToString();
 		}
 
-		static string Run(string projectFile, string workingDirectory, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, out string output)
+		static string Run(string projectFile, string workingDirectory, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, CancellationToken cancelled, out bool started, out string output)
 		{
 			output = string.Empty;
+			started = false;
 			try {
+				if (cancelled.IsCancellationRequested)
+					return string.Empty;
 				if (choice?.Sdk == null || string.IsNullOrEmpty(choice.Version)) {
 					logger?.Log(MessageLevel.Warning, NoSdk);
 					return NoSdk;
@@ -129,13 +145,16 @@ namespace ICSharpCode.PackageManagement
 					WorkingDirectory = startInfo.WorkingDirectory,
 					Environment = startInfo.Environment,
 					Output = ProgramOutput.Combined, // One stream: read to its end, it cannot block the program on the other one.
-				})) {
+				}))
+				using (cancelled.Register(() => process.Kill(entireProcessTree: true))) {
+					started = true;
 					using (var reader = new StreamReader(process.StandardOutput))
 						output = ReadToEnd(reader, lineRead);
-					process.WaitForExit(System.Threading.Timeout.Infinite);
+					process.WaitForExit(Timeout.Infinite);
 					int exitCode = process.Exit.GetAwaiter().GetResult();
-					if (!string.IsNullOrWhiteSpace(output)) {
-						logger?.Log(exitCode == 0 ? MessageLevel.Info : MessageLevel.Warning, output);
+					string text = string.Join(Environment.NewLine, output.Split('\n').Select(line => line.TrimEnd('\r')).Where(line => !line.Contains(RestoredMark)));
+					if (!string.IsNullOrWhiteSpace(text)) {
+						logger?.Log(exitCode == 0 || cancelled.IsCancellationRequested ? MessageLevel.Info : MessageLevel.Warning, "{0}", text);
 					}
 					return exitCode == 0 ? null : DescribeRestoreFailure(exitCode, output);
 				}
@@ -160,7 +179,7 @@ namespace ICSharpCode.PackageManagement
 				int end = rest.LastIndexOf('\n');
 				if (end < 0)
 					continue;
-				string line = SplitLines(rest.Substring(0, end)).LastOrDefault();
+				string line = SplitLines(rest.Substring(0, end)).LastOrDefault(text => !text.StartsWith(RestoredMark, StringComparison.Ordinal));
 				rest = rest.Substring(end + 1);
 				if (line != null)
 					lineRead(line);
@@ -170,10 +189,23 @@ namespace ICSharpCode.PackageManagement
 
 		static string[] SplitLines(string output) => output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
+		const string ErrorMark = ": error ";
+
+		/// <summary>The code and the text of an error, without the file before them and the project that MSBuild adds at the end.</summary>
+		internal static string CleanError(string line)
+		{
+			string error = line.Substring(line.IndexOf(ErrorMark, StringComparison.OrdinalIgnoreCase) + ErrorMark.Length);
+			int project = error.EndsWith(']') ? error.LastIndexOf(" [", StringComparison.Ordinal) : -1;
+			return project > 0 ? error.Substring(0, project) : error;
+		}
+
 		/// <summary>The first line that names an error, else the first one.</summary>
 		static string DescribeRestoreFailure(int exitCode, string output)
 		{
 			string[] lines = SplitLines(output);
+			string error = lines.FirstOrDefault(l => l.Contains(ErrorMark, StringComparison.OrdinalIgnoreCase));
+			if (error != null)
+				return CleanError(error);
 			string line = lines.FirstOrDefault(l => l.Contains("error", StringComparison.OrdinalIgnoreCase)) ?? lines.FirstOrDefault();
 			return "dotnet restore exited with code " + exitCode + (string.IsNullOrEmpty(line) ? "" : ": " + line);
 		}

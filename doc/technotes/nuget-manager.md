@@ -57,8 +57,8 @@ added through Manage Packages, not suggested. What is left to do:
   mouse click on an item (choosing an action is covered through its `ExecuteAsync`, which is what the click
   calls), keyboard navigation inside the popup, and pixel-exact placement.
 - **Restore failure (covered).** After "Install NuGet package", a failed restore is reported in the status bar
-  ("Added NuGet package 'X' v to the project, but restoring it failed: ...", never "Installed"), and the
-  reference stays in the project. `AddInTests.LightBulb_InstallReportsAFailedRestoreInsteadOfSuccess` drives it
+  ("Installing NuGet package 'X' failed: ...", never "Installed"), and the reference is taken out of the
+  project again. `AddInTests.LightBulb_InstallReportsAFailedRestoreInsteadOfSuccess` drives it
   with a solution that already uses the package at a version no feed has (9.9.9), which the install copies.
   (Breaking the feed would not work: a version already in the global packages folder is restored without
   asking the sources.)
@@ -227,13 +227,25 @@ project). Before, Installed and Updates read the old `packages` folder there and
   lists are read again once at the end. `PackageChangeBatch` edits all projects first and then restores them with one
   start of `dotnet restore`, on a small project file in the temporary folder that calls the Restore target of each
   (`RestoreStartInfo.RunAll`; one after the other in a browser and on an iPad). A project that cannot be changed or
-  restored does not stop the others; the message names every one that failed.
+  restored does not stop the others; the message has a sentence for each one that failed.
+- **A failed restore, as in Visual Studio.** A project that was not restored goes back to what it was before the operation,
+  byte for byte; the others stay changed, and so does one that only lost packages. A single install or update is a batch
+  of one. `PackageChangeSet` keeps the content of the files from before the first change. Which projects are restored is
+  known from a marker line that the generated project prints after each one. A file that is not as the operation left it,
+  or that has unsaved changes, is not overwritten, and the message says so. Of `Directory.Packages.props` only the
+  versions go back that a failed project uses; they do so for all projects, and a reference that this operation added for such a
+  version goes with it. The projects that went back are then restored once more, because the failed restore has already
+  written their `obj/project.assets.json`. The restore needs the real files in their folders, so it cannot run on a copy first.
+- **Cancel** (the button beside the status line, and Escape while an operation runs) stops before the next project, or ends
+  the `dotnet` of the operation with its children (`PackageOperationGate.Cancel`). What is restored by then stays, the rest goes back, and nothing
+  counts as an error. Once everything is restored, or files are being set back, it has no effect. Consolidate sets all
+  projects back, also when only one fails. Closing the dialog does not cancel: the operation goes on to its end and
+  reports in Output.
 - A package referenced only under a condition, such as one target framework of several, is found in the project file
   itself (`SolutionPackages.CollectAll`). With several entries for one package an update is refused with a message,
   because it would move only the first.
 
-Covered by `SolutionPackageRowTests` and `RestorePackagesCommandTests`. Limits: the projects that worked keep their
-change when another fails (only Consolidate rolls back); under Central Package Management an update changes the shared
+Covered by `SolutionPackageRowTests`, `PackageChangeBatchTests` (with a stub for `dotnet`) and `RestorePackagesCommandTests`. Limits: under Central Package Management an update changes the shared
 version, so also for projects that were not ticked, and those are restored with their next build. A ticked project
 keeps its version in Installed and Available: a different version comes from Updates or Consolidate. A conditional
 reference with a central version shows no version, and so gets no update.

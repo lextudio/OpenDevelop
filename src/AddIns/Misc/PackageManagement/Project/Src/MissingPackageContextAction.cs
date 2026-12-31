@@ -237,16 +237,8 @@ namespace ICSharpCode.PackageManagement
 			SD.StatusBar.SetMessage("Installing NuGet package '" + packageId + "' " + version + "...");
 			try {
 				var references = new SdkStylePackageReferenceService(project);
-				// The project edit belongs to the UI thread (this method was started there); `dotnet restore` blocks, so it does not.
-				references.AddPackageReference(packageId, version);
-				string restoreFailure = await Task.Run(() => references.Restore(null)).ConfigureAwait(true);
-				if (restoreFailure != null) {
-					// The reference is already in the project; say that the restore did not work instead of
-					// claiming the package was installed, and keep the reason for diagnosis.
-					AddInLog.Log.Warn("Restore after adding '" + packageId + "' failed: " + restoreFailure);
-					SD.StatusBar.SetMessage("Added NuGet package '" + packageId + "' " + version + " to the project, but restoring it failed: " + restoreFailure, highlighted: true);
-					return false;
-				}
+				// The edit moves itself to the UI thread; `dotnet restore` blocks, so it does not run there. When it fails, the reference goes again.
+				await Task.Run(() => PackageChangeBatch.Run(project.Name, () => references.AddPackageReference(packageId, version), null)).ConfigureAwait(true);
 				// The PackageReference edit changes the project's metadata references. Reload the project
 				// snapshot before announcing success, otherwise the language service keeps diagnosing the
 				// newly-resolved namespace until the project happens to be reopened.

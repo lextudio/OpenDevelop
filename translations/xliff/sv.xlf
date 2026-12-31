@@ -24447,6 +24447,66 @@ Telefonen visas sedan i listan bredvid kör<mrk id="m4" type="term" ref="../Open
         <target>Kontrollerade <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paket</mrk>: <mrk id="m2" translate="no">{0}</mrk> av <mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-f317fc111969" name="PackageManagement.Progress.Cancelling" its:tool="Claude Opus 5.6" lx:written="0ef8ac33ff5a">
+      <segment state="translated">
+        <source>Cancelling...</source>
+        <target>Avbryter...</target>
+      </segment>
+    </unit>
+    <unit id="u-f282c712d663" name="PackageManagement.Result.ChangeFailed" its:tool="Claude Opus 5.6" lx:written="026de37bdac9">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be changed: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> kunde inte ändras: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-861ec1fa4f48" name="PackageManagement.Result.Cancelled" its:tool="Claude Opus 5.6" lx:written="60ba9e797688">
+      <segment state="translated">
+        <source>Cancelled.</source>
+        <target>Avbrutet.</target>
+      </segment>
+    </unit>
+    <unit id="u-0ff3bec13585" name="PackageManagement.Result.Changed" its:tool="Claude Opus 5.6" lx:written="339024d6a6d3">
+      <segment state="translated">
+        <source>Changed: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Ändrat: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-584c88d356c5" name="PackageManagement.Result.RestoreFailed" its:tool="Claude Opus 5.6" lx:written="207369b3be19">
+      <segment state="translated">
+        <source>Restore failed for <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>.</source>
+        <target>Paketåterställningen misslyckades för <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-eb7f0046fe7c" name="PackageManagement.Result.CentralSetBack" its:tool="Claude Opus 5.6" lx:written="cc340e75b3a7">
+      <segment state="translated">
+        <source>The central <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> was set back for all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>: <mrk id="m3" translate="no">{0}</mrk>.</source>
+        <target>Den centrala <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk>en ändrades tillbaka för alla <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>: <mrk id="m3" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-b2a090fdb3ae" name="PackageManagement.Result.NotSetBack" its:tool="Claude Opus 5.6" lx:written="32b764287374">
+      <segment state="translated">
+        <source>Not set back, because the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> has other changes or cannot be written: <mrk id="m2" translate="no">{0}</mrk>.</source>
+        <target>Inte ändrat tillbaka, eftersom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fil</mrk>en har andra ändringar eller inte kan skrivas: <mrk id="m2" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-282113afcab9" name="PackageManagement.Result.NotRestored" its:tool="Claude Opus 5.6" lx:written="d33ec15e267f">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> are not restored yet: <mrk id="m2" translate="no">{0}</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk>en är inte återställda än: <mrk id="m2" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-a8901b88b34b" name="PackageManagement.Result.SetBackTo" its:tool="Claude Opus 5.6" lx:written="fdf4fca16cb5">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was set back to <mrk id="m2" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> ändrades tillbaka till <mrk id="m2" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-6364ba53f37d" name="PackageManagement.Result.SetBack" its:tool="Claude Opus 5.6" lx:written="a436931f36d1">
+      <segment state="translated">
+        <source>Set back: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Ändrat tillbaka: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-4ef2a362c98d" name="PackageManagement.NotRestoredYet" lx:written="d9ca8134478f" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Not restored yet: restore the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to see this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>'s details.</source>

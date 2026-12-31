@@ -25026,6 +25026,66 @@ iOS: iPhone 또는 iPad를 Mac과 페어링합니다. <mrk id="m2" type="term" r
         <target>확인한 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">패키지</mrk>: <mrk id="m2" translate="no">{0}</mrk>/<mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-f317fc111969" name="PackageManagement.Progress.Cancelling" its:tool="Claude Opus 5.6" lx:written="6061614b10a5">
+      <segment state="translated">
+        <source>Cancelling...</source>
+        <target>취소하는 중...</target>
+      </segment>
+    </unit>
+    <unit id="u-f282c712d663" name="PackageManagement.Result.ChangeFailed" its:tool="Claude Opus 5.6" lx:written="f2a28d8f0bf6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be changed: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk>을(를) 변경할 수 없습니다: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-861ec1fa4f48" name="PackageManagement.Result.Cancelled" its:tool="Claude Opus 5.6" lx:written="17044d698e70">
+      <segment state="translated">
+        <source>Cancelled.</source>
+        <target>취소되었습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-0ff3bec13585" name="PackageManagement.Result.Changed" its:tool="Claude Opus 5.6" lx:written="e7a69bb2151d">
+      <segment state="translated">
+        <source>Changed: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>변경됨: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-584c88d356c5" name="PackageManagement.Result.RestoreFailed" its:tool="Claude Opus 5.6" lx:written="43d52cd7d060">
+      <segment state="translated">
+        <source>Restore failed for <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>의 패키지를 복원하지 못했습니다: <mrk id="m2" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-eb7f0046fe7c" name="PackageManagement.Result.CentralSetBack" its:tool="Claude Opus 5.6" lx:written="dd29adf52c85">
+      <segment state="translated">
+        <source>The central <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> was set back for all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>: <mrk id="m3" translate="no">{0}</mrk>.</source>
+        <target>모든 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>에서 중앙 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">버전</mrk>을 되돌렸습니다: <mrk id="m3" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-b2a090fdb3ae" name="PackageManagement.Result.NotSetBack" its:tool="Claude Opus 5.6" lx:written="3415f0fde2e3">
+      <segment state="translated">
+        <source>Not set back, because the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> has other changes or cannot be written: <mrk id="m2" translate="no">{0}</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에 다른 변경 내용이 있거나 파일에 쓸 수 없어 되돌리지 않았습니다: <mrk id="m2" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-282113afcab9" name="PackageManagement.Result.NotRestored" its:tool="Claude Opus 5.6" lx:written="580000ab5004">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> are not restored yet: <mrk id="m2" translate="no">{0}</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">패키지</mrk>가 아직 복원되지 않았습니다: <mrk id="m2" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-a8901b88b34b" name="PackageManagement.Result.SetBackTo" its:tool="Claude Opus 5.6" lx:written="7c5ab0223aa8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was set back to <mrk id="m2" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>을(를) <mrk id="m2" translate="no">{1}</mrk>(으)로 되돌렸습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-6364ba53f37d" name="PackageManagement.Result.SetBack" its:tool="Claude Opus 5.6" lx:written="0abe341450d0">
+      <segment state="translated">
+        <source>Set back: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>되돌림: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-4ef2a362c98d" name="PackageManagement.NotRestoredYet" lx:written="1fa9f620a705" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Not restored yet: restore the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to see this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>'s details.</source>

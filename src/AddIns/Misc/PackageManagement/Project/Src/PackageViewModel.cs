@@ -377,7 +377,15 @@ namespace ICSharpCode.PackageManagement
 				return;
 			}
 			backgroundOperation = PackageOperationGate.Run(
-				run,
+				() => {
+					try {
+						run();
+					} catch {
+						// Some projects may be changed, others set back: the lists have to show what the files say.
+						packageManagementEvents.OnParentPackagesUpdated(new[] { package });
+						throw;
+					}
+				},
 				ex => {
 					ReportError(ex);
 					logger.LogError(ex);

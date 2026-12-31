@@ -15,6 +15,7 @@ using System.Xml.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.LanguageServices;
@@ -27,7 +28,7 @@ using OpenDevelop.Extensibility;
 
 namespace ICSharpCode.PackageManagement
 {
-	sealed class SdkStylePackageReferenceService
+	public sealed class SdkStylePackageReferenceService
 	{
 		readonly MSBuildBasedProject project;
 		readonly IPackageManagementProjectService projectService;
@@ -58,30 +59,33 @@ namespace ICSharpCode.PackageManagement
 		}
 
 		/// <summary>Moves each package to the given version (a changed <c>Version</c>, <c>VersionOverride</c>, or central <c>PackageVersion</c>) and restores once.</summary>
-		/// <returns>Null, or why the restore failed; the project is changed then all the same.</returns>
-		public string UpdatePackages(IEnumerable<IPackage> packages, ILogger logger, Action<IPackage> updating = null)
+		public void UpdatePackages(IEnumerable<IPackage> packages, ILogger logger, Action<IPackage> updating = null)
 		{
-			foreach (IPackage package in packages) {
-				updating?.Invoke(package);
-				AddPackageReference(package.Id, package.Version.ToString());
-			}
-			return RestoreAndRefresh(logger);
+			PackageChangeBatch.Run(project.Name, () => {
+				foreach (IPackage package in packages) {
+					updating?.Invoke(package);
+					AddPackageReference(package.Id, package.Version.ToString());
+				}
+			}, logger);
 		}
 
 		/// <summary>
 		/// Removes the package's <c>PackageReference</c> items, saves the project, refreshes the project browser and
 		/// restores. Under Central Package Management the <c>PackageVersion</c> entry stays: other projects may use it.
 		/// </summary>
-		/// <returns>Null, or why the restore failed; the project is changed then all the same.</returns>
-		public string UninstallPackage(string packageId, ILogger logger)
+		public void UninstallPackage(string packageId, ILogger logger)
 		{
-			return RemovePackageReference(packageId) ? RestoreAndRefresh(logger) : null;
+			PackageChangeBatch.Run(project.Name, () => RemovePackageReference(packageId), logger);
 		}
 
 		/// <summary>Removes every <c>PackageReference</c> to the package from the project, saves it and refreshes the project browser. UI thread. False when there was none.</summary>
 		public bool RemovePackageReference(string packageId)
 		{
-			return UiThread.Invoke(() => RemovePackageReferenceOnUiThread(packageId));
+			if (!IsInstalled(packageId))
+				return false;
+			bool removed = false;
+			PackageChangeBatch.Make(project, projectService.RefreshProjectBrowser, packageId, null, () => removed = UiThread.Invoke(() => RemovePackageReferenceOnUiThread(packageId)));
+			return removed;
 		}
 
 		bool RemovePackageReferenceOnUiThread(string packageId)
@@ -105,62 +109,53 @@ namespace ICSharpCode.PackageManagement
 			return UiThread.Invoke(() => ProjectPackageReferences.Find(project, packageId) != null);
 		}
 		
-		/// <returns>Null, or why the restore failed; the project is changed then all the same.</returns>
-		public string InstallPackage(IPackage package, IPackageRepository sourceRepository, ILogger logger)
+		public void InstallPackage(IPackage package, IPackageRepository sourceRepository, ILogger logger)
 		{
-			AddPackageReference(package.Id, package.Version.ToString());
-			return RestoreAndRefresh(logger);
+			PackageChangeBatch.Run(project.Name, () => AddPackageReference(package.Id, package.Version.ToString()), logger);
 		}
 
-		/// <summary>
-		/// Restores the projects together and refreshes the language services of those that worked. Not on the UI thread.
-		/// Returns the names of the projects that failed, with the reason.
-		/// </summary>
-		public static IEnumerable<(string Project, string Reason)> RestoreAll(IReadOnlyList<MSBuildBasedProject> projects, ILogger logger)
+		/// <summary>What a restore of several projects did.</summary>
+		internal sealed class RestoreResult
 		{
-			var failures = new List<(string Project, string Reason)>();
-			const string Changed = "The packages were changed, but restoring them failed: ";
+			/// <summary>The projects that are not restored, each with the reason.</summary>
+			public readonly List<(MSBuildBasedProject Project, string Reason)> Failures = new();
+
+			/// <summary>Whether a restore ran at all, and may have written something.</summary>
+			public bool Started;
+		}
+
+		/// <summary>Restores the projects together and refreshes the language services of those that worked. Not on the UI thread.</summary>
+		internal static RestoreResult RestoreAll(IReadOnlyList<MSBuildBasedProject> projects, ILogger logger, CancellationToken cancelled)
+		{
+			var result = new RestoreResult();
 			// A page in a browser and an iPad have no folder that a restore of its own shares with the IDE for certain.
 			if (projects.Count == 1 || OperatingSystem.IsBrowser() || OperatingSystem.IsIOS()) {
 				foreach (MSBuildBasedProject project in projects) {
 					var service = new SdkStylePackageReferenceService(project);
-					string failure = service.Restore(logger);
+					string failure = service.Restore(logger, cancelled, out bool started);
+					result.Started |= started;
 					if (failure == null)
 						service.RefreshLanguageServices();
 					else
-						failures.Add((project.Name, Changed + failure));
+						result.Failures.Add((project, failure));
 				}
-				return failures;
+				return result;
 			}
 			var choices = SD.MainThread.InvokeIfRequired(() => projects.Select(project => (Project: project, Sdk: DotNetSdkService.ResolveSdkForProject(project))).ToList());
 			PackageOperationProgress.Restoring();
 			// The projects of a solution can have different SDKs, through a global.json of their own.
 			foreach (var group in choices.GroupBy(choice => (choice.Sdk?.Sdk?.RootPath, choice.Sdk?.Version))) {
-				var failed = RestoreStartInfo.RunAll(group.Select(choice => choice.Project.FileName.ToString()).ToList(), logger, group.First().Sdk, PackageOperationProgress.RestoreOutput);
-				if (failed.TryGetValue(string.Empty, out string general)) {
-					failures.Add((string.Join(", ", group.Select(choice => choice.Project.Name)), Changed + general));
-					continue;
-				}
+				var failed = RestoreStartInfo.RunAll(group.Select(choice => choice.Project.FileName.ToString()).ToList(), logger, group.First().Sdk, PackageOperationProgress.RestoreOutput, cancelled, out bool started);
+				result.Started |= started;
 				foreach (MSBuildBasedProject project in group.Select(choice => choice.Project)) {
 					if (failed.TryGetValue(project.FileName.ToString(), out string failure))
-						failures.Add((project.Name, Changed + failure));
+						result.Failures.Add((project, failure));
 					else
 						new SdkStylePackageReferenceService(project).RefreshLanguageServices();
 				}
 			}
-			return failures;
+			return result;
 		}
-
-		string RestoreAndRefresh(ILogger logger)
-		{
-			if (PackageChangeBatch.DefersRestoreOf(project))
-				return null;
-			string failure = Restore(logger);
-			if (failure == null)
-				RefreshLanguageServices();
-			return failure;
-		}
-
 		/// <summary>Has the open editors of the project analysed with the packages that a restore has just brought. Does not wait for it.</summary>
 		public void RefreshLanguageServices()
 		{
@@ -187,15 +182,15 @@ namespace ICSharpCode.PackageManagement
 		/// </summary>
 		public void AddPackageReference(string packageId, string version)
 		{
+			// An update would move only the first of them, and leave the frameworks at different versions unasked.
+			if (UiThread.Invoke(() => SolutionPackages.CountReferences(project, packageId)) > 1)
+				throw new InvalidOperationException("'" + project.Name + "' has several PackageReference entries for '" + packageId + "', for example one for each target framework. Change their versions in the project file.");
 			// Any thread: the project model belongs to the UI thread, and the operations run on a pool thread.
-			UiThread.Invoke(() => {
-				// An update would move only the first of them, and leave the frameworks at different versions unasked.
-				if (SolutionPackages.CountReferences(project, packageId) > 1)
-					throw new InvalidOperationException("'" + project.Name + "' has several PackageReference entries for '" + packageId + "', for example one for each target framework. Change their versions in the project file.");
+			PackageChangeBatch.Make(project, projectService.RefreshProjectBrowser, packageId, version, () => UiThread.Invoke(() => {
 				ProjectPackageReferences.AddOrUpdate(project, packageId, version);
 				projectService.Save(project);
 				projectService.RefreshProjectBrowser();
-			});
+			}));
 		}
 		
 		/// <summary>
@@ -205,7 +200,12 @@ namespace ICSharpCode.PackageManagement
 		/// freezing for the length of the restore (the dialog's commands are synchronous, so the call itself still
 		/// returns only when the restore has finished).
 		/// </summary>
-		public string Restore(ILogger logger)
+		public string Restore(ILogger logger, CancellationToken cancelled = default)
+		{
+			return Restore(logger, cancelled, out _);
+		}
+
+		string Restore(ILogger logger, CancellationToken cancelled, out bool started)
 		{
 			// Resolve this while touching the project model is legal. The actual restore normally runs
 			// from a package-operation worker, so it must not rediscover/evaluate a project there.
@@ -213,10 +213,11 @@ namespace ICSharpCode.PackageManagement
 			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
 			if (dispatcher == null || !dispatcher.CheckAccess()) {
 				PackageOperationProgress.Restoring();
-				return RestoreStartInfo.Run(project.FileName, logger, sdk, PackageOperationProgress.RestoreOutput);
+				return RestoreStartInfo.Run(project.FileName, logger, sdk, PackageOperationProgress.RestoreOutput, cancelled, out started);
 			}
+			started = true;
 			var frame = new System.Windows.Threading.DispatcherFrame();
-			System.Threading.Tasks.Task<string> restore = System.Threading.Tasks.Task.Run(() => RestoreStartInfo.Run(project.FileName, logger, sdk));
+			System.Threading.Tasks.Task<string> restore = System.Threading.Tasks.Task.Run(() => RestoreStartInfo.Run(project.FileName, logger, sdk, null, cancelled, out _));
 			restore.ContinueWith(_ => frame.Continue = false, System.Threading.Tasks.TaskScheduler.Default);
 			if (!restore.IsCompleted) {
 				System.Windows.Threading.Dispatcher.PushFrame(frame);

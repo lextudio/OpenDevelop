@@ -80,8 +80,12 @@ namespace ICSharpCode.PackageManagement
 		
 		protected virtual void ExecuteCore()
 		{
-			Project.UpdatePackages(this);
-			packageManagementEvents.OnParentPackagesUpdated(Packages);
+			try {
+				Project.UpdatePackages(this);
+			} finally {
+				// Also after a failure: the lists have to show what the project file says then.
+				packageManagementEvents.OnParentPackagesUpdated(Packages);
+			}
 		}
 		
 		void ExecuteWithScriptRunner()

@@ -20,6 +20,7 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation.Peers;
+using System.Windows.Input;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -40,6 +41,21 @@ namespace ICSharpCode.PackageManagement
 			// UI Automation does not notice by itself that the text of a live region has changed.
 			if (e.PropertyName == nameof(ManagePackagesViewModel.StatusAnnouncement) && AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
 				UIElementAutomationPeer.CreatePeerForElement(StatusLine)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+		}
+
+		void CancelButton_Click(object sender, RoutedEventArgs e)
+		{
+			(DataContext as ManagePackagesViewModel)?.CancelOperation();
+		}
+
+		protected override void OnPreviewKeyDown(KeyEventArgs e)
+		{
+			// While an operation runs, Escape means the operation and never the dialog.
+			if (e.Key == Key.Escape && DataContext is ManagePackagesViewModel { IsBusy: true } viewModel) {
+				viewModel.CancelOperation();
+				e.Handled = true;
+			}
+			base.OnPreviewKeyDown(e);
 		}
 
 		void CloseButton_Click(object sender, RoutedEventArgs e)

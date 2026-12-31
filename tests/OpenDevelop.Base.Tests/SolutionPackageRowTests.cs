@@ -111,7 +111,7 @@ public sealed class SolutionPackageRowTests
 		UpdateRow("13.0.3").AddOrManagePackage();
 
 		Assert.Equal(2, (await Actions()).Length);
-		Assert.Equal("Failed for App. App: The file is locked.", Assert.Single(errors));
+		Assert.Equal("App could not be changed: The file is locked.", Assert.Single(errors));
 	}
 
 	[Fact]
@@ -209,9 +209,9 @@ public sealed class SolutionPackageRowTests
 		var action = new UpdateSolutionPackagesAction(solution, events) { Logger = NullLogger.Instance };
 		action.AddPackages(new[] { Package("13.0.3") });
 
-		string message = Assert.Throws<InvalidOperationException>(action.Execute).Message;
+		string message = Assert.Throws<PackageChangesFailedException>(action.Execute).Message;
 
-		Assert.StartsWith("Failed for App. ", message);
+		Assert.Equal("App could not be changed: The file is locked.", message);
 		Assert.Single(lib.UpdatePackagesActionsRun);
 		Assert.Equal(1, updated);
 	}

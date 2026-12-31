@@ -47,6 +47,7 @@ namespace ICSharpCode.PackageManagement
 		{
 			public int Count, Number;
 			public string Result = string.Empty;
+			public CancellationToken Cancellation;
 			public readonly HashSet<string> Packages = new(StringComparer.OrdinalIgnoreCase);
 			public readonly HashSet<string> Projects = new(StringComparer.OrdinalIgnoreCase);
 		}
@@ -64,7 +65,7 @@ namespace ICSharpCode.PackageManagement
 		/// <summary>Null until the operation reports something.</summary>
 		public static PackageOperationStep? Step => step;
 
-		/// <summary>What the last operation did; empty when it failed or changed nothing, and while one runs.</summary>
+		/// <summary>What the last operation did, also when it was cancelled; empty when it failed or changed nothing, and while one runs.</summary>
 		public static string Result => result;
 
 		internal static void Reset()
@@ -74,18 +75,24 @@ namespace ICSharpCode.PackageManagement
 		}
 
 		/// <summary>Runs the work of an operation on this thread.</summary>
-		internal static void Run(Action work)
+		internal static void Run(Action work, CancellationToken cancellation)
 		{
-			var operation = current = new Operation();
+			var operation = current = new Operation { Cancellation = cancellation };
 			try {
 				work();
 				result = operation.Number > 1
 					? PackageManagementText.Format("Progress.Done", "Done. Packages changed: {0}. Projects changed: {1}.", operation.Packages.Count, operation.Projects.Count)
 					: operation.Result;
+			} catch (OperationCanceledException ex) when (cancellation.IsCancellationRequested) {
+				result = ex.Message;
+				throw;
 			} finally {
 				current = null;
 			}
 		}
+
+		/// <summary>Is cancelled when the user cancels the operation of this thread; never outside of one.</summary>
+		internal static CancellationToken Cancellation => current?.Cancellation ?? CancellationToken.None;
 
 		/// <summary>Says how many changes will come. The first to say so knows all of them.</summary>
 		public static void Expect(int changes)

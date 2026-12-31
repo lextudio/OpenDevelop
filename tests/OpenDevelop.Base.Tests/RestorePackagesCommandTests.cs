@@ -101,16 +101,16 @@ public sealed class RestorePackagesCommandTests : IDisposable
 		string project = Path.Combine(temp, "App.csproj");
 		var sdk = DotNetSdkService.ResolveSdkForSolution(Solution());
 
-		Assert.Null(RestoreStartInfo.Run(project, null, sdk));
+		Assert.Null(RestoreStartInfo.Run(project, null, sdk, null, CancellationToken.None, out bool started));
+		Assert.True(started);
 		Assert.Equal(new[] { "restore", project }, Assert.Single(starter.Started).Arguments);
 
 		starter.ExitCode = 1;
 		starter.Text = "  Determining projects to restore...\nApp.csproj : error NU1101: Unable to find package Nothing.\n";
-		Assert.Equal("dotnet restore exited with code 1: App.csproj : error NU1101: Unable to find package Nothing.",
-			RestoreStartInfo.Run(project, null, sdk));
+		Assert.Contains("NU1101: Unable to find package Nothing.", RestoreStartInfo.Run(project, null, sdk, null, CancellationToken.None, out _));
 
 		string? line = null;
-		Assert.StartsWith("dotnet restore exited with code 1: App.csproj : error NU1101", RestoreStartInfo.Run(project, null, sdk, read => line = read));
+		Assert.DoesNotContain("App.csproj", RestoreStartInfo.Run(project, null, sdk, read => line = read, CancellationToken.None, out _));
 		Assert.Equal("App.csproj : error NU1101: Unable to find package Nothing.", line);
 	}
 
@@ -142,20 +142,21 @@ public sealed class RestorePackagesCommandTests : IDisposable
 		string app = Path.Combine(temp, "App;1.csproj"), lib = Path.Combine(temp, "Lib.csproj");
 		var sdk = DotNetSdkService.ResolveSdkForSolution(Solution());
 
-		Assert.Empty(RestoreStartInfo.RunAll(new[] { app, lib }, null, sdk));
+		IReadOnlyDictionary<string, string> RunAll() => RestoreStartInfo.RunAll(new[] { app, lib }, null, sdk, null, CancellationToken.None, out _);
+		Assert.Empty(RunAll());
 		string file = Assert.Single(starter.Started).Arguments[1];
 		Assert.False(File.Exists(file));
 		Assert.Equal(temp, starter.Started[0].WorkingDirectory);
 		Assert.Contains("App%3b1.csproj", RestoreStartInfo.CreateRestoreAllProject(new[] { app, lib }));
 
 		starter.ExitCode = 1;
-		starter.Text = "  Restored " + app + " (in 84 ms).\n" + lib + " : error NU1101: Unable to find package Nothing.\n";
-		var failure = Assert.Single(RestoreStartInfo.RunAll(new[] { app, lib }, null, sdk));
+		starter.Text = "  OpenDevelop-restored:" + app + "\n" + lib + " : error NU1101: Unable to find package Nothing. [/tmp/all.proj]\n";
+		var failure = Assert.Single(RunAll());
 		Assert.Equal(lib, failure.Key);
-		Assert.Contains("NU1101", failure.Value);
+		Assert.Equal("NU1101: Unable to find package Nothing.", failure.Value);
 
 		starter.Text = "The SDK is damaged.\n";
-		Assert.Equal("", Assert.Single(RestoreStartInfo.RunAll(new[] { app, lib }, null, sdk)).Key);
+		Assert.Equal(new[] { app, lib }, RunAll().Keys); // none is known to be restored
 	}
 
 	string SolutionFile => Path.Combine(temp, "App.slnx");

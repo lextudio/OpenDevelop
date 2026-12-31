@@ -26,9 +26,42 @@ namespace ICSharpCode.PackageManagement
 
 		public static bool IsBusy => System.Threading.Volatile.Read(ref busy) != 0;
 
+		// Of the operation that runs, until it is too late to cancel it.
+		static System.Threading.CancellationTokenSource? cancellation;
+
+		/// <summary>Whether <see cref="Cancel"/> still has an effect.</summary>
+		public static bool CanCancel => System.Threading.Volatile.Read(ref cancellation) != null && !IsCancelling;
+
+		/// <summary>The user has cancelled the operation, and it has not ended yet.</summary>
+		public static bool IsCancelling { get; private set; }
+
+		/// <summary>
+		/// Ends the operation before its next project, or ends its restore. Does nothing when none runs or everything is done already.
+		/// UI thread.
+		/// </summary>
+		public static void Cancel()
+		{
+			if (!CanCancel || System.Threading.Volatile.Read(ref cancellation) is not { } source)
+				return;
+			IsCancelling = true;
+			_ = source.CancelAsync(); // ending the programs of a restore takes a moment
+			Raise();
+		}
+
+		/// <summary>From now on the operation cannot be cancelled. Returns whether it was.</summary>
+		internal static bool EndCancellation(System.Threading.CancellationToken cancelled)
+		{
+			// Work outside of the operation has a token that nobody cancels.
+			if (cancelled.CanBeCanceled) {
+				System.Threading.Volatile.Write(ref cancellation, null);
+				Raise();
+			}
+			return cancelled.IsCancellationRequested;
+		}
+
 		/// <summary>
 		/// Starts <paramref name="work"/> on a pool thread. <paramref name="failed"/> and <paramref name="completed"/> run on
-		/// the UI thread afterwards (failed only when the work threw). Returns null, running nothing, when an operation is
+		/// the UI thread afterwards (failed only when the work threw, and not when the user cancelled it). Returns null, running nothing, when an operation is
 		/// already in progress.
 		/// </summary>
 		public static Task? Run(Action work, Action<Exception> failed, Action? completed = null)
@@ -37,13 +70,19 @@ namespace ICSharpCode.PackageManagement
 				return null;
 			}
 			PackageOperationProgress.Reset();
+			IsCancelling = false;
+			var source = cancellation = new System.Threading.CancellationTokenSource();
 			Raise();
 			return Task.Run(() => {
 				try {
-					PackageOperationProgress.Run(work);
+					PackageOperationProgress.Run(work, source.Token);
+				} catch (OperationCanceledException) when (source.IsCancellationRequested) {
+					// PackageOperationProgress.Result says what has changed.
 				} catch (Exception ex) {
 					UiThread.Invoke(() => failed(ex));
 				} finally {
+					System.Threading.Volatile.Write(ref cancellation, null);
+					IsCancelling = false;
 					System.Threading.Volatile.Write(ref busy, 0);
 					UiThread.Invoke(() => {
 						try {

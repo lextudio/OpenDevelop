@@ -25029,6 +25029,66 @@ Il telefono compare poi nell'elenco accanto al <mrk id="m4" type="term" ref="../
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Pacchett</mrk>i controllati: <mrk id="m2" translate="no">{0}</mrk> di <mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-f317fc111969" name="PackageManagement.Progress.Cancelling" its:tool="Claude Opus 5.6" lx:written="3175c962bd1b">
+      <segment state="translated">
+        <source>Cancelling...</source>
+        <target>Annullamento in corso...</target>
+      </segment>
+    </unit>
+    <unit id="u-f282c712d663" name="PackageManagement.Result.ChangeFailed" its:tool="Claude Opus 5.6" lx:written="404781d9527c">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be changed: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Impossibile modificare <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-861ec1fa4f48" name="PackageManagement.Result.Cancelled" its:tool="Claude Opus 5.6" lx:written="4f838477627b">
+      <segment state="translated">
+        <source>Cancelled.</source>
+        <target>Annullato.</target>
+      </segment>
+    </unit>
+    <unit id="u-0ff3bec13585" name="PackageManagement.Result.Changed" its:tool="Claude Opus 5.6" lx:written="300e8380c245">
+      <segment state="translated">
+        <source>Changed: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Modificati: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-584c88d356c5" name="PackageManagement.Result.RestoreFailed" its:tool="Claude Opus 5.6" lx:written="67516ba892ba">
+      <segment state="translated">
+        <source>Restore failed for <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>.</source>
+        <target>Il ripristino dei pacchetti non è riuscito per <mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-eb7f0046fe7c" name="PackageManagement.Result.CentralSetBack" its:tool="Claude Opus 5.6" lx:written="1b125b81f34a">
+      <segment state="translated">
+        <source>The central <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> was set back for all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projects</mrk>: <mrk id="m3" translate="no">{0}</mrk>.</source>
+        <target>La <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">versione</mrk> centrale è stata riportata indietro per tutti i <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">progett</mrk>i: <mrk id="m3" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-b2a090fdb3ae" name="PackageManagement.Result.NotSetBack" its:tool="Claude Opus 5.6" lx:written="a697b5b90977">
+      <segment state="translated">
+        <source>Not set back, because the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> has other changes or cannot be written: <mrk id="m2" translate="no">{0}</mrk>.</source>
+        <target>Non riportato indietro perché il <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> contiene altre modifiche o non è scrivibile: <mrk id="m2" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-282113afcab9" name="PackageManagement.Result.NotRestored" its:tool="Claude Opus 5.6" lx:written="25aa54b26925">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> are not restored yet: <mrk id="m2" translate="no">{0}</mrk>.</source>
+        <target>I <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pacchett</mrk>i non sono ancora ripristinati: <mrk id="m2" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-a8901b88b34b" name="PackageManagement.Result.SetBackTo" its:tool="Claude Opus 5.6" lx:written="39f28777a1f2">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> was set back to <mrk id="m2" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> è stato riportato a <mrk id="m2" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-6364ba53f37d" name="PackageManagement.Result.SetBack" its:tool="Claude Opus 5.6" lx:written="2e11afd09f2b">
+      <segment state="translated">
+        <source>Set back: <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Riportati allo stato precedente: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-4ef2a362c98d" name="PackageManagement.NotRestoredYet" lx:written="f1c40892aecd" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Not restored yet: restore the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> to see this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-package">package</mrk>'s details.</source>

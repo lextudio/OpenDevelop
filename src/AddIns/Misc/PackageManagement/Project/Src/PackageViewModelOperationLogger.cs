@@ -110,7 +110,8 @@ namespace ICSharpCode.PackageManagement
 		public static void LogError(ILogger logger, Exception ex)
 		{
 			AddInLog.Log.Warn("A package operation failed", ex);
-			logger.Log(MessageLevel.Error, "{0}", ex.Message);
+			foreach (string message in (ex as PackageChangesFailedException)?.Messages ?? new[] { ex.Message })
+				logger.Log(MessageLevel.Error, "{0}", message);
 		}
 		
 		public void LogManagingPackage()

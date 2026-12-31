@@ -83,8 +83,18 @@ namespace ICSharpCode.PackageManagement
 			get { return !IsBusy; }
 		}
 
+		public bool CanCancel {
+			get { return PackageOperationGate.CanCancel; }
+		}
+
+		public void CancelOperation()
+		{
+			PackageOperationGate.Cancel();
+		}
+
 		void OperationGateChanged(object sender, EventArgs e)
 		{
+			OnPropertyChanged(model => model.CanCancel);
 			OnPropertyChanged(model => model.IsBusy);
 			OnPropertyChanged(model => model.IsIdle);
 			result = PackageOperationProgress.Result;
@@ -103,6 +113,8 @@ namespace ICSharpCode.PackageManagement
 		/// <summary>The line at the bottom: what the operation does, then what failed or what it did, until the next action.</summary>
 		public string StatusText {
 			get {
+				if (IsBusy && PackageOperationGate.IsCancelling)
+					return PackageManagementText.Get("Progress.Cancelling", "Cancelling...");
 				if (IsBusy)
 					return PackageOperationProgress.Step?.Describe(Environment.TickCount64) ?? string.Empty;
 				return HasError ? Message ?? string.Empty : result;
@@ -111,7 +123,7 @@ namespace ICSharpCode.PackageManagement
 
 		/// <summary>The same for a screen reader, without the seconds and the output of a restore.</summary>
 		public string StatusAnnouncement {
-			get { return IsBusy ? PackageOperationProgress.Step?.Text ?? string.Empty : StatusText; }
+			get { return IsBusy && !PackageOperationGate.IsCancelling ? PackageOperationProgress.Step?.Text ?? string.Empty : StatusText; }
 		}
 
 		/// <summary>The changes that are done.</summary>

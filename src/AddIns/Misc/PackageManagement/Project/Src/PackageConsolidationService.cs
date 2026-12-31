@@ -37,25 +37,46 @@ namespace ICSharpCode.PackageManagement
 			});
 
 			bool completed = false;
+			System.Threading.CancellationToken cancelled = PackageOperationProgress.Cancellation;
+			// Unlike the other operations this one is about equal versions: all projects get the new one, or none.
+			string setBack = " " + PackageManagementText.Format("Result.SetBack", "Set back: {0}.", string.Join(", ", projects.Select(project => project.Name)));
+			void ThrowIfCancelled()
+			{
+				if (cancelled.IsCancellationRequested)
+					throw new OperationCanceledException(PackageManagementText.Get("Result.Cancelled", "Cancelled.") + setBack);
+			}
+			var restored = new List<MSBuildBasedProject>();
 			try {
 				using (var transaction = new PackageConsolidationFileTransaction(files)) {
 					PackageOperationProgress.Expect(projects.Length);
 					foreach (MSBuildBasedProject project in projects) {
+						ThrowIfCancelled();
 						PackageOperationProgress.Change(PackageChange.Update, consolidation.Id, consolidation.CandidateVersion, project.Name);
 						new SdkStylePackageReferenceService(project).AddPackageReference(consolidation.Id, consolidation.CandidateVersion);
 					}
 					foreach (MSBuildBasedProject project in projects) {
-						string restoreError = new SdkStylePackageReferenceService(project).Restore(null);
-						if (!string.IsNullOrEmpty(restoreError)) throw new InvalidOperationException(restoreError);
+						ThrowIfCancelled();
+						restored.Add(project);
+						string restoreError = new SdkStylePackageReferenceService(project).Restore(null, cancelled);
+						if (restoreError != null) {
+							ThrowIfCancelled();
+							throw new InvalidOperationException(PackageManagementText.Format("Result.RestoreFailed", "Restore failed for {0}: {1}.", project.Name, restoreError.TrimEnd('.', ' ')) + setBack);
+						}
 					}
+					PackageOperationGate.EndCancellation(cancelled);
 					transaction.Commit();
 				}
 				completed = true;
 				foreach (MSBuildBasedProject project in projects) new SdkStylePackageReferenceService(project).RefreshLanguageServices();
 			} finally {
-				if (!completed) UiThread.Invoke(() => {
-					foreach (MSBuildBasedProject project in projects) project.ReloadFromDisk();
-				});
+				if (!completed) {
+					PackageOperationGate.EndCancellation(cancelled);
+					UiThread.Invoke(() => {
+						foreach (MSBuildBasedProject project in projects) project.ReloadFromDisk();
+					});
+					// What the restore wrote beside the projects has to fit the old versions again.
+					foreach (MSBuildBasedProject project in restored) new SdkStylePackageReferenceService(project).Restore(null);
+				}
 			}
 		}
 

@@ -6000,6 +6000,22 @@ EndGlobal
             var csprojPath = Path.Combine(_projectDir, probeProject, projectFileName);
             Assert.DoesNotContain($"Include=\"{packageId}\"", await File.ReadAllTextAsync(csprojPath));
             await _app.InvokeAsync("od.editor.bulb-actions", probePath, offset, installTitle);
+            if (restoreFails)
+            {
+                // The status bar says so rather than claim the package was installed, and the reference is gone again, as in Visual Studio.
+                string? message = null;
+                var said = await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                {
+                    message = FlattenElements(await _app.GetUITreeAsync())
+                        .Where(e => e.TryGetProperty("type", out var type) && type.GetString() == "TextBlock" && e.TryGetProperty("text", out _))
+                        .Select(e => e.GetProperty("text").GetString())
+                        .FirstOrDefault(text => text != null && text.StartsWith("Installing NuGet package '" + packageId + "' failed: ", StringComparison.Ordinal));
+                    return message != null;
+                }, TimeSpan.FromSeconds(120));
+                Assert.True(said, "The status bar never reported the failed restore.");
+                Assert.DoesNotContain($"Include=\"{packageId}\"", await File.ReadAllTextAsync(csprojPath));
+                return;
+            }
             var installed = false;
             for (var attempt = 0; attempt < 120 && !installed; attempt++)
             {
@@ -6008,26 +6024,6 @@ EndGlobal
                     await Task.Delay(500);
             }
             Assert.True(installed, "The PackageReference was never written to " + csprojPath);
-
-            if (restoreFails)
-            {
-                // The reference is in the project but the restore did not work: the status bar has to say so rather
-                // than claim the package was installed.
-                string? message = null;
-                var said = await OpenDevelopAppFixture.PollUntilAsync(async () =>
-                {
-                    message = FlattenElements(await _app.GetUITreeAsync())
-                        .Where(e => e.TryGetProperty("type", out var type) && type.GetString() == "TextBlock" && e.TryGetProperty("text", out _))
-                        .Select(e => e.GetProperty("text").GetString())
-                        .FirstOrDefault(text => text != null && text.Contains("restoring it failed", StringComparison.Ordinal));
-                    return message != null;
-                }, TimeSpan.FromSeconds(120));
-                Assert.True(said, "The status bar never reported the failed restore.");
-                Assert.Contains("Added NuGet package '" + packageId + "'", message);
-                Assert.DoesNotContain("Installed NuGet package", message);
-                Assert.Contains($"Include=\"{packageId}\"", await File.ReadAllTextAsync(csprojPath));
-                return;
-            }
 
             // The reference is written before the restore starts, so also watch the restore itself, which
             // runs on a pool thread: it has to produce an assets file that resolves the package.

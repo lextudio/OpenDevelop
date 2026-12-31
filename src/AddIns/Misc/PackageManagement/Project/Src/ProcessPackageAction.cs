@@ -84,7 +84,7 @@ namespace ICSharpCode.PackageManagement
 		{
 			try {
 				action();
-			} catch (Exception ex) {
+			} catch (Exception ex) when (ex is not OperationCanceledException) {
 				packageManagementEvents.OnPackageOperationError(ex);
 				throw;
 			}
