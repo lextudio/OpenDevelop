@@ -131,7 +131,8 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
 
         protected override Uri GetUriFromMatch(Match match)
         {
-            return new Uri(match.Groups[1].Value.Trim());
+            // On Windows, a path of another system (a build in WSL or a container) is no file to open.
+            return Uri.TryCreate(match.Groups[1].Value.Trim(), UriKind.Absolute, out var uri) ? uri : null;
         }
 
         protected override VisualLineElement ConstructElementFromMatch(Match m)
@@ -151,14 +152,11 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
         public static void RegisterGenerators(TextView textView)
         {
             // C#:
-            textView.ElementGenerators.Add(new MessageViewLinkElementGenerator(
-                new Regex(@"\b(\w:[/\\].*?)\((\d+),(\d+)\)")));
+            textView.ElementGenerators.Add(new MessageViewLinkElementGenerator(OutputLinkPatterns.LineAndColumn));
             // NUnit:
-            textView.ElementGenerators.Add(new MessageViewLinkElementGenerator(
-                new Regex(@"\b(\w:[/\\].*?):line\s(\d+)?$")));
+            textView.ElementGenerators.Add(new MessageViewLinkElementGenerator(OutputLinkPatterns.StackFrame));
             // C++:
-            textView.ElementGenerators.Add(new MessageViewLinkElementGenerator(
-                new Regex(@"\b(\w:[/\\].*?)\((\d+)\)")));
+            textView.ElementGenerators.Add(new MessageViewLinkElementGenerator(OutputLinkPatterns.LineOnly));
         }
     }
 
