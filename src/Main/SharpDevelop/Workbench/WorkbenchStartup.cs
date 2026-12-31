@@ -353,7 +353,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						else
 							SD.FileService.OpenFile(FileName.Create(fullFileName));
 					} catch (Exception e) {
-						SD.MessageService.ShowException(e, "unable to open file " + file);
+						SD.MessageService.ShowException(e, StringParser.Format("${res:SharpDevelop.Open.Failed}", file));
 					}
 				}
 			} finally {

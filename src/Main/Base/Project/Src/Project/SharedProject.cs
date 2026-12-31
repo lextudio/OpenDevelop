@@ -101,7 +101,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					itemsFile.Save();
 				}
 			} catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) {
-				SD.MessageService.ShowError("Cannot save the items of " + Name + ": " + ex.Message);
+				SD.MessageService.ShowErrorFormatted("${res:ProjectBrowser.SharedProject.SaveFailed}", Name, ex.Message);
 				// What is on disk wins, so the list shows it and edits can be made again.
 				ReloadItems();
 			}

@@ -379,7 +379,7 @@ public class AddInReleaseSourceTests : IDisposable
 		Assert.Equal(ReleaseListStatus.Stale, result.Status);
 		Assert.Equal(4, result.Releases.Count);
 		Assert.Equal(reset.ToUnixTimeSeconds(), result.RateLimitResetsAt!.Value.ToUnixTimeSeconds());
-		Assert.Contains("60 requests per hour", result.Message);
+		Assert.Contains("AddInManager.GitHub.RateLimitUntil", result.Message); // No resources in this test
 	}
 
 	[Fact]

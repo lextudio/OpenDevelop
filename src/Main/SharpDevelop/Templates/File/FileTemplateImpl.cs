@@ -452,7 +452,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 			
 			foreach (FileDescriptionTemplate newfile in FileDescriptionTemplates) {
 				if (!IsFilenameAvailable(StringParser.Parse(newfile.Name))) {
-					SD.MessageService.ShowError(string.Format("Filename {0} is in use.\nChoose another one", StringParser.Parse(newfile.Name))); // TODO : translate
+					SD.MessageService.ShowErrorFormatted("${res:Dialog.NewFile.NameInUse}", StringParser.Parse(newfile.Name));
 					return null;
 				}
 			}

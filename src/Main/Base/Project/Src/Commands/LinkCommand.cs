@@ -28,7 +28,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 				try {
 					Process.Start(file);
 				} catch (Exception) {
-					SD.MessageService.ShowError("Can't execute/view " + file + "\n Please check that the file exists and that you can open this file.");
+					SD.MessageService.ShowErrorFormatted("${res:SharpDevelop.Open.CheckFile}", file);
 				}
 			} else if (site.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
 				|| site.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) {
@@ -36,7 +36,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 				try {
 					WebLauncher(site);
 				} catch (Exception ex) {
-					SD.MessageService.ShowError("Can't open " + site + "\n" + ex.Message);
+					SD.MessageService.ShowErrorFormatted("${res:SharpDevelop.Open.FailedReason}", site, ex.Message);
 				}
 			} else {
 				SD.FileService.OpenFile(FileName.Create(site));

@@ -132,6 +132,27 @@
   <data name="AddInManager.UnknownFileFormat" xml:space="preserve">
     <value>Unknown file format:</value>
   </data>
+  <data name="AddInManager.GitHub.NotReached" xml:space="preserve">
+    <value>GitHub could not be reached: {0}</value>
+  </data>
+  <data name="AddInManager.GitHub.NoReleases" xml:space="preserve">
+    <value>GitHub has no public repository {0}, or it has no releases.</value>
+  </data>
+  <data name="AddInManager.GitHub.RateLimit" xml:space="preserve">
+    <value>GitHub's limit of 60 requests per hour for anonymous access is used up.</value>
+  </data>
+  <data name="AddInManager.GitHub.RateLimitUntil" xml:space="preserve">
+    <value>GitHub's limit of 60 requests per hour for anonymous access is used up. It is reset at {0}.</value>
+  </data>
+  <data name="AddInManager.GitHub.Answered" xml:space="preserve">
+    <value>GitHub answered {0}.</value>
+  </data>
+  <data name="AddInManager.GitHub.NotAList" xml:space="preserve">
+    <value>GitHub's answer for {0} was not a list of releases.</value>
+  </data>
+  <data name="AddInManager.GitHub.Stale" xml:space="preserve">
+    <value>This list was fetched {0}.</value>
+  </data>
   <data name="AddInManager2.UnsupportedArchitecture" xml:space="preserve">
     <value>{0} cannot be installed here: it supports only {1} processors, and this is {2}.</value>
   </data>
@@ -418,6 +439,9 @@ Do you want to add the new file to the project ${CurrentProjectName}?</value>
   <data name="Dialog.NewFile.ReadOnlyProjectWarning" xml:space="preserve">
     <value>Currently selected project file {0} has the readonly attribute set. The new file will not be added to the project.</value>
   </data>
+  <data name="Dialog.NewFile.NameInUse" xml:space="preserve">
+    <value>The file name {0} is already in use. Choose another one.</value>
+  </data>
   <data name="Dialog.NewProject.CreateDirectoryForSolution" xml:space="preserve">
     <value>Create &amp;directory for solution</value>
   </data>
@@ -495,6 +519,12 @@ Do you want to add the new file to the project ${CurrentProjectName}?</value>
   </data>
   <data name="Dialog.Options.ExternalTool.WorkingDirLabel" xml:space="preserve">
     <value>&amp;Working dir</value>
+  </data>
+  <data name="Dialog.Options.ExternalTool.InvalidCommand" xml:space="preserve">
+    <value>The command of the tool '{0}' is not valid.</value>
+  </data>
+  <data name="Dialog.Options.ExternalTool.InvalidDirectory" xml:space="preserve">
+    <value>The working directory of the tool '{0}' is not valid.</value>
   </data>
   <data name="Dialog.Options.ExternalToolsText" xml:space="preserve">
     <value>External Tools</value>
@@ -2863,6 +2893,21 @@ Message shown when Solution.Save() is called on a solution with the ReadOnly att
   <data name="SharpDevelop.Solution.FilterMissingProjects" xml:space="preserve">
     <value>The solution filter '{0}' lists projects that are not in the solution: {1}</value>
   </data>
+  <data name="SharpDevelop.Open.Failed" xml:space="preserve">
+    <value>{0} could not be opened.</value>
+  </data>
+  <data name="SharpDevelop.Open.FailedReason" xml:space="preserve">
+    <value>{0} could not be opened: {1}</value>
+  </data>
+  <data name="SharpDevelop.Open.CheckFile" xml:space="preserve">
+    <value>{0} could not be opened. Check that the file exists and that you may open it.</value>
+  </data>
+  <data name="SharpDevelop.CustomTool.NotFound" xml:space="preserve">
+    <value>The custom tool '{0}' was not found.</value>
+  </data>
+  <data name="SharpDevelop.CustomTool.Failed" xml:space="preserve">
+    <value>The custom tool '{0}' failed.</value>
+  </data>
   <data name="SharpReport.AddinName" xml:space="preserve">
     <value>SharpDevelop Reports</value>
   </data>
@@ -3750,6 +3795,9 @@ Error while starting:
   </data>
   <data name="Dialog.ProjectOptions.CustomTool.Filenames" xml:space="preserve">
     <value>Filenames:</value>
+  </data>
+  <data name="Dialog.ProjectOptions.SaveFailed" xml:space="preserve">
+    <value>The project options could not be saved.</value>
   </data>
   <data name="AddIns.Debugger.Console.ClearConsole" xml:space="preserve">
     <value>Clear console</value>
@@ -5501,6 +5549,12 @@ Error while starting:
   </data>
   <data name="ProjectBrowser.UnloadProject.SaveFiles" xml:space="preserve">
     <value>Save the open files of the project before it is unloaded?</value>
+  </data>
+  <data name="ProjectBrowser.SharedProject.SaveFailed" xml:space="preserve">
+    <value>The items of {0} could not be saved: {1}</value>
+  </data>
+  <data name="ProjectBrowser.CreateProject.Failed" xml:space="preserve">
+    <value>The project could not be created: {0}</value>
   </data>
   <data name="Build.Sdk.NoneSelected" xml:space="preserve">
     <value>No .NET SDK was selected for this build.</value>
@@ -7695,6 +7749,12 @@ Console.WriteLine(TimeSpan.FromMinutes(90).Humanize(2));</value>
   </data>
   <data name="Dialog.WordCount.Lines" xml:space="preserve">
     <value>Lines: {0:N0}</value>
+  </data>
+  <data name="Dialog.ProjectUpgrade.Failed" xml:space="preserve">
+    <value>'{0}' could not be upgraded: {1}</value>
+  </data>
+  <data name="Dialog.HighlightingEditor.VersionNotSupported" xml:space="preserve">
+    <value>The version of this settings file is not supported.</value>
   </data>
   <data name="UnsavedFiles.Discard" xml:space="preserve">
     <value>Discard</value>

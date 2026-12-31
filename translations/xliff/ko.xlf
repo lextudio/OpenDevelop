@@ -31,6 +31,48 @@
         <target>알 수 없는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 형식:</target>
       </segment>
     </unit>
+    <unit id="u-d9f3e65788a8" name="AddInManager.GitHub.NotReached" its:tool="Claude Opus 5.6" lx:written="63268db4c39b">
+      <segment state="translated">
+        <source>GitHub could not be reached: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>GitHub에 연결할 수 없습니다. <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c62564f78996" name="AddInManager.GitHub.NoReleases" its:tool="Claude Opus 5.6" lx:written="1fb704656335">
+      <segment state="translated">
+        <source>GitHub has no public <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m2" translate="no">{0}</mrk>, or it has no releases.</source>
+        <target>GitHub에 공개 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">리포지토리</mrk> <mrk id="m2" translate="no">{0}</mrk>이(가) 없거나 릴리스가 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-14266cc66e84" name="AddInManager.GitHub.RateLimit" its:tool="Claude Opus 5.6" lx:written="bde54d7fe206">
+      <segment state="translated">
+        <source>GitHub's limit of 60 requests per hour for anonymous access is used up.</source>
+        <target>익명 액세스에 대한 GitHub의 시간당 60개 요청 한도를 모두 사용했습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-e689b42cea5b" name="AddInManager.GitHub.RateLimitUntil" its:tool="Claude Opus 5.6" lx:written="5e3a94f778aa">
+      <segment state="translated">
+        <source>GitHub's limit of 60 requests per hour for anonymous access is used up. It is reset at <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>익명 액세스에 대한 GitHub의 시간당 60개 요청 한도를 모두 사용했습니다. <mrk id="m1" translate="no">{0}</mrk>에 다시 설정됩니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-c811ee193880" name="AddInManager.GitHub.Answered" its:tool="Claude Opus 5.6" lx:written="f24ddfcbdc47">
+      <segment state="translated">
+        <source>GitHub answered <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>GitHub의 응답: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-2f168f843683" name="AddInManager.GitHub.NotAList" its:tool="Claude Opus 5.6" lx:written="e37b72488f5e">
+      <segment state="translated">
+        <source>GitHub's answer for <mrk id="m1" translate="no">{0}</mrk> was not a list of releases.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>에 대한 GitHub의 응답이 릴리스 목록이 아닙니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-0e1c313d845c" name="AddInManager.GitHub.Stale" its:tool="Claude Opus 5.6" lx:written="b5504460090e">
+      <segment state="translated">
+        <source>This list was fetched <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>이 목록을 가져온 시간: <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-8a1e76e3469d" name="AddInManager2.UnsupportedArchitecture" lx:written="89656ba35c04" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> cannot be installed here: it supports only <mrk id="m2" translate="no">{1}</mrk> processors, and this is <mrk id="m3" translate="no">{2}</mrk>.</source>
@@ -600,6 +642,12 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>현재 선택된 <mrk id="m3" translate="no">{0}</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에는 읽기 전용 특성이 설정되어 있습니다. 이 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>에 그 새 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 더할 수 없습니다.</target>
       </segment>
     </unit>
+    <unit id="u-a47209f55bd2" name="Dialog.NewFile.NameInUse" its:tool="Claude Opus 5.6" lx:written="f4125a62c3bf">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name <mrk id="m2" translate="no">{0}</mrk> is already in use. Choose another one.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 이름 <mrk id="m2" translate="no">{0}</mrk>은(는) 이미 사용 중입니다. 다른 이름을 선택하세요.</target>
+      </segment>
+    </unit>
     <unit id="u-36f5f5844474" name="Dialog.NewProject.CreateDirectoryForSolution" lx:written="c6d77981dabf" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Create &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
@@ -754,6 +802,18 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       <segment state="translated">
         <source>&amp;Working dir</source>
         <target>작업 디렉터리(&amp;W)</target>
+      </segment>
+    </unit>
+    <unit id="u-5f37a663f8ab" name="Dialog.Options.ExternalTool.InvalidCommand" its:tool="Claude Opus 5.6" lx:written="92d6a0382fa2">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m3" translate="no">{0}</mrk>' is not valid.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> '<mrk id="m3" translate="no">{0}</mrk>'의 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">명령</mrk>이 잘못되었습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-6a73cc5e4d59" name="Dialog.Options.ExternalTool.InvalidDirectory" its:tool="Claude Opus 5.6" lx:written="fd812cca48ca">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m3" translate="no">{0}</mrk>' is not valid.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> '<mrk id="m3" translate="no">{0}</mrk>'의 작업 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">디렉터리</mrk>가 잘못되었습니다.</target>
       </segment>
     </unit>
     <unit id="u-df2e4971aecf" name="Dialog.Options.ExternalToolsText" lx:written="f2b0dee17600" its:person="SharpDevelop translators">
@@ -5557,6 +5617,36 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> 필터 '<mrk id="m2" translate="no">{0}</mrk>'에 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>에 없는 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>가 있습니다: <mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-8e45bd85161b" name="SharpDevelop.Open.Failed" its:tool="Claude Opus 5.6" lx:written="67df8188c8f6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>을(를) 열 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-905cd8c4a869" name="SharpDevelop.Open.FailedReason" its:tool="Claude Opus 5.6" lx:written="95f78468bcff">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk>을(를) 열 수 없습니다. <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-192706f42917" name="SharpDevelop.Open.CheckFile" its:tool="Claude Opus 5.6" lx:written="98dcc9ba5f0b">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened. Check that the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> exists and that you may open it.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>을(를) 열 수 없습니다. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>이 있는지, 파일을 열 권한이 있는지 확인하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-df317aa88fcc" name="SharpDevelop.CustomTool.NotFound" its:tool="Claude Opus 5.6" lx:written="62ff1d1765ba">
+      <segment state="translated">
+        <source>The custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m2" translate="no">{0}</mrk>' was not found.</source>
+        <target>사용자 지정 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> '<mrk id="m2" translate="no">{0}</mrk>'을(를) 찾을 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-4226712fd504" name="SharpDevelop.CustomTool.Failed" its:tool="Claude Opus 5.6" lx:written="4f63fb064ca5">
+      <segment state="translated">
+        <source>The custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m2" translate="no">{0}</mrk>' failed.</source>
+        <target>사용자 지정 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> '<mrk id="m2" translate="no">{0}</mrk>'이(가) 실패했습니다.</target>
+      </segment>
+    </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="e18bbf709fa4" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>SharpDevelop Reports</source>
@@ -7336,6 +7426,12 @@ Do you want to stop debugging?</source>
       <segment state="translated">
         <source>Filenames:</source>
         <target>파일 이름:</target>
+      </segment>
+    </unit>
+    <unit id="u-b4718a30121e" name="Dialog.ProjectOptions.SaveFailed" its:tool="Claude Opus 5.6" lx:written="3af8651c3126">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk> could not be saved.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk>을 저장할 수 없습니다.</target>
       </segment>
     </unit>
     <unit id="u-f9de9948559c" name="AddIns.Debugger.Console.ClearConsole" lx:written="3269eb2b4b6b" its:tool="Claude Opus 5.5">
@@ -10966,6 +11062,18 @@ Do you want to stop debugging?</source>
       <segment state="translated">
         <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
         <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 언로드하기 전에 열려 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 저장하시겠습니까?</target>
+      </segment>
+    </unit>
+    <unit id="u-cb63547638c1" name="ProjectBrowser.SharedProject.SaveFailed" its:tool="Claude Opus 5.6" lx:written="78087a06cf92">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> of <mrk id="m2" translate="no">{0}</mrk> could not be saved: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m2" translate="no">{0}</mrk>의 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>을 저장할 수 없습니다. <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3385baa55029" name="ProjectBrowser.CreateProject.Failed" its:tool="Claude Opus 5.6" lx:written="af6a1b900ddd">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be created: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>를 만들 수 없습니다. <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="c9780faa003c" its:tool="Claude Opus 5.5">
@@ -15381,6 +15489,18 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-a15ce73fff37" name="Dialog.ProjectUpgrade.Failed" its:tool="Claude Opus 5.6" lx:written="492361a23c1a">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be upgraded: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>'을(를) 업그레이드할 수 없습니다. <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6af72e6a61c1" name="Dialog.HighlightingEditor.VersionNotSupported" its:tool="Claude Opus 5.6" lx:written="2426a035ea21">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is not supported.</source>
+        <target>이 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">설정</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>의 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">버전</mrk>은 지원되지 않습니다.</target>
       </segment>
     </unit>
     <unit id="u-5b61357267d4" name="UnsavedFiles.Discard" lx:written="a5808fd95afc" its:tool="Claude Opus 5.6">

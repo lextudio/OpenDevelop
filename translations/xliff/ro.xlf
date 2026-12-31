@@ -31,6 +31,48 @@
         <target>Format de fișier necunoscut:</target>
       </segment>
     </unit>
+    <unit id="u-d9f3e65788a8" name="AddInManager.GitHub.NotReached" its:tool="Claude Opus 5.6" lx:written="7eeb50680919">
+      <segment state="translated">
+        <source>GitHub could not be reached: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>GitHub nu a putut fi contactat: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c62564f78996" name="AddInManager.GitHub.NoReleases" its:tool="Claude Opus 5.6" lx:written="4a3a0aba42b7">
+      <segment state="translated">
+        <source>GitHub has no public <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m2" translate="no">{0}</mrk>, or it has no releases.</source>
+        <target>GitHub nu are niciun <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">depozit</mrk> public <mrk id="m2" translate="no">{0}</mrk> sau acesta nu are lansări.</target>
+      </segment>
+    </unit>
+    <unit id="u-14266cc66e84" name="AddInManager.GitHub.RateLimit" its:tool="Claude Opus 5.6" lx:written="97f494f7c9b7">
+      <segment state="translated">
+        <source>GitHub's limit of 60 requests per hour for anonymous access is used up.</source>
+        <target>Limita GitHub de 60 de cereri pe oră pentru acces anonim a fost atinsă.</target>
+      </segment>
+    </unit>
+    <unit id="u-e689b42cea5b" name="AddInManager.GitHub.RateLimitUntil" its:tool="Claude Opus 5.6" lx:written="4e383a351f6c">
+      <segment state="translated">
+        <source>GitHub's limit of 60 requests per hour for anonymous access is used up. It is reset at <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Limita GitHub de 60 de cereri pe oră pentru acces anonim a fost atinsă. Se resetează la <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-c811ee193880" name="AddInManager.GitHub.Answered" its:tool="Claude Opus 5.6" lx:written="f1bb689869a3">
+      <segment state="translated">
+        <source>GitHub answered <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>GitHub a răspuns <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-2f168f843683" name="AddInManager.GitHub.NotAList" its:tool="Claude Opus 5.6" lx:written="854aa14f3342">
+      <segment state="translated">
+        <source>GitHub's answer for <mrk id="m1" translate="no">{0}</mrk> was not a list of releases.</source>
+        <target>Răspunsul GitHub pentru <mrk id="m1" translate="no">{0}</mrk> nu a fost o listă de lansări.</target>
+      </segment>
+    </unit>
+    <unit id="u-0e1c313d845c" name="AddInManager.GitHub.Stale" its:tool="Claude Opus 5.6" lx:written="e5d4f4967dab">
+      <segment state="translated">
+        <source>This list was fetched <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Această listă a fost preluată la <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-8a1e76e3469d" name="AddInManager2.UnsupportedArchitecture" lx:written="d2d561298374" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> cannot be installed here: it supports only <mrk id="m2" translate="no">{1}</mrk> processors, and this is <mrk id="m3" translate="no">{2}</mrk>.</source>
@@ -591,6 +633,12 @@ Doriți să adăugați fișierul nou la <mrk id="m5" type="term" ref="../OpenDev
         <target>Fișierul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk> selectat în prezent, <mrk id="m3" translate="no">{0}</mrk>, are atributul doar-citire. Fișierul nou nu va fi adăugat la <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-a47209f55bd2" name="Dialog.NewFile.NameInUse" its:tool="Claude Opus 5.6" lx:written="580aefd1290a">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name <mrk id="m2" translate="no">{0}</mrk> is already in use. Choose another one.</source>
+        <target>Numele de fișier <mrk id="m2" translate="no">{0}</mrk> este deja folosit. Alegeți altul.</target>
+      </segment>
+    </unit>
     <unit id="u-36f5f5844474" name="Dialog.NewProject.CreateDirectoryForSolution" lx:written="c83cc7e052bb" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Create &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
@@ -745,6 +793,18 @@ Doriți să adăugați fișierul nou la <mrk id="m5" type="term" ref="../OpenDev
       <segment state="translated">
         <source>&amp;Working dir</source>
         <target>Director de &amp;lucru</target>
+      </segment>
+    </unit>
+    <unit id="u-5f37a663f8ab" name="Dialog.Options.ExternalTool.InvalidCommand" its:tool="Claude Opus 5.6" lx:written="6e76a303bdb3">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m3" translate="no">{0}</mrk>' is not valid.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Comanda</mrk> instrumentului '<mrk id="m3" translate="no">{0}</mrk>' nu este validă.</target>
+      </segment>
+    </unit>
+    <unit id="u-6a73cc5e4d59" name="Dialog.Options.ExternalTool.InvalidDirectory" its:tool="Claude Opus 5.6" lx:written="0ddb4dcf0252">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m3" translate="no">{0}</mrk>' is not valid.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">Director</mrk>ul de lucru al instrumentului '<mrk id="m3" translate="no">{0}</mrk>' nu este valid.</target>
       </segment>
     </unit>
     <unit id="u-df2e4971aecf" name="Dialog.Options.ExternalToolsText" lx:written="953014d915da" its:tool="Claude Opus 5.6">
@@ -5325,6 +5385,36 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>Filtrul de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk> '<mrk id="m2" translate="no">{0}</mrk>' enumeră <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>e care nu sunt în <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>: <mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-8e45bd85161b" name="SharpDevelop.Open.Failed" its:tool="Claude Opus 5.6" lx:written="fd21a54da2f9">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nu a putut fi deschis.</target>
+      </segment>
+    </unit>
+    <unit id="u-905cd8c4a869" name="SharpDevelop.Open.FailedReason" its:tool="Claude Opus 5.6" lx:written="8b966dee44aa">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nu a putut fi deschis: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-192706f42917" name="SharpDevelop.Open.CheckFile" its:tool="Claude Opus 5.6" lx:written="9c7e266e9c00">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened. Check that the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> exists and that you may open it.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nu a putut fi deschis. Verificați dacă fișierul există și dacă aveți permisiunea să îl deschideți.</target>
+      </segment>
+    </unit>
+    <unit id="u-df317aa88fcc" name="SharpDevelop.CustomTool.NotFound" its:tool="Claude Opus 5.6" lx:written="62d9dfb2d360">
+      <segment state="translated">
+        <source>The custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m2" translate="no">{0}</mrk>' was not found.</source>
+        <target>Instrumentul personalizat '<mrk id="m2" translate="no">{0}</mrk>' nu a fost găsit.</target>
+      </segment>
+    </unit>
+    <unit id="u-4226712fd504" name="SharpDevelop.CustomTool.Failed" its:tool="Claude Opus 5.6" lx:written="ad0ad5c87216">
+      <segment state="translated">
+        <source>The custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m2" translate="no">{0}</mrk>' failed.</source>
+        <target>Instrumentul personalizat '<mrk id="m2" translate="no">{0}</mrk>' a eșuat.</target>
+      </segment>
+    </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="4758d9dc2cc9" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>SharpDevelop Reports</source>
@@ -7051,6 +7141,12 @@ Doriți să opriți depanarea?</target>
       <segment state="translated">
         <source>Filenames:</source>
         <target>Nume fișiere:</target>
+      </segment>
+    </unit>
+    <unit id="u-b4718a30121e" name="Dialog.ProjectOptions.SaveFailed" its:tool="Claude Opus 5.6" lx:written="214ff44ef5e3">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk> could not be saved.</source>
+        <target>Opțiunile <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ului nu au putut fi salvate.</target>
       </segment>
     </unit>
     <unit id="u-f9de9948559c" name="AddIns.Debugger.Console.ClearConsole" lx:written="fd5a53d279b8" its:tool="Claude Opus 5.5">
@@ -10555,6 +10651,18 @@ Doriți să opriți depanarea?</target>
       <segment state="translated">
         <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
         <target>Salvați fișierele deschise ale <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ului înainte de descărcarea lui?</target>
+      </segment>
+    </unit>
+    <unit id="u-cb63547638c1" name="ProjectBrowser.SharedProject.SaveFailed" its:tool="Claude Opus 5.6" lx:written="757a45843dce">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> of <mrk id="m2" translate="no">{0}</mrk> could not be saved: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Elementele din <mrk id="m2" translate="no">{0}</mrk> nu au putut fi salvate: <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3385baa55029" name="ProjectBrowser.CreateProject.Failed" its:tool="Claude Opus 5.6" lx:written="818e2ea1e19e">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be created: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">Proiect</mrk>ul nu a putut fi creat: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="b6767157dae6" its:tool="Claude Opus 5.5">
@@ -14955,6 +15063,18 @@ Adăugați această <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">lin
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lini</mrk>i: <mrk id="m2" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-a15ce73fff37" name="Dialog.ProjectUpgrade.Failed" its:tool="Claude Opus 5.6" lx:written="b5cc2a09c783">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be upgraded: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' nu a putut fi actualizat: <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6af72e6a61c1" name="Dialog.HighlightingEditor.VersionNotSupported" its:tool="Claude Opus 5.6" lx:written="19ea84f93abc">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is not supported.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">Versiune</mrk>a acestui fișier de setări nu este acceptată.</target>
       </segment>
     </unit>
     <unit id="u-5b61357267d4" name="UnsavedFiles.Discard" lx:written="4771c2fee4a6" its:tool="Claude Opus 5.6">

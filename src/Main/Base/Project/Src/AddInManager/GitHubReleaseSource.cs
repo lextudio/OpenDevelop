@@ -10,6 +10,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.Core;
 
 namespace ICSharpCode.AddInManager2.Model
 {
@@ -97,7 +98,7 @@ namespace ICSharpCode.AddInManager2.Model
 			} catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
 				throw;
 			} catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException || ex is IOException) {
-				return Unavailable(repository, cached, "GitHub could not be reached (" + ex.Message + ").", null);
+				return Unavailable(repository, cached, StringParser.Format("${res:AddInManager.GitHub.NotReached}", ex.Message), null);
 			}
 
 			using (response) {
@@ -110,17 +111,18 @@ namespace ICSharpCode.AddInManager2.Model
 							?? fromCache;
 					case HttpStatusCode.NotFound:
 						return new ReleaseListResult(repository, ReleaseListStatus.Failed, null, null,
-							"GitHub has no public repository " + repository.FullName + ", or it has no releases.", null, null);
+							StringParser.Format("${res:AddInManager.GitHub.NoReleases}", repository.FullName), null, null);
 				}
 				if (IsRateLimited(response, now, out DateTimeOffset? resetsAt)) {
-					string when = resetsAt.HasValue ? " It resets at " + resetsAt.Value.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture) + "." : string.Empty;
-					string message = "GitHub's limit of 60 requests per hour for anonymous access is used up." + when;
+					string message = resetsAt.HasValue
+						? StringParser.Format("${res:AddInManager.GitHub.RateLimitUntil}", resetsAt.Value.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture))
+						: StringParser.Parse("${res:AddInManager.GitHub.RateLimit}");
 					return cached != null
 						? Unavailable(repository, cached, message, resetsAt)
 						: new ReleaseListResult(repository, ReleaseListStatus.RateLimited, null, null, message, null, resetsAt);
 				}
 				return Unavailable(repository, cached,
-					"GitHub answered " + (int)response.StatusCode + " " + response.ReasonPhrase + ".", null);
+					StringParser.Format("${res:AddInManager.GitHub.Answered}", (int)response.StatusCode + " " + response.ReasonPhrase), null);
 			}
 		}
 
@@ -131,7 +133,7 @@ namespace ICSharpCode.AddInManager2.Model
 			var fresh = new CachedReleaseList { ETag = response.Headers.ETag?.ToString(), FetchedAt = now, Body = body };
 			ReleaseListResult result = TryParse(repository, fresh, ReleaseListStatus.Ok, null, null);
 			if (result == null)
-				return Unavailable(repository, cached, "GitHub's answer for " + repository.FullName + " was not a release list.", null);
+				return Unavailable(repository, cached, StringParser.Format("${res:AddInManager.GitHub.NotAList}", repository.FullName), null);
 			cache.Write(repository, fresh);
 			return result;
 		}
@@ -140,7 +142,7 @@ namespace ICSharpCode.AddInManager2.Model
 		{
 			if (cached != null) {
 				ReleaseListResult stale = TryParse(repository, cached, ReleaseListStatus.Stale,
-					message + " Showing the list fetched " + cached.FetchedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) + ".", resetsAt);
+					message + " " + StringParser.Format("${res:AddInManager.GitHub.Stale}", cached.FetchedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)), resetsAt);
 				if (stale != null)
 					return stale;
 			}

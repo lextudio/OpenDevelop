@@ -507,7 +507,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			
 			ICustomTool customTool = GetCustomTool(baseItem.CustomTool);
 			if (customTool == null) {
-				string message = "Cannot find custom tool '" + baseItem.CustomTool + "'.";
+				string message = StringParser.Format("${res:SharpDevelop.CustomTool.NotFound}", baseItem.CustomTool);
 				if (!baseItem.CustomTool.StartsWith("MSBuild:")) {
 					CustomToolContext.StaticMessageView.AppendLine(message);
 				}
@@ -566,10 +566,10 @@ namespace ICSharpCode.SharpDevelop.Project
 					run.customTool.GenerateCode(run.baseItem, run.context);
 				} catch (Exception ex) {
 					LoggingService.Error(ex);
-					run.context.MessageView.AppendLine("Custom tool '" + run.baseItem.CustomTool + "' failed.");
+					string message = StringParser.Format("${res:SharpDevelop.CustomTool.Failed}", run.baseItem.CustomTool);
+					run.context.MessageView.AppendLine(message);
 					if (run.showMessageBoxOnErrors) {
-						SD.MessageService.ShowError("Custom tool '" + run.baseItem.CustomTool
-						                         + "' failed:" + Environment.NewLine + ex.ToString());
+						SD.MessageService.ShowError(message + Environment.NewLine + ex.ToString());
 					}
 				}
 				if (run.context.RunningSeparateThread) {

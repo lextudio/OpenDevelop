@@ -105,7 +105,7 @@ namespace ICSharpCode.SharpDevelop.Project.Dialogs
 					op.SaveOptions();
 				}
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Error saving project options panel");
+				SD.MessageService.ShowException(ex, "${res:Dialog.ProjectOptions.SaveFailed}");
 				return;
 			}
 			project.Save();

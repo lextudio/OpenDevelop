@@ -98,7 +98,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			root.Children.Add(canvas);
 			
 			var window = new Window {
-				Title = "Insert Color",
+				Title = StringParser.Parse("${res:XML.MainMenu.ToolMenu.InsColor}").TrimEnd('.', '…'),
 				Content = root,
 				SizeToContent = SizeToContent.WidthAndHeight,
 				ResizeMode = ResizeMode.NoResize,

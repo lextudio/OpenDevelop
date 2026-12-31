@@ -504,7 +504,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 					} catch (InvalidProjectFileException ex) {
 						string message;
 						if (string.IsNullOrEmpty(importsFailureMessage)) {
-							message = "Error creating project:\n" + ex.Message;
+							message = StringParser.Format("${res:ProjectBrowser.CreateProject.Failed}", ex.Message);
 						} else {
 							message = importsFailureMessage + "\n\n" + ex.Message;
 						}

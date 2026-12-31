@@ -738,7 +738,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 		{
 			var version = document.Root.Attribute("version");
 			if (version != null && version.Value != Properties.FileVersion.ToString()) {
-				SD.MessageService.ShowError("Settings version not supported!");
+				SD.MessageService.ShowError("${res:Dialog.HighlightingEditor.VersionNotSupported}");
 				return;
 			}
 			var p = Properties.Load(document.Root);

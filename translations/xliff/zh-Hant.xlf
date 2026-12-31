@@ -31,6 +31,48 @@
         <target>未知<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>格式：</target>
       </segment>
     </unit>
+    <unit id="u-d9f3e65788a8" name="AddInManager.GitHub.NotReached" its:tool="Claude Opus 5.6" lx:written="a0c943dd24e8">
+      <segment state="translated">
+        <source>GitHub could not be reached: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>無法連線到 GitHub：<mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c62564f78996" name="AddInManager.GitHub.NoReleases" its:tool="Claude Opus 5.6" lx:written="ad6a540153e9">
+      <segment state="translated">
+        <source>GitHub has no public <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m2" translate="no">{0}</mrk>, or it has no releases.</source>
+        <target>GitHub 上沒有公用<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">存放庫</mrk> <mrk id="m2" translate="no">{0}</mrk>，或它沒有發行版本。</target>
+      </segment>
+    </unit>
+    <unit id="u-14266cc66e84" name="AddInManager.GitHub.RateLimit" its:tool="Claude Opus 5.6" lx:written="78e38c1d49d8">
+      <segment state="translated">
+        <source>GitHub's limit of 60 requests per hour for anonymous access is used up.</source>
+        <target>GitHub 對匿名存取每小時 60 個要求的限額已用完。</target>
+      </segment>
+    </unit>
+    <unit id="u-e689b42cea5b" name="AddInManager.GitHub.RateLimitUntil" its:tool="Claude Opus 5.6" lx:written="15263426d756">
+      <segment state="translated">
+        <source>GitHub's limit of 60 requests per hour for anonymous access is used up. It is reset at <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>GitHub 對匿名存取每小時 60 個要求的限額已用完，將於 <mrk id="m1" translate="no">{0}</mrk> 重設。</target>
+      </segment>
+    </unit>
+    <unit id="u-c811ee193880" name="AddInManager.GitHub.Answered" its:tool="Claude Opus 5.6" lx:written="8e8e7f474a1c">
+      <segment state="translated">
+        <source>GitHub answered <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>GitHub 回應了 <mrk id="m1" translate="no">{0}</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-2f168f843683" name="AddInManager.GitHub.NotAList" its:tool="Claude Opus 5.6" lx:written="79545016b1fa">
+      <segment state="translated">
+        <source>GitHub's answer for <mrk id="m1" translate="no">{0}</mrk> was not a list of releases.</source>
+        <target>GitHub 對 <mrk id="m1" translate="no">{0}</mrk> 的回應不是發行版本清單。</target>
+      </segment>
+    </unit>
+    <unit id="u-0e1c313d845c" name="AddInManager.GitHub.Stale" its:tool="Claude Opus 5.6" lx:written="4f0f3834720d">
+      <segment state="translated">
+        <source>This list was fetched <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>此清單擷取於 <mrk id="m1" translate="no">{0}</mrk>。</target>
+      </segment>
+    </unit>
     <unit id="u-8a1e76e3469d" name="AddInManager2.UnsupportedArchitecture" lx:written="90c210ad5dee" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> cannot be installed here: it supports only <mrk id="m2" translate="no">{1}</mrk> processors, and this is <mrk id="m3" translate="no">{2}</mrk>.</source>
@@ -597,6 +639,12 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
         <target>目前<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk><mrk id="m3" translate="no">{0}</mrk>設定了唯讀屬性。新<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>無法加入到這個<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>。</target>
       </segment>
     </unit>
+    <unit id="u-a47209f55bd2" name="Dialog.NewFile.NameInUse" its:tool="Claude Opus 5.6" lx:written="502ee905a056">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name <mrk id="m2" translate="no">{0}</mrk> is already in use. Choose another one.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>名稱 <mrk id="m2" translate="no">{0}</mrk> 已在使用中。請選擇其他名稱。</target>
+      </segment>
+    </unit>
     <unit id="u-36f5f5844474" name="Dialog.NewProject.CreateDirectoryForSolution" lx:written="692cde718cce" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Create &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
@@ -751,6 +799,18 @@ Do you want to add the new <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-fi
       <segment state="translated">
         <source>&amp;Working dir</source>
         <target>工作目錄(&amp;W)</target>
+      </segment>
+    </unit>
+    <unit id="u-5f37a663f8ab" name="Dialog.Options.ExternalTool.InvalidCommand" its:tool="Claude Opus 5.6" lx:written="93f57aaa89ea">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m3" translate="no">{0}</mrk>' is not valid.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>「<mrk id="m3" translate="no">{0}</mrk>」的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">命令</mrk>無效。</target>
+      </segment>
+    </unit>
+    <unit id="u-6a73cc5e4d59" name="Dialog.Options.ExternalTool.InvalidDirectory" its:tool="Claude Opus 5.6" lx:written="f198d7042c2c">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m3" translate="no">{0}</mrk>' is not valid.</source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>「<mrk id="m3" translate="no">{0}</mrk>」的工作<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目錄</mrk>無效。</target>
       </segment>
     </unit>
     <unit id="u-df2e4971aecf" name="Dialog.Options.ExternalToolsText" lx:written="39213ec38c4e" its:tool="AI (model unknown)">
@@ -5532,6 +5592,36 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>篩選「<mrk id="m2" translate="no">{0}</mrk>」列出了不在<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk>中的<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>：<mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-8e45bd85161b" name="SharpDevelop.Open.Failed" its:tool="Claude Opus 5.6" lx:written="29557d992702">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened.</source>
+        <target>無法開啟 <mrk id="m1" translate="no">{0}</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-905cd8c4a869" name="SharpDevelop.Open.FailedReason" its:tool="Claude Opus 5.6" lx:written="85a285ee9d95">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>無法開啟 <mrk id="m1" translate="no">{0}</mrk>：<mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-192706f42917" name="SharpDevelop.Open.CheckFile" its:tool="Claude Opus 5.6" lx:written="dfa7a3fead58">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened. Check that the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> exists and that you may open it.</source>
+        <target>無法開啟 <mrk id="m1" translate="no">{0}</mrk>。請檢查<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>是否存在，以及您是否有權開啟它。</target>
+      </segment>
+    </unit>
+    <unit id="u-df317aa88fcc" name="SharpDevelop.CustomTool.NotFound" its:tool="Claude Opus 5.6" lx:written="b368d17cecec">
+      <segment state="translated">
+        <source>The custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m2" translate="no">{0}</mrk>' was not found.</source>
+        <target>找不到自訂<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>「<mrk id="m2" translate="no">{0}</mrk>」。</target>
+      </segment>
+    </unit>
+    <unit id="u-4226712fd504" name="SharpDevelop.CustomTool.Failed" its:tool="Claude Opus 5.6" lx:written="11ee5060e91c">
+      <segment state="translated">
+        <source>The custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m2" translate="no">{0}</mrk>' failed.</source>
+        <target>自訂<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">工具</mrk>「<mrk id="m2" translate="no">{0}</mrk>」失敗。</target>
+      </segment>
+    </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="5b067c522fb1" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>SharpDevelop Reports</source>
@@ -7309,6 +7399,12 @@ Do you want to stop debugging?</source>
       <segment state="translated">
         <source>Filenames:</source>
         <target>檔案名稱：</target>
+      </segment>
+    </unit>
+    <unit id="u-b4718a30121e" name="Dialog.ProjectOptions.SaveFailed" its:tool="Claude Opus 5.6" lx:written="bc5dad12606f">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk> could not be saved.</source>
+        <target>無法儲存<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">選項</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-f9de9948559c" name="AddIns.Debugger.Console.ClearConsole" lx:written="cc245185ca50" its:tool="AI (model unknown)">
@@ -10954,6 +11050,18 @@ Do you want to stop debugging?</source>
       <segment state="translated">
         <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
         <target>卸載<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>之前，要儲存其開啟的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">檔案</mrk>嗎？</target>
+      </segment>
+    </unit>
+    <unit id="u-cb63547638c1" name="ProjectBrowser.SharedProject.SaveFailed" its:tool="Claude Opus 5.6" lx:written="3a67683b4330">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> of <mrk id="m2" translate="no">{0}</mrk> could not be saved: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>無法儲存 <mrk id="m2" translate="no">{0}</mrk> 的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk>：<mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3385baa55029" name="ProjectBrowser.CreateProject.Failed" its:tool="Claude Opus 5.6" lx:written="7fdcae7aff33">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be created: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>無法建立<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">專案</mrk>：<mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="3614e613f218" its:tool="AI (model unknown)">
@@ -15363,6 +15471,18 @@ Add this <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> at 
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">行</mrk>數：<mrk id="m2" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-a15ce73fff37" name="Dialog.ProjectUpgrade.Failed" its:tool="Claude Opus 5.6" lx:written="3f5568c8e771">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be upgraded: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>無法升級「<mrk id="m1" translate="no">{0}</mrk>」：<mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6af72e6a61c1" name="Dialog.HighlightingEditor.VersionNotSupported" its:tool="Claude Opus 5.6" lx:written="882c2786cfd3">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is not supported.</source>
+        <target>不支援此<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">檔</mrk>的<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">版本</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-5b61357267d4" name="UnsavedFiles.Discard" lx:written="4038ba3c12fb" its:tool="Claude Opus 5.6">

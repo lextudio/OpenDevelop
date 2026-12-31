@@ -31,6 +31,48 @@
         <target>Format de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> inconnu:</target>
       </segment>
     </unit>
+    <unit id="u-d9f3e65788a8" name="AddInManager.GitHub.NotReached" its:tool="Claude Opus 5.6" lx:written="19ccf139ef5c">
+      <segment state="translated">
+        <source>GitHub could not be reached: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Impossible de joindre GitHub : <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c62564f78996" name="AddInManager.GitHub.NoReleases" its:tool="Claude Opus 5.6" lx:written="e38eb7281ac1">
+      <segment state="translated">
+        <source>GitHub has no public <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> <mrk id="m2" translate="no">{0}</mrk>, or it has no releases.</source>
+        <target>GitHub n'a pas de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">dépôt</mrk> public <mrk id="m2" translate="no">{0}</mrk>, ou celui-ci n'a pas de version publiée.</target>
+      </segment>
+    </unit>
+    <unit id="u-14266cc66e84" name="AddInManager.GitHub.RateLimit" its:tool="Claude Opus 5.6" lx:written="e4974abea04a">
+      <segment state="translated">
+        <source>GitHub's limit of 60 requests per hour for anonymous access is used up.</source>
+        <target>La limite de GitHub de 60 requêtes par heure pour l'accès anonyme est atteinte.</target>
+      </segment>
+    </unit>
+    <unit id="u-e689b42cea5b" name="AddInManager.GitHub.RateLimitUntil" its:tool="Claude Opus 5.6" lx:written="e2aa8793bf8a">
+      <segment state="translated">
+        <source>GitHub's limit of 60 requests per hour for anonymous access is used up. It is reset at <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>La limite de GitHub de 60 requêtes par heure pour l'accès anonyme est atteinte. Elle est réinitialisée à <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-c811ee193880" name="AddInManager.GitHub.Answered" its:tool="Claude Opus 5.6" lx:written="4afccf808ef3">
+      <segment state="translated">
+        <source>GitHub answered <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>GitHub a répondu <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-2f168f843683" name="AddInManager.GitHub.NotAList" its:tool="Claude Opus 5.6" lx:written="25332c4c78cd">
+      <segment state="translated">
+        <source>GitHub's answer for <mrk id="m1" translate="no">{0}</mrk> was not a list of releases.</source>
+        <target>La réponse de GitHub pour <mrk id="m1" translate="no">{0}</mrk> n'était pas une liste de versions publiées.</target>
+      </segment>
+    </unit>
+    <unit id="u-0e1c313d845c" name="AddInManager.GitHub.Stale" its:tool="Claude Opus 5.6" lx:written="428e0de99fe6">
+      <segment state="translated">
+        <source>This list was fetched <mrk id="m1" translate="no">{0}</mrk>.</source>
+        <target>Cette liste a été récupérée le <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-8a1e76e3469d" name="AddInManager2.UnsupportedArchitecture" lx:written="2dde8df3d469" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> cannot be installed here: it supports only <mrk id="m2" translate="no">{1}</mrk> processors, and this is <mrk id="m3" translate="no">{2}</mrk>.</source>
@@ -596,6 +638,12 @@ Voulez-vous ajouter le nouveau <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
         <target>Le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk> sélectionné <mrk id="m3" translate="no">{0}</mrk> est en lecture seule. Le nouveau <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> ne sera pas ajouté au <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-a47209f55bd2" name="Dialog.NewFile.NameInUse" its:tool="Claude Opus 5.6" lx:written="4f553fe93daf">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name <mrk id="m2" translate="no">{0}</mrk> is already in use. Choose another one.</source>
+        <target>Le nom de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> <mrk id="m2" translate="no">{0}</mrk> est déjà utilisé. Choisissez-en un autre.</target>
+      </segment>
+    </unit>
     <unit id="u-36f5f5844474" name="Dialog.NewProject.CreateDirectoryForSolution" lx:written="3934e8607862" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Create &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></source>
@@ -750,6 +798,18 @@ Voulez-vous ajouter le nouveau <mrk id="m4" type="term" ref="../OpenDevelop.tbx#
       <segment state="translated">
         <source>&amp;Working dir</source>
         <target>Répertoire de tra&amp;vail</target>
+      </segment>
+    </unit>
+    <unit id="u-5f37a663f8ab" name="Dialog.Options.ExternalTool.InvalidCommand" its:tool="Claude Opus 5.6" lx:written="4325d6a9dc2f">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">command</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m3" translate="no">{0}</mrk>' is not valid.</source>
+        <target>La <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commande</mrk> de l'<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">outil</mrk> '<mrk id="m3" translate="no">{0}</mrk>' n'est pas valide.</target>
+      </segment>
+    </unit>
+    <unit id="u-6a73cc5e4d59" name="Dialog.Options.ExternalTool.InvalidDirectory" its:tool="Claude Opus 5.6" lx:written="018f0e2a3724">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m3" translate="no">{0}</mrk>' is not valid.</source>
+        <target>Le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">répertoire</mrk> de travail de l'<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">outil</mrk> '<mrk id="m3" translate="no">{0}</mrk>' n'est pas valide.</target>
       </segment>
     </unit>
     <unit id="u-df2e4971aecf" name="Dialog.Options.ExternalToolsText" lx:written="e3ef761f6630" its:person="SharpDevelop translators">
@@ -5518,6 +5578,36 @@ Essayez SD3.2 pour une conversion; ou créez un nouveau <mrk id="m3" type="term"
         <target>Le filtre de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> '<mrk id="m2" translate="no">{0}</mrk>' mentionne des <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk>s absents de la <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk> : <mrk id="m5" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-8e45bd85161b" name="SharpDevelop.Open.Failed" its:tool="Claude Opus 5.6" lx:written="df97be9e8982">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened.</source>
+        <target>Impossible d'ouvrir <mrk id="m1" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-905cd8c4a869" name="SharpDevelop.Open.FailedReason" its:tool="Claude Opus 5.6" lx:written="fdcc5c622e9c">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Impossible d'ouvrir <mrk id="m1" translate="no">{0}</mrk> : <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-192706f42917" name="SharpDevelop.Open.CheckFile" its:tool="Claude Opus 5.6" lx:written="70879ee84371">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> could not be opened. Check that the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> exists and that you may open it.</source>
+        <target>Impossible d'ouvrir <mrk id="m1" translate="no">{0}</mrk>. Vérifiez que le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> existe et que vous êtes autorisé à l'ouvrir.</target>
+      </segment>
+    </unit>
+    <unit id="u-df317aa88fcc" name="SharpDevelop.CustomTool.NotFound" its:tool="Claude Opus 5.6" lx:written="b76ed4894b6d">
+      <segment state="translated">
+        <source>The custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m2" translate="no">{0}</mrk>' was not found.</source>
+        <target>L'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">outil</mrk> personnalisé '<mrk id="m2" translate="no">{0}</mrk>' est introuvable.</target>
+      </segment>
+    </unit>
+    <unit id="u-4226712fd504" name="SharpDevelop.CustomTool.Failed" its:tool="Claude Opus 5.6" lx:written="243e7d19781e">
+      <segment state="translated">
+        <source>The custom <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> '<mrk id="m2" translate="no">{0}</mrk>' failed.</source>
+        <target>Échec de l'<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">outil</mrk> personnalisé '<mrk id="m2" translate="no">{0}</mrk>'.</target>
+      </segment>
+    </unit>
     <unit id="u-2a2f06f72659" name="SharpReport.AddinName" lx:written="838602d1e50f" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>SharpDevelop Reports</source>
@@ -7294,6 +7384,12 @@ Erreur lors du démarrage :
       <segment state="translated">
         <source>Filenames:</source>
         <target>Noms de fichier:</target>
+      </segment>
+    </unit>
+    <unit id="u-b4718a30121e" name="Dialog.ProjectOptions.SaveFailed" its:tool="Claude Opus 5.6" lx:written="b5c2e92338d4">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk> could not be saved.</source>
+        <target>Impossible d'enregistrer les <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">option</mrk>s du <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-f9de9948559c" name="AddIns.Debugger.Console.ClearConsole" lx:written="857fc3d0767d" its:person="SharpDevelop translators">
@@ -10915,6 +11011,18 @@ Erreur lors du démarrage :
       <segment state="translated">
         <source>Save the open <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> before it is unloaded?</source>
         <target>Enregistrer les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk>s ouverts du <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk> avant de le décharger ?</target>
+      </segment>
+    </unit>
+    <unit id="u-cb63547638c1" name="ProjectBrowser.SharedProject.SaveFailed" its:tool="Claude Opus 5.6" lx:written="fff0c12084fc">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> of <mrk id="m2" translate="no">{0}</mrk> could not be saved: <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Impossible d'enregistrer les <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">élément</mrk>s de <mrk id="m2" translate="no">{0}</mrk> : <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3385baa55029" name="ProjectBrowser.CreateProject.Failed" its:tool="Claude Opus 5.6" lx:written="1e36b806be37">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> could not be created: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Impossible de créer le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projet</mrk> : <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
     <unit id="u-ce11862d14e8" name="Build.Sdk.NoneSelected" lx:written="4573453479de" its:tool="Claude Opus 5.5">
@@ -15324,6 +15432,18 @@ Ajoutez cette <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-line">ligne</mr
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Lines</mrk>: <mrk id="m2" translate="no">{0:N0}</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Ligne</mrk>s : <mrk id="m2" translate="no">{0:N0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-a15ce73fff37" name="Dialog.ProjectUpgrade.Failed" its:tool="Claude Opus 5.6" lx:written="a4363710ae41">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' could not be upgraded: <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>Impossible de mettre à niveau '<mrk id="m1" translate="no">{0}</mrk>' : <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-6af72e6a61c1" name="Dialog.HighlightingEditor.VersionNotSupported" its:tool="Claude Opus 5.6" lx:written="af97b6d7c1b5">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> is not supported.</source>
+        <target>La <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-version">version</mrk> de ce <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fichier</mrk> de paramètres n'est pas prise en charge.</target>
       </segment>
     </unit>
     <unit id="u-5b61357267d4" name="UnsavedFiles.Discard" lx:written="f488c800e762" its:tool="Claude Opus 5.6">
