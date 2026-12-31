@@ -6,6 +6,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.Document;
@@ -29,7 +30,7 @@ enum SessionPart
 
 /// <summary>
 /// Keeps what is open, with copies of the text that is not saved, for the next start: a web page and a tablet end the IDE without asking.
-/// On a desktop it keeps only what is not saved, and only when the session of the user ends (Workbench/UnsavedFiles.cs).
+/// On a desktop it keeps only what is not saved: from time to time, and when the session of the user ends (Workbench/UnsavedFiles.cs).
 /// All calls are made on the UI thread.
 /// </summary>
 sealed class LastSession
@@ -59,6 +60,12 @@ sealed class LastSession
 	string written = "";
 	int lastCopy;
 	bool onlyUnsaved, incomplete;
+
+	/// <summary>On a desktop: what one pass has to write. Only the disk is needed for it, so it can be done on any thread.</summary>
+	sealed record Pass(Session Session, List<(Draft Draft, string Text)> Texts);
+	List<(Draft Draft, string Text)> texts = [];
+	Task<List<Draft>?>? writing;
+	bool isInBackground;
 
 	/// <param name="folder">Of this class alone.</param>
 	/// <param name="userFolder">Gets a folder with text that could not be brought back.</param>
@@ -127,10 +134,55 @@ sealed class LastSession
 	/// <returns>Whether there is a copy.</returns>
 	public bool SaveUnsaved()
 	{
-		onlyUnsaved = true;
-		incomplete = false;
-		Write();
+		FinishWriting();
+		BeginSave(inBackground: false);
 		return written.Length > 0;
+	}
+
+	/// <summary>
+	/// The same between two pieces of work: the text is taken now and written on another thread. The text of a document that has to be
+	/// asked for, as a designer that writes its file anew, is left to <see cref="SaveUnsaved"/>; an earlier copy of it stays.
+	/// </summary>
+	public async Task SaveUnsavedAsync()
+	{
+		if (writing != null)
+			return;
+		BeginSave(inBackground: true);
+		if (writing is not { } running)
+			return;
+		await running;
+		if (writing == running)
+			FinishWriting();
+	}
+
+	void BeginSave(bool inBackground)
+	{
+		onlyUnsaved = true;
+		isInBackground = inBackground;
+		incomplete = false;
+		texts = [];
+		Write();
+	}
+
+	/// <summary>Waits for what is written on another thread; nothing there needs this one.</summary>
+	public void FinishWriting()
+	{
+		if (writing is not { } running)
+			return;
+		writing = null;
+		TakeResult(running.GetAwaiter().GetResult());
+	}
+
+	void TakeResult(List<Draft>? failed)
+	{
+		incomplete |= failed is not { Count: 0 };
+		if (failed == null)
+			written = "";
+		foreach (Draft draft in failed ?? [.. drafts.Values]) {
+			// To be written again.
+			draft.Text = null;
+			draft.Version = null;
+		}
 	}
 
 	/// <summary>Whether the last <see cref="SaveUnsaved"/> wrote a copy of all that is not saved.</summary>
@@ -267,9 +319,19 @@ sealed class LastSession
 
 		string? solution = SD.ProjectService.CurrentSolution is { } current
 			? new[] { current.FileName?.ToString(), current.Projects.FirstOrDefault()?.FileName?.ToString() }.FirstOrDefault(Path.Exists) : null;
-		string text = JsonSerializer.Serialize(new Session(solution, [.. documents]));
-		if (text == written)
+		var session = new Session(solution, [.. documents]);
+		string text = JsonSerializer.Serialize(session);
+		if (text == written && texts.Count == 0)
 			return;
+		if (onlyUnsaved) {
+			written = text;
+			var pass = new Pass(session, texts);
+			if (isInBackground)
+				writing = Task.Run(() => Write(pass));
+			else
+				TakeResult(Write(pass));
+			return;
+		}
 		Directory.CreateDirectory(folder);
 		File.WriteAllText(index + ".new", text);
 		File.Move(index + ".new", index, overwrite: true);
@@ -278,6 +340,37 @@ sealed class LastSession
 		foreach (string file in Directory.GetFiles(folder, "*.copy"))
 			if (!copies.Contains(Path.GetFileName(file)))
 				File.Delete(file);
+	}
+
+	/// <summary>An IDE that ends while this runs leaves the older copies.</summary>
+	/// <returns>Those that could not be written, or null if the list of them could not.</returns>
+	List<Draft>? Write(Pass pass)
+	{
+		var failed = new List<Draft>();
+		foreach (var (draft, text) in pass.Texts)
+			if (!Try(() => Replace(Path.Combine(folder, draft.Copy), text)))
+				failed.Add(draft);
+		Document[] documents = [.. pass.Session.Documents.Where(document => File.Exists(Path.Combine(folder, document.Copy!)))];
+		if (!Try(() => Replace(index, JsonSerializer.Serialize(pass.Session with { Documents = documents }))))
+			return null;
+		var copies = documents.Select(document => document.Copy).ToHashSet();
+		Try(() => {
+			foreach (string file in Directory.GetFiles(folder, "*.copy"))
+				if (!copies.Contains(Path.GetFileName(file)))
+					File.Delete(file);
+		});
+		return failed;
+	}
+
+	void Replace(string path, string text)
+	{
+		Directory.CreateDirectory(folder);
+		using (var stream = new FileStream(path + ".new", FileMode.Create, FileAccess.Write)) {
+			stream.Write(new UTF8Encoding(false).GetBytes(text));
+			// On the disk before it takes the place of the older one, as the power may fail, too.
+			stream.Flush(flushToDisk: true);
+		}
+		File.Move(path + ".new", path, overwrite: true);
 	}
 
 	/// <summary>One text that cannot be copied leaves the others alone.</summary>
@@ -299,6 +392,10 @@ sealed class LastSession
 		if (file.CurrentView is IPendingEdits designer && source?.View != file.CurrentView && Path.GetExtension(name) is not (".cs" or ".vb")) {
 			if (designer.HasPendingEdits && !onlyUnsaved)
 				return draft; // Its text comes later.
+			if (onlyUnsaved && isInBackground) {
+				incomplete = true;
+				return draft;
+			}
 			using var stream = new MemoryStream();
 			file.CurrentView.Save(file, stream);
 			text = new StreamReader(new MemoryStream(stream.ToArray())).ReadToEnd();
@@ -307,6 +404,9 @@ sealed class LastSession
 			if (draft != null && version != null && draft.Version == version)
 				return draft;
 			text = document.Text;
+		} else if (onlyUnsaved && isInBackground) {
+			incomplete = true;
+			return draft;
 		} else if (onlyUnsaved) {
 			draft ??= NewDraft();
 			Directory.CreateDirectory(folder);
@@ -316,7 +416,10 @@ sealed class LastSession
 			return null;
 		}
 		draft ??= NewDraft();
-		if (draft.Text != text) {
+		if (draft.Text != text && onlyUnsaved) {
+			texts.Add((draft, text));
+			draft.Text = text;
+		} else if (draft.Text != text) {
 			Directory.CreateDirectory(folder);
 			File.WriteAllText(Path.Combine(folder, draft.Copy), text, new UTF8Encoding(false));
 			draft.Text = text;

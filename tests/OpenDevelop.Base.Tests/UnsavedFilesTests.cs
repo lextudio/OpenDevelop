@@ -265,13 +265,105 @@ public sealed class UnsavedFilesTests : IDisposable
 		older.Dispose();
 	}
 
-	[UIFact]
-	public async Task TheQuestion_WaitsForTheStartScreen()
+	void UseConfiguration()
 	{
 		var properties = DispatchProxy.Create<IPropertyService, Properties>();
 		((Properties)(object)properties).Root = root;
 		SD.Services.RemoveService(typeof(IPropertyService));
 		SD.Services.AddService(typeof(IPropertyService), properties);
+	}
+
+	/// <summary>What the timer does, and what a crash after it leaves.</summary>
+	[UIFact]
+	public async Task WhileTheIdeRuns_ChangedTextIsCopied_AndItsCopyGoesWhenItIsSaved()
+	{
+		UseConfiguration();
+		string first = Write("a.txt", "old a"), second = Write("b.txt", "old b"), unsaved = Path.Combine(root, "unsaved");
+		string[] Copies() => [.. Directory.GetFiles(unsaved, "*.copy", SearchOption.AllDirectories).Select(File.ReadAllText).Order()];
+		Editor a = files.Open(first), b = files.Open(second);
+		await UnsavedFiles.SaveChangesAsync();
+		Assert.False(Directory.Exists(unsaved)); // nothing is changed
+
+		a.Document.Text = "typed a";
+		b.Document.Text = "typed b";
+		await UnsavedFiles.SaveChangesAsync();
+		Assert.Equal(["typed a", "typed b"], Copies());
+		b.Document.Text = "typed more";
+		await UnsavedFiles.SaveChangesAsync();
+		Assert.Equal(["typed a", "typed more"], Copies());
+		Assert.Equal("old a", File.ReadAllText(first));
+
+		// Without a change nothing is written again.
+		string list = Directory.GetFiles(unsaved, "session.json", SearchOption.AllDirectories).Single();
+		var untouched = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+		foreach (string file in Directory.GetFiles(Path.GetDirectoryName(list)!))
+			File.SetLastWriteTimeUtc(file, untouched);
+		await UnsavedFiles.SaveChangesAsync();
+		Assert.All(Directory.GetFiles(Path.GetDirectoryName(list)!), file => Assert.Equal(untouched, File.GetLastWriteTimeUtc(file)));
+
+		files.Opened[0].IsDirty = false; // saved
+		await UnsavedFiles.SaveChangesAsync();
+		Assert.Equal(["typed more"], Copies());
+
+		// The IDE is gone now.
+		string left = Path.Combine(root, "left");
+		Directory.CreateDirectory(left);
+		foreach (string file in Directory.GetFiles(Path.GetDirectoryName(list)!))
+			File.Copy(file, Path.Combine(left, Path.GetFileName(file)));
+		UnsavedFiles.Forget();
+		Assert.Empty(Directory.GetFileSystemEntries(unsaved));
+		var next = NextStart(left);
+		Assert.Equal([second], next.UnsavedDocuments);
+		next.RestoreUnsaved();
+		Assert.Equal("typed more", ((Editor)files.Views.Single()).Document.Text);
+		Assert.True(files.Opened.Single().IsDirty);
+		Assert.Equal("old b", File.ReadAllText(second));
+	}
+
+	/// <summary>A designer is not asked for its text while the user works, and what was copied of it before stays.</summary>
+	[UIFact]
+	public async Task WhileTheIdeRuns_OnlyTheEndAsksADesigner()
+	{
+		string text = Write("a.txt", "old"), designed = Write("b.res", "old"), copies = Path.Combine(root, "copies");
+		files.Open(text).Document.Text = "typed";
+		files.Open(designed, hasDocument: false).Document.Text = "designed";
+		var run = NewRun(copies);
+		await run.SaveUnsavedAsync();
+		Assert.False(run.HasAllUnsaved);
+		Assert.Single(Directory.GetFiles(copies, "*.copy"));
+
+		Assert.True(run.SaveUnsaved());
+		Assert.True(run.HasAllUnsaved);
+		await run.SaveUnsavedAsync();
+		Assert.False(run.HasAllUnsaved);
+		Assert.Equal(["designed", "typed"], Directory.GetFiles(copies, "*.copy").Select(File.ReadAllText).Order());
+	}
+
+	/// <summary>The end of the session may come while the timer writes, and a text that could not be written is tried again.</summary>
+	[UIFact]
+	public async Task ACopyThatFailed_IsWrittenTheNextTime()
+	{
+		string copies = Path.Combine(root, "copies");
+		var editor = files.Open(Write("a.txt", "old"));
+		editor.Document.Text = "typed";
+		var run = NewRun(copies);
+		File.WriteAllText(copies, "in the way of the folder");
+		await run.SaveUnsavedAsync();
+		Assert.False(run.HasAllUnsaved);
+		File.Delete(copies);
+
+		Task saving = run.SaveUnsavedAsync();
+		editor.Document.Text = "typed more";
+		Assert.True(run.SaveUnsaved());
+		Assert.True(run.HasAllUnsaved);
+		await saving;
+		Assert.Equal("typed more", File.ReadAllText(Assert.Single(Directory.GetFiles(copies, "*.copy"))));
+	}
+
+	[UIFact]
+	public async Task TheQuestion_WaitsForTheStartScreen()
+	{
+		UseConfiguration();
 		var service = DispatchProxy.Create<IMessageService, Messages>();
 		var messages = (Messages)(object)service;
 		SD.Services.AddService(typeof(IMessageService), service);

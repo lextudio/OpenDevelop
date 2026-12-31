@@ -5,15 +5,16 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Threading;
 using ICSharpCode.Core;
 using OpenDevelop.Launchers;
 
 namespace ICSharpCode.SharpDevelop.Workbench
 {
 	/// <summary>
-	/// Copies of unsaved documents for the end of the user's session (log out, shut down). The system may end the IDE while it
-	/// still asks whether to save: GNOME waits 60 seconds, Windows less. The next start offers the copies. The files themselves
-	/// are not touched.
+	/// Copies of unsaved documents. They are made from time to time, for an IDE that crashes or is killed, and at the end of the
+	/// user's session (log out, shut down): the system may end the IDE while it still asks whether to save, GNOME waits 60 seconds,
+	/// Windows less. The next start offers the copies. The files themselves are not touched.
 	/// </summary>
 	static class UnsavedFiles
 	{
@@ -79,12 +80,25 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		static readonly List<Folder> restored = new();
 		static Folder? own;
 		static LastSession? copies;
+		static DispatcherTimer? timer;
 
 		static string Root => Path.Combine(SD.PropertyService.ConfigDirectory, "unsaved");
 		static string UserFolder => Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
 		/// <param name="close">Closes the main window as the user would, unless it is closing already.</param>
-		public static void Watch(Application application, Action close) => application.SessionEnding += (_, e) => {
+		public static void Watch(Application application, Action close)
+		{
+			// In a browser and on a tablet the launcher keeps the text itself.
+			if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux()) {
+				timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(10) };
+				timer.Tick += (_, _) => SaveChangesAsync().FireAndForget();
+				timer.Start();
+			}
+			application.SessionEnding += (_, e) => EndSession(application, close, e);
+		}
+
+		static void EndSession(Application application, Action close, SessionEndingCancelEventArgs e)
+		{
 			Save();
 			if (!SD.FileService.OpenedFiles.Any(file => file.IsDirty))
 				return;
@@ -93,18 +107,43 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// The user can go back to the question here, or end the session anyway, which ends the IDE and leaves the copies.
 			e.Cancel = true;
 			application.Dispatcher.BeginInvoke(close);
-		};
+		}
+
+		/// <summary>What was changed since the last time.</summary>
+		internal static async Task SaveChangesAsync()
+		{
+			try {
+				if (!Prepare())
+					return;
+				var (saving, older) = (copies!, restored.ToArray());
+				await saving.SaveUnsavedAsync();
+				// Meanwhile the IDE may have closed, or another folder was restored.
+				if (saving != copies || !saving.HasAllUnsaved)
+					return;
+				foreach (Folder folder in older)
+					if (restored.Remove(folder))
+						Try(folder.Delete);
+			} catch (Exception e) {
+				LoggingService.Warn("The unsaved files could not be copied.", e);
+			}
+		}
+
+		/// <returns>False when nothing is and was unsaved.</returns>
+		static bool Prepare()
+		{
+			if (own == null && !SD.FileService.OpenedFiles.Any(file => file.IsDirty))
+				return false;
+			own ??= Folder.Create(Root);
+			copies ??= new LastSession(own.Path, UserFolder, SessionPart.Nothing);
+			return true;
+		}
 
 		/// <summary>Before anything is asked: the answer may never come.</summary>
 		static void Save()
 		{
 			Try(() => {
-				if (own == null && !SD.FileService.OpenedFiles.Any(file => file.IsDirty))
-					return;
-				own ??= Folder.Create(Root);
-				copies ??= new LastSession(own.Path, UserFolder, SessionPart.Nothing);
-				if (SaveInPlaceOf(restored, copies))
-					LoggingService.Info("The session ends: unsaved files are copied to " + own.Path);
+				if (Prepare() && SaveInPlaceOf(restored, copies!))
+					LoggingService.Info("The session ends: unsaved files are copied to " + own!.Path);
 			});
 		}
 
@@ -130,6 +169,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		/// <summary>When the IDE closes and every changed document was saved or given up.</summary>
 		public static void Forget()
 		{
+			timer?.Stop();
+			copies?.FinishWriting();
 			DeleteAll(restored);
 			if (own != null)
 				Try(own.Delete);
