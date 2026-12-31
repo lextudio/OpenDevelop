@@ -36,5 +36,8 @@ public sealed class MinimapDefaultTests : IDisposable
 
 		options.ShowMinimap = false;
 		Assert.False(EditorMinimap.GetIsShown(editor));
+
+		// These options hear of each change of the editor options of the process, also in a later test with another UI thread.
+		editor.Options = new TextEditorOptions();
 	}
 }

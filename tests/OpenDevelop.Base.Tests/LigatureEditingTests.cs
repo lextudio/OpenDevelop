@@ -192,6 +192,8 @@ public sealed class LigatureEditingTests : IDisposable
 			Assert.InRange(bounds.Right, matchEnd.X - 2, matchEnd.X + 2);
 		} finally {
 			search.Uninstall();
+			// These options hear of each change of the editor options of the process, also in a later test with another UI thread.
+			editor.Options = new TextEditorOptions();
 		}
 	}
 }
