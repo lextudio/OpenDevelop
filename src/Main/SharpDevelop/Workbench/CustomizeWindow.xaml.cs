@@ -21,7 +21,6 @@ sealed partial class CustomizeWindow : Window
 	{
 		public string Id { get; } = id;
 		public string Name { get; } = window.workbench.GetToolBarName(id);
-		public string Header => Name.Replace("_", "__");
 		public bool IsVisible {
 			get => window.workbench.IsToolBarVisible(Id);
 			set => window.workbench.SetToolBarVisible(Id, value);
@@ -287,7 +286,7 @@ sealed partial class CustomizeWindow : Window
 	{
 		if (SelectedBar == null)
 			return;
-		var dialog = new AddCommandWindow { Owner = this };
+		var dialog = new AddCommandWindow(workbench) { Owner = this };
 		if (dialog.ShowDialog() != true || dialog.CommandKey is not { } command)
 			return;
 		string before = SelectedRow?.Row.Item.Id;

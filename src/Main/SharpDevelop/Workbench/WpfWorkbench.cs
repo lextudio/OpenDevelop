@@ -401,8 +401,14 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (ToolBar tb in toolBars)
 				toolBarTray.ToolBars.Add(tb);
 			ReadToolBarRows();
-			// A click in an open menu is routed through the menu row, but is not one on it.
-			topStrip.ContextMenuOpening += (_, e) => e.Handled = e.OriginalSource is System.Windows.Media.Visual visual && !topStrip.IsAncestorOf(visual);
+			// A right click on an entry of an open menu closes the menu before the context menu is asked for at what lies below, so the place of the
+			// press decides. It is routed through the menu row, but is not one on it. The keyboard asks with the position -1.
+			FrameworkElement[] strips = [topStrip, toolBarTray];
+			FrameworkElement pressedStrip = null;
+			AddHandler(PreviewMouseRightButtonDownEvent, new MouseButtonEventHandler((_, e) =>
+				pressedStrip = e.OriginalSource is System.Windows.Media.Visual visual ? strips.FirstOrDefault(strip => strip.IsAncestorOf(visual)) : null), true);
+			foreach (var strip in strips)
+				strip.ContextMenuOpening += (_, e) => e.Handled = e.CursorLeft >= 0 && pressedStrip != strip;
 			toolBarTray.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnToolBarDragged), true);
 			// ToolBarTray puts every strip on band 0 unless told otherwise, so all strips compete for
 			// a single row's width and whatever doesn't fit disappears into each strip's overflow

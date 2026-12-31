@@ -24,7 +24,11 @@
                              SelectionChanged="ToolBarSelectionChanged" PreviewKeyDown="ToolBarListKeyDown">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <CheckBox IsChecked="{Binding IsVisible}" Content="{Binding Header}" Focusable="False" />
+                                <StackPanel Orientation="Horizontal">
+                                    <!-- Only the box shows or hides the tool bar; a click on the name selects it. -->
+                                    <CheckBox IsChecked="{Binding IsVisible}" AutomationProperties.Name="{Binding Name}" Focusable="False" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>

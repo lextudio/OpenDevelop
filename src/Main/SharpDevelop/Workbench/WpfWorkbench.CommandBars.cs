@@ -6,6 +6,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Platform.MacOS;
+using System.Windows.Threading;
 using System.Xml.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
@@ -57,10 +58,13 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			button.SetResourceReference(StyleProperty, ToolBar.ButtonStyleKey);
 			button.Click += delegate {
 				tb.IsOverflowOpen = false;
-				var menu = CreateAddRemoveMenu(tb);
-				menu.PlacementTarget = tb.Template.FindName("OverflowButton", tb) as UIElement ?? tb;
-				menu.Placement = PlacementMode.Bottom;
-				menu.IsOpen = true;
+				// Wayland shows no menu that belongs to a closing popup, so that has to be gone. Its window is destroyed at the priority Input.
+				Dispatcher.BeginInvoke(DispatcherPriority.Background, () => {
+					var menu = CreateAddRemoveMenu(tb);
+					menu.PlacementTarget = tb.Template.FindName("OverflowButton", tb) as UIElement ?? tb;
+					menu.Placement = PlacementMode.Bottom;
+					menu.IsOpen = true;
+				});
 			};
 			return button;
 		}

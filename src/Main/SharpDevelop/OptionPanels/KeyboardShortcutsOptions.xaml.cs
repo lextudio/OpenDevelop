@@ -60,7 +60,6 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			switch (row.Group) {
 				case "Toolbars": return Text("Group.Toolbars}");
 				case "Pads": return Text("Group.Pads}");
-				case "Tools": return Text("Group.Tools}");
 				case "Designer": return Text("Group.Designer}");
 				case "OpenFileTab": return Text("Group.DocumentTabs}");
 				case "Extensibility": return Text("Group.ContextMenus}"); // the menus that add-ins show themselves
