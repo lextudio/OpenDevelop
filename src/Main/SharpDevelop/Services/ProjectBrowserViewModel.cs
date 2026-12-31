@@ -956,8 +956,12 @@ internal sealed class ProjectBrowserViewModel : ToolPaneModel, IProjectBrowserHo
 
     private void ReadOnlyProjectsChanged(object sender, EventArgs e) => RefreshSolutionTree(keepNodes: true);
 
-    // Dependencies and its groups have their names from the resources.
-    private void LanguageChanged(object sender, EventArgs e) => RefreshSolutionTree(keepNodes: true);
+    // Dependencies and its groups have their names from the resources, and so have some nodes of add-ins, as "References" of an assembly.
+    private void LanguageChanged(object sender, EventArgs e)
+    {
+        RefreshSolutionTree(keepNodes: true);
+        ReadOnlyNodesChanged(sender, e);
+    }
 
     private void ReadOnlyNodesChanged(object sender, EventArgs e)
         => SD.MainThread.InvokeAsyncAndForget(() => {

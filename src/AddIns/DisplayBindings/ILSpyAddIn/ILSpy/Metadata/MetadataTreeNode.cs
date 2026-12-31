@@ -36,14 +36,14 @@ namespace ICSharpCode.ILSpy.Metadata
 		private readonly MetadataFile metadataFile;
 		private readonly string title;
 
-		public MetadataTreeNode(MetadataFile module, string title)
+		public MetadataTreeNode(MetadataFile module, string title = null)
 		{
 			this.metadataFile = module;
 			this.title = title;
 			this.LazyLoading = true;
 		}
 
-		public override object Text => title;
+		public override object Text => title ?? Properties.Resources.Metadata; // the language of the IDE can change
 
 		public override object NavigationText => $"{Text} ({metadataFile.Name})";
 

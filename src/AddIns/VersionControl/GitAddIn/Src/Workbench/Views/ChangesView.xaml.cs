@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.GitAddIn.Repositories;
+using ICSharpCode.SharpDevelop;
 using static ICSharpCode.GitAddIn.Repositories.Texts;
 using static ICSharpCode.GitAddIn.Workbench.Views.Menus;
 
@@ -34,6 +35,11 @@ public partial class ChangesView : UserControl
         session.RepositoryChanged += ShowRepository;
         session.Loaded += ShowChanges;
         session.StateChanged += ShowState;
+        // These texts are not bound, as they have numbers and names in them.
+        SD.ResourceService.LanguageChanged += (_, _) => SD.MainThread.InvokeAsyncAndForget(() => {
+            ShowChanges();
+            ShowState();
+        });
         session.Attach(this);
         ShowRepository();
         ShowChanges();

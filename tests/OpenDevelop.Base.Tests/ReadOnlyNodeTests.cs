@@ -103,6 +103,23 @@ public sealed class ReadOnlyNodeTests
 		Assert.Equal("Y", Assert.Single(root.Children[1].Children).Name);
 	}
 
+	// The pad asks again when the language of the IDE changes: "References" became "Verweise" only after a restart.
+	[Fact]
+	public void NodesWithNamesInAnotherLanguage_ReplaceTheOldOnes()
+	{
+		var project = new ReadOnlyProject("Lib", "/x/Lib", new[] { "A.cs" });
+		var root = Tree(project, new Provider(new Node("Metadata"), new Node("References", new Node("System")), new Node("N", new Node("T"))));
+		root.IsExpanded = true;
+		var shown = root.Children[2];
+		shown.IsExpanded = true;
+
+		ReadOnlyNodeLoader.LoadAsync(root, project, new[] { new Provider(new Node("Metadaten"), new Node("Verweise", new Node("System")), new Node("N", new Node("T"))) });
+
+		Assert.Equal(new[] { "Metadaten", "Verweise", "N", "A.cs" }, root.Children.Select(node => node.Name));
+		Assert.Same(shown, root.Children[2]);
+		Assert.True(shown.IsExpanded);
+	}
+
 	[Fact]
 	public void AssemblyDecompiledWithOtherOptions_IsShownAsBefore()
 	{
