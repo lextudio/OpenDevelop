@@ -3435,6 +3435,8 @@ abstract OpenDevelop.Extensibility.Editor.InlineCompletionSource.GetInlineComple
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientRequests.get -> System.Collections.Generic.IReadOnlyList<string!>?
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.ClientRequests.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Deconstruct(out string! LanguageId, out System.Collections.Generic.IReadOnlyList<string!>! Extensions, out string! Executable, out System.Collections.Generic.IReadOnlyList<string!>! Arguments) -> void
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Environment.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+[ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Environment.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.EnvironmentVariablesToRemove.get -> System.Collections.Generic.IReadOnlyList<string!>?
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.EnvironmentVariablesToRemove.init -> void
 [ODEXT003]OpenDevelop.Extensibility.Languages.LanguageServerRegistration.Equals(OpenDevelop.Extensibility.Languages.LanguageServerRegistration? other) -> bool

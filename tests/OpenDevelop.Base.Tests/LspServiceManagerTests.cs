@@ -28,6 +28,36 @@ public sealed class LspServiceManagerTests
 	}
 
 	[Fact]
+	public async Task TheServerGetsTheEnvironmentOfItsSpec()
+	{
+		var node = NodeRuntimeLocator.TryFindNode();
+		Assert.SkipUnless(node != null, "Node is required for the LSP protocol fixture.");
+		var inherited = new[] { "OD_LSP_REMOVED", "OD_LSP_REPLACED" };
+		foreach (var name in inherited)
+			Environment.SetEnvironmentVariable(name, "inherited");
+		try {
+			var spec = new LspServerLaunchSpec("pascal", node!, null, Path.Combine(AppContext.BaseDirectory, "LspRequestFixture.js")) {
+				EnvironmentVariablesToRemove = inherited,
+				Environment = new Dictionary<string, string> { ["OD_LSP_ADDED"] = "/opt/fpc src", ["OD_LSP_REPLACED"] = "own" },
+			};
+			await using var service = new LspLanguageService(spec, new Uri(Path.GetTempPath()).AbsoluteUri);
+			var reply = await service.RequestDocumentAsync(new DocumentId(Path.Combine(Path.GetTempPath(), "unit1.pas")), "", "test/echo",
+				JsonSerializer.SerializeToElement(new { }), TestContext.Current.CancellationToken);
+			var environment = reply!.Value.GetProperty("environment");
+			Assert.Equal("/opt/fpc src", environment.GetProperty("added").GetString());
+			Assert.Equal("own", environment.GetProperty("replaced").GetString());
+			Assert.False(environment.TryGetProperty("removed", out _));
+			// A server that answers null has answered: callers tell that from no server.
+			var none = await service.RequestDocumentAsync(new DocumentId(Path.Combine(Path.GetTempPath(), "unit1.pas")), "", "textDocument/completion",
+				JsonSerializer.SerializeToElement(new { }), TestContext.Current.CancellationToken);
+			Assert.Equal("null", none!.Value.GetRawText());
+		} finally {
+			foreach (var name in inherited)
+				Environment.SetEnvironmentVariable(name, null);
+		}
+	}
+
+	[Fact]
 	public async Task DefaultDiagnosticsNotificationRaisesServerNotification()
 	{
 		var node = NodeRuntimeLocator.TryFindNode();
@@ -444,6 +474,12 @@ public sealed class LspServiceManagerTests
 			Assert.Same(a, LspServiceManager.GetService(second, wpfAgain));
 			Assert.NotSame(a, LspServiceManager.GetService(first, maui));
 			Assert.Same(LspServiceManager.GetService(first, maui), LspServiceManager.GetService(second, maui));
+
+			// Nor do servers that were given different environments.
+			LspServerLaunchSpec Pascal(string sources) => new("pascal", "pasls") { Environment = new Dictionary<string, string> { ["FPCDIR"] = sources } };
+			var unit = Path.Combine(workspace, "unit1.pas");
+			Assert.Same(LspServiceManager.GetService(unit, Pascal("/a")), LspServiceManager.GetService(unit, Pascal("/a")));
+			Assert.NotSame(LspServiceManager.GetService(unit, Pascal("/a")), LspServiceManager.GetService(unit, Pascal("/b")));
 		} finally {
 			Directory.Delete(workspace, recursive: true);
 		}

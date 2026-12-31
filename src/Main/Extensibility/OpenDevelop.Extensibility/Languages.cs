@@ -79,6 +79,13 @@ namespace OpenDevelop.Extensibility.Languages
 		/// <summary>Environment variables the IDE's own process has that the server must not inherit, such as <c>DOTNET_ROOT</c>.</summary>
 		public IReadOnlyList<string>? EnvironmentVariablesToRemove { get; init; }
 
+		/// <summary>
+		/// Variables added to the server's environment, on top of the IDE's and after
+		/// <see cref="EnvironmentVariablesToRemove"/>, such as the paths a server reads from variables only; null or empty adds
+		/// none. Not with <see cref="PipeName"/>, whose server the extension starts itself, nor with <see cref="XamlRuntime"/>.
+		/// </summary>
+		public IReadOnlyDictionary<string, string>? Environment { get; init; }
+
 		/// <summary>Tell the server the editor accepts snippet completions (LSP's <c>completionItem.snippetSupport</c>).</summary>
 		public bool SupportsCompletionSnippets { get; init; }
 
@@ -111,6 +118,18 @@ namespace OpenDevelop.Extensibility.Languages
 				throw new ArgumentException("A language server starts either in its workspace or in a working directory, not both.");
 			if (EnvironmentVariablesToRemove != null && EnvironmentVariablesToRemove.Any(string.IsNullOrWhiteSpace))
 				throw new ArgumentException("An environment variable name cannot be empty.");
+			if (Environment is { Count: > 0 }) {
+				foreach (var (name, value) in Environment) {
+					if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(['=', '\0']) >= 0)
+						throw new ArgumentException("An environment variable name cannot be empty or contain an equals sign: " + name);
+					if (value == null)
+						throw new ArgumentException("The environment variable " + name + " needs a value; EnvironmentVariablesToRemove removes one.");
+				}
+				if (PipeName != null)
+					throw new ArgumentException("A language server reached through a pipe is not started by the IDE and takes no environment.");
+				if (XamlRuntime != null)
+					throw new ArgumentException("A XAML server takes no environment.");
+			}
 			if ((ClientRequests != null && ClientRequests.Any(string.IsNullOrWhiteSpace)) || (ClientNotifications != null && ClientNotifications.Any(string.IsNullOrWhiteSpace)))
 				throw new ArgumentException("A client method name cannot be empty.");
 			if (XamlRuntime != null) {

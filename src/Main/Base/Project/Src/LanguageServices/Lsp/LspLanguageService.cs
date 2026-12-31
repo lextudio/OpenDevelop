@@ -982,6 +982,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 
                     foreach (var variable in _spec.EnvironmentVariablesToRemove)
                         startInfo.Environment.Remove(variable);
+                    foreach (var (name, value) in _spec.Environment)
+                        startInfo.Environment[name] = value;
 
                     foreach (var argument in _spec.Arguments)
                         startInfo.ArgumentList.Add(argument);

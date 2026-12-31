@@ -299,7 +299,7 @@ public class ExtensibilityRemotingTests
 		public Task RegisterLanguageServerAsync(OpenDevelop.Extensibility.Languages.LanguageServerRegistration registration, OpenDevelop.Extensibility.Languages.ILanguageServerClient client, CancellationToken cancellationToken)
 		{
 			LanguageClient = client;
-			lock (LanguageCalls) LanguageCalls.Add($"lsp {registration.LanguageId} requests {string.Join(",", registration.ClientRequests ?? Array.Empty<string>())} notifications {string.Join(",", registration.ClientNotifications ?? Array.Empty<string>())} env {string.Join(",", registration.EnvironmentVariablesToRemove ?? Array.Empty<string>())} workspace {registration.StartsInWorkspace} snippets {registration.SupportsCompletionSnippets}");
+			lock (LanguageCalls) LanguageCalls.Add($"lsp {registration.LanguageId} requests {string.Join(",", registration.ClientRequests ?? Array.Empty<string>())} notifications {string.Join(",", registration.ClientNotifications ?? Array.Empty<string>())} env {string.Join(",", registration.EnvironmentVariablesToRemove ?? Array.Empty<string>())} set {string.Join(",", (registration.Environment ?? new Dictionary<string, string>()).Select(v => v.Key + "=" + v.Value))} workspace {registration.StartsInWorkspace} snippets {registration.SupportsCompletionSnippets}");
 			return Task.CompletedTask;
 		}
 		public Task<string?> SendLanguageServerDocumentRequestAsync(string filePath, string text, string method, string parametersJson, CancellationToken cancellationToken)
@@ -1377,6 +1377,7 @@ public class ExtensibilityRemotingTests
 		var client = new RecordingLanguageClient();
 		var registration = new OpenDevelop.Extensibility.Languages.LanguageServerRegistration("razor", new[] { ".razor", ".cshtml" }, Full("bin") + "/dotnet", new[] { "exec", "rzls.dll" }) {
 			StartsInWorkspace = true, SupportsCompletionSnippets = true, EnvironmentVariablesToRemove = new[] { "DOTNET_ROOT" },
+			Environment = new Dictionary<string, string> { ["RAZOR_HOME"] = "/opt/razor tools" },
 			ClientRequests = new[] { "razor/updateHtml", "razor/closeHtml" }, ClientNotifications = new[] { "textDocument/publishDiagnostics" } };
 		// Client methods need a client, and a client needs client methods; a workspace start excludes a working directory.
 		Assert.Throws<ArgumentException>(() => { _ = languages.RegisterLanguageServerAsync(registration, ct); });
@@ -1414,7 +1415,7 @@ public class ExtensibilityRemotingTests
 		Assert.Equal(new[] { "textDocument/publishDiagnostics {\"uri\":\"y\"}" }, heard);
 		lock (host.LanguageCalls)
 			Assert.Equal(new[] {
-				"lsp razor requests razor/updateHtml,razor/closeHtml notifications textDocument/publishDiagnostics env DOTNET_ROOT workspace True snippets True",
+				"lsp razor requests razor/updateHtml,razor/closeHtml notifications textDocument/publishDiagnostics env DOTNET_ROOT set RAZOR_HOME=/opt/razor tools workspace True snippets True",
 				"request " + Full("p.__razor.html") + " <p> textDocument/completion {\"position\":{}}",
 				"request " + Full("p.__razor.html") + " <p> none {}",
 				"close " + Full("p.__razor.html"),
@@ -1571,6 +1572,14 @@ public class ExtensibilityRemotingTests
 		var docker = new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"dockerfile", new[] { ".dockerfile" }, Full("bin") + "/docker-langserver", new[] { "--stdio" }) { FileNamePatterns = new[] { "Dockerfile", "Dockerfile.*" } };
 		await extensibility.Languages().RegisterLanguageServerAsync(docker, ct);
+		// A name that is none, a missing value, and the servers the IDE does not start with this environment.
+		foreach (string name in new[] { " ", "A=B", "A\0B" })
+			Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(docker with { Environment = new Dictionary<string, string> { [name] = "x" } }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(docker with { Environment = new Dictionary<string, string> { ["A"] = null! } }, ct); });
+		var variables = new Dictionary<string, string> { ["A"] = "x" };
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(docker with { Executable = "", PipeName = "pipe", Environment = variables }, ct); });
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
+			"xaml", new[] { ".xaml" }, Full("bin") + "/dotnet", Array.Empty<string>()) { XamlRuntime = "LibreWpf", Environment = variables }, ct); });
 		await extensibility.Languages().RegisterLanguageServerAsync(new OpenDevelop.Extensibility.Languages.LanguageServerRegistration(
 			"python", new[] { ".py" }, Full("bin") + "/ruff", new[] { "server" }) {
 			CompanionFeatures = OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Diagnostics | OpenDevelop.Extensibility.Languages.LanguageServerCompanionFeatures.Formatting }, ct);

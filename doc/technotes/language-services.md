@@ -255,7 +255,9 @@ The migration now starts at the feature boundary:
   (`LanguageServerRegistration.Settings`, a JSON object of sections): the client sends them in `workspace/didChangeConfiguration`
   right after `initialized` and answers `workspace/configuration` from them (a dotted section is a nested object; a missing one, or
   any section of a server without settings, is null). PowerShell Editor Services needs this: it reads settings only when they are
-  pushed, and without them runs with every formatting option off. Snippets are declared per language (`SupportsCompletionSnippets`). A workspace edit that also creates, renames or deletes files is refused as a whole.
+  pushed, and without them runs with every formatting option off. A server that reads its paths from environment variables gets them
+  from `LanguageServerRegistration.Environment`, set after `EnvironmentVariablesToRemove` are removed. Registrations with different
+  variables get separate server processes. A server behind `PipeName` and the XAML server take none. Snippets are declared per language (`SupportsCompletionSnippets`). A workspace edit that also creates, renames or deletes files is refused as a whole.
   Formatting sends the editor's own indentation options.
 - Base/derived type and override navigation uses `SymbolHierarchyResult`/
   `SymbolNavigationNode`; hierarchy popup UI no longer stores backend symbols. Roslyn implements

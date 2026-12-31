@@ -933,6 +933,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					RestartOnSettingsChange = registration.RestartOnSettingsChange,
 					StartsInWorkspace = registration.StartsInWorkspace,
 					EnvironmentVariablesToRemove = registration.EnvironmentVariablesToRemove?.ToArray() ?? Array.Empty<string>(),
+					Environment = registration.Environment == null ? new Dictionary<string, string>() : new Dictionary<string, string>(registration.Environment),
 					SupportsCompletionSnippets = registration.SupportsCompletionSnippets,
 					ClientRequestHandlers = ClientRequestHandlers(registration, client),
 					ClientNotificationHandlers = ClientNotificationHandlers(registration, client),

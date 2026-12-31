@@ -272,7 +272,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				if (!WorkspaceTrust.IsAllowed(TrustCapability.SemanticAnalysis))
 					return null;
 				var rootPath = FindWorkspaceRoot(fileName);
-				var key = spec.LanguageId + "\0" + spec.Command + "\0" + string.Join("\0", spec.Arguments) + "\0" + string.Join("\0", spec.EnvironmentVariablesToRemove) + "\0" + handlerKey + "\0" + rootPath;
+				var key = spec.LanguageId + "\0" + spec.Command + "\0" + string.Join("\0", spec.Arguments) + "\0" + string.Join("\0", spec.EnvironmentVariablesToRemove)
+					+ "\0" + string.Join("\0", spec.Environment.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "=" + p.Value)) + "\0" + handlerKey + "\0" + rootPath;
 				if (!services.TryGetValue(key, out var service)) {
 					var rootUri = new Uri(rootPath.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal)
 						? rootPath

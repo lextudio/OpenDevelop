@@ -116,7 +116,7 @@ process.stdin.on('data', chunk => {
     if (message.method === 'textDocument/references') send({ jsonrpc: '2.0', id: message.id, result: message.params.position.line === 1 && message.params.position.character === 2 ? [{ line: 0, character: 6 }, message.params.position].map(start => ({ uri: message.params.textDocument.uri, range: { start, end: start } })) : [] });
     // Like the Razor server: no items without a completion context.
     if (message.method === 'textDocument/completion') send({ jsonrpc: '2.0', id: message.id, result: message.params.context && message.params.context.triggerKind === 1 ? [{ label: 'currentCount' }] : null });
-    if (message.method === 'test/echo') send({ jsonrpc: '2.0', id: message.id, result: { text, rangedChanges, request: message.params, pid: process.pid, lastPull } });
+    if (message.method === 'test/echo') send({ jsonrpc: '2.0', id: message.id, result: { text, rangedChanges, request: message.params, pid: process.pid, lastPull, environment: { added: process.env.OD_LSP_ADDED, removed: process.env.OD_LSP_REMOVED, replaced: process.env.OD_LSP_REPLACED } } });
     if (message.method === 'shutdown') send({ jsonrpc: '2.0', id: message.id, result: null });
     if (message.method === 'exit') process.exit(0);
   }

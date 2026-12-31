@@ -74,6 +74,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
         /// <summary>Inherited environment variables removed before starting the server.</summary>
         public IReadOnlyList<string> EnvironmentVariablesToRemove { get; init; } = Array.Empty<string>();
 
+        /// <summary>Variables added to the server's environment, after <see cref="EnvironmentVariablesToRemove"/> are gone.</summary>
+        public IReadOnlyDictionary<string, string> Environment { get; init; } = new Dictionary<string, string>();
+
         /// <summary>
         /// Connects to a server that is already running instead of starting <see cref="Command"/>: the stream carries the
         /// LSP messages both ways (an extension's LanguageServerProvider). Called again after the connection is lost.
