@@ -128,8 +128,9 @@ namespace ICSharpCode.WpfDesign.AddIn
 		// An entry is the XAML text to restore plus, when that mutation also changed the code (a new event
 		// handler, a renamed element), the means to take that back and do it again, so one Undo or Redo
 		// covers both.
-		// Edited is the state the mutation led to, which identifies the entry.
-		sealed record UndoEntry(string Xaml, CodeCompanion? Companion = null, DesignerSessionState? Edited = null);
+		// Edited is the state the mutation led to, which identifies the entry. Selection holds the ids that were selected
+		// with that XAML, when the mutation added, removed or moved elements.
+		sealed record UndoEntry(string Xaml, CodeCompanion? Companion = null, DesignerSessionState? Edited = null, IReadOnlyList<string>? Selection = null);
 
 		/// <summary>The change of the code that goes with an edit of the XAML.</summary>
 		sealed record CodeCompanion(Action Undo, Action Redo);
@@ -1126,7 +1127,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// before LoadInternal's own post-load flush completes.
 			if (lastKnownGoodXaml != null)
 			{
-				undoStack.Push(new UndoEntry(lastKnownGoodXaml, Edited: state));
+				undoStack.Push(new UndoEntry(lastKnownGoodXaml, Edited: state, Selection: surfaceControl?.SelectionBeforeEdit));
 				redoStack.Clear();
 			}
 			// Until the text is here the edit counts as pending, and a save waits for it.
@@ -1289,17 +1290,21 @@ namespace ICSharpCode.WpfDesign.AddIn
 			// A newer source text has been handed over meanwhile, and the stacks belong to it.
 			if (generation != loadGeneration)
 				return false;
+			var selected = control.SelectedElementIds.ToArray();
 			control.Show(state, idsMoved: true);
 			if (!state.Accepted)
 				throw new WpfDesignerLoadException(state.Error);
 			from.Pop();
-			to.Push(new UndoEntry(lastKnownGoodXaml, entry.Companion));
+			to.Push(new UndoEntry(lastKnownGoodXaml, entry.Companion, Selection: entry.Selection == null ? null : selected));
 			lastKnownGoodXaml = entry.Xaml;
 			wasChangedInDesigner = true;
 			UpdateTasks(state.Diagnostics);
 			UpdateOutline(state);
 			// The Properties pad reads a snapshot: show it the values that the step brought back.
-			OnSelectionChanged(control, EventArgs.Empty);
+			if (entry.Selection is { Count: > 0 } selection)
+				control.SelectAfterStep(selection);
+			else
+				OnSelectionChanged(control, EventArgs.Empty);
 			PrimaryFile.MakeDirty();
 			SourcePane.ShowText(PrimaryFile, this, entry.Xaml);
 			savedText.SteppedTo(entry.Xaml);

@@ -507,6 +507,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			return RunInTurnAsync(async () => {
 				if (state == null)
 					return null;
+				SelectionBeforeEdit = movesElements ? controller.SelectedNames.ToArray() : null;
 				var result = PrepareEdit?.Invoke() is { } refusal ? Refused(refusal) : await call(Version);
 				EnsureOpen();
 				if (result == null)
@@ -584,6 +585,12 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (!ids.SequenceEqual(controller.SelectedNames))
 				SelectAfterEdit(ids);
 		}
+
+		/// <summary>What was selected when the present edit began, for its Undo; null when the edit leaves every element where it is.</summary>
+		internal IReadOnlyList<string>? SelectionBeforeEdit { get; private set; }
+
+		/// <summary>Selects what was selected when the text that Undo or Redo has brought back was shown.</summary>
+		internal void SelectAfterStep(IEnumerable<string> ids) => SelectAfterEdit(ids.Where(id => NodeById(id) != null).ToArray());
 
 		void SelectAfterEdit(IReadOnlyList<string> ids)
 		{
@@ -2204,11 +2211,32 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		static IReadOnlyList<string>? SelectCreated(DesignerSessionState result)
 			=> result.CreatedElementIds.Count > 0 ? result.CreatedElementIds : result.CreatedElementId == null ? null : new[] { result.CreatedElementId };
 
-		/// <summary>Removes the whole selection (<c>design/delete-elements</c>) and selects nothing: the deleted elements' paths
-		/// are meaningless once the tree is rebuilt.</summary>
+		/// <summary>Removes the whole selection (<c>design/delete-elements</c>) and selects the container it was in.</summary>
 		internal Task<DesignerSessionState?> DeleteSelectedAsync()
-			=> EditSelectionAsync(async (version, ids) => ids.Length == 0 ? null : await client.DeleteElementsAsync(version, ids),
-				movesElements: true, select: _ => Array.Empty<string>());
+			=> RemoveSelectionAsync(ids => Task.FromResult(ids.Length > 0));
+
+		// The selection that is being removed.
+		int removing = -1;
+
+		async Task<DesignerSessionState?> RemoveSelectionAsync(Func<string[], Task<bool>> prepare)
+		{
+			// Delete pressed twice: in its turn the second one would find the container selected and take that, too.
+			var revision = selectionRevision;
+			if (removing == revision)
+				return null;
+			removing = revision;
+			DesignerElementNode? before = null;
+			var removed = Array.Empty<string>();
+			try {
+				return await EditSelectionAsync(async (version, ids) => {
+					(before, removed) = (state?.Tree, ids);
+					return await prepare(ids) ? await client.DeleteElementsAsync(version, ids) : null;
+				}, movesElements: true, select: result => DesignerSelectionSteps.ContainerOf(before, removed, result.Tree) is { } container ? new[] { container } : Array.Empty<string>());
+			} finally {
+				if (removing == revision)
+					removing = -1;
+			}
+		}
 
 		/// <summary>The selected element, to rename it after the user has typed a name.</summary>
 		internal DesignerElementReference? TakeSelectedElement()
@@ -2425,8 +2453,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 		{
 			LastCopySucceeded = false;
 			return !CanCopySelection ? Task.FromResult<DesignerSessionState?>(null)
-				: EditSelectionAsync(async (version, ids) => await CopyToClipboardAsync(ids) ? await client.DeleteElementsAsync(version, ids) : null,
-					movesElements: true, select: _ => Array.Empty<string>());
+				: RemoveSelectionAsync(CopyToClipboardAsync);
 		}
 
 		/// <summary>Pastes into the selected element, or the nearest container above it that can

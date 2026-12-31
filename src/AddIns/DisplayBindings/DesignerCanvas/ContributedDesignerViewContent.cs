@@ -100,6 +100,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	readonly List<DesignerEventInfo> mergedEvents = new();
 	// The renames that also changed the code. The host has the history, so the texts tell which step takes one back.
 	readonly List<CodeRename> codeRenames = new();
+	// The selection of each text, for the same reason.
+	readonly DesignerSelectionSteps selectionSteps = new();
 	long verbsRequest;
 	Task verbsRefresh = Task.CompletedTask;
 	long verbsVersion;
@@ -675,12 +677,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	Task<bool> CutSelectionAsync()
 	{
 		if (host == null || selection.SelectedIds.Count == 0) return Task.FromResult(false);
-		var chosen = TakeSelection();
-		return EditAsync(async target => {
-			var ids = SelectionNow(chosen);
-			await CopyToClipboardAsync(target, ids);
-			return await target.DeleteElementsAsync(state.Version, ids);
-		}, movesElements: true);
+		return RemoveSelectionAsync(async (target, ids) => { await CopyToClipboardAsync(target, ids); return true; });
 	}
 
 	async Task CopyToClipboardAsync(ContributedDesignerHostClient target, string[] ids)
@@ -793,7 +790,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		return EditAsync(async target => {
 			before = documentText;
 			return undo ? (state.CanUndo ? await target.UndoAsync(state.Version) : null) : state.CanRedo ? await target.RedoAsync(state.Version) : null;
-		}, movesElements: true, textTaken: () => {
+		}, movesElements: true, isStep: true, select: () => SelectByIds(selectionSteps.Find(undo, before, documentText)), textTaken: () => {
 			if (undo)
 				codeRenames.FindLast(rename => rename.After == before && rename.Before == documentText)?.Code.Undo();
 			else
@@ -801,10 +798,29 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		});
 	}
 
-	Task<bool> DeleteElementsAsync()
+	Task<bool> DeleteElementsAsync() => RemoveSelectionAsync((_, ids) => Task.FromResult(ids.Length > 0));
+
+	// The selection that is being removed.
+	int removing = -1;
+
+	/// <summary>Deletes the selection and selects the container it was in, so that a Paste goes there.</summary>
+	async Task<bool> RemoveSelectionAsync(Func<ContributedDesignerHostClient, string[], Task<bool>> prepare)
 	{
+		// Delete pressed twice: in its turn the second one would find the container selected and take that, too.
+		var revision = selectionRevision;
+		if (removing == revision) return false;
+		removing = revision;
 		var chosen = TakeSelection();
-		return EditAsync(async target => SelectionNow(chosen) is { Length: > 0 } ids ? await target.DeleteElementsAsync(state.Version, ids) : null, movesElements: true);
+		DesignerElementNode? before = null;
+		var removed = Array.Empty<string>();
+		try {
+			return await EditAsync(async target => {
+				(before, removed) = (state.Tree, SelectionNow(chosen));
+				return await prepare(target, removed) ? await target.DeleteElementsAsync(state.Version, removed) : null;
+			}, movesElements: true, select: () => Select(DesignerSelectionSteps.ContainerOf(before, removed, state.Tree) is { } container ? selection.Find(container) : null));
+		} finally {
+			if (removing == revision) removing = -1;
+		}
 	}
 
 	void MakeCurrentView()
@@ -844,7 +860,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	/// <param name="select">Selects what the edit made, unless the user has chosen something else meanwhile.</param>
 	/// <param name="textTaken">Runs once the new text is here, before the code behind is brought in step and the tree is shown.</param>
 	Task<bool> EditAsync(Func<ContributedDesignerHostClient, Task<DesignerSessionState?>> call, bool edit = true, string? boundHandler = null,
-		bool movesElements = false, Action? select = null, Action? accepted = null, bool takeOver = true, Action? textTaken = null)
+		bool movesElements = false, Action? select = null, Action? accepted = null, bool takeOver = true, Action? textTaken = null, bool isStep = false)
 	{
 		if (edit && operations.PendingEdits == 0) failedEdit = null;
 		var requested = selectionRevision;
@@ -861,6 +877,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 			if (disposed || host is not { } target) return false;
 			if (edit && takeOver && !TakeOverFile()) { failedEdit ??= diagnostic.Text; return false; }
 			var (generation, baseVersion) = (loadGeneration, state.Version);
+			var (textBefore, selectedBefore) = (documentText, selection.SelectedIds);
 			// A closed designer shows nothing, and a newer source text is about to replace this document.
 			bool Stale() => disposed || generation != loadGeneration;
 			try {
@@ -895,6 +912,8 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 						// The edit is made, whatever became of its text.
 						if (!Stale()) ShowEdited();
 					}
+					if (movesElements && !isStep)
+						selectionSteps.Add(textBefore, documentText, selectedBefore, selection.SelectedIds);
 				} else
 					ShowEdited();
 				return !Stale() && state.Accepted;

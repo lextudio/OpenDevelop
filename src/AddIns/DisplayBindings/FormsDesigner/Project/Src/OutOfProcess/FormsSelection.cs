@@ -32,6 +32,14 @@ namespace ICSharpCode.FormsDesigner.OutOfProcess
 			return onForm.Concat(before.Where(name => components.Any(item => item.Name == name && IsOnlyInTray(item)))).Distinct().ToArray();
 		}
 
+		/// <summary>The components that Undo or Redo has brought back, without those inside them.</summary>
+		public static string[] Restored(IReadOnlyList<DesignerComponentInfo> before, IReadOnlyList<DesignerComponentInfo> now)
+		{
+			if (before == null || now == null) return Array.Empty<string>();
+			var back = now.Select(item => item.Name).Except(before.Select(item => item.Name)).ToHashSet(StringComparer.Ordinal);
+			return now.Where(item => back.Contains(item.Name) && !back.Contains(item.Parent ?? "")).Select(item => item.Name).ToArray();
+		}
+
 		/// <summary>A Timer or an ImageList. A MenuStrip is in the tray too, but also on the form.</summary>
 		static bool IsOnlyInTray(DesignerComponentInfo component) => component.IsTrayComponent && String.IsNullOrEmpty(component.Parent);
 	}

@@ -28,6 +28,15 @@ public sealed class FormsSelectionTests
 		Assert.Null(FormsSelection.Form(null));
 	}
 
+	/// <summary>After Del and Ctrl+Z the form stayed selected.</summary>
+	[Theory]
+	[InlineData("button1", "button1")]
+	[InlineData("timer1 button1", "timer1 button1")]
+	[InlineData("menuStrip1 fileItem", "menuStrip1")]
+	[InlineData("", "")]
+	public void UndoSelectsWhatItBringsBack(string deleted, string expected)
+		=> Assert.Equal(expected, string.Join(" ", FormsSelection.Restored(Components.Where(item => !deleted.Split(' ').Contains(item.Name)).ToArray(), Components)));
+
 	[Theory]
 	[InlineData("timer1", "button1", true, "button1 timer1")]
 	[InlineData("timer1", "button1", false, "button1")]
