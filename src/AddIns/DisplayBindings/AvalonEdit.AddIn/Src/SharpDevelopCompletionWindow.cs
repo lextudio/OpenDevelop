@@ -162,13 +162,15 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		}
 
 		FrameworkElement filterBar;
+		bool isFilterPressed;
 
 		/// <summary>The description last given to the tool tip, which the base class keeps to itself.</summary>
 		internal FrameworkElement ShownDescription { get; set; }
 
 		/// <summary>
-		/// A list without entries has nothing to describe, and buttons only while they can bring entries back. The base class has
-		/// filtered the list by now: it follows the caret too, and began earlier.
+		/// A list without entries has nothing to describe, and buttons only while the user has pressed one here and they can bring
+		/// entries back. The choice about types that need an import is kept for later windows, and is no reason to show an empty one.
+		/// The base class has filtered the list by now: it follows the caret too, and began earlier.
 		/// </summary>
 		void UpdateEmptyList()
 		{
@@ -176,7 +178,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			if (isEmpty && ShownDescription?.Parent is ToolTip toolTip)
 				toolTip.IsOpen = false;
 			if (filterBar != null)
-				filterBar.Visibility = !isEmpty || allRows.Any(row => row.Name != null && CompletionMatch.Find(row.Name, this.TypedText).Count > 0)
+				filterBar.Visibility = !isEmpty || isFilterPressed && allRows.Any(row => row.Name != null && CompletionMatch.Find(row.Name, this.TypedText).Count > 0)
 					? Visibility.Visible : Visibility.Collapsed;
 			// Nothing is left to show then but the border of the window, which would cover the next line. The window stays open: the word
 			// can match again after Backspace. Before the first show it is not for this method to show it.
@@ -251,6 +253,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			System.Windows.Automation.AutomationProperties.SetName(button, StringParser.Parse(toolTip));
 			button.Click += delegate {
 				set(button.IsChecked == true);
+				isFilterPressed = true;
 				ApplyFilter();
 				// The click has made this window the active one; the next key belongs to the editor.
 				ActivateParentWindow();
