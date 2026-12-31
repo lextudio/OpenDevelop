@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using ICSharpCode.SharpDevelop.Designer.Remote;
@@ -102,8 +103,12 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 			WorkspaceTrust.ThrowIfDenied(TrustCapability.LoadProjectAssemblies);
 		if (launch.Launcher != null)
 			launch = launch with { HostDll = await launch.Launcher.PrepareAsync(launch.HostDll, token).ConfigureAwait(false) };
-		if (launch.IsExecutable)
+		if (launch.IsExecutable) {
+			// An add-in may have programs for some platforms only.
+			if (!File.Exists(launch.HostDll))
+				throw new FileNotFoundException($"The designer {launch.DesignerId} has no design host for this machine ({RuntimeInformation.RuntimeIdentifier}). Expected {launch.HostDll}, or the same file in the folder {ContributedDesignerDescriptor.PortableIdentifier(RuntimeInformation.RuntimeIdentifier)} beside it.", launch.HostDll);
 			MakeExecutable(launch.HostDll);
+		}
 		var connection = new Connection(launch);
 		try {
 			await connection.StartConnectionAsync(token).ConfigureAwait(false);

@@ -190,8 +190,10 @@ namespace OpenDevelop.Extensibility.Designers
 
 		/// <summary>
 		/// A native program, started without a .NET runtime. A build for one platform goes under
-		/// <c>&lt;host folder&gt;/&lt;rid&gt;/</c> beside <paramref name="path"/>. A <see cref="Designer.HostLauncher"/> can
-		/// name another program instead, such as one it built on this machine.
+		/// <c>&lt;host folder&gt;/&lt;rid&gt;/</c> beside <paramref name="path"/>, named for the portable runtime identifier such as
+		/// <c>linux-arm64</c>, <c>linux-musl-x64</c>, <c>osx-arm64</c> or <c>win-x64</c>. A <see cref="Designer.HostLauncher"/> can
+		/// name another program instead, such as one it built on this machine. macOS on Apple silicon starts only signed programs:
+		/// sign the one for it, at least ad hoc. Since API 1.3 (OpenDevelop 6.0.1), which the generated manifest asks for.
 		/// </summary>
 		/// <param name="path">The program relative to the add-in folder, without <c>.exe</c>, which is added on Windows.</param>
 		public static DesignerHost Executable(string path) => new(DesignerHostRuntime.Executable, path);

@@ -191,6 +191,29 @@ public sealed class ContributedDesignerDescriptorTests : IDisposable
 		Assert.Equal(declared, projectRuntime.HostDll);
 	}
 
+	// The .NET of a Linux distribution names the distribution; a host is built for the portable identifier.
+	[Theory]
+	[InlineData("ubuntu.26.04-arm64", "linux-arm64")]
+	[InlineData("rhel.10-x64", "linux-x64")]
+	[InlineData("alpine.3.22-x64", "linux-musl-x64")]
+	[InlineData("linux-musl-arm64", "linux-musl-arm64")]
+	[InlineData("linux-x64", "linux-x64")]
+	[InlineData("osx.15-arm64", "osx-arm64")]
+	[InlineData("win10-x64", "win-x64")]
+	public void HostFile_FindsThePortableBuild(string identifier, string portable)
+	{
+		string declared = Path.Combine(directory, "Host", "H");
+		Touch("Host/other-arm64/H");
+		Assert.Equal(declared, ContributedDesignerDescriptor.HostFile(declared, identifier));
+
+		string portableBuild = Touch($"Host/{portable}/H");
+		Assert.Equal(portableBuild, ContributedDesignerDescriptor.HostFile(declared, identifier));
+
+		// A build for this very system goes first.
+		string exactBuild = Touch($"Host/{identifier}/H");
+		Assert.Equal(exactBuild, ContributedDesignerDescriptor.HostFile(declared, identifier));
+	}
+
 	[Fact]
 	public void ANativeHostIsAProgramOfThisPlatform()
 	{

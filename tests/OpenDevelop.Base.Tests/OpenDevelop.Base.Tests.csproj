@@ -35,7 +35,6 @@
     <None Update="LspRequestFixture.js" CopyToOutputDirectory="PreserveNewest" />
     <None Update="LspFeatureFixture.js" CopyToOutputDirectory="PreserveNewest" />
     <None Update="LspCompanionFixture.js" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="DesignHostFixture.js" CopyToOutputDirectory="PreserveNewest" />
     <!-- A remote control's resource dictionary, read by ResourceDictionaryCollection.AddEmbeddedResource. -->
     <EmbeddedResource Include="Resources\RemoteDictionary.xml" />
     <!-- The ImageStream of two forms, as in their .resx (ImageListPicturesTests). -->
@@ -188,6 +187,8 @@
     <!-- The Start Page, a shipped add-in on OpenDevelop.Extensibility, is run in the real add-in host (ExtensionProcessHostTests). -->
     <ProjectReference Include="..\..\src\AddIns\Misc\StartPage\Project\StartPage.csproj" ReferenceOutputAssembly="false" Private="false" />
     <ProjectReference Include="..\..\src\Main\LanguageServices\Roslyn.Host\Roslyn.Host.csproj" ReferenceOutputAssembly="false" />
+    <!-- The design host NativeDesignerHostTests starts; its program is copied beside the tests. -->
+    <ProjectReference Include="..\OpenDevelop.DesignerHost.Fixture\OpenDevelop.DesignerHost.Fixture.csproj" />
     <ProjectReference Include="..\..\src\AddIns\Analysis\UnitTesting\UnitTesting.csproj" />
     <!-- XamlLanguageServerProxyTests drive the .xaml language server proxy with in-memory servers. -->
     <ProjectReference Include="..\..\src\AddIns\BackendBindings\XamlBinding\XamlBinding\XamlBinding.csproj" />

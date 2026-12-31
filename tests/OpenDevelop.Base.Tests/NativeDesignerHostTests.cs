@@ -2,31 +2,46 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Surface;
-using ICSharpCode.SharpDevelop.Project;
+using OpenDevelop.Extensibility.Designers;
 using Xunit;
 
 namespace OpenDevelop.Base.Tests;
 
-// How the design canvas starts a host that is not a .NET program (DesignerHost.Executable). In the collection of the
-// tests that change the services, since a start asks for the trust in the workspace.
+// How the design canvas starts a host that is not a .NET program (DesignerHost.Executable). The host is the program of
+// OpenDevelop.DesignerHost.Fixture. In the collection of the tests that change the services, since a start asks for the
+// trust in the workspace.
 [Collection(ProcessWideStateCollection.Name)]
 public sealed class NativeDesignerHostTests : IDisposable
 {
-	/// <summary>Puts a program it "built" in the place of the declared one.</summary>
-	sealed class BuildingLauncher(string program) : DesignerHostLauncher
+	const string Fixture = "OpenDevelop.DesignerHost.Fixture";
+
+	/// <summary>Notes the declared path, and may put a program it "built" in its place.</summary>
+	sealed class Launcher : DesignerHostLauncher
 	{
+		public string? Program { get; init; }
+		public bool Fails { get; init; }
 		public string? Declared { get; private set; }
 
 		public override async Task<string> PrepareAsync(string hostPath, CancellationToken cancellationToken)
 		{
 			await Task.Yield();
 			Declared = hostPath;
-			return program;
+			return Program ?? hostPath;
+		}
+
+		public override void ConfigureProcess(ProcessStartInfo startInfo)
+		{
+			// The fixture is a .NET program after all, and finds its runtime where the tests found theirs.
+			startInfo.Environment["DOTNET_ROOT"] = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
+			if (Fails)
+				startInfo.Environment["DESIGNER_HOST_FIXTURE_FAILS"] = "1";
 		}
 	}
 
@@ -41,36 +56,47 @@ public sealed class NativeDesignerHostTests : IDisposable
 	public void Dispose()
 	{
 		SD.InitializeForUnitTests();
-		Directory.Delete(directory, recursive: true);
+		// Windows keeps the file of a program for a moment after its end.
+		for (int attempt = 1; ; attempt++) {
+			try {
+				Directory.Delete(directory, recursive: true);
+				return;
+			} catch (Exception exception) when (attempt < 50 && (exception is IOException or UnauthorizedAccessException)) {
+				Thread.Sleep(100);
+			}
+		}
 	}
 
-	string Declared => Path.Combine(directory, "declared");
-
-	/// <summary>A shell script without the permission to run, as unpacking an add-in leaves it.</summary>
-	string Script(string command)
+	/// <summary>Puts the fixture into a folder of the add-in, without the permission to run, as unpacking an add-in leaves it.</summary>
+	string Deploy(string folder)
 	{
-		Assert.SkipWhen(OperatingSystem.IsWindows(), "The fixture is a shell script.");
-		string path = Path.Combine(directory, "built host");
-		File.WriteAllText(path, "#!/bin/sh\n" + command + "\n");
-		return path;
+		string target = Path.Combine(directory, folder);
+		Directory.CreateDirectory(target);
+		foreach (string file in Directory.GetFiles(AppContext.BaseDirectory, Fixture + "*"))
+			File.Copy(file, Path.Combine(target, Path.GetFileName(file)));
+		string program = Path.Combine(target, OperatingSystem.IsWindows() ? Fixture + ".exe" : Fixture);
+		Assert.True(File.Exists(program), program);
+		if (!OperatingSystem.IsWindows())
+			File.SetUnixFileMode(program, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+		return program;
 	}
 
-	/// <summary>The hosts of one key are shared, so each test has its own.</summary>
-	Task<ContributedDesignerHostClient> StartAsync(DesignerHostLauncher launcher) => ContributedDesignerHostClient.CreateAsync(
-		new ContributedDesignerLaunch("Test.Native", Declared, directory, null, null) { IsExecutable = true, Launcher = launcher },
-		TestContext.Current.CancellationToken);
-
-	[Fact]
-	public async Task OpensADocumentAndEndsWithIt()
+	/// <summary>Starts what the add-in in <see cref="directory"/> declares. The hosts of one key are shared, so each test has its own.</summary>
+	Task<ContributedDesignerHostClient> StartAsync(Launcher launcher)
 	{
-		var node = NodeRuntimeLocator.TryFindNode();
-		Assert.SkipWhen(node == null, "Node is required for the fixture.");
-		var launcher = new BuildingLauncher(Script($"exec \"{node}\" \"{Path.Combine(AppContext.BaseDirectory, "DesignHostFixture.js")}\" \"$@\""));
-		var client = await StartAsync(launcher);
-		Process? process = null;
+		var descriptor = new ContributedDesignerDescriptor("Test.Native", "Design", directory, "Host/" + Fixture, DesignerHostRuntime.Executable, directory, null) {
+			HostLauncher = new(() => launcher),
+		};
+		return ContributedDesignerHostClient.CreateAsync(descriptor.ResolveLaunch(FileName.Create(Path.Combine(directory, "unit1.lfm"))), TestContext.Current.CancellationToken);
+	}
+
+	/// <param name="endsByItself">Waits for the end that comes some seconds after the last document is closed.</param>
+	static async Task OpenAndEndAsync(ContributedDesignerHostClient client, string program, bool endsByItself)
+	{
+		Process process;
 		try {
 			process = Process.GetProcessById(client.ProcessId);
-			Assert.Equal(Declared, launcher.Declared);
+			Assert.Equal(Path.GetFileName(program), Path.GetFileName(process.MainModule!.FileName));
 			Assert.Equal("fixture", client.Runtime);
 			Assert.Equal("TButton", Assert.Single(client.Toolbox).TypeName);
 
@@ -83,14 +109,40 @@ public sealed class NativeDesignerHostTests : IDisposable
 		} finally {
 			client.Dispose();
 		}
-		using (process)
+		using (process) {
+			if (!endsByItself)
+				process.Kill();
 			await process.WaitForExitAsync(TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+		}
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task OpensADocumentAndEndsWithIt(bool perPlatform)
+	{
+		string program = Deploy(perPlatform ? Path.Combine("Host", ContributedDesignerDescriptor.PortableIdentifier(RuntimeInformation.RuntimeIdentifier)) : "Host");
+		var launcher = new Launcher();
+		var client = await StartAsync(launcher);
+		Assert.Equal(program, launcher.Declared);
+		await OpenAndEndAsync(client, program, endsByItself: !perPlatform);
+	}
+
+	[Fact]
+	public async Task StartsTheProgramThatTheLauncherBuilt()
+	{
+		string program = Deploy("built here");
+		var launcher = new Launcher { Program = program };
+		var client = await StartAsync(launcher);
+		Assert.Equal(Path.Combine(directory, "Host", Path.GetFileName(program)), launcher.Declared);
+		await OpenAndEndAsync(client, program, endsByItself: false);
 	}
 
 	[Fact]
 	public async Task AHostThatDiesAtOnceSaysWhy()
 	{
-		var error = await Assert.ThrowsAsync<InvalidOperationException>(() => StartAsync(new BuildingLauncher(Script("echo no display >&2; exit 3"))));
+		Deploy("Host");
+		var error = await Assert.ThrowsAsync<InvalidOperationException>(() => StartAsync(new Launcher { Fails = true }));
 		Assert.Contains("exit code 3", error.Message);
 		Assert.Contains("no display", error.Message);
 	}
@@ -98,15 +150,17 @@ public sealed class NativeDesignerHostTests : IDisposable
 	[Fact]
 	public async Task AHostThatIsNotThereIsNamed()
 	{
-		var error = await Assert.ThrowsAsync<FileNotFoundException>(() => StartAsync(new BuildingLauncher(Path.Combine(directory, "missing"))));
-		Assert.Equal(Path.Combine(directory, "missing"), error.FileName);
+		string missing = Path.Combine(directory, "missing");
+		var error = await Assert.ThrowsAsync<FileNotFoundException>(() => StartAsync(new Launcher { Program = missing }));
+		Assert.Equal(missing, error.FileName);
+		Assert.Contains("folder " + ContributedDesignerDescriptor.PortableIdentifier(RuntimeInformation.RuntimeIdentifier), error.Message);
 	}
 
 	[Fact]
 	public async Task ARestrictedWorkspaceNeitherBuildsNorStartsIt()
 	{
 		SD.Services.AddService(typeof(IWorkspaceTrustService), DispatchProxy.Create<IWorkspaceTrustService, TerminalOpenerTests.Restricted>());
-		var launcher = new BuildingLauncher(Path.Combine(directory, "missing"));
+		var launcher = new Launcher();
 		await Assert.ThrowsAsync<WorkspaceNotTrustedException>(() => StartAsync(launcher));
 		Assert.Null(launcher.Declared);
 	}

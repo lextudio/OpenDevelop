@@ -17,7 +17,8 @@ public abstract class DesignerHostLauncher
 
 	/// <summary>
 	/// Runs before each host process starts and returns the host to start: <paramref name="hostPath"/>, or another one, such
-	/// as a native host that is built on this machine first. The design view shows that it is loading meanwhile, so long work
+	/// as a native host that is built on this machine first: its absolute path and whole file name, on Windows with <c>.exe</c>.
+	/// Each start includes the one after a crash, so return at once what is built already and up to date. The design view shows that it is loading meanwhile, so long work
 	/// belongs here and not in <see cref="Prepare"/>, which this calls. It may start on the main thread. Throw as there.
 	/// </summary>
 	public virtual Task<string> PrepareAsync(string hostPath, CancellationToken cancellationToken)

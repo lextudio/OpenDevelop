@@ -182,15 +182,41 @@ public sealed class ContributedDesignerDescriptor
 
 	/// <summary>The path of the host's .dll, or of its program for a native host. An extension that ships one host build per platform puts each under a folder
 	/// named for its runtime identifier beside the declared path (Host/osx-arm64/X.dll for Host/X.dll); the one for
-	/// this machine wins over the declared file.</summary>
+	/// this machine wins over the declared file, see <see cref="HostFile"/>.</summary>
 	public string HostDll
 	{
 		get {
 			string name = Runtime == DesignerHostRuntime.Executable && OperatingSystem.IsWindows() ? HostPath + ".exe" : HostPath;
 			string declared = Path.GetFullPath(Path.Combine(AddInDirectory, name.Replace('/', Path.DirectorySeparatorChar)));
-			string perRid = Path.Combine(Path.GetDirectoryName(declared)!, System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier, Path.GetFileName(declared));
-			return Runtime != DesignerHostRuntime.ProjectRuntime && File.Exists(perRid) ? perRid : declared;
+			return Runtime == DesignerHostRuntime.ProjectRuntime ? declared
+				: HostFile(declared, System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier);
 		}
+	}
+
+	/// <summary>The host in the folder of this very system, else in the one of <see cref="PortableIdentifier"/>, else the declared file.</summary>
+	internal static string HostFile(string declared, string runtimeIdentifier)
+	{
+		foreach (string folder in new[] { runtimeIdentifier, PortableIdentifier(runtimeIdentifier) }) {
+			string file = Path.Combine(Path.GetDirectoryName(declared)!, folder, Path.GetFileName(declared));
+			if (File.Exists(file))
+				return file;
+		}
+		return declared;
+	}
+
+	/// <summary>The identifier that programs are built for. A .NET from the packages of a Linux distribution names the distribution
+	/// and its version instead: linux-arm64 for ubuntu.26.04-arm64, linux-musl-x64 for alpine.3.22-x64.</summary>
+	internal static string PortableIdentifier(string runtimeIdentifier)
+	{
+		int dash = runtimeIdentifier.LastIndexOf('-');
+		if (dash < 0)
+			return runtimeIdentifier;
+		string system = runtimeIdentifier.Substring(0, dash);
+		string portable = system.StartsWith("win", StringComparison.Ordinal) ? "win"
+			: system.StartsWith("osx", StringComparison.Ordinal) ? "osx"
+			: system.StartsWith("alpine", StringComparison.Ordinal) || system.Contains("musl", StringComparison.Ordinal) ? "linux-musl"
+			: "linux";
+		return portable + runtimeIdentifier.Substring(dash);
 	}
 
 	/// <summary>

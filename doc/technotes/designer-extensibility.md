@@ -87,7 +87,9 @@ public static Designer Gtk4 { get; } = new("ICSharpCode.GtkDesigner.Gtk4", "Desi
   on the main thread when the file opens, and again once the solution's projects are loaded.
 - `Host`: how to start the design host.
   - `DesignerHost.Bundled(path)`: a host the add-in ships, run on the IDE's runtime (GTK, MewUI). A build for one
-    platform under `<host folder>/<rid>/` beside the declared path wins over it on that platform.
+    platform under `<host folder>/<rid>/` beside the declared path wins over it on that platform. The folder has the name of
+    the portable runtime identifier (`linux-arm64`, `linux-musl-x64`, `osx-arm64`, `win-x64`). A folder with the exact identifier
+    of the machine goes first: the .NET of Ubuntu's own packages says `ubuntu.26.04-arm64`.
   - `DesignerHost.ProjectRuntime(path)`: a host started with `dotnet exec --runtimeconfig/--depsfile` of the build
     output of the project that contains the document (WPF, WinForms, Uno, MAUI, Workflow).
   - `DesignerHost.Executable(path)`: a native program that speaks DDP itself, for a framework that is not .NET (the Lazarus
@@ -95,7 +97,10 @@ public static Designer Gtk4 { get; } = new("ICSharpCode.GtkDesigner.Gtk4", "Desi
     interface and answers JSON-RPC messages with `Content-Length` headers. It must answer `initialize` with its own process id,
     `DesignerProtocol.Version` and the session id it was sent. The path has no `.exe`; the per-platform folder works as for a
     bundled host. A native host that has to be built on the user's machine comes from the launcher's `PrepareAsync`, which
-    returns the program to start.
+    returns the absolute path of the program to start, with `.exe` on Windows. It runs before each start, also the one after a
+    crash, so it returns at once when the program is up to date. macOS on Apple silicon starts only signed programs: sign the
+    one for it, at least ad hoc. This kind of host is new in API 1.3 (OpenDevelop 6.0.1). The generated manifest asks for that
+    version, so 6.0.0 refuses the add-in.
   - `PoolKey`: documents with the same key share one process (default: the designer's id); a project-runtime host is
     further partitioned by the project's runtime graph.
 - The generator writes a secondary `DisplayBinding` codon whose class is the canvas add-in's
