@@ -28687,6 +28687,20 @@ Sem a <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk> com 
         <target>Criar <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repositório</mrk> Git</target>
       </segment>
     </unit>
+    <unit id="u-e842cb041b04" name="AddIns.Git.NoIgnoreFile" its:tool="Claude Opus 5.6" lx:written="7c9fa5b664ec">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> has no <mrk id="m2" translate="no">.gitignore</mrk>, because the <mrk id="m3" translate="no">.NET</mrk> SDK could not create it. Write one before the first commit.
+<mrk id="m4" translate="no">{0}</mrk></source>
+        <target>O <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repositório</mrk> não tem um <mrk id="m2" translate="no">.gitignore</mrk>, porque o <mrk id="m3" translate="no">.NET</mrk> SDK não conseguiu criá-lo. Escreva um antes do primeiro commit.
+<mrk id="m4" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-bef8b16d588c" name="AddIns.Git.NoSdk" its:tool="Claude Opus 5.6" lx:written="d8bfa94c075d">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>Nenhum <mrk id="m1" translate="no">.NET</mrk> SDK com suporte (10 ou posterior) está selecionado nas <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">opções</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="e2c880583b02">
       <segment state="translated">
         <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>

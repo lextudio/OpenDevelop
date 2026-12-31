@@ -28189,6 +28189,20 @@ Fără <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">lini</mrk>a cu 
         <target>Creează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">depozit</mrk> Git</target>
       </segment>
     </unit>
+    <unit id="u-e842cb041b04" name="AddIns.Git.NoIgnoreFile" its:tool="Claude Opus 5.6" lx:written="80c94f6e2c16">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> has no <mrk id="m2" translate="no">.gitignore</mrk>, because the <mrk id="m3" translate="no">.NET</mrk> SDK could not create it. Write one before the first commit.
+<mrk id="m4" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">Depozit</mrk>ul nu are un fișier <mrk id="m2" translate="no">.gitignore</mrk>, deoarece SDK-ul <mrk id="m3" translate="no">.NET</mrk> nu l-a putut crea. Scrieți unul înainte de primul commit.
+<mrk id="m4" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-bef8b16d588c" name="AddIns.Git.NoSdk" its:tool="Claude Opus 5.6" lx:written="ce8d11ce7b07">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>În opțiuni nu este selectat niciun SDK <mrk id="m1" translate="no">.NET</mrk> acceptat (10 sau mai nou).</target>
+      </segment>
+    </unit>
     <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="3832e9df1cfb">
       <segment state="translated">
         <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>

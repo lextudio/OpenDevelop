@@ -9,6 +9,8 @@ using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Project;
+using ICSharpCode.SharpDevelop.Project.Sdk;
 using ICSharpCode.GitAddIn.Repositories;
 using static ICSharpCode.GitAddIn.Repositories.Texts;
 using ICSharpCode.GitAddIn.Workbench.Views;
@@ -352,8 +354,13 @@ partial class RepositorySession
         changing = new CancellationTokenSource();
         Busy = L("CreateRepository") + "…";
         StateChanged?.Invoke();
+        string? noIgnoreFile;
         try {
-            await NewRepository.CreateAsync(git, folder, changing.Token);
+            // The SDK's file does not name .od, and a cache of an older version has no .gitignore of its own.
+            if (Directory.Exists(Path.Combine(folder, ".od")))
+                SolutionCacheFolder.CreateFor(Path.Combine(folder, ".od", "x"));
+            noIgnoreFile = await NewRepository.CreateAsync(git, folder, async (target, token)
+                => await SdkIgnoreFile.CreateAsync(await Task.Run(DotNetSdkService.ResolveEffectiveSdk), target, token), changing.Token);
         } finally {
             changing = null;
             Busy = null;
@@ -361,6 +368,8 @@ partial class RepositorySession
         }
         RepositoryCreated?.Invoke(folder);
         await StartAsync(folder);
+        if (noIgnoreFile != null)
+            ShowProblem(L("NoIgnoreFile", noIgnoreFile));
         // Also when this session has nothing new to show.
         OverlayIconManager.Refresh(folder);
     }

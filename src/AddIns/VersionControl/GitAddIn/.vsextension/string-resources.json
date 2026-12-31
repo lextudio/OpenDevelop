@@ -107,6 +107,8 @@
   "AddIns.Git.NoRemote": "This repository has no remote.",
   "AddIns.Git.NoRemoteFor": "No remote is known for {0}.",
   "AddIns.Git.CreateRepository": "Create Git Repository",
+  "AddIns.Git.NoIgnoreFile": "The repository has no .gitignore, because the .NET SDK could not create it. Write one before the first commit.\n{0}",
+  "AddIns.Git.NoSdk": "No supported .NET SDK (10 or later) is selected in the options.",
   "AddIns.Git.CreateRepositoryToolTip": "Create a repository in the folder of the solution, with a .gitignore for .NET if there is none. Nothing is committed.",
   "AddIns.Git.CreateInRepository": "{0} is already in the Git repository {1}.",
   "AddIns.Git.CreateFailed": "The repository could not be created in {0}: {1}",

@@ -28189,6 +28189,20 @@ A CurrentUICulture <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">sor
         <target>Git-tároló létrehozása</target>
       </segment>
     </unit>
+    <unit id="u-e842cb041b04" name="AddIns.Git.NoIgnoreFile" its:tool="Claude Opus 5.6" lx:written="680b2f926812">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> has no <mrk id="m2" translate="no">.gitignore</mrk>, because the <mrk id="m3" translate="no">.NET</mrk> SDK could not create it. Write one before the first commit.
+<mrk id="m4" translate="no">{0}</mrk></source>
+        <target>A tárolónak nincs <mrk id="m2" translate="no">.gitignore</mrk> fájlja, mert a <mrk id="m3" translate="no">.NET</mrk> SDK nem tudta létrehozni. Írjon egyet az első commit előtt.
+<mrk id="m4" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-bef8b16d588c" name="AddIns.Git.NoSdk" its:tool="Claude Opus 5.6" lx:written="3349f21dfa9f">
+      <segment state="translated">
+        <source>No supported <mrk id="m1" translate="no">.NET</mrk> SDK (10 or later) is selected in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>A <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>okban nincs kiválasztva támogatott <mrk id="m1" translate="no">.NET</mrk> SDK (10-es vagy újabb).</target>
+      </segment>
+    </unit>
     <unit id="u-b3866d43d4d9" name="AddIns.Git.CreateRepositoryToolTip" its:tool="Claude Opus 5.6" lx:written="a621a03d0b05">
       <segment state="translated">
         <source>Create a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-repository">repository</mrk> in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>, with a <mrk id="m4" translate="no">.gitignore</mrk> for <mrk id="m5" translate="no">.NET</mrk> if there is none. Nothing is committed.</source>

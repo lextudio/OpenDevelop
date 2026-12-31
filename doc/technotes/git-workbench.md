@@ -37,9 +37,10 @@ and Log write to the output as they always did, and the two views say that they 
 - **Git Changes**: the commit message, amend, and the staged and unstaged files, each to stage, unstage or discard; fetch,
   pull, push and stash. The graph lists the uncommitted files too, but only to look at.
 - **Create Git Repository**, a button in Git Changes when the open solution is in no repository: `git init` in its folder, with
-  the branch name git is configured for, and a .gitignore if there is none. The file is our own short one (`NewRepository.IgnoreFile`),
-  not that of `dotnet new gitignore`: it needs no SDK, so it works with the embedded git too. Nothing is committed, and when
-  it fails, nothing is left behind.
+  the branch name git is configured for, and a .gitignore if there is none: that of `dotnet new gitignore`, run with the SDK chosen in the
+  options (`SdkIgnoreFile`). New Item's template engine is not used, since it takes the templates of .NET 10 where it can. When
+  the SDK cannot give the file, the repository is made without one and the pad says why. Nothing is committed, and when
+  git fails, nothing is left behind.
 - **After a commit** Git Changes shows its short hash and subject until the next command.
 - **Without a remote** fetch, pull and push are gray, and their tooltip says why.
 - **Tool bar**: fetch, pull and push (with the number of commits that wait), new branch, stash, refresh, the branch filter
