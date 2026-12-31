@@ -145,7 +145,7 @@ namespace ICSharpCode.PackageManagement
 			PackageOperationProgress.Restoring();
 			// The projects of a solution can have different SDKs, through a global.json of their own.
 			foreach (var group in choices.GroupBy(choice => (choice.Sdk?.Sdk?.RootPath, choice.Sdk?.Version))) {
-				var failed = RestoreStartInfo.RunAll(group.Select(choice => choice.Project.FileName.ToString()).ToList(), logger, group.First().Sdk, PackageOperationProgress.RestoreOutput, cancelled, out bool started);
+				var failed = RestoreStartInfo.RunAll(group.Select(choice => choice.Project.FileName.ToString()).ToList(), logger, group.First().Sdk, PackageOperationProgress.RestoreOutput, cancelled, out bool started, PackageOperationProgress.PackageFetched);
 				result.Started |= started;
 				foreach (MSBuildBasedProject project in group.Select(choice => choice.Project)) {
 					if (failed.TryGetValue(project.FileName.ToString(), out string failure))
@@ -213,7 +213,7 @@ namespace ICSharpCode.PackageManagement
 			System.Windows.Threading.Dispatcher dispatcher = System.Windows.Application.Current?.Dispatcher;
 			if (dispatcher == null || !dispatcher.CheckAccess()) {
 				PackageOperationProgress.Restoring();
-				return RestoreStartInfo.Run(project.FileName, logger, sdk, PackageOperationProgress.RestoreOutput, cancelled, out started);
+				return RestoreStartInfo.Run(project.FileName, logger, sdk, PackageOperationProgress.RestoreOutput, cancelled, out started, PackageOperationProgress.PackageFetched);
 			}
 			started = true;
 			var frame = new System.Windows.Threading.DispatcherFrame();

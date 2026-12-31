@@ -21,16 +21,20 @@ namespace ICSharpCode.PackageManagement
 	/// <param name="Count">How many changes the operation makes. The restore comes after them.</param>
 	/// <param name="Started">When the restore began (<see cref="Environment.TickCount64"/>).</param>
 	/// <param name="Output">The last line that the restore wrote.</param>
-	public sealed record PackageOperationStep(string Text, int Number, int Count, long Started = 0, string Output = "")
+	/// <param name="Fetched">How many packages the restore has brought into the packages folder.</param>
+	/// <param name="Package">The last of them; empty when <paramref name="Output"/> is newer.</param>
+	public sealed record PackageOperationStep(string Text, int Number, int Count, long Started = 0, string Output = "", int Fetched = 0, string Package = "")
 	{
 		public bool IsRestore => Number == 0;
 
-		/// <summary>The text with what changes while the step runs: the seconds and the last line of a restore.</summary>
+		/// <summary>The text with what changes while the step runs: the seconds, and the last package or line of a restore.</summary>
 		public string Describe(long now)
 		{
 			if (!IsRestore)
 				return Text;
 			long seconds = Math.Max(0, now - Started) / 1000;
+			if (Package.Length > 0)
+				return PackageManagementText.Format("Progress.RestoringPackage", "Restoring packages... {0} s: {1} (packages fetched: {2})", seconds, Package, Fetched);
 			return Output.Length == 0
 				? PackageManagementText.Format("Progress.RestoringSeconds", "Restoring packages... {0} s", seconds)
 				: PackageManagementText.Format("Progress.RestoringOutput", "Restoring packages... {0} s: {1}", seconds, Output);
@@ -140,13 +144,39 @@ namespace ICSharpCode.PackageManagement
 		/// <summary>The restore wrote a line.</summary>
 		public static void RestoreOutput(string line)
 		{
-			if (current != null && step is { IsRestore: true } restore)
-				Publish(restore with { Output = line });
+			if (current != null)
+				UpdateRestore(restore => restore with { Output = line, Package = "" });
+		}
+
+		/// <summary>
+		/// For the restore of this thread's operation: takes each package that it brings into the packages folder, from any thread. Null outside of
+		/// an operation, and where the IDE has no thread to spare for it (browser) or it is not known to work (iPad).
+		/// </summary>
+		public static Action<string>? PackageFetched => current == null || OperatingSystem.IsBrowser() || OperatingSystem.IsIOS()
+			? null
+			: package => UpdateRestore(restore => restore with { Package = package, Fetched = restore.Fetched + 1 });
+
+		static readonly object restoreLock = new();
+
+		static void UpdateRestore(Func<PackageOperationStep, PackageOperationStep> update)
+		{
+			lock (restoreLock) {
+				if (step is { IsRestore: true } restore)
+					step = update(restore);
+				else
+					return;
+			}
+			Announce();
 		}
 
 		static void Publish(PackageOperationStep newStep)
 		{
 			step = newStep;
+			Announce();
+		}
+
+		static void Announce()
+		{
 			if (Interlocked.Exchange(ref posted, 1) != 0)
 				return;
 			UiThread.Post(() => {

@@ -24429,6 +24429,12 @@ Telefonul apare apoi în lista de lângă <mrk id="m4" type="term" ref="../OpenD
         <target>Se restaurează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pachet</mrk>ele... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-1d141a635c85" name="PackageManagement.Progress.RestoringPackage" its:tool="Claude Opus 5.6" lx:written="c3db11bcdb8f">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk> (<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> fetched: <mrk id="m5" translate="no">{2}</mrk>)</source>
+        <target>Se restaurează <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pachet</mrk>ele... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk> (<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-package">pachet</mrk>e preluate: <mrk id="m5" translate="no">{2}</mrk>)</target>
+      </segment>
+    </unit>
     <unit id="u-6e94dccc56f1" name="PackageManagement.Progress.Reading" its:tool="Claude Opus 5.6" lx:written="abc0b1faaa67">
       <segment state="translated">
         <source>Reading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>

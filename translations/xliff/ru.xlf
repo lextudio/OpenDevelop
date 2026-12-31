@@ -24938,6 +24938,12 @@ iOS: создайте пару между iPhone или iPad и Mac. <mrk id="m2
         <target>Восстановление <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">пакет</mrk>ов... <mrk id="m2" translate="no">{0}</mrk> с: <mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-1d141a635c85" name="PackageManagement.Progress.RestoringPackage" its:tool="Claude Opus 5.6" lx:written="f4f478eb1f19">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk> (<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> fetched: <mrk id="m5" translate="no">{2}</mrk>)</source>
+        <target>Восстановление <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">пакет</mrk>ов... <mrk id="m2" translate="no">{0}</mrk> с: <mrk id="m3" translate="no">{1}</mrk> (получено <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-package">пакет</mrk>ов: <mrk id="m5" translate="no">{2}</mrk>)</target>
+      </segment>
+    </unit>
     <unit id="u-6e94dccc56f1" name="PackageManagement.Progress.Reading" its:tool="Claude Opus 5.6" lx:written="fca96ad88b4f">
       <segment state="translated">
         <source>Reading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>

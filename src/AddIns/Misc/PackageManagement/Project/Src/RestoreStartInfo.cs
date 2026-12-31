@@ -62,9 +62,10 @@ namespace ICSharpCode.PackageManagement
 		/// <param name="lineRead">Called with a line of the output as soon as it is there; when several come at once, with the last of them.</param>
 		/// <param name="cancelled">Ends the restore, with everything that it has started; the project counts as not restored then.</param>
 		/// <param name="started">Whether a program ran, and may have written something.</param>
-		public static string Run(string projectFile, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, CancellationToken cancelled, out bool started)
+		/// <param name="packageFetched">Called on another thread with each package that the restore brings into the packages folder.</param>
+		public static string Run(string projectFile, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, CancellationToken cancelled, out bool started, Action<string> packageFetched = null)
 		{
-			return Run(projectFile, null, logger, choice, lineRead, cancelled, out started, out _);
+			return Run(projectFile, null, logger, choice, lineRead, cancelled, out started, out _, packageFetched);
 		}
 
 		/// <summary>Begins the line that says which project is restored: the texts of <c>dotnet</c> are in the language of the system.</summary>
@@ -74,14 +75,14 @@ namespace ICSharpCode.PackageManagement
 		/// Restores the projects with one start of <c>dotnet</c>, each for itself, so that one that fails does not stop the
 		/// others. Returns why each project that is not restored failed.
 		/// </summary>
-		public static IReadOnlyDictionary<string, string> RunAll(IReadOnlyList<string> projectFiles, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, CancellationToken cancelled, out bool started)
+		public static IReadOnlyDictionary<string, string> RunAll(IReadOnlyList<string> projectFiles, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, CancellationToken cancelled, out bool started, Action<string> packageFetched = null)
 		{
 			started = false;
 			var failures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 			string file = Path.Combine(Path.GetTempPath(), "OpenDevelop-restore-" + Guid.NewGuid().ToString("N") + ".proj");
 			try {
 				File.WriteAllText(file, CreateRestoreAllProject(projectFiles));
-				string failure = Run(file, Path.GetDirectoryName(projectFiles[0]), logger, choice, lineRead, cancelled, out started, out string output);
+				string failure = Run(file, Path.GetDirectoryName(projectFiles[0]), logger, choice, lineRead, cancelled, out started, out string output, packageFetched);
 				if (failure != null) {
 					string[] lines = SplitLines(output);
 					string[] errors = lines.Where(line => line.Contains(ErrorMark, StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -123,7 +124,7 @@ namespace ICSharpCode.PackageManagement
 						new XAttribute("Condition", "'$(MSBuildLastTaskResult)' == 'true'")))).ToString();
 		}
 
-		static string Run(string projectFile, string workingDirectory, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, CancellationToken cancelled, out bool started, out string output)
+		static string Run(string projectFile, string workingDirectory, ILogger logger, DotNetSdkService.SdkChoice choice, Action<string> lineRead, CancellationToken cancelled, out bool started, out string output, Action<string> packageFetched)
 		{
 			output = string.Empty;
 			started = false;
@@ -137,6 +138,9 @@ namespace ICSharpCode.PackageManagement
 				if (!WorkspaceTrust.Demand(TrustCapability.ExecuteBuild))
 					return WorkspaceTrust.DescribeDenial(TrustCapability.ExecuteBuild);
 				ProcessStartInfo startInfo = Create(choice, projectFile, workingDirectory);
+				using RestoreLog log = packageFetched == null ? null : new RestoreLog(packageFetched);
+				if (log != null)
+					startInfo.ArgumentList.Add(log.Argument);
 				// No --source: dotnet restore uses the sources NuGet defines for this project (nuget.config in
 				// the solution's directory and above, the user's and the machine's), the ones the dialog lists.
 				using (IProgramProcess process = ChildProcessStarter.Current.Start(new ProgramProcessStart {

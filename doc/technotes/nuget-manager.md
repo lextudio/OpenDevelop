@@ -120,7 +120,9 @@ For an SDK-style project the engine is now NuGet.Protocol/NuGet.Packaging for da
   The status line says what the operation does ("Updating Newtonsoft.Json to 13.0.4 in Lib (2 of 4)"), with a thin progress bar directly above that text. The code that does the work
   reports each change to `PackageOperationProgress` (a thread-static: the same code outside of the gate reports nothing), and whoever knows the number of changes calls `Expect`
   first. The restore is the last step; `dotnet restore` gives no percentage, so the bar has no end there and the line shows the seconds and the last line of the output, which
-  `RestoreStartInfo` reads piece by piece on the operation's own thread. Afterwards the line keeps the result, or the error, until the next action. A list that is being read says
+  `RestoreStartInfo` reads piece by piece on the operation's own thread. That output names no package, so with an empty packages folder it would stand still for minutes:
+  `RestoreLog` has MSBuild write a second log at normal verbosity into a temporary file, reads it twice a second, and the line shows the last package and how many were fetched
+  (not in a browser or on an iPad). The Output pad, the errors and the exit code still come from the unchanged console output. Afterwards the line keeps the result, or the error, until the next action. A list that is being read says
   from where, and on the Updates tab how many packages were asked for. Not asynchronous: non-SDK solution-level operations (unsupported anyway).
   The restore that follows an operation uses the SDK selected in **Tools > Options > .NET SDK** (or the fixed IDE-startup SDK):
   `RestoreStartInfo` launches that SDK's absolute `dotnet`, drops the inherited `DOTNET_ROOT`/`DOTNET_HOST_PATH`/MSBuild

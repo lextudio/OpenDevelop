@@ -294,7 +294,7 @@ public sealed class PackageChangeBatchTests : IDisposable
 
 		public IProgramProcess Start(ProgramProcessStart start)
 		{
-			string file = start.Arguments[^1];
+			string file = start.Arguments[1];
 			string[] files = file.EndsWith(".proj") ? XDocument.Load(file).Descendants("ProjectToRestore").Select(item => item.Attribute("Include")!.Value).ToArray() : [file];
 			Runs.Add(string.Join(' ', files.Select(Path.GetFileNameWithoutExtension)));
 			var process = new Process(this);

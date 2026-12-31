@@ -69,6 +69,29 @@ public sealed class PackageOperationProgressTests
 		Assert.Equal("", PackageOperationProgress.Result);
 	}
 
+	/// <summary>With an empty packages folder a restore writes nothing for minutes: the packages come from its log, on another thread.</summary>
+	[Fact]
+	public async Task ARestoreCountsThePackagesThatItFetches()
+	{
+		Assert.Null(PackageOperationProgress.PackageFetched);
+		await Run(
+			PackageOperationProgress.Restoring,
+			() => Fetch("Serilog 4.1.0"),
+			() => Fetch("Newtonsoft.Json 13.0.4"),
+			() => PackageOperationProgress.RestoreOutput("Restored Lib.csproj (in 84 ms)."));
+
+		Assert.Equal("Restoring packages... 12 s: Newtonsoft.Json 13.0.4 (packages fetched: 2)", steps[2].Describe(steps[0].Started + 12_345));
+		Assert.Equal("Restoring packages... 12 s: Restored Lib.csproj (in 84 ms).", steps[3].Describe(steps[0].Started + 12_345));
+
+		static void Fetch(string package)
+		{
+			var fetched = PackageOperationProgress.PackageFetched!;
+			var thread = new Thread(() => fetched(package));
+			thread.Start();
+			thread.Join();
+		}
+	}
+
 	[Fact]
 	public async Task AnOperationThatFailsHasNoResult()
 	{

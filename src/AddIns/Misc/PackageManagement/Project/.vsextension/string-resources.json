@@ -127,6 +127,7 @@
   "PackageManagement.Progress.Restoring": "Restoring packages...",
   "PackageManagement.Progress.RestoringSeconds": "Restoring packages... {0} s",
   "PackageManagement.Progress.RestoringOutput": "Restoring packages... {0} s: {1}",
+  "PackageManagement.Progress.RestoringPackage": "Restoring packages... {0} s: {1} (packages fetched: {2})",
   "PackageManagement.Progress.Reading": "Reading packages...",
   "PackageManagement.Progress.ReadingFrom": "Reading packages from {0}...",
   "PackageManagement.Progress.Checked": "Packages checked: {0} of {1}",

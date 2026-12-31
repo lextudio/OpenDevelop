@@ -25077,6 +25077,12 @@ iOS：将 iPhone 或 iPad 与 Mac 配对。<mrk id="m2" type="term" ref="../Open
         <target>正在还原<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">包</mrk>... <mrk id="m2" translate="no">{0}</mrk> 秒: <mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-1d141a635c85" name="PackageManagement.Progress.RestoringPackage" its:tool="Claude Opus 5.6" lx:written="42012b3f8166">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk> (<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> fetched: <mrk id="m5" translate="no">{2}</mrk>)</source>
+        <target>正在还原<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">包</mrk>... <mrk id="m2" translate="no">{0}</mrk> 秒: <mrk id="m3" translate="no">{1}</mrk> (已获取的<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-package">包</mrk>: <mrk id="m5" translate="no">{2}</mrk>)</target>
+      </segment>
+    </unit>
     <unit id="u-6e94dccc56f1" name="PackageManagement.Progress.Reading" its:tool="Claude Opus 5.6" lx:written="fedec7a2bbf5">
       <segment state="translated">
         <source>Reading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>

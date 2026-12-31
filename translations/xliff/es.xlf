@@ -24903,6 +24903,12 @@ El teléfono aparece entonces en la lista junto al <mrk id="m4" type="term" ref=
         <target>Restaurando <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-1d141a635c85" name="PackageManagement.Progress.RestoringPackage" its:tool="Claude Opus 5.6" lx:written="1ecb4f40dd26">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk> (<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk> fetched: <mrk id="m5" translate="no">{2}</mrk>)</source>
+        <target>Restaurando <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s... <mrk id="m2" translate="no">{0}</mrk> s: <mrk id="m3" translate="no">{1}</mrk> (<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-package">paquete</mrk>s obtenidos: <mrk id="m5" translate="no">{2}</mrk>)</target>
+      </segment>
+    </unit>
     <unit id="u-6e94dccc56f1" name="PackageManagement.Progress.Reading" its:tool="Claude Opus 5.6" lx:written="bf385760b6c3">
       <segment state="translated">
         <source>Reading <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>
