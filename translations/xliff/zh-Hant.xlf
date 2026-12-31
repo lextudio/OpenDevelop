@@ -13059,7 +13059,7 @@ Then mark this step as done.</source>
         <target>開啟 XAML 原始程式產生器</target>
       </segment>
     </unit>
-    <unit id="u-263ed58e59cc" name="Walkthrough.WpfData.Generator.Text" its:tool="Claude Sonnet 5.6" lx:written="8a6383d478de">
+    <unit id="u-263ed58e59cc" name="Walkthrough.WpfData.Generator.Text" its:tool="Claude Sonnet 5.6" lx:written="465d509f631a">
       <segment state="translated">
         <source>The next two steps need C# and the XAML source generator of OpenAvalon, which compiles XAML to C# when you build. In a Visual Basic <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, or a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> for Microsoft's WPF, skip them.
 
