@@ -153,6 +153,12 @@ namespace OpenDevelop.Extensibility.Designers
 		/// <c>.runtimeconfig.json</c> and <c>.deps.json</c>), so it can load the project's real controls.
 		/// </summary>
 		ProjectRuntime,
+
+		/// <summary>
+		/// A native program that speaks the design host protocol itself, for a framework that is not .NET (a Lazarus form
+		/// designer written in Pascal). It is started as it is, without a .NET runtime.
+		/// </summary>
+		Executable,
 	}
 
 	/// <summary>How the IDE starts a designer's host process.</summary>
@@ -161,11 +167,15 @@ namespace OpenDevelop.Extensibility.Designers
 	{
 		DesignerHost(DesignerHostRuntime runtime, string path)
 		{
+			bool isDll = path != null && path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
 			if (string.IsNullOrWhiteSpace(path) || System.IO.Path.IsPathRooted(path)
 				|| path.Replace('\\', '/').Split('/').Any(part => part == "..")
-				|| !path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
+				|| isDll == (runtime == DesignerHostRuntime.Executable)
+				|| path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
 				|| path.IndexOfAny(new[] { ';', '|', '=' }) >= 0)
-				throw new ArgumentException("A design host is a .dll inside the add-in folder, such as \"Host/MyDesigner.Host.dll\": " + path, nameof(path));
+				throw new ArgumentException(runtime == DesignerHostRuntime.Executable
+					? "A native design host is a program inside the add-in folder, named without .exe, such as \"Host/MyDesigner.Host\": " + path
+					: "A design host is a .dll inside the add-in folder, such as \"Host/MyDesigner.Host.dll\": " + path, nameof(path));
 			Runtime = runtime;
 			Path = path.Replace('\\', '/');
 		}
@@ -178,13 +188,21 @@ namespace OpenDevelop.Extensibility.Designers
 		/// <param name="path">The host's .dll, relative to the add-in folder.</param>
 		public static DesignerHost ProjectRuntime(string path) => new(DesignerHostRuntime.ProjectRuntime, path);
 
+		/// <summary>
+		/// A native program, started without a .NET runtime. A build for one platform goes under
+		/// <c>&lt;host folder&gt;/&lt;rid&gt;/</c> beside <paramref name="path"/>. A <see cref="Designer.HostLauncher"/> can
+		/// name another program instead, such as one it built on this machine.
+		/// </summary>
+		/// <param name="path">The program relative to the add-in folder, without <c>.exe</c>, which is added on Windows.</param>
+		public static DesignerHost Executable(string path) => new(DesignerHostRuntime.Executable, path);
+
 		/// <summary>A copy whose documents share the host process named <paramref name="poolKey"/> (see <see cref="PoolKey"/>).</summary>
 		/// <example><c>DesignerHost.Bundled("Host/Gtk.Host.dll").WithPoolKey("gtk4")</c></example>
 		public DesignerHost WithPoolKey(string poolKey) => new(Runtime, Path) { PoolKey = poolKey };
 
 		public DesignerHostRuntime Runtime { get; }
 
-		/// <summary>The host's .dll relative to the add-in folder, with <c>/</c> separators.</summary>
+		/// <summary>The host's .dll or program relative to the add-in folder, with <c>/</c> separators.</summary>
 		public string Path { get; }
 
 		/// <summary>

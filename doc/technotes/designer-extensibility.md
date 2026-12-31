@@ -90,6 +90,12 @@ public static Designer Gtk4 { get; } = new("ICSharpCode.GtkDesigner.Gtk4", "Desi
     platform under `<host folder>/<rid>/` beside the declared path wins over it on that platform.
   - `DesignerHost.ProjectRuntime(path)`: a host started with `dotnet exec --runtimeconfig/--depsfile` of the build
     output of the project that contains the document (WPF, WinForms, Uno, MAUI, Workflow).
+  - `DesignerHost.Executable(path)`: a native program that speaks DDP itself, for a framework that is not .NET (the Lazarus
+    designer's host is a Pascal program). It gets `--port <port> --token <token>`, connects to that port on the loopback
+    interface and answers JSON-RPC messages with `Content-Length` headers. It must answer `initialize` with its own process id,
+    `DesignerProtocol.Version` and the session id it was sent. The path has no `.exe`; the per-platform folder works as for a
+    bundled host. A native host that has to be built on the user's machine comes from the launcher's `PrepareAsync`, which
+    returns the program to start.
   - `PoolKey`: documents with the same key share one process (default: the designer's id); a project-runtime host is
     further partitioned by the project's runtime graph.
 - The generator writes a secondary `DisplayBinding` codon whose class is the canvas add-in's
@@ -142,8 +148,8 @@ rest, and two optional in-process parts a `Designer` names by type:
   view applies, takes back and does again with that step of the host's history), and when it rebuilds the pads
   (`ReadBoundEvents`). Its context gives the file name, the
   document text, the host's own methods, a message line under the surface and "open this file at this line".
-- `HostLauncher`, a `DesignerHostLauncher` that checks the machine before the host starts and sets up the child's
-  environment (GTK's native library paths).
+- `HostLauncher`, a `DesignerHostLauncher` that checks the machine before the host starts, sets up the child's
+  environment (GTK's native library paths) and can build a native host first (`PrepareAsync`).
 
 Both are plain classes today, so a designer that has one needs `RequiresInProcessHosting`. They need no live IDE
 objects beyond what their context passes, so moving them behind `Editor()`/`Workspaces()` batches later would let a

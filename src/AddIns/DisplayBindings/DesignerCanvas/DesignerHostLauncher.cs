@@ -4,6 +4,8 @@
 
 using System;
 using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
@@ -12,6 +14,17 @@ public abstract class DesignerHostLauncher
 {
 	/// <summary>Runs before each host process starts. Throw (with what to install, say) when the host cannot run here.</summary>
 	public virtual void Prepare(string hostDll) { }
+
+	/// <summary>
+	/// Runs before each host process starts and returns the host to start: <paramref name="hostPath"/>, or another one, such
+	/// as a native host that is built on this machine first. The design view shows that it is loading meanwhile, so long work
+	/// belongs here and not in <see cref="Prepare"/>, which this calls. It may start on the main thread. Throw as there.
+	/// </summary>
+	public virtual Task<string> PrepareAsync(string hostPath, CancellationToken cancellationToken)
+	{
+		Prepare(hostPath);
+		return Task.FromResult(hostPath);
+	}
 
 	/// <summary>Adjusts the child process: environment variables, typically. The IDE's own environment is not changed.</summary>
 	public virtual void ConfigureProcess(ProcessStartInfo startInfo) { }

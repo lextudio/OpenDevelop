@@ -35,6 +35,7 @@
     <None Update="LspRequestFixture.js" CopyToOutputDirectory="PreserveNewest" />
     <None Update="LspFeatureFixture.js" CopyToOutputDirectory="PreserveNewest" />
     <None Update="LspCompanionFixture.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="DesignHostFixture.js" CopyToOutputDirectory="PreserveNewest" />
     <!-- A remote control's resource dictionary, read by ResourceDictionaryCollection.AddEmbeddedResource. -->
     <EmbeddedResource Include="Resources\RemoteDictionary.xml" />
     <!-- The ImageStream of two forms, as in their .resx (ImageListPicturesTests). -->

@@ -185,7 +185,8 @@ running (unit tests, tools). Denial messages are one key per capability
   gated launch points above.
 - A running terminal is outside Restricted Mode's scope: it is a shell the user started.
 - Closing the Design tab is not retroactive: documents already open when trust is revoked keep the
-  views they have until the solution is reopened.
+  views they have until the solution is reopened. A native design host (`DesignerHost.Executable`) is neither built nor started
+  again for such a view.
 - Because every secondary view is dropped (not only designers), the XML tree and translation views
   are unavailable in Restricted Mode too; an allow-list can bring back the harmless ones later.
 - External language servers (TypeScript, HTML, XAML) sit behind the same registry and are off in

@@ -15,11 +15,14 @@ using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Surface;
 
-/// <summary>How to start one designer's host: the resolved host .dll, and the project runtime graph when it runs on one.</summary>
+/// <summary>How to start one designer's host: the resolved host .dll (or program, see <see cref="IsExecutable"/>), and the project runtime graph when it runs on one.</summary>
 public sealed record ContributedDesignerLaunch(string DesignerId, string HostDll, string PoolKey, string? RuntimeConfigPath, string? DepsFilePath)
 {
 	/// <summary>The extension's preparation of the host process (Designer.HostLauncher), if any.</summary>
 	public DesignerHostLauncher? Launcher { get; init; }
+
+	/// <summary>The host is a native program, started without <c>dotnet</c>.</summary>
+	public bool IsExecutable { get; init; }
 
 	/// <summary>Documents with equal keys share one host process.</summary>
 	public string BrokerKey => RuntimeConfigPath == null
@@ -93,7 +96,14 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 
 	static async Task<Connection> StartConnectionAsync(ContributedDesignerLaunch launch, CancellationToken token)
 	{
-		launch.Launcher?.Prepare(launch.HostDll);
+		// Restricted Mode attaches no design view. One that was open when the trust was revoked would still build a native
+		// host, and start another one after a crash.
+		if (launch.IsExecutable)
+			WorkspaceTrust.ThrowIfDenied(TrustCapability.LoadProjectAssemblies);
+		if (launch.Launcher != null)
+			launch = launch with { HostDll = await launch.Launcher.PrepareAsync(launch.HostDll, token).ConfigureAwait(false) };
+		if (launch.IsExecutable)
+			MakeExecutable(launch.HostDll);
 		var connection = new Connection(launch);
 		try {
 			await connection.StartConnectionAsync(token).ConfigureAwait(false);
@@ -101,6 +111,16 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 			throw described;
 		}
 		return connection;
+	}
+
+	/// <summary>An add-in package is a zip file, which may have lost the permission to run the program.</summary>
+	static void MakeExecutable(string program)
+	{
+		if (OperatingSystem.IsWindows() || !File.Exists(program))
+			return;
+		var mode = File.GetUnixFileMode(program);
+		if ((mode & UnixFileMode.UserExecute) == 0)
+			File.SetUnixFileMode(program, mode | UnixFileMode.UserExecute);
 	}
 
 	public Task<DesignerSessionState> OpenAsync(DesignerDocumentSnapshot snapshot, CancellationToken token = default) => OpenRecoverableAsync(snapshot, token);
@@ -263,6 +283,14 @@ public sealed class ContributedDesignerHostClient : RecoverableDesignerDocumentH
 		public Task StartConnectionAsync(CancellationToken token) => StartAsync(token);
 
 		protected override string GetChildDllPath() => launch.HostDll;
+
+		protected override void ConfigureStart(DesignerHostStart start)
+		{
+			if (!launch.IsExecutable)
+				return;
+			start.Program = launch.HostDll;
+			start.CommandLine = port => $"--port {port} --token {start.Token}";
+		}
 
 		protected override void ConfigureChildProcess(ProcessStartInfo startInfo) => launch.Launcher?.ConfigureProcess(startInfo);
 

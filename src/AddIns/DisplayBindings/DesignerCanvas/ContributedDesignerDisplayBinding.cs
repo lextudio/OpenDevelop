@@ -48,7 +48,7 @@ public sealed class ContributedDesignerDescriptor
 	public string Id { get; }
 	public string Title { get; }
 	public string AddInDirectory { get; }
-	/// <summary>The host .dll relative to <see cref="AddInDirectory"/>.</summary>
+	/// <summary>The host's .dll or program relative to <see cref="AddInDirectory"/>.</summary>
 	public string HostPath { get; }
 	public DesignerHostRuntime Runtime { get; }
 	public string PoolKey { get; }
@@ -180,15 +180,16 @@ public sealed class ContributedDesignerDescriptor
 		return hosts;
 	}
 
-	/// <summary>The bundled host's path. An extension that ships one host build per platform puts each under a folder
+	/// <summary>The path of the host's .dll, or of its program for a native host. An extension that ships one host build per platform puts each under a folder
 	/// named for its runtime identifier beside the declared path (Host/osx-arm64/X.dll for Host/X.dll); the one for
 	/// this machine wins over the declared file.</summary>
 	public string HostDll
 	{
 		get {
-			string declared = Path.GetFullPath(Path.Combine(AddInDirectory, HostPath.Replace('/', Path.DirectorySeparatorChar)));
+			string name = Runtime == DesignerHostRuntime.Executable && OperatingSystem.IsWindows() ? HostPath + ".exe" : HostPath;
+			string declared = Path.GetFullPath(Path.Combine(AddInDirectory, name.Replace('/', Path.DirectorySeparatorChar)));
 			string perRid = Path.Combine(Path.GetDirectoryName(declared)!, System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier, Path.GetFileName(declared));
-			return Runtime == DesignerHostRuntime.Bundled && File.Exists(perRid) ? perRid : declared;
+			return Runtime != DesignerHostRuntime.ProjectRuntime && File.Exists(perRid) ? perRid : declared;
 		}
 	}
 
@@ -203,8 +204,8 @@ public sealed class ContributedDesignerDescriptor
 			if (!ReferenceEquals(forDialect, this))
 				return forDialect.ResolveLaunch(fileName);
 		}
-		if (Runtime == DesignerHostRuntime.Bundled)
-			return new ContributedDesignerLaunch(Id, HostDll, PoolKey, null, null) { Launcher = HostLauncher.Value };
+		if (Runtime != DesignerHostRuntime.ProjectRuntime)
+			return new ContributedDesignerLaunch(Id, HostDll, PoolKey, null, null) { Launcher = HostLauncher.Value, IsExecutable = Runtime == DesignerHostRuntime.Executable };
 		var project = SD.ProjectService.FindProjectContainingFile(fileName)
 			?? throw new InvalidOperationException($"{Path.GetFileName(fileName)} is not in a project of the open solution, so its designer has no project runtime to run on.");
 		var output = project.OutputAssemblyFullPath?.ToString();

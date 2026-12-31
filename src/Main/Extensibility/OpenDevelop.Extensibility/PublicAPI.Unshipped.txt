@@ -2385,12 +2385,14 @@ OpenDevelop.Extensibility.WorkspacesExtensibilityExtensions
 [ODEXT001]OpenDevelop.Extensibility.Designers.DesignerHost.WithPoolKey(string! poolKey) -> OpenDevelop.Extensibility.Designers.DesignerHost!
 [ODEXT001]OpenDevelop.Extensibility.Designers.DesignerHostRuntime
 [ODEXT001]OpenDevelop.Extensibility.Designers.DesignerHostRuntime.Bundled = 0 -> OpenDevelop.Extensibility.Designers.DesignerHostRuntime
+[ODEXT001]OpenDevelop.Extensibility.Designers.DesignerHostRuntime.Executable = 2 -> OpenDevelop.Extensibility.Designers.DesignerHostRuntime
 [ODEXT001]OpenDevelop.Extensibility.Designers.DesignerHostRuntime.ProjectRuntime = 1 -> OpenDevelop.Extensibility.Designers.DesignerHostRuntime
 [ODEXT001]const OpenDevelop.Extensibility.Designers.DesignerClaim.AnyRootName = "*" -> string!
 [ODEXT001]static OpenDevelop.Extensibility.Designers.DesignerClaim.AnyXmlRoot() -> OpenDevelop.Extensibility.Designers.DesignerClaim!
 [ODEXT001]static OpenDevelop.Extensibility.Designers.DesignerClaim.Parse(string! text) -> OpenDevelop.Extensibility.Designers.DesignerClaim!
 [ODEXT001]static OpenDevelop.Extensibility.Designers.DesignerClaim.XmlRoot(string! localName) -> OpenDevelop.Extensibility.Designers.DesignerClaim!
 [ODEXT001]static OpenDevelop.Extensibility.Designers.DesignerHost.Bundled(string! path) -> OpenDevelop.Extensibility.Designers.DesignerHost!
+[ODEXT001]static OpenDevelop.Extensibility.Designers.DesignerHost.Executable(string! path) -> OpenDevelop.Extensibility.Designers.DesignerHost!
 [ODEXT001]static OpenDevelop.Extensibility.Designers.DesignerHost.ProjectRuntime(string! path) -> OpenDevelop.Extensibility.Designers.DesignerHost!
 [ODEXT002]OpenDevelop.Extensibility.Editor.ClassificationStyle.ColorsFor(bool dark) -> OpenDevelop.Extensibility.Editor.ClassificationColors?
 [ODEXT002]OpenDevelop.Extensibility.Editor.TextMarkerStyleConfiguration.ColorsFor(bool dark) -> OpenDevelop.Extensibility.Editor.TextMarkerColors?

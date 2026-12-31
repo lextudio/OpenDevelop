@@ -192,6 +192,21 @@ public sealed class ContributedDesignerDescriptorTests : IDisposable
 	}
 
 	[Fact]
+	public void ANativeHostIsAProgramOfThisPlatform()
+	{
+		var descriptor = ContributedDesignerDescriptor.FromCodon(CodonFor(new Designer("Test.Native", "Design", ".lfm") { Host = DesignerHost.Executable("Host/Native.Host") }));
+		string program = OperatingSystem.IsWindows() ? "Native.Host.exe" : "Native.Host";
+		Assert.Equal(DesignerHostRuntime.Executable, descriptor.Runtime);
+		Assert.Equal(Path.Combine(directory, "Host", program), descriptor.HostDll);
+		string perRid = Touch($"Host/{RuntimeInformation.RuntimeIdentifier}/{program}");
+
+		var launch = descriptor.ResolveLaunch(FileName.Create(Touch("unit1.lfm")));
+		Assert.True(launch.IsExecutable);
+		Assert.Equal(perRid, launch.HostDll);
+		Assert.Null(launch.RuntimeConfigPath);
+	}
+
+	[Fact]
 	public void MatchesFile_TestsTheFileOnDiskByNameAndClaim()
 	{
 		var designer = new Designer("Test.Flow", "Design", ".xaml") {

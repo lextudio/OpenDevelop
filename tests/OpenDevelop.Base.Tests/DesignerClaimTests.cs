@@ -198,6 +198,12 @@ public class DesignerClaimTests
 		Assert.Throws<ArgumentException>(() => DesignerHost.Bundled("Host/a;b.dll"));
 		Assert.Throws<ArgumentException>(() => DesignerHost.Bundled("../Host/a.dll"));
 		Assert.Throws<ArgumentException>(() => DesignerHost.Bundled("Host/a.dll").WithPoolKey("a|b"));
+		// A native host is a program, whose .exe the IDE adds; a .NET host is a .dll.
+		Assert.Throws<ArgumentException>(() => DesignerHost.Executable("Host/a.dll"));
+		Assert.Throws<ArgumentException>(() => DesignerHost.Executable("Host/a.exe"));
+		Assert.Throws<ArgumentException>(() => DesignerHost.Executable("../a"));
+		Assert.Throws<ArgumentException>(() => DesignerHost.Bundled("Host/a"));
+		Assert.Equal("Host/a.b", DesignerHost.Executable("Host/a.b").Path);
 	}
 
 	[Fact]
