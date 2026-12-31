@@ -37,6 +37,21 @@ public sealed class UILanguageResourcesTests
 			Assert.True(File.Exists(ResourceFile(code)), "There is no resource file for " + code);
 	}
 
+	// "Chinese (Simplified)" says nothing to somebody who looks for 简体中文.
+	[Theory]
+	[MemberData(nameof(OfferedLanguages))]
+	public void OfferedLanguage_HasItsOwnName(string code)
+	{
+		string name = (string)XDocument.Load(Path.Combine(Resources, "languages", "LanguageDefinition.xml")).Root!.Elements("Languages")
+			.Single(language => (string)language.Attribute("code")! == code).Attribute("name")!;
+		string expected = code switch {
+			"zh-Hans" => "简体中文",
+			"zh-Hant-TW" => "繁體中文",
+			_ => CultureInfo.GetCultureInfo(code.Split('-')[0]).NativeName,
+		};
+		Assert.StartsWith(expected, name, StringComparison.OrdinalIgnoreCase);
+	}
+
 	[Theory]
 	[MemberData(nameof(OfferedLanguages))]
 	public void Translation_KeepsThePlaceholdersOfEnglish(string code)
