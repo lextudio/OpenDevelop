@@ -157,8 +157,8 @@ namespace ICSharpCode.UnitTesting.Mtp
 
 		string GetTypeName()
 		{
-			if (!string.IsNullOrEmpty(node.LocationType))
-				return node.LocationType;
+			if (node.DeclaringType is { } declaringType)
+				return declaringType;
 
 			var displayName = WithoutArguments(node.DisplayName);
 			var dotIndex = displayName.LastIndexOf('.');

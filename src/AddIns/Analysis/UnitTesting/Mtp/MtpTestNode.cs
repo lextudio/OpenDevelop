@@ -42,6 +42,23 @@ namespace ICSharpCode.UnitTesting.Mtp
 		// all, so this - and LocationMethodName/LocationMethodParameterCount - are null for it.
 		public string? LocationType => GetString("location.type");
 
+		/// <summary>The full name of the class that declares the test, or null when the host does not tell.</summary>
+		public string? DeclaringType => string.IsNullOrEmpty(LocationType) ? DeclaringTypeOf(GetString("vstest.TestCase.FullyQualifiedName")) : LocationType;
+
+		// NUnit's adapter before version 6 names a test "Fails" and gives "Shop.Tests.Fails" beside it, without a location.
+		string? DeclaringTypeOf(string? fullName)
+		{
+			if (fullName is null)
+				return null;
+			// The test's own name may hold dots, as the arguments of a [TestCase] do; so may the arguments of a fixture: Tests("a.b").Fails
+			var owner = fullName.EndsWith("." + DisplayName, System.StringComparison.Ordinal)
+				? WithoutArguments(fullName[..^(DisplayName.Length + 1)])
+				: WithoutArguments(fullName) is var name && name.LastIndexOf('.') is > 0 and var dot ? name[..dot] : string.Empty;
+			return owner.Length == 0 ? null : owner;
+		}
+
+		static string WithoutArguments(string name) => name.IndexOfAny(['(', '<']) is >= 0 and var start ? name[..start] : name;
+
 		// Test-method name, without the declaring type. "location.method" embeds parameter types in
 		// parens for a parameterized test method, e.g. "Divide(System.Int32)" - stripped here; use
 		// LocationMethodParameterCount for the parameter count that implies.

@@ -63,11 +63,10 @@ namespace ICSharpCode.UnitTesting.Mtp
 
 		static string GetClassName(MtpTestNode node)
 		{
-			if (!string.IsNullOrEmpty(node.LocationType))
-				return node.LocationType!;
+			if (node.DeclaringType is { } declaringType)
+				return declaringType;
 
-			// Fallback for hosts that don't report location.type (e.g. NUnit's MTP/VSTest bridge):
-			// treat everything up to the last dot in the display name as the "class".
+			// Fallback for hosts that report neither a location nor a full name: treat everything up to the last dot in the display name as the "class".
 			var fqn = node.DisplayName;
 			int lastDot = fqn.LastIndexOf('.');
 			return lastDot < 0 ? fqn : fqn.Substring(0, lastDot);

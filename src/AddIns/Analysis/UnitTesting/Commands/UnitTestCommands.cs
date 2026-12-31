@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -157,7 +158,7 @@ namespace ICSharpCode.UnitTesting
 			});
 	}
 
-	/// <summary>Run, on the Unit Tests pad's toolbar: the pad's selected tests.</summary>
+	/// <summary>Run, on the Unit Tests pad's toolbar: the pad's selected tests, or all while none is selected.</summary>
 	[Contribution]
 	public sealed class RunSelectedTestToolBarCommand : TestRunStateCommand
 	{
@@ -171,8 +172,15 @@ namespace ICSharpCode.UnitTesting
 		public override Task ExecuteCommandAsync(IClientContext context, CancellationToken cancellationToken)
 			=> OnMainThread(() => {
 				ITestService testService = TestService;
-				testService.RunTestsAsync(SelectedTests(testService, context), new TestExecutionOptions()).FireAndForget();
+				testService.RunTestsAsync(TestsToRun(testService.OpenSolution, SelectedTests(testService, context)), new TestExecutionOptions()).FireAndForget();
 			});
+
+		/// <summary>The selected tests, or the whole solution, whose projects wait for their discovery, as Run All Tests does.</summary>
+		internal static IReadOnlyList<ITest> TestsToRun(ITestSolution solution, IEnumerable<ITest> selected)
+		{
+			var tests = selected.ToList();
+			return tests.Count == 0 && solution != null ? [solution] : tests;
+		}
 	}
 
 	/// <summary>Run with Debugger, for the selected tests.</summary>
