@@ -364,6 +364,10 @@ namespace ICSharpCode.SharpDevelop.Project
 		public static string ConvertedProjectFile(string file)
 			=> Path.Combine(ConvertedProjectDirectory(file), Path.GetFileNameWithoutExtension(file) + ".csproj");
 
+		/// <summary>The project's own copy of <paramref name="file"/>: that is the one it compiles.</summary>
+		public static string ConvertedAppFile(string file)
+			=> Path.Combine(ConvertedProjectDirectory(file), Path.GetFileName(file));
+
 		/// <summary>The arguments of <c>dotnet</c> that turn <paramref name="file"/> into a project, keeping the file.</summary>
 		public static IReadOnlyList<string> ConvertArguments(string file) => new[] { "project", "convert", file };
 
@@ -417,8 +421,9 @@ namespace ICSharpCode.SharpDevelop.Project
 				}
 				CopyLaunchSettings(file);
 				await SD.MainThread.InvokeAsync(() => {
-					if (SD.MessageService.AskQuestion(name + " is now the project " + project + "; the app file stays where it was. Open the project?", "Convert to Project"))
-						SD.ProjectService.OpenSolutionOrProject(FileName.Create(project));
+					if (SD.MessageService.AskQuestion(name + " is now the project " + project + "; the app file stays where it was. Open the project?", "Convert to Project")
+					    && SD.ProjectService.OpenSolutionOrProject(FileName.Create(project)) && File.Exists(ConvertedAppFile(file)))
+						SD.FileService.OpenFile(FileName.Create(ConvertedAppFile(file)));
 				}).ConfigureAwait(false);
 			} catch (Exception ex) {
 				LoggingService.Warn("Could not convert " + file + " to a project.", ex);

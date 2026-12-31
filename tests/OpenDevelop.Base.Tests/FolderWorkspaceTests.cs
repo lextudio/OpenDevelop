@@ -260,6 +260,7 @@ public sealed class FolderWorkspaceTests
             Assert.Equal(["project", "convert", app], FileBasedAppRunner.ConvertArguments(app));
             Assert.Equal(Path.Combine(folder, "tool"), FileBasedAppRunner.ConvertedProjectDirectory(app));
             Assert.Equal(Path.Combine(folder, "tool", "tool.csproj"), FileBasedAppRunner.ConvertedProjectFile(app));
+            Assert.Equal(Path.Combine(folder, "tool", "tool.cs"), FileBasedAppRunner.ConvertedAppFile(app));
 
             string launchSettings = Path.Combine(folder, "tool", "Properties", "launchSettings.json");
             Assert.False(FileBasedAppRunner.CopyLaunchSettings(app));    // the app has none
