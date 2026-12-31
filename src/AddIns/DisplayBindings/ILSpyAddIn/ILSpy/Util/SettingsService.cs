@@ -106,6 +106,10 @@ namespace ICSharpCode.ILSpy.Util
 		public AssemblyList LoadInitialAssemblyList()
 		{
 			var loadPreviousAssemblies = MiscSettings.LoadPreviousAssemblies;
+#if OPOPENDEVELOP
+			// Not in the IDE, which has no place to set it, and where "no" would empty the stored lists at every start.
+			loadPreviousAssemblies |= !ILSpyAddIn.IlSpyMainMenus.Shown;
+#endif
 
 			if (loadPreviousAssemblies)
 			{
