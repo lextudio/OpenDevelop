@@ -6741,6 +6741,12 @@ Doriți să opriți depanarea?</target>
         <target>S-a încheiat cu codul:</target>
       </segment>
     </unit>
+    <unit id="u-a8a0cbba00a3" name="XML.MainMenu.ToolMenu.ExternalTools.Notepad" its:tool="Claude Opus 5.6" lx:written="4d0fd402dae5">
+      <segment state="translated">
+        <source>Notepad</source>
+        <target>Notepad</target>
+      </segment>
+    </unit>
     <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="fe01c5a5b09d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert Color…</source>

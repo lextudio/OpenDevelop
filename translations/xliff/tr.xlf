@@ -6972,6 +6972,12 @@ Başlatılırken <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">hata<
         <target>Çıkış kodu:</target>
       </segment>
     </unit>
+    <unit id="u-a8a0cbba00a3" name="XML.MainMenu.ToolMenu.ExternalTools.Notepad" its:tool="Claude Opus 5.6" lx:written="4a5113d2afa5">
+      <segment state="translated">
+        <source>Notepad</source>
+        <target>Not Defteri</target>
+      </segment>
+    </unit>
     <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="61a3688919d7" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Insert Color…</source>

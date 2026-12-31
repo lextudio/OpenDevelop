@@ -6996,6 +6996,12 @@ Do you want to stop debugging?</source>
         <target>結束代碼：</target>
       </segment>
     </unit>
+    <unit id="u-a8a0cbba00a3" name="XML.MainMenu.ToolMenu.ExternalTools.Notepad" its:tool="Claude Opus 5.6" lx:written="247b55f926ca">
+      <segment state="translated">
+        <source>Notepad</source>
+        <target>記事本</target>
+      </segment>
+    </unit>
     <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="4c6a74872d53" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>Insert Color…</source>

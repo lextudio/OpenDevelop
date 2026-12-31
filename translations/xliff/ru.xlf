@@ -6979,6 +6979,12 @@ Do you want to stop debugging?</source>
         <target>Завершено с кодом:</target>
       </segment>
     </unit>
+    <unit id="u-a8a0cbba00a3" name="XML.MainMenu.ToolMenu.ExternalTools.Notepad" its:tool="Claude Opus 5.6" lx:written="69393aeaf0b2">
+      <segment state="translated">
+        <source>Notepad</source>
+        <target>Блокнот</target>
+      </segment>
+    </unit>
     <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="e468f48b8273" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Insert Color…</source>

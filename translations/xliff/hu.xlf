@@ -6741,6 +6741,12 @@ Hiba az indításkor:
         <target>Kilépési kód:</target>
       </segment>
     </unit>
+    <unit id="u-a8a0cbba00a3" name="XML.MainMenu.ToolMenu.ExternalTools.Notepad" its:tool="Claude Opus 5.6" lx:written="fa9d0bba6354">
+      <segment state="translated">
+        <source>Notepad</source>
+        <target>Jegyzettömb</target>
+      </segment>
+    </unit>
     <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="1ccc8d4fa6b8" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert Color…</source>

@@ -6741,6 +6741,12 @@ Haluatko lopettaa virheenkorjauksen?</target>
         <target>Päättyi koodilla:</target>
       </segment>
     </unit>
+    <unit id="u-a8a0cbba00a3" name="XML.MainMenu.ToolMenu.ExternalTools.Notepad" its:tool="Claude Opus 5.6" lx:written="eda226667dc5">
+      <segment state="translated">
+        <source>Notepad</source>
+        <target>Muistio</target>
+      </segment>
+    </unit>
     <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="5469cc02d8fa" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert Color…</source>

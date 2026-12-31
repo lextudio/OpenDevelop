@@ -106,7 +106,7 @@ namespace ICSharpCode.SharpDevelop.Commands
 
 		protected override IReadOnlyList<DynamicMenuItem> CreateMenuItems(IClientContext context)
 			=> ToolLoader.Tool.Where(tool => tool.IsCurrentPlatform)
-				.Select(tool => new DynamicMenuCommand(tool.ToString(), (_, _) => SD.MainThread.InvokeAsync(() => RunTool(tool)))).ToArray();
+				.Select(tool => new DynamicMenuCommand(tool.MenuText, (_, _) => SD.MainThread.InvokeAsync(() => RunTool(tool)))).ToArray();
 
 		static void RunTool(ExternalTool tool)
 		{

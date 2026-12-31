@@ -3590,6 +3590,10 @@ Error while starting:
   <data name="XML.MainMenu.ToolMenu.ExternalTools.ExitedWithCode" xml:space="preserve">
     <value>Exited with code:</value>
   </data>
+  <data name="XML.MainMenu.ToolMenu.ExternalTools.Notepad" xml:space="preserve">
+    <value>Notepad</value>
+    <comment>The editor of Windows, in the Tools menu; take the name it has there</comment>
+  </data>
   <data name="XML.MainMenu.ToolMenu.InsColor" xml:space="preserve">
     <value>Insert Color…</value>
   </data>

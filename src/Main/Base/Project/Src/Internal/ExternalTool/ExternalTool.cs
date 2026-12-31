@@ -21,6 +21,8 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Xml;
 
+using ICSharpCode.Core;
+
 namespace ICSharpCode.SharpDevelop.Internal.ExternalTool
 {
 	/// <summary>
@@ -119,6 +121,20 @@ namespace ICSharpCode.SharpDevelop.Internal.ExternalTool
 			}
 		}
 		
+		/// <summary>
+		/// The name in the menu. The entry for Notepad that comes with the IDE starts the text editor of the system outside Windows, and has
+		/// a translated name that says so; an entry that the user made or renamed has the name the user gave it.
+		/// </summary>
+		internal string MenuText {
+			get {
+				if (menuCommand != "Notepad" || command != "Notepad")
+					return menuCommand;
+				return StringParser.Parse(RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+					? "${res:XML.MainMenu.ToolMenu.ExternalTools.Notepad}"
+					: "${res:Dialog.Options.IDEOptions.TextEditorOptionsText}");
+			}
+		}
+
 		public static string GetPlatformTextEditor()
 		{
 			if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))

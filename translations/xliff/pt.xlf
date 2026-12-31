@@ -6741,6 +6741,12 @@ Deseja parar a depuração?</target>
         <target>Terminou com o código:</target>
       </segment>
     </unit>
+    <unit id="u-a8a0cbba00a3" name="XML.MainMenu.ToolMenu.ExternalTools.Notepad" its:tool="Claude Opus 5.6" lx:written="a65f47d1e471">
+      <segment state="translated">
+        <source>Notepad</source>
+        <target>Bloco de Notas</target>
+      </segment>
+    </unit>
     <unit id="u-abfec1ce9548" name="XML.MainMenu.ToolMenu.InsColor" lx:written="915692e5cd76" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Insert Color…</source>
