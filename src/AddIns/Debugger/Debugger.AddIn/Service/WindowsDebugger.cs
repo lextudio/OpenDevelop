@@ -245,6 +245,7 @@ namespace ICSharpCode.SharpDevelop.Services
 			DebugAdapters.DotNetStarter = StartElsewhereAsync;
 			DebugAdapters.DotNetAttacher = AttachElsewhereAsync;
 			DebugAdapters.DotNetAdapterPreparer = PrepareAdapterForLinuxAsync;
+			ICSharpCode.SharpDevelop.Gui.Pads.HotReloadBadgeButtons.Install();
 			HotReloadService.DebuggerDeltaApplierFactory = () => new SharpDbgDeltaApplier(() => Targets.FirstOrDefault(t => t.Session.EnableEditAndContinue)?.Session ?? CurrentSession);
 			if (SD.GetService<IPropertyService>() is { } properties)
 				properties.PropertyChanged += OnPropertyChanged;

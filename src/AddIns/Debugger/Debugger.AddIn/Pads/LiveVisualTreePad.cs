@@ -235,7 +235,7 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		}
 
 		/// <summary>The session that reads the tree; null with the reason when there is none, or the program cannot answer now.</summary>
-		static AgentPipeHotReloadSession Session(out string reason)
+		internal static AgentPipeHotReloadSession Session(out string reason)
 		{
 			reason = null;
 			if (HotReloadService.CurrentSession is not AgentPipeHotReloadSession { Framework: "WPF" } session) {
@@ -354,6 +354,21 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 				StopPick();
 				ShowTreeMessage(Unavailable(ex));
 			}
+		}
+
+		/// <summary>The button on the Hot Reload badge in the program: picks an element, or ends that. The window need not be open.</summary>
+		internal async Task TogglePickFromProgramAsync()
+		{
+			if (pick.IsChecked == true) {
+				StopPick();
+				return;
+			}
+			// Nobody read this program's tree while the window was closed
+			await RefreshAsync().ConfigureAwait(true);
+			if (!pick.IsEnabled || pick.IsChecked == true)
+				return;
+			pick.IsChecked = true;
+			await StartPickAsync().ConfigureAwait(true);
 		}
 
 		/// <summary>Ends it here; the program ends it with the next poll, which no longer says that an element is picked.</summary>
