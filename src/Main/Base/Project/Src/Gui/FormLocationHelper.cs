@@ -17,7 +17,10 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
+using System.Windows.Media;
 
 using ICSharpCode.Core;
 
@@ -28,9 +31,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 	/// PropertyService.
 	/// </summary>
 	/// <remarks>
-	/// The WinForms Form overload and the original multi-monitor-aware Screen.* validation
-	/// (System.Windows.Forms.Screen) were removed per the WinForms strip policy; validation here
-	/// is simplified to clamp against the primary screen's work area only (SystemParameters.WorkArea).
+	/// A window comes back on the screen it was on, whichever that is, and on the primary one when that screen is gone.
 	/// </remarks>
 	public static class FormLocationHelper
 	{
@@ -42,11 +43,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 					var ownerLocation = GetOwnerLocation(window);
 					Rect bounds = SD.PropertyService.Get(propertyName, GetDefaultBounds(window));
 					bounds.Offset(ownerLocation.X, ownerLocation.Y);
-					bounds = Validate(bounds);
-					window.Left = bounds.X;
-					window.Top = bounds.Y;
-					window.Width = bounds.Width;
-					window.Height = bounds.Height;
+					Place(window, bounds, resize: true);
 				};
 			} else {
 				window.SourceInitialized += delegate {
@@ -54,9 +51,7 @@ namespace ICSharpCode.SharpDevelop.Gui
 					Size size = new Size(window.ActualWidth, window.ActualHeight);
 					Point location = SD.PropertyService.Get(propertyName, GetDefaultLocation(window));
 					location.Offset(ownerLocation.X, ownerLocation.Y);
-					var bounds = Validate(new Rect(location, size));
-					window.Left = bounds.X;
-					window.Top = bounds.Y;
+					Place(window, new Rect(location, size), resize: false);
 				};
 			}
 			window.Closing += delegate {
@@ -85,8 +80,27 @@ namespace ICSharpCode.SharpDevelop.Gui
 			return new Point(owner.Left, owner.Top);
 		}
 
+		/// <summary>Moves a window to the given bounds, or to where they are visible on the screens that are connected now.</summary>
+		public static void Place(Window window, Rect bounds, bool resize)
+		{
+			for (int pass = 0; pass < 2; pass++) {
+				double scale = VisualTreeHelper.GetDpi(window).DpiScaleX;
+				var visible = Validate(bounds, ConnectedScreens.WorkAreas(window));
+				window.Left = visible.X;
+				window.Top = visible.Y;
+				if (resize) {
+					window.Width = visible.Width;
+					window.Height = visible.Height;
+				}
+				// On a screen with another scale, the same numbers mean another place.
+				if (VisualTreeHelper.GetDpi(window).DpiScaleX == scale)
+					return;
+				bounds = new Rect(window.Left, window.Top, visible.Width, visible.Height);
+			}
+		}
+
 		/// <summary>
-		/// Clamps the given bounds to the primary screen's work area (single-monitor only in this MVP build).
+		/// Clamps the given bounds to the primary screen's work area. <see cref="Place"/> knows the other screens, too.
 		/// </summary>
 		public static Rect Validate(Rect bounds)
 			=> Validate(bounds, SystemParameters.WorkArea);
@@ -97,6 +111,15 @@ namespace ICSharpCode.SharpDevelop.Gui
 		/// thread forever), so the clamping itself is kept free of it and can be exercised from any thread.
 		/// </summary>
 		public static Rect Validate(Rect bounds, Rect workArea)
+			=> Validate(bounds, new[] { workArea });
+
+		// What the user needs of a window to move it: the height of a title bar.
+		const double TitleBarHeight = 30;
+
+		/// <summary>Bounds inside the work area of the screen that has most of the title bar, or most of the window when none has the title bar.
+		/// A window that several screens show completely stays as it is; one that no screen shows is centered on the first.</summary>
+		/// <param name="workAreas">Those of all screens, the primary one first.</param>
+		public static Rect Validate(Rect bounds, IReadOnlyList<Rect> workAreas)
 		{
 			if (double.IsNaN(bounds.Left) || double.IsInfinity(bounds.Left)
 				|| double.IsNaN(bounds.Top) || double.IsInfinity(bounds.Top)
@@ -105,8 +128,12 @@ namespace ICSharpCode.SharpDevelop.Gui
 				|| bounds.Width <= 0 || bounds.Height <= 0) {
 				bounds = new Rect(10, 10, 1024, 768);
 			}
-			if (bounds.Right > workArea.Left && bounds.Left < workArea.Right
-				&& bounds.Bottom > workArea.Top && bounds.Top < workArea.Bottom) {
+			var titleBar = new Rect(bounds.X, bounds.Y, bounds.Width, Math.Min(bounds.Height, TitleBarHeight));
+			// Sorting keeps the order of equal ones, so the primary screen goes first.
+			var workArea = workAreas.OrderByDescending(area => SharedArea(area, titleBar)).ThenByDescending(area => SharedArea(area, bounds)).First();
+			if (SharedArea(workArea, bounds) > 0) {
+				if (workAreas.Sum(area => SharedArea(area, bounds)) >= bounds.Width * bounds.Height - 1)
+					return bounds;
 				// Fit the bounds into the work area: shrink what is larger than it, then slide the rest inside.
 				// Leaving an overhanging window as it is lets some desktops reshape the native window behind the
 				// framework's back (macOS moves a titled window below the menu bar and shrinks it to the visible
@@ -118,11 +145,19 @@ namespace ICSharpCode.SharpDevelop.Gui
 				double top = Math.Max(workArea.Top, Math.Min(bounds.Top, workArea.Bottom - height));
 				return new Rect(left, top, width, height);
 			}
-			// center on the primary screen's work area
+			// center on the primary screen's work area, which can be smaller than the screen that is gone
+			workArea = workAreas[0];
+			bounds.Size = new Size(Math.Min(bounds.Width, workArea.Width), Math.Min(bounds.Height, workArea.Height));
 			return new Rect(
 				workArea.Left + (workArea.Width - bounds.Width) / 2,
 				workArea.Top + (workArea.Height - bounds.Height) / 2,
 				bounds.Width, bounds.Height);
+		}
+
+		static double SharedArea(Rect first, Rect second)
+		{
+			var shared = Rect.Intersect(first, second);
+			return shared.IsEmpty ? 0 : shared.Width * shared.Height;
 		}
 
 		static Rect GetDefaultBounds(Window window)

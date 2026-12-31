@@ -154,9 +154,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		void EnsureFloatingWindowsLocations()
 		{
 			foreach (var window in dockingManager.FloatingWindows) {
-				var newLocation = FormLocationHelper.Validate(new Rect(window.Left, window.Top, window.Width, window.Height));
-				window.Left = newLocation.Left;
-				window.Top = newLocation.Top;
+				FormLocationHelper.Place(window, new Rect(window.Left, window.Top, window.Width, window.Height), resize: false);
 			}
 		}
 		

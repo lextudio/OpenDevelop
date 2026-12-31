@@ -173,9 +173,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		{
 			base.OnSourceInitialized(e);
 			// validate after PresentationSource is initialized
-			Rect bounds = new Rect(Left, Top, Width, Height);
-			bounds = FormLocationHelper.Validate(bounds);
-			SetBounds(bounds);
+			FormLocationHelper.Place(this, new Rect(Left, Top, Width, Height), resize: true);
 			// Set WindowState after PresentationSource is initialized, because now bounds and location are properly set.
 			this.WindowState = lastNonMinimizedWindowState;
 		}
