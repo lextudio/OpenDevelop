@@ -71,6 +71,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			providers.CollectionChanged += providers_CollectionChanged;
 			
 			editor.TextArea.TextView.ScrollOffsetChanged += ScrollChanged;
+			// The bulb is a popup at a place on the screen: it does not follow the editor when the window or a pane is resized.
+			editor.TextArea.TextView.SizeChanged += ScrollChanged;
 			this.delayMoveTimer = new DispatcherTimer() { Interval = TimeSpan.FromMilliseconds(delayMoveMilliseconds) };
 			this.delayMoveTimer.Stop();
 			this.delayMoveTimer.Tick += TimerMoveTick;
