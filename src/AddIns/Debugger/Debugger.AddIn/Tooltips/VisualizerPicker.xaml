@@ -39,19 +39,15 @@
 							<!--
 							<Rectangle Width="10" Height="10" Grid.Column="0" Fill="Black"></Rectangle> -->
 							<Image Grid.Column="0" Width="10" Height="10" Stretch="Fill" Source="{core:GetBitmap Icons.16x16.Search}" />
-							<Path Grid.Column="1" x:Name="Arrow" Fill="Black" HorizontalAlignment="Center" Margin="0" VerticalAlignment="Center" Data="{StaticResource DownArrowGeometry}"/>
+							<Path Grid.Column="1" x:Name="Arrow" Fill="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" HorizontalAlignment="Center" Margin="0" VerticalAlignment="Center" Data="{StaticResource DownArrowGeometry}"/>
 						</Grid>
 					</Border>
 					<ControlTemplate.Triggers>
 						<Trigger Property="IsChecked" Value="true">
-							<Setter TargetName="FaceBorder" Property="Background" Value="White"/>
-							<Setter TargetName="FaceBorder" Property="BorderBrush" Value="#FFE0EDFF"/>
+							<Setter TargetName="FaceBorder" Property="Background" Value="{DynamicResource HoverBackground}"/>
 						</Trigger>
 						<Trigger Property="IsMouseOver" Value="true">
-							<Setter TargetName="FaceBorder" Property="Background" Value="White"/>
-							<Setter TargetName="FaceBorder" Property="BorderBrush" Value="#FFE0EDFF"/>
-							<!-- #FFE0EDFF border -->
-							<!-- #FFD9D9E9 fill -->
+							<Setter TargetName="FaceBorder" Property="Background" Value="{DynamicResource HoverBackground}"/>
 						</Trigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
