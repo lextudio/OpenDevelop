@@ -471,8 +471,8 @@ public sealed class BrushEditorPanel : StackPanel
 		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(LabelWidth) });
 		grid.ColumnDefinitions.Add(new ColumnDefinition());
 		for (var i = 0; i < rows.Length; i++) {
-			grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(CellHeight + 4) });
-			var label = new TextBlock { Text = rows[i].Label, ToolTip = rows[i].Label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 4, 0) };
+			grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto, MinHeight = CellHeight + 4 });
+			var label = new TextBlock { Text = rows[i].Label, ToolTip = rows[i].Label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 4, 0) };
 			Grid.SetRow(label, i);
 			grid.Children.Add(label);
 		}
@@ -608,7 +608,7 @@ public sealed class BrushEditorPanel : StackPanel
 	}
 
 	static string DescribeTransforms(IReadOnlyList<DesignerTransformOp> ops)
-		=> ops.Count == 0 ? "none" : string.Join(", ", ops.Select(TransformEditModel.Describe));
+		=> ops.Count == 0 ? ResourceReferenceEntries.NoneEntry : string.Join(", ", ops.Select(TransformEditModel.Describe));
 
 	void Refresh()
 	{
