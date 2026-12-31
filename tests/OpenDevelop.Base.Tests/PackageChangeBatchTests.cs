@@ -43,6 +43,7 @@ public sealed class PackageChangeBatchTests : IDisposable
 	{
 		Assert.True(SpinWait.SpinUntil(() => !PackageOperationGate.IsBusy, TimeSpan.FromSeconds(10)));
 		SD.InitializeForUnitTests();
+		MSBuildInternals.InitializeMSBuildEnvironment(); // with the real SDK, not the one made up below
 		SD.Services.RemoveService(typeof(ICSharpCode.Core.IPropertyService));
 		SD.Services.AddService(typeof(ICSharpCode.Core.IPropertyService), new Settings(directory));
 		SD.Services.AddService(typeof(IMSBuildEngine), FileChangeWatcherTests.Answering<IMSBuildEngine>.Create((name, _) => name == "get_GlobalBuildProperties" ? new Dictionary<string, string>() : null));
@@ -107,6 +108,15 @@ public sealed class PackageChangeBatchTests : IDisposable
 
 	static byte[] Content(MSBuildBasedProject project) => File.ReadAllBytes(project.FileName.ToString());
 	static string? Version(MSBuildBasedProject project, string id) => SolutionPackages.CollectAll(project).GetValueOrDefault(id);
+
+	/// <summary>The first evaluation of a project sets the SDK for the whole process, and all programs that later tests start inherit it.</summary>
+	[Fact]
+	public void TheMadeUpSdkIsNotThatOfTheTestProcess()
+	{
+		Assert.Null(Version(AddProject("App"), Json));
+		foreach (string name in new[] { "DOTNET_ROOT", "DOTNET_HOST_PATH", "MSBuildSDKsPath", "MSBuildToolsPath" })
+			Assert.DoesNotContain("od-package-batch", Environment.GetEnvironmentVariable(name) ?? "");
+	}
 
 	[Fact]
 	public async Task AProjectWhoseRestoreFailsGoesBackAndTheOthersStay()
