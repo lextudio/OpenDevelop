@@ -603,13 +603,16 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			if (available <= 0)
 				return;
 
-			var byId = toolBars.ToDictionary(ToolBarId, StringComparer.OrdinalIgnoreCase);
-			SetToolBarRows(toolBarRows.Wrap(available, id => {
-				// Measure unconstrained: a ToolBar asked to fit a narrow slot reports the *clipped*
-				// width it settled for, which is the very thing being corrected here.
-				byId[id].Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-				return byId[id].DesiredSize.Width;
-			}));
+			SetToolBarRows(toolBarRows.Wrap(available, FullToolBarWidth));
+		}
+
+		double FullToolBarWidth(string id)
+		{
+			ToolBar tb = toolBars.First(t => string.Equals(ToolBarId(t), id, StringComparison.OrdinalIgnoreCase));
+			// Measure unconstrained: a ToolBar asked to fit a narrow slot reports the *clipped*
+			// width it settled for, which is the very thing being corrected here.
+			tb.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+			return tb.DesiredSize.Width;
 		}
 
 		void SetToolBarRows(IReadOnlyList<IReadOnlyList<string>> rows)
@@ -626,9 +629,21 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		// The tray moves a dragged strip by Band and BandIndex only; the order of its ToolBars stays.
 		void OnToolBarDragged(object sender, DragCompletedEventArgs e)
 		{
-			if (e.OriginalSource is Thumb { TemplatedParent: ToolBar dragged } && toolBarTray.ToolBars.Contains(dragged)
-				&& toolBarRows.Moved(ToolBarId(dragged), toolBarTray.ToolBars.GroupBy(tb => tb.Band).OrderBy(row => row.Key).Select(row => row.OrderBy(tb => tb.BandIndex).Select(ToolBarId))))
+			if (e.OriginalSource is not Thumb { TemplatedParent: ToolBar dragged } || !toolBarTray.ToolBars.Contains(dragged))
+				return;
+			toolBarTray.UpdateLayout();
+			double place = dragged.TranslatePoint(new Point(), toolBarTray).X;
+			// The tray gave the strips on the way a smaller width.
+			foreach (ToolBar tb in toolBars)
+				tb.ClearValue(WidthProperty);
+			string id = ToolBarId(dragged);
+			var rows = toolBarTray.ToolBars.GroupBy(tb => tb.Band).OrderBy(row => row.Key).Select(row => {
+				var ids = row.OrderBy(tb => tb.BandIndex).Select(ToolBarId);
+				return row.Contains(dragged) ? ToolBarRows.Drop(ids, id, place, FullToolBarWidth) : ids;
+			}).ToList();
+			if (toolBarRows.Moved(id, rows))
 				CommandBarCustomization.Change(file => file.Strips = toolBarRows.SaveRows(file.Strips));
+			AssignToolBarBands();
 		}
 
 

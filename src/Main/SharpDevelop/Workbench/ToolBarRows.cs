@@ -105,6 +105,23 @@ sealed class ToolBarRows
 		return shown.Select(row => row.Select(s => s.Id).ToList()).ToList();
 	}
 
+	/// <summary>
+	/// The order of a row in which a strip was dropped: before the first other strip whose middle, at its full width, is right of the place. The tray
+	/// itself narrows the strips on the way and never puts one before the first, because the pointer would have to leave the tray for that.
+	/// </summary>
+	public static IReadOnlyList<string> Drop(IEnumerable<string> row, string dragged, double place, Func<string, double> width)
+	{
+		var others = row.Where(id => !string.Equals(id, dragged, StringComparison.OrdinalIgnoreCase)).ToList();
+		double left = 0;
+		int index = others.FindIndex(id => {
+			double middle = left + width(id) / 2;
+			left += width(id);
+			return middle > place;
+		});
+		others.Insert(index < 0 ? others.Count : index, dragged);
+		return others;
+	}
+
 	/// <summary>Takes over the rows after the user has dragged a strip; false when nothing changed.</summary>
 	public bool Moved(string dragged, IEnumerable<IEnumerable<string>> rows)
 	{

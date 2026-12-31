@@ -96,6 +96,18 @@ public sealed class ToolBarRowsTests
 		Assert.Equal("<Strip id='A' visible='false' /><Strip id='B' future='x' /><Strip id='user:2' name='Other' /><Strip id='C' visible='false' />", Text(rows.SaveVisible(saved, "C")));
 	}
 
+	[Theory]
+	[InlineData("BACD", "B", 30, "BACD")] // the tray swapped them already
+	[InlineData("ABCD", "B", 30, "BACD")] // A was narrowed to its arrow
+	[InlineData("ABCD", "B", 80, "ABCD")] // only a little to the left
+	[InlineData("ABCD", "D", 60, "ADBC")]
+	[InlineData("BCAD", "A", 200, "BCAD")]
+	[InlineData("ABCD", "C", 0, "CABD")]
+	public void AStripTakesThePlaceItWasDroppedAt(string row, string dragged, double place, string expected)
+	{
+		Assert.Equal(expected, string.Concat(ToolBarRows.Drop(row.Select(c => c.ToString()), dragged, place, _ => 100)));
+	}
+
 	[Fact]
 	public void ReadsTheLayoutOf600()
 	{
