@@ -7,6 +7,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 
 namespace ICSharpCode.FormsDesigner.Services;
@@ -32,7 +33,7 @@ public sealed class FormsRichTextEditor : ITypeEditor
 			using var source = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(Convert.ToString(item.Value) ?? ""));
 			editor.SelectAll(); editor.Selection.Load(source, DataFormats.Rtf);
 		} catch (Exception ex) {
-			MessageBox.Show(Window.GetWindow(owner), DesignerText.Get("Designer.FormattedText.LosesData", "This RTF content cannot be edited without losing data.") + "\n\n" + ex.Message, DesignerText.Get("Designer.FormattedText.Title", "Formatted text"), MessageBoxButton.OK, MessageBoxImage.Warning);
+			SD.MessageService.ShowWarning(DesignerText.Get("Designer.FormattedText.LosesData", "This RTF content cannot be edited without losing data.") + "\n\n" + ex.Message);
 			return;
 		}
 		var dialog = new Window { Title = DesignerText.Get("Designer.Edit.FormattedText", "Edit formatted text"), Owner = Window.GetWindow(owner), Width = 560, Height = 360, WindowStartupLocation = WindowStartupLocation.CenterOwner };
@@ -50,7 +51,7 @@ public sealed class FormsRichTextEditor : ITypeEditor
 				item.PropertyDescriptor.SetValue(item.Instance, System.Text.Encoding.UTF8.GetString(output.ToArray()));
 				dialog.DialogResult = true;
 			} catch (Exception ex) {
-				MessageBox.Show(dialog, ex.Message, DesignerText.Get("Designer.FormattedText.Title", "Formatted text"), MessageBoxButton.OK, MessageBoxImage.Warning);
+				SD.MessageService.ShowWarning(ex.Message);
 			}
 		};
 		buttons.Children.Add(ok); buttons.Children.Add(new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) });

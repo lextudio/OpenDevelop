@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 using Xceed.Wpf.Toolkit.PropertyGrid;
@@ -47,7 +48,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			var cancel = new Button { Content = DesignerText.Button("Global.CancelButtonText", "Cancel"), IsCancel = true, MinWidth = 76, Margin = new Thickness(4, 0, 0, 0) };
 			ok.Click += async (_, _) => {
 				if (!TryExtract(editor, out var runs)) {
-					MessageBox.Show(dialog, DesignerText.Get("Designer.FormattedText.NotSaved", "Only direct text runs with supported formatting can be saved."), DesignerText.Get("Designer.FormattedText.Title", "Formatted text"), MessageBoxButton.OK, MessageBoxImage.Warning);
+					SD.MessageService.ShowWarning(DesignerText.Get("Designer.FormattedText.NotSaved", "Only direct text runs with supported formatting can be saved."));
 					return;
 				}
 				ok.IsEnabled = false;
@@ -58,10 +59,10 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 					if (result.Accepted)
 						dialog.DialogResult = true;
 					else
-						MessageBox.Show(dialog, result.Error, DesignerText.Get("Designer.FormattedText.Title", "Formatted text"), MessageBoxButton.OK, MessageBoxImage.Warning);
+						SD.MessageService.ShowWarning(result.Error);
 				} catch (Exception ex) {
 					if (dialog.IsVisible)
-						MessageBox.Show(dialog, ex.Message, DesignerText.Get("Designer.FormattedText.Title", "Formatted text"), MessageBoxButton.OK, MessageBoxImage.Warning);
+						SD.MessageService.ShowWarning(ex.Message);
 				} finally {
 					if (dialog.IsVisible) {
 						ok.IsEnabled = true;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 
@@ -59,7 +60,7 @@ sealed class TableLayoutTracksDialog : Window
 		if (!model.TrySwitchAxis(rows, (string?)sizeType.SelectedItem ?? "AutoSize", value.Text, out var error)) {
 			// The click changes the checked state before this event; restore the axis whose
 			// invalid editor value is still displayed.
-			MessageBox.Show(this, error, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+			SD.MessageService.ShowWarning(error);
 			editing = true; (model.ShowingRows ? rowButton : columnButton).IsChecked = true; editing = false;
 			return;
 		}
@@ -69,7 +70,7 @@ sealed class TableLayoutTracksDialog : Window
 	{
 		if (editing) return;
 		if (!model.TrySelect(tracks.SelectedIndex, (string?)sizeType.SelectedItem ?? "AutoSize", value.Text, out var error)) {
-			MessageBox.Show(this, error, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+			SD.MessageService.ShowWarning(error);
 			editing = true; tracks.SelectedIndex = model.SelectedIndex; editing = false;
 			return;
 		}
@@ -85,7 +86,7 @@ sealed class TableLayoutTracksDialog : Window
 	void Accept()
 	{
 		if (model.TryCommit((string?)sizeType.SelectedItem ?? "AutoSize", value.Text, out var error)) DialogResult = true;
-		else MessageBox.Show(this, error, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+		else SD.MessageService.ShowWarning(error);
 	}
 
 	public static bool Show(Window? owner, DesignerTableLayoutTracks source, out IReadOnlyList<DesignerTableLayoutTrackEdit> rows, out IReadOnlyList<DesignerTableLayoutTrackEdit> columns)

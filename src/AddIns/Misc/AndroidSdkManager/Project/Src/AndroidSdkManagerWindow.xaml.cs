@@ -73,7 +73,7 @@ namespace ICSharpCode.AndroidSdkManager
 				if (!loadTracker.IsCurrent(run))
 					return;
 				packages = Array.Empty<SdkPackage>();
-				MessageBox.Show(this, ex.Message, ExtensionResources.GetString("AndroidSdkManager.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+				SD.MessageService.ShowWarning(ex.Message);
 			} finally {
 				// Cleared only when no other run is still in flight; an older run must not hide the newer one's indicator.
 				if (loadTracker.End(run))
@@ -191,7 +191,7 @@ namespace ICSharpCode.AndroidSdkManager
 				if (toRemove.Count > 0)
 					await service.UninstallAsync(sdkRoot, toRemove);
 			} catch (Exception ex) {
-				MessageBox.Show(this, ex.Message, ExtensionResources.GetString("AndroidSdkManager.Title"), MessageBoxButton.OK, MessageBoxImage.Error);
+				SD.MessageService.ShowError(ex.Message);
 			}
 
 			await RefreshAsync();

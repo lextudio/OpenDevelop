@@ -8,6 +8,8 @@ using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Logging;
 
+using OpenAvalon.Dialogs;
+
 namespace ICSharpCode.SharpDevelop.Services;
 
 /// <summary>WPF-backed application message service with the workbench as dialog owner.</summary>
@@ -92,7 +94,7 @@ sealed class WpfMessageService : IMessageService
 
 	/// <summary>Shows the message box without a look at the test mode.</summary>
 	internal MessageBoxResult ShowBox(string text, string caption, MessageBoxButton buttons, MessageBoxImage image) =>
-		Invoke(() => MessageBoxWindow.Show(GetDialogOwner(), text, caption, buttons, image));
+		Invoke(() => MessageDialogs.Show(GetDialogOwner(), text, caption, buttons, image));
 
 	Window GetDialogOwner()
 	{
@@ -130,7 +132,7 @@ sealed class WpfMessageService : IMessageService
 			if (GetDialogOwner() is Window owner)
 				ExceptionBox.ShowCopyableError(StringParser.Parse("${res:MessageService.ErrorOccurred}"), text, owner);
 			else
-				MessageBoxWindow.Show(null, text, ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+				MessageDialogs.Show(null, text, ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
 		});
 	}
 
@@ -217,20 +219,25 @@ sealed class WpfMessageService : IMessageService
 
 	int ShowButtonDialog(string caption, string dialogText, string iconName, int acceptButtonIndex, int cancelButtonIndex, string[] buttontexts)
 	{
-		int result = -1;
-		var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-		var window = CreateDialog(caption, dialogText, iconName, buttons);
-		for (int index = 0; index < buttontexts.Length; index++) {
-			int selectedIndex = index;
-			var button = new Button {
-				Content = StringParser.Parse(buttontexts[index]), MinWidth = 80, Margin = new Thickness(4, 0, 0, 0),
-				IsDefault = index == acceptButtonIndex, IsCancel = index == cancelButtonIndex
-			};
-				button.Click += (_, _) => { result = selectedIndex; CloseDialog(window); };
-			buttons.Children.Add(button);
-		}
-		window.ShowDialog();
-		return result;
+		var icon = iconName switch {
+			"Icons.16x16.Error" => DialogIcon.Error,
+			"Icons.16x16.Warning" => DialogIcon.Warning,
+			"Icons.16x16.Question" => DialogIcon.Question,
+			"Icons.16x16.Information" => DialogIcon.Information,
+			_ => DialogIcon.None
+		};
+		var buttons = Array.ConvertAll(buttontexts, text => text switch {
+			// The usual ones bring their access keys.
+			"${res:Global.OKButtonText}" => new DialogButton(DialogCommand.OK),
+			"${res:Global.CancelButtonText}" => new DialogButton(DialogCommand.Cancel),
+			"${res:Global.Yes}" => new DialogButton(DialogCommand.Yes),
+			"${res:Global.No}" => new DialogButton(DialogCommand.No),
+			"${res:Global.RetryButtonText}" => new DialogButton(DialogCommand.Retry),
+			"${res:Global.IgnoreButtonText}" => new DialogButton(DialogCommand.Ignore),
+			// Only texts of the IDE have access keys; in one of an extension or a language server "&" is an ampersand.
+			_ => new DialogButton(text.Contains("${res:") ? StringParser.Parse(text) : text.Replace("&", "&&"))
+		});
+		return MessageDialogs.Ask(GetDialogOwner(), StringParser.Parse(dialogText), ParseCaption(caption ?? DefaultMessageBoxTitle), icon, acceptButtonIndex, cancelButtonIndex, buttons);
 	}
 
 	public string ShowInputBox(string caption, string dialogText, string defaultValue)
@@ -270,27 +277,6 @@ sealed class WpfMessageService : IMessageService
 			if (window.IsVisible)
 				window.DialogResult = true;
 		}));
-
-	Window CreateDialog(string caption, string text, UIElement buttons) => CreateDialog(caption, text, null, buttons);
-
-	Window CreateDialog(string caption, string text, string iconName, UIElement buttons)
-	{
-		var panel = new StackPanel();
-		UIElement message = new TextBlock { Text = StringParser.Parse(text), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-		var icon = string.IsNullOrEmpty(iconName) ? null : PresentationResourceService.GetBitmapSource(iconName);
-		if (icon != null) {
-			var row = new DockPanel();
-			var image = new Image { Source = icon, Width = 32, Height = 32, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Top };
-			DockPanel.SetDock(image, Dock.Left);
-			row.Children.Add(image);
-			row.Children.Add(message);
-			message = row;
-		}
-		((FrameworkElement)message).Margin = new Thickness(0, 0, 0, 16);
-		panel.Children.Add(message);
-		panel.Children.Add(buttons);
-		return CreateDialog(caption, panel);
-	}
 
 	// The text of a button or menu entry is often the title too; a title has no access key.
 	static string ParseCaption(string caption) => caption.StartsWith("${res:", StringComparison.Ordinal)

@@ -13,6 +13,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
+using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Extensibility;
 
 namespace ICSharpCode.AndroidDeviceManager
@@ -53,7 +54,7 @@ namespace ICSharpCode.AndroidDeviceManager
 				var images = await service.ListInstalledSystemImagesAsync(sdkRoot);
 				systemImageComboBox.ItemsSource = images;
 			} catch (Exception ex) {
-				MessageBox.Show(this, ex.Message, ExtensionResources.GetString("AndroidDeviceManager.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+				SD.MessageService.ShowWarning(ex.Message);
 			} finally {
 				busyIndicator.IsBusy = false;
 				saveButton.IsEnabled = true;
@@ -121,7 +122,7 @@ namespace ICSharpCode.AndroidDeviceManager
 		{
 			var name = nameTextBox.Text?.Trim();
 			if (string.IsNullOrEmpty(name)) {
-				MessageBox.Show(this, ExtensionResources.GetString("AvdEditor.EnterName"), ExtensionResources.GetString("AndroidDeviceManager.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+				SD.MessageService.ShowWarning(ExtensionResources.GetString("AvdEditor.EnterName"));
 				return;
 			}
 
@@ -131,13 +132,13 @@ namespace ICSharpCode.AndroidDeviceManager
 				if (existingAvd == null) {
 					var image = systemImageComboBox.SelectedItem as SystemImageInfo;
 					if (image == null) {
-						MessageBox.Show(this, ExtensionResources.GetString("AvdEditor.SelectSystemImage"), ExtensionResources.GetString("AndroidDeviceManager.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
+						SD.MessageService.ShowWarning(ExtensionResources.GetString("AvdEditor.SelectSystemImage"));
 						return;
 					}
 					var device = baseDeviceComboBox.SelectedItem as DeviceDefinition;
 					var created = await service.CreateAvdAsync(sdkRoot, name, image.PackageId, device?.Id, force: true);
 					if (!created) {
-						MessageBox.Show(this, ExtensionResources.GetString("AvdEditor.CreateFailed"), ExtensionResources.GetString("AndroidDeviceManager.Title"), MessageBoxButton.OK, MessageBoxImage.Error);
+						SD.MessageService.ShowError(ExtensionResources.GetString("AvdEditor.CreateFailed"));
 						return;
 					}
 					configPath = System.IO.Path.Combine(
@@ -154,7 +155,7 @@ namespace ICSharpCode.AndroidDeviceManager
 
 				DialogResult = true;
 			} catch (Exception ex) {
-				MessageBox.Show(this, ex.Message, ExtensionResources.GetString("AndroidDeviceManager.Title"), MessageBoxButton.OK, MessageBoxImage.Error);
+				SD.MessageService.ShowError(ex.Message);
 			} finally {
 				saveButton.IsEnabled = true;
 			}

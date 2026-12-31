@@ -94,7 +94,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Dialogs
 		void OkButtonClick(object sender, RoutedEventArgs e)
 		{
 			if (!IsValid || !Members.Any(m => m.IsChecked)) {
-				MessageBox.Show(this, "Please choose a valid interface name, file name, and at least one member.");
+				SD.MessageService.ShowWarning("Please choose a valid interface name, file name, and at least one member.");
 				return;
 			}
 			// The file is written at once, and nothing would bring back what was in it.

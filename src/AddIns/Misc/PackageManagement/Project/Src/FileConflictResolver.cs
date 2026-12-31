@@ -18,6 +18,7 @@
 
 using System;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop;
 using NuGet;
 
 namespace ICSharpCode.PackageManagement
@@ -41,19 +42,15 @@ namespace ICSharpCode.PackageManagement
 			if (workbench.InvokeRequired) {
 				return workbench.SafeThreadFunction(() => ResolveFileConflict(message));
 			} else {
-				var viewModel = new FileConflictViewModel(message);
-				FileConflictView view = CreateFileConflictView(viewModel);
-				view.ShowDialog();
-				return viewModel.GetResolution();
+				int answer = SD.MessageService.ShowCustomDialog("${res:PackageManagement.FileConflict.Title}", message, 2, 2,
+					"${res:Global.Yes}", "${res:PackageManagement.FileConflict.YesToAll}", "${res:Global.No}", "${res:PackageManagement.FileConflict.NoToAll}");
+				return answer switch {
+					0 => FileConflictResolution.Overwrite,
+					1 => FileConflictResolution.OverwriteAll,
+					3 => FileConflictResolution.IgnoreAll,
+					_ => FileConflictResolution.Ignore
+				};
 			}
-		}
-		
-		FileConflictView CreateFileConflictView(FileConflictViewModel viewModel)
-		{
-			var view = new FileConflictView();
-			view.ViewModel = viewModel;
-			view.Owner = Owner;
-			return view;
 		}
 	}
 }
