@@ -61,12 +61,13 @@ namespace ICSharpCode.SharpDevelop
 		}
 
 		/// <summary>Records the decision for a solution or project about to open and makes it the current workspace.</summary>
-		public static void Establish(IWorkspaceTrustService trust, string solutionOrProjectFile, TrustDialog dialog = null)
+		/// <param name="decidedRoot">The root of the open solution when this one is only reloaded: the user has answered for it, and Restricted Mode stays.</param>
+		public static void Establish(IWorkspaceTrustService trust, string solutionOrProjectFile, TrustDialog dialog = null, string decidedRoot = null)
 		{
 			if (trust == null)
 				return;
 			string root = trust.GetTrustRoot(solutionOrProjectFile);
-			if (trust.IsEnabled && trust.GetState(root) == TrustState.Restricted)
+			if (trust.IsEnabled && root != decidedRoot && trust.GetState(root) == TrustState.Restricted)
 				Ask(trust, root, dialog);
 			trust.SetCurrentWorkspace(root);
 			if (trust.IsEnabled && trust.CurrentState == TrustState.Restricted) {

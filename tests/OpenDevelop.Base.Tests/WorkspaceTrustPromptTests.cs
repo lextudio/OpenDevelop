@@ -78,6 +78,25 @@ public sealed class WorkspaceTrustPromptTests : IDisposable
 	}
 
 	[Fact]
+	public void Establish_AReloadStaysRestrictedWithoutAskingAgain()
+	{
+		string file = Solution("repo");
+		var service = Create();
+		WorkspaceTrustPrompt.Establish(service, file, new Dialog(answer: 2).Show);
+		string decided = service.CurrentWorkspaceRoot;
+		service.SetCurrentWorkspace(null); // closed
+
+		var again = new Dialog(answer: 0);
+		WorkspaceTrustPrompt.Establish(service, file, again.Show, decided);
+		Assert.Equal(0, again.Calls);
+		Assert.Equal(TrustState.Restricted, service.CurrentState);
+
+		// Another folder asks, whatever was open before.
+		WorkspaceTrustPrompt.Establish(service, Solution("other"), again.Show, decided);
+		Assert.Equal(1, again.Calls);
+	}
+
+	[Fact]
 	public void Establish_ClosedDialog_IsRestricted()
 	{
 		var service = Create();

@@ -232,10 +232,12 @@ namespace ICSharpCode.SharpDevelop.Project
 				await solutionBuilder.WhenIdle();
 				return open == loadingSolutionGeneration && OpenSynchronouslyReportingAllErrors(fileName); // else something newer opens
 			}
+			var trust = SD.GetService<IWorkspaceTrustService>();
+			string decidedRoot = CurrentSolution?.FileName == fileName ? trust?.CurrentWorkspaceRoot : null;
 			if (!CloseSolution(allowCancel: true))
 				return false;
 
-			WorkspaceTrustPrompt.Establish(SD.GetService<IWorkspaceTrustService>(), fileName);
+			WorkspaceTrustPrompt.Establish(trust, fileName, decidedRoot: decidedRoot);
 			BeginSolutionOpen();
 			ResolveProjectBindings();
 			LoadingSolution = fileName;
