@@ -34,12 +34,12 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			}
 			catch (PatchNotExpressibleException e)
 			{
-				Console.Error.WriteLine($"design-host: minimal save not expressible ({e.Message}); regenerating the document.");
+				Console.Error.WriteLine($"WpfDesign.SurfaceHost: minimal save not expressible ({e.Message}); regenerating the document.");
 				return null;
 			}
 			catch (XmlException e)
 			{
-				Console.Error.WriteLine($"design-host: minimal save could not re-read the source ({e.Message}); regenerating the document.");
+				Console.Error.WriteLine($"WpfDesign.SurfaceHost: minimal save could not re-read the source ({e.Message}); regenerating the document.");
 				return null;
 			}
 		}

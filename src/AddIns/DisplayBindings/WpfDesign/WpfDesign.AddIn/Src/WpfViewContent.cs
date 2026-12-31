@@ -403,6 +403,18 @@ namespace ICSharpCode.WpfDesign.AddIn
 		static readonly bool traceTimes = Environment.GetEnvironmentVariable("OPENDEVELOP_DESIGNER_TRACE") == "1";
 
 		/// <summary>The IDE's part of the times that the host writes with the same clock, see its StartTrace.</summary>
+		static readonly WpfHostOutput hostOutput = new WpfHostOutput();
+		// Whoever traces, and the integration tests, read the whole story of the host in the pad.
+		static readonly bool showAllHostLines = traceTimes || Environment.GetEnvironmentVariable("OD_TEST_MODE") == "1";
+
+		static void ShowHostLine(string line)
+		{
+			if (showAllHostLines || hostOutput.IsForUser(line))
+				DesignerOutput.AppendLine(DesignerOutput.Channel(OutputChannelName), line);
+			else
+				AddInLog.Log.Info(line);
+		}
+
 		static void Trace(string message)
 		{
 			if (traceTimes)
@@ -425,8 +437,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			{
 				// One shared child may serve many documents. Route at connection creation (in the
 				// Remote client), not per document, so each host line appears once in this channel.
-				WpfSurfaceHostClient.OutputLineSink ??= line =>
-					DesignerOutput.AppendLine(DesignerOutput.Channel(OutputChannelName), line);
+				WpfSurfaceHostClient.OutputLineSink ??= ShowHostLine;
 				DesignerOutput.AppendLine(DesignerOutput.Channel(OutputChannelName),
 					"Opening " + PrimaryFile.FileName + " with " + WpfSurfaceHostClient.GetBackendName(selectedBackend) + " host.");
 				Trace("load begins");

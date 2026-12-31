@@ -256,7 +256,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			var state = new DesignerSessionState { SessionId = snapshot.SessionId, DocumentId = snapshot.DocumentId, Version = snapshot.Version };
 			try
 			{
-				Console.Error.WriteLine($"design-host: snapshot primary='{snapshot.PrimaryFileName}', project='{snapshot.ProjectFileName}', assembly='{snapshot.ProjectAssemblyPath}'.");
+				Console.Error.WriteLine($"WpfDesign.SurfaceHost: snapshot primary='{snapshot.PrimaryFileName}', project='{snapshot.ProjectFileName}', assembly='{snapshot.ProjectAssemblyPath}'.");
 				// Phase 1 slice (see wpf-designer.md's Phase 1 progress notes): any target
 				// assembly - the project's own output OR a resolved reference (a referenced
 				// control library / NuGet package) - means type resolution must happen here in
@@ -388,7 +388,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					.FirstOrDefault();
 				if (!string.IsNullOrEmpty(candidate))
 				{
-					Console.Error.WriteLine($"design-host: using discovered project assembly '{candidate}'.");
+					Console.Error.WriteLine($"WpfDesign.SurfaceHost: using discovered project assembly '{candidate}'.");
 					return candidate;
 				}
 			}
@@ -543,7 +543,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					}
 				}
 				if (repaired > 0)
-					Console.Error.WriteLine($"design-host: re-applied {repaired} style(s) that WPF had rejected (unusable trigger bindings).");
+					Console.Error.WriteLine($"WpfDesign.SurfaceHost: re-applied {repaired} style(s) that WPF had rejected (unusable trigger bindings).");
 			}
 			catch (Exception e)
 			{
@@ -791,7 +791,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 					Console.Error.WriteLine("design-host: original XamlDesignContext did not produce an app ResourceDictionary.");
 					return (null, null);
 				}
-				Console.Error.WriteLine("design-host: app resources loaded through original XamlDesignContext.");
+				Console.Error.WriteLine("WpfDesign.SurfaceHost: app resources loaded through original XamlDesignContext.");
 			}
 			catch (Exception e)
 			{
@@ -879,7 +879,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 				replaced++;
 			}
 			if (replaced > 0)
-				Console.Error.WriteLine($"design-host: replaced {replaced} internal visibility converter(s) with design-time shims.");
+				Console.Error.WriteLine($"WpfDesign.SurfaceHost: replaced {replaced} internal visibility converter(s) with design-time shims.");
 		}
 
 		/// <summary>Rewrites every attribute value of the form
@@ -4166,7 +4166,7 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			}
 			catch (Exception e)
 			{
-				Console.Error.WriteLine("design-host: the failed design root stays in the layout queue: " + e.GetBaseException().Message);
+				Console.Error.WriteLine("WpfDesign.SurfaceHost: the failed design root stays in the layout queue: " + e.GetBaseException().Message);
 			}
 		}
 
@@ -6591,10 +6591,10 @@ namespace ICSharpCode.WpfDesign.SurfaceHost
 			{
 				// Written BEFORE the compositor calls. Composition runs synchronously on this
 				// (dispatcher) thread and can block on an unvalidated headless adapter, so this
-				// line is the diagnostic that survives a hang: if it is the LAST line in
-				// OpenDevelop's Output pad, GPU composition is what stalled - restart with
+				// line is the diagnostic that survives a hang: if it is the LAST line of the host in
+				// OpenDevelop's log, GPU composition is what stalled - restart with
 				// OPENDEVELOP_WPF_GPU_RENDER=0 to use the bounded software fallback instead.
-				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU composition starting ({pixelWidth}x{pixelHeight}); if this is the last Output-pad line, composition is blocking.");
+				Console.Error.WriteLine($"WpfDesign.SurfaceHost: GPU composition starting ({pixelWidth}x{pixelHeight}); if this is the last line of the host, composition is blocking.");
 				if (CreateRenderTarget != null)
 					renderTarget ??= CreateRenderTarget();
 				else
