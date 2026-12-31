@@ -209,6 +209,7 @@ namespace ICSharpCode.SharpDevelop.Sda
 			CommandWrapper.RegisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested += eh);
 			CommandWrapper.UnregisterConditionRequerySuggestedHandler = (eh => CommandManager.RequerySuggested -= eh);
 			StringParser.RegisterStringTagProvider(new SharpDevelopStringTagProvider());
+			StringParser.RegisterStringTagProvider(ICSharpCode.Core.Presentation.ShortcutTagProvider.Prefix, new ICSharpCode.Core.Presentation.ShortcutTagProvider());
 			
 			// Must be registered before startup.RunInitialization() below: that call runs every
 			// addin's Autostart command (e.g. GitAddIn's RegisterEventsCommand), and

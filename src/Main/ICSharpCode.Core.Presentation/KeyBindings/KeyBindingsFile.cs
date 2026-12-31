@@ -16,12 +16,16 @@ namespace ICSharpCode.Core.Presentation
 	/// The file is edited in place as an XML document, so whatever this version does not understand (elements, attributes, a newer
 	/// <c>version</c>) is written back as it was. A file that cannot be read is treated as empty, and the unreadable original is kept
 	/// (as <c>.corrupt</c>) before the first save overwrites it.
+	/// The <c>scheme</c> attribute of the root names the key scheme in use (<see cref="KeyBindingSchemes.DefaultId"/> when it is missing). The commands directly
+	/// below the root are the changes of THAT scheme, so that an older version still finds them; those of the others are below their <c>&lt;Scheme id="..."&gt;</c>.
+	/// A scheme of the user has a <c>basedOn</c> and keeps its element while it is in use.
 	/// </remarks>
 	public sealed class KeyBindingsFile
 	{
 		public const int CurrentVersion = 1;
 		public const string RootName = "KeyBindings";
 		public const string CommandName = "Command";
+		public const string SchemeName = "Scheme";
 
 		readonly XDocument document;
 		string unreadableOriginalPath;
@@ -53,15 +57,87 @@ namespace ICSharpCode.Core.Presentation
 		/// <summary>The command key -> gesture text pairs, in file order. An empty gesture means "no shortcut".</summary>
 		public IReadOnlyDictionary<string, string> Overrides {
 			get {
-				var result = new Dictionary<string, string>(StringComparer.Ordinal);
-				foreach (XElement element in CommandElements()) {
-					string key = (string)element.Attribute("key");
-					string gesture = (string)element.Attribute("gesture");
-					if (string.IsNullOrWhiteSpace(key) || gesture == null)
+				return ReadCommands(document.Root);
+			}
+		}
+
+		static IReadOnlyDictionary<string, string> ReadCommands(XElement parent)
+		{
+			var result = new Dictionary<string, string>(StringComparer.Ordinal);
+			foreach (XElement element in parent.Elements(CommandName)) {
+				string key = (string)element.Attribute("key");
+				string gesture = (string)element.Attribute("gesture");
+				if (string.IsNullOrWhiteSpace(key) || gesture == null)
+					continue;
+				result[key.Trim()] = gesture.Trim();
+			}
+			return result;
+		}
+
+		/// <summary>The name of the key scheme in use.</summary>
+		public string ActiveScheme {
+			get {
+				string id = ((string)document.Root.Attribute("scheme"))?.Trim();
+				return string.IsNullOrEmpty(id) ? KeyBindingSchemes.DefaultId : id;
+			}
+		}
+
+		/// <summary>The schemes the file knows, with the changes of each; the one in use is always among them.</summary>
+		public IReadOnlyList<KeyBindingScheme> Schemes {
+			get {
+				string active = ActiveScheme;
+				var result = new List<KeyBindingScheme>();
+				foreach (XElement element in document.Root.Elements(SchemeName)) {
+					string id = IdOf(element);
+					if (string.IsNullOrEmpty(id) || result.Any(s => s.Id == id))
 						continue;
-					result[key.Trim()] = gesture.Trim();
+					result.Add(new KeyBindingScheme(id, BaseOf(id, (string)element.Attribute("basedOn")), id == active ? Overrides : ReadCommands(element)));
 				}
+				if (result.All(s => s.Id != active))
+					result.Add(new KeyBindingScheme(active, BaseOf(active, null), Overrides));
 				return result;
+			}
+		}
+
+		static string IdOf(XElement scheme)
+		{
+			return ((string)scheme.Attribute("id"))?.Trim();
+		}
+
+		static string BaseOf(string id, string basedOn)
+		{
+			if (KeyBindingSchemes.IsBuiltIn(id))
+				return null;
+			return KeyBindingSchemes.IsBuiltIn(basedOn) ? basedOn : KeyBindingSchemes.DefaultId;
+		}
+
+		/// <summary>Replaces the schemes and their changes, and names the one in use.</summary>
+		public void ReplaceSchemes(string active, IEnumerable<KeyBindingScheme> schemes)
+		{
+			var list = schemes.ToList();
+			KeyBindingScheme used = list.First(s => s.Id == active);
+			document.Root.SetAttributeValue("scheme", active);
+			Clear();
+			foreach (var pair in used.Overrides)
+				Set(pair.Key, pair.Value);
+			foreach (XElement element in document.Root.Elements(SchemeName).ToArray())
+				if (list.All(s => s.Id != IdOf(element)))
+					element.Remove();
+			foreach (KeyBindingScheme scheme in list) {
+				XElement element = document.Root.Elements(SchemeName).FirstOrDefault(e => IdOf(e) == scheme.Id);
+				if (scheme.IsBuiltIn && (scheme == used || scheme.Overrides.Count == 0)) {
+					element?.Remove();
+					continue;
+				}
+				if (element == null) {
+					element = new XElement(SchemeName, new XAttribute("id", scheme.Id));
+					document.Root.Add(element);
+				}
+				element.SetAttributeValue("basedOn", scheme.BasedOn);
+				element.Elements(CommandName).Remove();
+				if (scheme != used)
+					foreach (var pair in scheme.Overrides)
+						element.Add(new XElement(CommandName, new XAttribute("key", pair.Key), new XAttribute("gesture", pair.Value ?? "")));
 			}
 		}
 

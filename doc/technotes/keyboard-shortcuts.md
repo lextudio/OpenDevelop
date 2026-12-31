@@ -13,6 +13,28 @@ refused, and a reassign takes from the other commands only the shortcuts that ov
 `KeyboardShortcutsModelTests`, `ShortcutMatcherTests`, `ManagedBindingsTests`) and live through an extension command
 with two shortcuts (`ExtensibilitySampleTests.ExtensionCommand_RunsFromEachOfItsKeyboardShortcuts`); the Add button itself was
 not driven.
+
+## Key schemes (2026-12-31)
+
+The page offers whole sets of shortcuts: Visual Studio (the default, also for a user who never chose one), SharpDevelop, Rider, and schemes of the user.
+
+- **Layers.** The user's change, else the key of the scheme, else the manifest. The manifests are the scheme "SharpDevelop"; the tables of the other two
+  (`KeyBindingSchemes`) name only the commands whose keys differ. A command that has no key in the other program keeps its own one, unless that key means
+  something else there. `KeyBindingSchemesTests.ASchemeFitsTheCommandsOfTheIde` checks the tables against the add-ins of the build: every command exists, every key can be
+  assigned, and no two commands clash that did not before. A new default key in a manifest can make it fail: give the command another key in that scheme.
+- **`KeyBindingService.Overrides`** is the scheme with the user's changes on top, so the editor, the terminal and the designers need to know nothing of schemes.
+  `UserOverrides` are the changes alone.
+- **The changes belong to a scheme.** In `KeyBindings.xml` the root's `scheme` names the one in use, the `<Command>` elements directly below the root are ITS changes (an older version
+  reads just these), and `<Scheme id="..." basedOn="...">` holds the changes of the others. A scheme of the user is a named set of changes on one of the IDE.
+- **A key of the user wins** over the same key of the scheme: it runs first, a chord of the scheme does not take its first stroke, and a control that sees keys before the window
+  (the editor, the light bulb) leaves it alone.
+- **Terminal.** Chords do not start in it (`KeyBindingService.KeepChordsFrom`): Ctrl+K, Ctrl+R and Ctrl+E belong to the shell.
+- **AltGr** arrives as Ctrl+Alt on Windows. A menu command on Ctrl+Alt+letter therefore does not match while the right Alt key is down.
+- **The light bulb** is the command `editor:QuickActions`: Ctrl+T, in Visual Studio's scheme also Ctrl+., in Rider's Alt+Enter.
+- **Texts** that tell the reader a key write it as `` (`ShortcutTagProvider` has the names), so that they follow the scheme.
+- Not taken over: keys whose second stroke is a bare letter (`Ctrl+\, E`), which a gesture cannot express, and the keys of the editor's routed commands: Delete Line stays at Ctrl+D and Redo at Ctrl+Y
+  (Visual Studio has Ctrl+Shift+L, Rider Ctrl+Y for Delete Line).
+
 Facts below were read from the code and from the `.addin` manifests on that date.
 The counts come from a script over the **57 product `.addin` files**: the 79 tracked ones minus the 15 under `samples/` and the 7 test fixtures
 (`*.Tests/TestResources`, `tests/`). The samples are left out on purpose: they carry their own menus (for example `Control|Z` on `Undo` in `SdaBase.addin`)
@@ -27,7 +49,7 @@ A user can, from the Settings dialog, give a command a keyboard shortcut, change
 result applies at once and is still there after a restart. The issue's own example, "Clean", has **no** default shortcut today, so assigning one
 to a command that has none is the first-class case, not an afterthought.
 
-Not goals of the first version: two-step chords (`Ctrl+K, Ctrl+C`), several gestures for one command, keymap presets (VS, Eclipse, ...),
+Not goals of the first version: two-step chords (`Ctrl+K, Ctrl+C`), several gestures for one command, keymap presets (VS, Eclipse, ...; both came later),
 per-project or per-solution shortcuts, shortcuts for the editor's built-in editing actions (see "Phases").
 
 ## What exists today (verified)
@@ -251,4 +273,4 @@ all strings go through `${res:...}` with English, Simplified and Traditional Chi
 3. A manifest that gives the same command different gestures on different items (none today) would be resolved by the service to one; the catalog should log it.
 4. Commands built by a `Builder` (dynamic lists such as recent files or window lists) cannot be keyed; they stay as they are.
 5. Several gestures per command and chords are the obvious next requests; the file format (a `<Command>` element) can take more attributes or child elements under a new `version`.
-6. Whether the page should offer scheme presets is a product decision, not a technical one.
+6. Scheme presets: decided and done, see "Key schemes".

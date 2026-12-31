@@ -21,6 +21,7 @@ namespace ICSharpCode.Core.Presentation
 	/// the same item (the same <c>codon</c>) registers again, which is what a context menu does every time it opens, so the table does not grow.
 	/// Two sites with the same gesture on one owner are combined, the first that can execute runs, as before. Bindings that other code added to
 	/// an owner are not touched.
+	/// Between the user's overrides and the manifest are the keys of the chosen scheme (<see cref="KeyBindingSchemes"/>).
 	/// Everything that touches an owner must run on the owner's thread (the UI thread).
 	/// </remarks>
 	public sealed class KeyBindingService
@@ -34,6 +35,7 @@ namespace ICSharpCode.Core.Presentation
 				lock (defaultLock) {
 					if (defaultInstance == null) {
 						defaultInstance = new KeyBindingService(FindDefaultFile(), LoggingService.Warn);
+						defaultInstance.SchemeKeysProvider = KeyBindingSchemes.KeysOf;
 						defaultInstance.CommandDefaultProvider = CreateAddInTreeDefaults();
 						defaultInstance.ShortcutConditionProvider = CreateAddInTreeConditions();
 					}
@@ -148,13 +150,66 @@ namespace ICSharpCode.Core.Presentation
 		/// </summary>
 		public Func<string, string> CommandDefaultProvider { get; set; }
 
-		/// <summary>The manifest conditions of single shortcuts of a command (null for none). They do not apply to the user's own shortcuts.</summary>
+		Func<string, IReadOnlyDictionary<string, string>> schemeKeysProvider;
+		IReadOnlyDictionary<string, string> schemeKeys, mergedOverrides;
+
+		/// <summary>The keys of a scheme of the IDE, by its name (<see cref="KeyBindingSchemes.KeysOf"/>); null: there are no schemes, only the manifests.</summary>
+		public Func<string, IReadOnlyDictionary<string, string>> SchemeKeysProvider {
+			get { return schemeKeysProvider; }
+			set {
+				schemeKeysProvider = value;
+				ForgetMerged();
+			}
+		}
+
+		void ForgetMerged()
+		{
+			schemeKeys = mergedOverrides = null;
+		}
+
+		/// <summary>The name of the key scheme in use.</summary>
+		public string ActiveScheme { get { return Data.ActiveScheme; } }
+
+		/// <summary>The schemes the user has chosen, changed or added; see <see cref="KeyBindingsFile.Schemes"/>.</summary>
+		public IReadOnlyList<KeyBindingScheme> Schemes { get { return Data.Schemes; } }
+
+		/// <summary>The keys of the scheme in use where they differ from the manifests, without the user's changes.</summary>
+		public IReadOnlyDictionary<string, string> SchemeKeys {
+			get {
+				if (schemeKeys == null)
+					schemeKeys = schemeKeysProvider == null ? new Dictionary<string, string>()
+						: schemeKeysProvider(Data.Schemes.First(s => s.Id == Data.ActiveScheme).BaseId) ?? new Dictionary<string, string>();
+				return schemeKeys;
+			}
+		}
+
+		/// <summary>Replaces the schemes and what the user changed in them, and chooses the one in use: one write, one rebuild.</summary>
+		public void ReplaceSchemes(string active, IEnumerable<KeyBindingScheme> schemes)
+		{
+			if (schemes == null)
+				throw new ArgumentNullException("schemes");
+			Data.ReplaceSchemes(active, schemes);
+			SaveAndApply();
+		}
+
+		/// <summary>Whether a shortcut that the user gave to another command starts with the same stroke.</summary>
+		bool IsTakenByUser(string commandKey, ShortcutGesture gesture)
+		{
+			foreach (var pair in Data.Overrides) {
+				IReadOnlyList<ShortcutGesture> own;
+				if (pair.Key != commandKey && ShortcutGesture.TryParseList(pair.Value, out own) && own.Any(gesture.Overlaps))
+					return true;
+			}
+			return false;
+		}
+
+		/// <summary>The manifest conditions of single shortcuts of a command (null for none). They do not apply to the shortcuts of the user or of a scheme.</summary>
 		public Func<string, IReadOnlyList<KeyValuePair<ShortcutGesture, ICondition>>> ShortcutConditionProvider { get; set; }
 
 		ICondition ConditionOf(string commandKey, ShortcutGesture gesture)
 		{
 			string overridden;
-			if (ShortcutConditionProvider == null || Data.Overrides.TryGetValue(commandKey, out overridden))
+			if (ShortcutConditionProvider == null || Overrides.TryGetValue(commandKey, out overridden))
 				return null;
 			return ShortcutConditionProvider(commandKey)?.FirstOrDefault(c => SameStroke(c.Key.First, gesture.First) && SameStroke(c.Key.Second, gesture.Second)).Value;
 		}
@@ -171,8 +226,26 @@ namespace ICSharpCode.Core.Presentation
 			return CommandDefaultProvider(commandKey);
 		}
 
-		/// <summary>The overrides: command key -> gesture text, an empty text meaning "no shortcut".</summary>
+		/// <summary>
+		/// What applies instead of the manifests: command key -> gesture text, an empty text meaning "no shortcut". These are the keys of the scheme and, before
+		/// them, the user's own ones.
+		/// </summary>
 		public IReadOnlyDictionary<string, string> Overrides {
+			get {
+				if (SchemeKeys.Count == 0)
+					return Data.Overrides;
+				if (mergedOverrides == null) {
+					var merged = SchemeKeys.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+					foreach (var pair in Data.Overrides)
+						merged[pair.Key] = pair.Value;
+					mergedOverrides = merged;
+				}
+				return mergedOverrides;
+			}
+		}
+
+		/// <summary>Only what the user changed in the scheme in use.</summary>
+		public IReadOnlyDictionary<string, string> UserOverrides {
 			get { return Data.Overrides; }
 		}
 
@@ -180,7 +253,7 @@ namespace ICSharpCode.Core.Presentation
 		public string ResolveText(string commandKey, string defaultGesture)
 		{
 			string overridden;
-			string text = Data.Overrides.TryGetValue(commandKey, out overridden) ? overridden : EffectiveDefault(commandKey, defaultGesture);
+			string text = Overrides.TryGetValue(commandKey, out overridden) ? overridden : EffectiveDefault(commandKey, defaultGesture);
 			return string.IsNullOrWhiteSpace(text) ? null : text;
 		}
 
@@ -194,11 +267,19 @@ namespace ICSharpCode.Core.Presentation
 
 		/// <summary>
 		/// The single-stroke gestures a command effectively has, in order: the key chords of <see cref="ResolveShortcuts"/> are left out, because the
-		/// controls that match key presses themselves (the editor, the terminal, a design surface) take single strokes only.
+		/// controls that match key presses themselves (the editor, the terminal, a design surface) take single strokes only. Such a control comes before the
+		/// window, so a key that only the scheme gives it is left to the command the user gave the same key.
 		/// </summary>
 		public IReadOnlyList<KeyGesture> ResolveStrokes(string commandKey, string defaultGesture)
 		{
-			return ResolveShortcuts(commandKey, defaultGesture).Where(g => !g.IsChord).Select(g => g.First).ToList();
+			bool ofScheme = SchemeKeys.ContainsKey(commandKey) && !Data.Overrides.ContainsKey(commandKey);
+			return ResolveShortcuts(commandKey, defaultGesture).Where(g => !g.IsChord && !(ofScheme && IsTakenByUser(commandKey, g))).Select(g => g.First).ToList();
+		}
+
+		/// <summary>Whether the key press is a shortcut of the command.</summary>
+		public bool Matches(string commandKey, string defaultGesture, Key key, ModifierKeys modifiers)
+		{
+			return ResolveStrokes(commandKey, defaultGesture).Any(g => g.Key == key && g.Modifiers == modifiers);
 		}
 
 		/// <summary>The first shortcut of <see cref="ResolveShortcuts"/>; null when there is none.</summary>
@@ -209,7 +290,7 @@ namespace ICSharpCode.Core.Presentation
 
 		/// <summary>
 		/// The shortcuts a command effectively has (each one key stroke or a chord of two): its override (an empty one is the explicit "none"), else the
-		/// default. An override that does not parse is reported and ignored, so the default applies; empty when there is none.
+		/// key of the scheme, else the default. An override that does not parse is reported and ignored, so the default applies; empty when there is none.
 		/// </summary>
 		public IReadOnlyList<ShortcutGesture> ResolveShortcuts(string commandKey, string defaultGesture)
 		{
@@ -221,6 +302,9 @@ namespace ICSharpCode.Core.Presentation
 				if (gestures != null)
 					return gestures;
 			}
+			string ofScheme;
+			if (SchemeKeys.TryGetValue(commandKey, out ofScheme))
+				return string.IsNullOrWhiteSpace(ofScheme) ? NoGestures : TryParse(ofScheme, commandKey, "shortcut of the scheme") ?? NoGestures;
 			defaultGesture = EffectiveDefault(commandKey, defaultGesture);
 			return string.IsNullOrWhiteSpace(defaultGesture) ? NoGestures : TryParse(defaultGesture, commandKey, "default shortcut") ?? NoGestures;
 		}
@@ -252,7 +336,6 @@ namespace ICSharpCode.Core.Presentation
 				SaveAndApply();
 		}
 
-		/// <summary>Removes every override.</summary>
 		/// <summary>
 		/// Replaces every override at once (the Settings page applies its working copy this way): one write, one rebuild.
 		/// Nothing is changed when a CHANGED gesture does not parse; an entry that is already in the file and is passed back unchanged is kept as it is.
@@ -278,6 +361,7 @@ namespace ICSharpCode.Core.Presentation
 			SaveAndApply();
 		}
 
+		/// <summary>Removes every override of the scheme in use.</summary>
 		public void ResetAll()
 		{
 			if (Data.Overrides.Count == 0)
@@ -290,12 +374,14 @@ namespace ICSharpCode.Core.Presentation
 		public void Reload()
 		{
 			file = null;
+			ForgetMerged();
 			ApplyAll();
 			Changed?.Invoke(this, EventArgs.Empty);
 		}
 
 		void SaveAndApply()
 		{
+			ForgetMerged();
 			if (filePath != null)
 				Data.Save(filePath);
 			ApplyAll();
@@ -410,10 +496,14 @@ namespace ICSharpCode.Core.Presentation
 			state.Chords.Clear();
 
 			var groups = new List<KeyValuePair<KeyGesture, List<KeyValuePair<Site, ShortcutGesture>>>>();
-			foreach (Site site in state.Sites) {
+			var user = Data.Overrides;
+			// What the user assigned comes first: of two commands with one key, it runs if it can.
+			foreach (Site site in state.Sites.OrderBy(s => user.ContainsKey(s.Key) ? 0 : 1)) {
 				foreach (ShortcutGesture gesture in site.Gestures) {
 					if (gesture.IsChord) {
-						state.Chords.Add(gesture, Wrap(site, gesture));
+						// A chord takes its first stroke in every case, also from a command the user gave this stroke.
+						if (user.ContainsKey(site.Key) || !state.Sites.Any(s => user.ContainsKey(s.Key) && s.Gestures.Any(g => !g.IsChord && g.Overlaps(gesture))))
+							state.Chords.Add(gesture, Wrap(site, gesture));
 						continue;
 					}
 					KeyGesture stroke = gesture.First;
@@ -432,7 +522,7 @@ namespace ICSharpCode.Core.Presentation
 					System.Windows.Input.ICommand command = Wrap(bound.Key, bound.Value);
 					combined = combined == null ? command : new AmbiguousCommandWrapper(combined, command);
 				}
-				var binding = new InputBinding(combined, group.Key);
+				var binding = new InputBinding(combined, IsCharacterWithAltGr(group.Key.Key, group.Key.Modifiers) ? new ShortcutKeyGesture(group.Key) : group.Key);
 				owner.InputBindings.Add(binding);
 				state.Added.Add(binding);
 			}
@@ -456,9 +546,47 @@ namespace ICSharpCode.Core.Presentation
 			return command;
 		}
 
+		/// <summary>
+		/// A key with Ctrl+Alt of a menu command. Windows reports the AltGr key as Ctrl+Alt: with it a letter is a character of the keyboard layout (Polish AltGr+O), which has to
+		/// reach the text and not the command on Ctrl+Alt+O.
+		/// </summary>
+		sealed class ShortcutKeyGesture : KeyGesture
+		{
+			public ShortcutKeyGesture(KeyGesture stroke) : base(stroke.Key, stroke.Modifiers, stroke.DisplayString) { }
+
+			public override bool Matches(object targetElement, InputEventArgs inputEventArgs)
+			{
+				return base.Matches(targetElement, inputEventArgs) && !(OperatingSystem.IsWindows() && Keyboard.IsKeyDown(System.Windows.Input.Key.RightAlt));
+			}
+		}
+
+		/// <summary>Whether the stroke is one that types a character with the AltGr key.</summary>
+		internal static bool IsCharacterWithAltGr(Key key, ModifierKeys modifiers)
+		{
+			return (modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) == (ModifierKeys.Control | ModifierKeys.Alt)
+				&& (key >= Key.A && key <= Key.Z || key >= Key.D0 && key <= Key.D9 || key >= Key.Oem1 && key <= Key.Oem102);
+		}
+
+		static readonly List<Type> withoutChords = new List<Type>();
+
+		/// <summary>Key chords do not start while the focus is in such an element: a terminal, whose programs need Ctrl+K, Ctrl+R and the like themselves.</summary>
+		public static void KeepChordsFrom(Type elementType)
+		{
+			if (!withoutChords.Contains(elementType))
+				withoutChords.Add(elementType);
+		}
+
+		static bool HasNoChords(DependencyObject element)
+		{
+			for (; element != null; element = (element is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(element) : null) ?? LogicalTreeHelper.GetParent(element))
+				if (withoutChords.Any(t => t.IsInstanceOfType(element)))
+					return true;
+			return false;
+		}
+
 		static void OnPreviewKeyDown(ChordRouter router, System.Windows.Input.KeyEventArgs e)
 		{
-			if (e.Handled)
+			if (e.Handled || (withoutChords.Count > 0 && HasNoChords(e.OriginalSource as DependencyObject)))
 				return;
 			System.Windows.Input.Key key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
 			System.Windows.Input.ICommand command;

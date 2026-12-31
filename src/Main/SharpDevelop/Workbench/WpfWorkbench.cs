@@ -1362,7 +1362,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		// physical function key in SystemKey (instead of Key.F5 directly).
 		var physicalKey = e.Key == Key.System ? e.SystemKey : e.Key;
 		if (!e.Handled && physicalKey == Key.F5) {
-			if (e.KeyboardDevice.Modifiers == ModifierKeys.None) {
+			// Not when the scheme or the user gave the command another key.
+			bool HasKey(string command) => KeyBindingService.Default.Matches("class:ICSharpCode.SharpDevelop.Project.Commands." + command, null, Key.F5, e.KeyboardDevice.Modifiers);
+			if (e.KeyboardDevice.Modifiers == ModifierKeys.None && (HasKey("ContinueDebuggingCommand") || HasKey("StartDebuggingCommand"))) {
 #pragma warning disable OD0001 // The IDE's own menu command.
 				// F5 is Continue while something is debugged, and Run when nothing is.
 				if (SD.Debugger.IsDebugging || ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current != null
@@ -1372,7 +1374,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				e.Handled = true;
 				return;
 			}
-			if (e.KeyboardDevice.Modifiers == ModifierKeys.Control) {
+			if (e.KeyboardDevice.Modifiers == ModifierKeys.Control && HasKey("ExecuteWithoutDebugger")) {
 #pragma warning disable OD0001 // The IDE's own menu command.
 				if (ICSharpCode.SharpDevelop.Project.Commands.Execute.KeyMayStart)
 					new ICSharpCode.SharpDevelop.Project.Commands.ExecuteWithoutDebugger().Run();
@@ -1380,7 +1382,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				e.Handled = true;
 				return;
 			}
-			if (e.KeyboardDevice.Modifiers == ModifierKeys.Shift && (SD.Debugger.IsDebugging || ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current != null)) {
+			if (e.KeyboardDevice.Modifiers == ModifierKeys.Shift && HasKey("StopDebuggingCommand") && (SD.Debugger.IsDebugging || ICSharpCode.SharpDevelop.Debugging.ExternalDebugSessions.Current != null)) {
 				new ICSharpCode.SharpDevelop.Project.Commands.StopDebuggingCommand().Run();
 				e.Handled = true;
 				return;
@@ -1391,7 +1393,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		// portable host maps the macOS Command key onto ModifierKeys.Control, while a literal
 		// Ctrl+S never arrives at all - macOS consumes it as a system shortcut (it opens Siri),
 		// so an automated "Ctrl+S" looks like a silently ignored save rather than a swallowed key.
-		if (!e.Handled && e.Key == Key.S && e.KeyboardDevice.Modifiers == ModifierKeys.Control) {
+		if (!e.Handled && e.Key == Key.S && e.KeyboardDevice.Modifiers == ModifierKeys.Control
+		    && KeyBindingService.Default.Matches("class:ICSharpCode.SharpDevelop.Commands.SaveFile", null, Key.S, ModifierKeys.Control)) {
 			new ICSharpCode.SharpDevelop.Commands.SaveFile().Run();
 			e.Handled = true;
 			return;

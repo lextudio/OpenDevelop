@@ -186,7 +186,7 @@
 		<Border x:Name="Header" Grid.Row="0" Grid.Column="0" Background="Transparent"
 		        HorizontalAlignment="Left" MouseUp="Header_MouseUp" ToolTipService.ShowDuration="3000">
 			<Border.ToolTip>
-				<ToolTip Placement="Top"><TextBlock Text="{od:Localize AvalonEdit.ContextActions.AvailableActions}" /></ToolTip>
+				<ToolTip Placement="Top" Opened="HeaderTip_Opened"><TextBlock x:Name="HeaderTip" /></ToolTip>
 			</Border.ToolTip>
 			<Grid>
 				<Grid.ColumnDefinitions>

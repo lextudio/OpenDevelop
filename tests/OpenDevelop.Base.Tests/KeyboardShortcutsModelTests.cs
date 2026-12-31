@@ -438,8 +438,9 @@ public sealed class KeyboardShortcutsModelTests : IDisposable
 		Assert.Equal("Ctrl+K, Ctrl+C", ok.Gesture);
 		Assert.Empty(ok.Conflicts); // Ctrl+K belongs to a control-scope command: shadowing at most, not a conflict
 		Assert.Equal("class:Foo.Fold", Assert.Single(ok.Shadows).Key);
-		// a control-scope command cannot
-		Assert.False(model.Check("class:Foo.Fold", "Ctrl+K, Ctrl+C").IsValid);
+		// a control-scope command cannot, except one of the editor's menu, whose keys the main window has
+		Assert.False(model.Check("class:Foo.Rename", "Ctrl+K, Ctrl+C").IsValid);
+		Assert.True(model.Check("class:Foo.Fold", "Ctrl+K, Ctrl+C").IsValid);
 		// a Workbench single stroke that begins a Workbench chord is a conflict
 		model.Assign("class:Foo.Clean", "Ctrl+K, Ctrl+C");
 		var clash = model.Check("class:Foo.Rebuild", "Ctrl+K");

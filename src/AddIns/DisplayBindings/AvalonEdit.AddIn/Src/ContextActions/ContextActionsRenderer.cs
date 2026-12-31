@@ -98,7 +98,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 		
 		async void ContextActionsRenderer_KeyDown(object sender, KeyEventArgs e)
 		{
-			if (e.Key == Key.T && Keyboard.Modifiers == ModifierKeys.Control) {
+			if (EditorKeyBindings.IsQuickActions(e)) {
+				e.Handled = true;
 				if (popup == null)
 					popup = new ContextActionsBulbPopup(editorView.TextArea);
 				if (popup.IsOpen && popup.ViewModel != null && popup.ViewModel.Actions != null && popup.ViewModel.Actions.Count > 0) {

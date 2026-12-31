@@ -68,10 +68,15 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 				this.ActionsTreeView.Focus();
 		}
 		
+		void HeaderTip_Opened(object sender, RoutedEventArgs e)
+		{
+			HeaderTip.Text = ICSharpCode.SharpDevelop.Editor.EditorKeyBindings.QuickActionsTip;
+		}
+
 		void Header_MouseUp(object sender, MouseButtonEventArgs e)
 		{
 			this.IsOpen = !this.IsOpen;
-			// The arrow keys and Enter then choose an action, as after Ctrl+T.
+			// The arrow keys and Enter then choose an action, as after the key of the light bulb.
 			if (this.IsOpen)
 				Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(Focus));
 		}

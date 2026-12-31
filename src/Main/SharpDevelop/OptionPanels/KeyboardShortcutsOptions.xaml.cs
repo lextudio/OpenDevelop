@@ -78,15 +78,44 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			return CommandCatalog.MainMenuLabels(addIns).Concat(CommandCatalog.PadTitles(addIns)).DistinctBy(label => label.Key).ToDictionary(label => label.Key, label => label.Value);
 		}
 
-		readonly KeyboardShortcutsModel model;
-		readonly List<RowView> views;
-		readonly ICollectionView collection;
+		readonly KeySchemesModel schemes;
+		/// <summary>The shortcuts of the scheme that is chosen now.</summary>
+		KeyboardShortcutsModel model;
+		List<RowView> views;
+		ICollectionView collection;
+		bool showingSchemes;
 
 		public KeyboardShortcutsOptions()
 		{
 			InitializeComponent();
 			var addIns = SD.AddInTree.AddIns;
-			model = new KeyboardShortcutsModel(CommandCatalog.Build(addIns, ExternalCommands.All()), KeyBindingService.Default.Overrides, GetGroupLabels(addIns));
+			schemes = new KeySchemesModel(CommandCatalog.Build(addIns, ExternalCommands.All()), KeyBindingService.Default, GetGroupLabels(addIns));
+			schemeLabel.Content = SchemeText("Scheme", "Scheme:");
+			saveSchemeButton.Content = SchemeText("SaveScheme", "Save As...");
+			AutomationProperties.SetName(schemeBox, SchemeText("Scheme", "Scheme:"));
+			ShowSchemes();
+		}
+
+		static string SchemeText(string key, string fallback)
+		{
+			return ExternalCommand.Localize("Dialog.Options.IDEOptions.Keyboard." + key, fallback);
+		}
+
+		/// <summary>Shows the list of schemes and the shortcuts of the chosen one.</summary>
+		void ShowSchemes()
+		{
+			showingSchemes = true;
+			schemeBox.Items.Clear();
+			foreach (KeyBindingScheme scheme in schemes.Schemes)
+				schemeBox.Items.Add(new ComboBoxItem { Content = KeyBindingSchemes.DisplayName(scheme.Id), Tag = scheme.Id, IsSelected = scheme.Id == schemes.ActiveId });
+			showingSchemes = false;
+			ShowModel();
+		}
+
+		void ShowModel()
+		{
+			deleteSchemeButton.IsEnabled = schemes.CanDelete;
+			model = schemes.Active;
 			views = model.Rows.Select(r => new RowView(model, r)).ToList();
 			collection = CollectionViewSource.GetDefaultView(views);
 			collection.GroupDescriptions.Add(new PropertyGroupDescription("GroupName"));
@@ -94,8 +123,40 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			collection.SortDescriptions.Add(new SortDescription("Name", ListSortDirection.Ascending));
 			collection.Filter = Accept;
 			commandList.ItemsSource = collection;
+			captureBox.Text = "";
 			ShowDetails();
 			ShowUnknown();
+		}
+
+		void SchemeChanged(object sender, SelectionChangedEventArgs e)
+		{
+			if (showingSchemes || (schemeBox.SelectedItem as ComboBoxItem)?.Tag is not string id)
+				return;
+			schemes.Select(id);
+			ShowModel();
+		}
+
+		void SaveSchemeClick(object sender, RoutedEventArgs e)
+		{
+			string name = "";
+			while (true) {
+				name = SD.MessageService.ShowInputBox(SchemeText("SaveScheme.Title", "Save Keyboard Scheme"), "${res:Global.Name}:", name);
+				if (string.IsNullOrWhiteSpace(name))
+					return;
+				if (schemes.IsFree(name))
+					break;
+				SD.MessageService.ShowError(string.Format(SchemeText("SchemeExists", "There is already a scheme named \"{0}\"."), name.Trim()));
+			}
+			schemes.SaveAs(name);
+			ShowSchemes();
+		}
+
+		void DeleteSchemeClick(object sender, RoutedEventArgs e)
+		{
+			if (SD.MessageService.AskQuestion(string.Format(SchemeText("DeleteSchemeQuestion", "Delete the scheme \"{0}\"?"), schemes.ActiveId))) {
+				schemes.Delete();
+				ShowSchemes();
+			}
 		}
 
 		void UnknownToggled(object sender, RoutedEventArgs e)
@@ -128,20 +189,20 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 
 		public override bool SaveOptions()
 		{
-			if (model.IsDirty)
-				model.Commit(KeyBindingService.Default);
+			if (schemes.IsDirty)
+				schemes.Commit(KeyBindingService.Default);
 			return base.SaveOptions();
 		}
 
 		/// <summary>
-		/// The height the page needs, measured at the default dialog size: the parts that do not shrink (description, search, details, buttons, margins) are about 160 px
+		/// The height the page needs, measured at the default dialog size: the parts that do not shrink (description, scheme, search, details, buttons, margins) are about 190 px
 		/// and the list gives way down to its MinHeight of 100 px. Some headroom is added for wrapped text (translated strings, narrow dialog). The section of overrides for
 		/// commands that are not loaded adds its header (about 26 px) when it is shown and its list (up to 80 px) when it is open. Below this the dialog scrolls the whole page;
 		/// the dialog's own MinHeight keeps that from happening in practice.
 		/// </summary>
 		public double MinimumContentHeight {
 			get {
-				double height = 320;
+				double height = 340;
 				if (unknownExpander.Visibility == Visibility.Visible) {
 					height += 26;
 					if (unknownExpander.IsExpanded)

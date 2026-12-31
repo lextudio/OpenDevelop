@@ -13,7 +13,18 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="{core:Localize Dialog.Options.IDEOptions.Keyboard.Description}" TextWrapping="Wrap" />
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="{core:Localize Dialog.Options.IDEOptions.Keyboard.Description}" TextWrapping="Wrap" />
+            <DockPanel Margin="0,6,0,0">
+                <Label x:Name="schemeLabel" Target="{Binding ElementName=schemeBox}" Padding="0,0,6,0" VerticalAlignment="Center" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="saveSchemeButton" Padding="8,2" Margin="6,0,0,0" Click="SaveSchemeClick" />
+                    <Button x:Name="deleteSchemeButton" Content="{core:Localize Global.Delete}" Padding="8,2" Margin="4,0,0,0" Click="DeleteSchemeClick" />
+                    <Button x:Name="resetAllButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.ResetAll}" Padding="8,2" Margin="4,0,0,0" Click="ResetAllClick" />
+                </StackPanel>
+                <ComboBox x:Name="schemeBox" SelectionChanged="SchemeChanged" />
+            </DockPanel>
+        </StackPanel>
 
         <Grid Grid.Row="1" Margin="0,6,0,6">
             <Grid.ColumnDefinitions>
@@ -99,8 +110,6 @@
             <Button x:Name="reassignButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Reassign}" Visibility="Collapsed"
                     HorizontalAlignment="Left" Margin="0,4,0,0" Padding="8,2" Click="ReassignClick" />
             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                <Button x:Name="resetAllButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.ResetAll}"
-                        Padding="8,2" Margin="0,0,6,0" Click="ResetAllClick" />
                 <Button x:Name="importButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Import}"
                         Padding="8,2" Margin="0,0,6,0" Click="ImportClick" />
                 <Button x:Name="exportButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Export}"

@@ -111,6 +111,7 @@ namespace OpenDevelop.Terminal
 		public void Run()
 		{
 			ExternalCommands.Register(() => TerminalShortcuts.Describe(OperatingSystem.IsMacOS()));
+			KeyBindingService.KeepChordsFrom(typeof(TerminalView)); // the shell needs Ctrl+K, Ctrl+R and the like
 		}
 	}
 }

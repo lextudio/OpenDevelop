@@ -40,7 +40,8 @@ public sealed class EditorKeyBindingsTests : IDisposable
 			.Elements("data").Select(data => (string)data.Attribute("name")!).ToHashSet();
 		var names = EditorKeyBindings.Describe().Select(command => command.Key[(command.Key.LastIndexOf('.') + 1)..]).ToList();
 		Assert.NotEmpty(names);
-		Assert.DoesNotContain(names, name => name != "Delete" && !texts.Contains("Dialog.Options.IDEOptions.Keyboard.Editor." + name));
+		// The light bulb takes the text of its tip.
+		Assert.DoesNotContain(names, name => name != "Delete" && name != EditorKeyBindings.QuickActionsKey && !texts.Contains("Dialog.Options.IDEOptions.Keyboard.Editor." + name));
 	}
 
 	[Xunit.UIFactAttribute]

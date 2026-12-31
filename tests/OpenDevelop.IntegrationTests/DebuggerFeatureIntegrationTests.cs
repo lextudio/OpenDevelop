@@ -198,7 +198,7 @@ public sealed class DebuggerFeatureIntegrationTests
             // The key of Toggle Breakpoint is for the selected instruction
             string last = code.Last(r => r.GetProperty("Text").GetString()!.StartsWith("ret", StringComparison.Ordinal)).GetProperty("Address").GetString()!;
             Assert.True((await _app.InvokeAsync("od.debug.disassembly", "focus", last)).GetProperty("inUse").GetBoolean());
-            Assert.True((await _app.InvokeAsync("od.keybindings.invoke", "F7")).GetProperty("executed").GetBoolean());
+            Assert.True((await _app.InvokeAsync("od.keybindings.invoke", "F9")).GetProperty("executed").GetBoolean());
             await WaitForBreakpointAsync(last);
             await _app.InvokeAsync("od.debug.continue", true, 30);
             Assert.Equal(last, await CurrentAsync());

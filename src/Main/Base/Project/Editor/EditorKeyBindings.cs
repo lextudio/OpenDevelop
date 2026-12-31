@@ -76,9 +76,31 @@ namespace ICSharpCode.SharpDevelop.Editor
 		/// </summary>
 		public static IEnumerable<ExternalCommand> Describe()
 		{
-			return Described().Values;
+			return Described().Values.Append(new ExternalCommand(QuickActionsKey, QuickActionsName, Scope, Scope, QuickActionsGesture));
 		}
 
+		/// <summary>The command that opens the light bulb at the caret. The editor matches its key itself, because it is no routed command.</summary>
+		public const string QuickActionsKey = KeyPrefix + "QuickActions";
+		public const string QuickActionsGesture = "Ctrl+T";
+
+		/// <summary>The text of the bulb without the key that it names at its end.</summary>
+		static string QuickActionsName => System.Text.RegularExpressions.Regex.Replace(
+			ExternalCommand.Localize("AvalonEdit.ContextActions.AvailableActions", "Available actions"), @"\s*[(\uFF08][^()\uFF08\uFF09]*\+\s*T\s*[)\uFF09]\s*$", "");
+
+		/// <summary>The tip of the bulb, with the key it has now.</summary>
+		public static string QuickActionsTip {
+			get {
+				var shortcut = KeyBindingService.Default.ResolveShortcut(QuickActionsKey, QuickActionsGesture);
+				return shortcut == null ? QuickActionsName : QuickActionsName + " (" + shortcut.ToDisplayText() + ")";
+			}
+		}
+
+		/// <summary>Whether the key press asks for the light bulb. An input method may have seen the key first.</summary>
+		public static bool IsQuickActions(KeyEventArgs e)
+		{
+			var key = e.Key switch { Key.System => e.SystemKey, Key.ImeProcessed => e.ImeProcessedKey, _ => e.Key };
+			return KeyBindingService.Default.Matches(QuickActionsKey, QuickActionsGesture, key, Keyboard.Modifiers);
+		}
 		static Dictionary<string, ExternalCommand> Described()
 		{
 			if (described != null)

@@ -8,13 +8,15 @@ namespace ICSharpCode.Core.Presentation
 	/// <summary>One row of the Keyboard page: a command and the shortcut it has in the working copy.</summary>
 	public sealed class ShortcutRow
 	{
-		internal ShortcutRow(CommandCatalogEntry entry, IReadOnlyDictionary<string, string> groupLabels)
+		internal ShortcutRow(CommandCatalogEntry entry, IReadOnlyDictionary<string, string> groupLabels, IReadOnlyDictionary<string, string> schemeKeys)
 		{
 			Entry = entry;
 			Key = entry.Key;
 			Name = entry.DisplayName;
 			IsRouted = entry.IsRouted;
-			DefaultGesture = KeyboardShortcutsModel.Normalize(entry.DefaultGesture);
+			ManifestGesture = KeyboardShortcutsModel.Normalize(entry.DefaultGesture);
+			string ofScheme;
+			DefaultGesture = schemeKeys != null && !IsRouted && schemeKeys.TryGetValue(Key, out ofScheme) ? KeyboardShortcutsModel.Normalize(ofScheme) : ManifestGesture;
 			Locations = entry.ItemPaths.Distinct().ToList();
 			Scope = entry.ExplicitScope ?? KeyboardShortcutsModel.ScopeOf(entry.ItemPaths);
 			Group = entry.ExplicitGroup ?? KeyboardShortcutsModel.GroupOf(entry.ItemPaths);
@@ -27,13 +29,16 @@ namespace ICSharpCode.Core.Presentation
 		public string Name { get; private set; }
 		public bool IsRouted { get; private set; }
 
-		/// <summary>The manifest shortcuts in the normal form (Ctrl+Shift+F8; several separated by "; "), null for none.</summary>
+		/// <summary>The shortcuts of the manifest in the normal form, null for none.</summary>
+		internal string ManifestGesture { get; private set; }
+
+		/// <summary>The shortcuts of the key scheme in the normal form (Ctrl+Shift+F8; several separated by "; "), null for none.</summary>
 		public string DefaultGesture { get; private set; }
 
 		/// <summary>The shortcuts in the working copy in the normal form (several separated by "; "), null for none.</summary>
 		public string Gesture { get; internal set; }
 
-		/// <summary>The working copy differs from the manifest default.</summary>
+		/// <summary>The working copy differs from the key scheme.</summary>
 		public bool IsCustomized { get { return !string.Equals(Gesture, DefaultGesture, StringComparison.OrdinalIgnoreCase); } }
 
 		/// <summary>The AddIn-tree paths of the items that run the command.</summary>
@@ -153,11 +158,13 @@ namespace ICSharpCode.Core.Presentation
 		/// <param name="catalog">The commands.</param>
 		/// <param name="groupLabels">Main menu id -> its label, to name the groups; null shows the ids.</param>
 		/// <param name="overrides">The overrides on disk now (command key -> gesture, empty = none); keys the catalog does not know are kept untouched.</param>
-		public KeyboardShortcutsModel(IReadOnlyList<CommandCatalogEntry> catalog, IReadOnlyDictionary<string, string> overrides, IReadOnlyDictionary<string, string> groupLabels = null)
+		/// <param name="schemeKeys">The keys of the scheme the overrides belong to, where they differ from the manifests; null for the manifests alone.</param>
+		public KeyboardShortcutsModel(IReadOnlyList<CommandCatalogEntry> catalog, IReadOnlyDictionary<string, string> overrides, IReadOnlyDictionary<string, string> groupLabels = null,
+		                              IReadOnlyDictionary<string, string> schemeKeys = null)
 		{
 			if (catalog == null)
 				throw new ArgumentNullException("catalog");
-			rows = catalog.Select(e => new ShortcutRow(e, groupLabels)).ToList();
+			rows = catalog.Select(e => new ShortcutRow(e, groupLabels, schemeKeys)).ToList();
 			byKey = rows.ToDictionary(r => r.Key);
 			initialOverrides = overrides == null ? new Dictionary<string, string>() : overrides.ToDictionary(p => p.Key, p => p.Value);
 			foreach (ShortcutRow row in rows) {
@@ -332,7 +339,7 @@ namespace ICSharpCode.Core.Presentation
 			foreach (ShortcutGesture parsed in Parse(gesture)) {
 				if (parsed.Strokes.Any(stroke => ReservedGestures.Contains(new KeyGestureConverter().ConvertToInvariantString(stroke))))
 					return Fail(parsed.ToInvariantText() + " is reserved by the system.");
-				if (parsed.IsChord && row.Scope != WorkbenchScope)
+				if (parsed.IsChord && row.Scope != WorkbenchScope && !IsEditorMenuCommand(row))
 					return Fail("A key sequence such as " + parsed.ToInvariantText() + " works for the commands of the main window only.");
 			}
 			string own = SelfOverlap(Parse(gesture));
@@ -345,6 +352,13 @@ namespace ICSharpCode.Core.Presentation
 				return Fail(gesture + " belongs to the built-in command \"" + builtIn.Name + "\", which cannot give it up.");
 			var shadows = others.Where(r => r.Scope != row.Scope && (r.Scope == WorkbenchScope || row.Scope == WorkbenchScope)).ToList();
 			return new AssignCheck(gesture, null, conflicts, shadows);
+		}
+
+		/// <summary>The main window has the keys of the editor's context menu, so key sequences work there too.</summary>
+		static bool IsEditorMenuCommand(ShortcutRow row)
+		{
+			return row.Locations.Any(p => p.StartsWith("/SharpDevelop/ViewContent/TextEditor/ContextMenu", StringComparison.Ordinal)
+			                              || p.StartsWith("/SharpDevelop/ViewContent/AvalonEdit/ContextMenu", StringComparison.Ordinal));
 		}
 
 		/// <summary>Why two shortcuts of one command cannot both work (a stroke that starts the other's key chord); null when they can.</summary>
@@ -415,7 +429,7 @@ namespace ICSharpCode.Core.Presentation
 			return wanted.Count > 0 && wanted.All(w => mine.Any(w.SameAs));
 		}
 
-		/// <summary>Back to the manifest default.</summary>
+		/// <summary>Back to the key of the scheme.</summary>
 		public void Reset(string commandKey)
 		{
 			ShortcutRow row = Find(commandKey);
@@ -529,10 +543,13 @@ namespace ICSharpCode.Core.Presentation
 				change.Row.Gesture = change.NewGesture;
 		}
 
-		/// <summary>Writes the overrides of the working copy to a file in the format of KeyBindings.xml.</summary>
+		/// <summary>Writes the working copy to a file in the format of KeyBindings.xml, with the keys of the scheme: the file gives the same keys whatever scheme it is read into.</summary>
 		public void Export(string path)
 		{
 			var file = new KeyBindingsFile();
+			foreach (ShortcutRow row in rows)
+				if (!row.IsRouted && !string.Equals(row.Gesture, row.ManifestGesture, StringComparison.OrdinalIgnoreCase))
+					file.Set(row.Key, row.Gesture ?? "");
 			foreach (var pair in BuildOverrides())
 				file.Set(pair.Key, pair.Value);
 			file.Save(path);

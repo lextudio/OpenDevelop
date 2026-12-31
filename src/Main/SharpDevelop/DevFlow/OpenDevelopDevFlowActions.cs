@@ -3413,9 +3413,23 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 		[DevFlowAction("od.keybindings.overrides", Description = "The user's keyboard shortcut overrides (command key -> gesture, empty meaning no shortcut), as KeyBindings.xml holds them")]
 		public static string KeyBindingOverrides()
 		{
-			return JsonSerializer.Serialize(new { success = true, overrides = ICSharpCode.Core.Presentation.KeyBindingService.Default.Overrides });
+			return JsonSerializer.Serialize(new { success = true, overrides = ICSharpCode.Core.Presentation.KeyBindingService.Default.UserOverrides });
 		}
 
+		[DevFlowAction("od.keybindings.scheme", Description = "Choose a key scheme (VisualStudio, SharpDevelop, Rider or one of the user), as the Keyboard page does; without a name only report the one in use and the ones there are")]
+		public static string KeyScheme(string name = "")
+		{
+			var service = ICSharpCode.Core.Presentation.KeyBindingService.Default;
+			var model = new ICSharpCode.Core.Presentation.KeySchemesModel(ICSharpCode.Core.Presentation.CommandCatalog.Build(SD.AddInTree.AddIns, ICSharpCode.Core.Presentation.ExternalCommands.All()), service);
+			if (!string.IsNullOrEmpty(name)) {
+				if (model.Schemes.All(s => s.Id != name))
+					return JsonSerializer.Serialize(new { success = false, error = "There is no such scheme" });
+				model.Select(name);
+				if (model.IsDirty)
+					model.Commit(service);
+			}
+			return JsonSerializer.Serialize(new { success = true, active = service.ActiveScheme, schemes = model.Schemes.Select(s => s.Id).ToArray() });
+		}
 		[DevFlowAction("od.keybindings.catalog", Description = "The commands that can have a keyboard shortcut (the AddIn tree's items grouped by command): key, name, manifest default, item count, routed or not")]
 		public static string KeyBindingCatalog()
 		{
@@ -3442,7 +3456,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			return JsonSerializer.Serialize(new { success = true, commandKey, gesture });
 		}
 
-		[DevFlowAction("od.keybindings.reset", Description = "Remove the override of a command, or of every command when commandKey is empty: the manifest shortcuts apply again")]
+		[DevFlowAction("od.keybindings.reset", Description = "Remove the override of a command, or of every command when commandKey is empty: the shortcuts of the key scheme apply again")]
 		public static string ResetKeyBinding(string commandKey = "")
 		{
 			if (string.IsNullOrEmpty(commandKey))
