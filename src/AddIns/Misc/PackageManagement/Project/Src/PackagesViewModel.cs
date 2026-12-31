@@ -195,7 +195,7 @@ namespace ICSharpCode.PackageManagement
 		/// <summary>
 		/// Reads the packages again after a change. An operation on several projects reports each of them: then once, at its end.
 		/// </summary>
-		protected void ReadPackagesAfterOperation()
+		protected internal void ReadPackagesAfterOperation()
 		{
 			if (!PackageOperationGate.IsBusy) {
 				ReadPackages();
@@ -520,8 +520,18 @@ namespace ICSharpCode.PackageManagement
 					registeredPackageRepositories.ActivePackageSource = value;
 					ReadPackages();
 					OnPropertyChanged(null);
+					PackageSourceSelected?.Invoke(this, EventArgs.Empty);
 				}
 			}
+		}
+
+		/// <summary>Another package source was selected in this list. It is the source of the other lists too.</summary>
+		internal event EventHandler PackageSourceSelected;
+
+		internal void ReadPackagesFromSelectedSource()
+		{
+			ReadPackages();
+			OnPropertyChanged(nameof(SelectedPackageSource));
 		}
 		
 		public bool ShowUpdateAllPackages { get; set; }

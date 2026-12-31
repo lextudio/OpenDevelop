@@ -17,6 +17,8 @@
 // DEALINGS IN THE SOFTWARE.
 
 using System;
+using ICSharpCode.ILSpy.Util;
+using ICSharpCode.SharpDevelop.Project;
 
 namespace ICSharpCode.PackageManagement
 {
@@ -41,6 +43,19 @@ namespace ICSharpCode.PackageManagement
 			UpdatedPackagesViewModel = new UpdatedPackagesViewModel(solution, packageManagementEvents, registeredPackageRepositories, updatedPackageViewModelFactory, taskFactory);
 			RecentPackagesViewModel = new RecentPackagesViewModel(solution, packageManagementEvents, registeredPackageRepositories, packageViewModelFactory, taskFactory);
 			ResolvedDependenciesViewModel = new ResolvedDependenciesViewModel(solution, new PackageManagementLogger(packageManagementEvents));
+
+			AvailablePackagesViewModel.PackageSourceSelected += (sender, e) => UpdatedPackagesViewModel.ReadPackagesFromSelectedSource();
+			UpdatedPackagesViewModel.PackageSourceSelected += (sender, e) => AvailablePackagesViewModel.ReadPackagesFromSelectedSource();
+			projectReloaded = MessageBus<ProjectReloadedMessageEventArgs>.Subscribe(ProjectReloaded);
+		}
+
+		readonly IDisposable projectReloaded;
+
+		/// <summary>A project file was changed outside of the IDE while the lists are open.</summary>
+		void ProjectReloaded(object sender, ProjectReloadedMessageEventArgs e)
+		{
+			InstalledPackagesViewModel.ReadPackagesAfterOperation();
+			UpdatedPackagesViewModel.ReadPackagesAfterOperation();
 		}
 		
 		public AvailablePackagesViewModel AvailablePackagesViewModel { get; protected set; }
@@ -60,6 +75,7 @@ namespace ICSharpCode.PackageManagement
 		
 		public void Dispose()
 		{
+			projectReloaded?.Dispose();
 			AvailablePackagesViewModel.Dispose();
 			InstalledPackagesViewModel.Dispose();
 			RecentPackagesViewModel.Dispose();
