@@ -248,10 +248,8 @@ namespace ICSharpCode.UnitTesting
 			// Echo each result to the run's output writer (the UnitTesting output pad) - without
 			// this the pad stayed completely empty after a run, with no textual record of what
 			// ran or how it went.
-			output.WriteLine("{0} {1}", node.DisplayName, converted.ResultType);
-			if (!string.IsNullOrEmpty(converted.Message))
-				output.WriteLine(converted.Message);
-			
+			converted.WriteTo(output, node.DisplayName);
+
 			OnTestFinished(new TestFinishedEventArgs(converted));
 		}
 

@@ -256,6 +256,34 @@ public sealed class UnitTestingDiscoveryTests
         }
     }
 
+    /// <summary>NUnit, xUnit and MSTest all report through this. The place must be a link of the Output window.</summary>
+    [Theory]
+    [InlineData("failed", "   at Tests.Sample.Check() in {0}:line 27\r\n   at Tests.Sample.Works() in {0}:line 14\r\n",
+        "Works Failure|Expected 3|   at Tests.Sample.Check() in {0}:line 27|   at Tests.Sample.Works() in {0}:line 14")]
+    [InlineData("failed", "at Tests.Sample.Works()", "Works Failure|Expected 3|   at Tests.Sample.Works()|   at Works in {0}:line 12")]
+    [InlineData("failed", null, "Works Failure|Expected 3|   at Works in {0}:line 12")]
+    [InlineData("skipped", null, "Works Ignored|Expected 3")]
+    public void TheOutputOfAFailedTestHasItsStack(string state, string? stackTrace, string expected)
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            var node = CreateNode("1", file: file, lineStart: 12, stackTrace: stackTrace?.Replace("{0}", file));
+            var result = MtpTestResult.Create("Works", node, state == "failed" ? TestResultType.Failure : TestResultType.Ignored);
+            result.Message = "Expected 3";
+            var output = new StringWriter { NewLine = "|" };
+            result.WriteTo(output, "Works");
+            Assert.Equal(expected.Replace("{0}", file) + "|", output.ToString());
+            if (state == "failed")
+                Assert.Contains(output.ToString().Split('|'), line => ICSharpCode.SharpDevelop.Gui.OutputLinkPatterns.StackFrame.Match(line) is { Success: true } match
+                    && match.Groups[1].Value == file);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
     static MtpTestNode CreateNode(string uid, string type = "Tests.Sample", string? file = null, string displayName = "Tests.Sample.Works",
         string method = "Works", int? lineStart = null, string? stackTrace = null)
     {
