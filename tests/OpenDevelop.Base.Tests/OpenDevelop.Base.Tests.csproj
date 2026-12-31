@@ -52,6 +52,7 @@
     <Compile Include="../../src/Main/Launchers/Shared/LastSession.cs;../../src/Main/SharpDevelop/Workbench/UnsavedFiles.cs;../../src/Main/SharpDevelop/Gui/OutputLinkPatterns.cs" LinkBase="Linked" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\RunningWindows.cs" Link="Workbench\RunningWindows.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\ToolBarRows.cs" Link="Workbench\ToolBarRows.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DocumentTabMenu.cs" Link="Workbench\DocumentTabMenu.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\ReplacedArrangements.cs" Link="Workbench\ReplacedArrangements.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\WindowLayoutStore.cs" Link="Workbench\WindowLayoutStore.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\TextBoxMenuStyles.cs" Link="Workbench\TextBoxMenuStyles.cs" />

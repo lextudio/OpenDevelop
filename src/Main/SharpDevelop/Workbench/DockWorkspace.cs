@@ -305,10 +305,9 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     // code was deleted during the port and nothing replaced it, silently orphaning the
     // "/SharpDevelop/Workbench/OpenFileTab/ContextMenu" addin path (Copy file path/name, Open
     // containing folder, ...) behind AvalonDock's built-in Close/Float/Dock menu. Re-attach it here
-    // by appending our addin items to the shared menu on every Opened, keyed off whichever
+    // by adding our addin items to the shared menu on every Opened, keyed off whichever
     // AvalonWorkbenchWindow the menu's DataContext resolves to for that click.
     const string DocumentTabContextMenuPath = "/SharpDevelop/Workbench/OpenFileTab/ContextMenu";
-    static readonly object DocumentTabContextMenuItemTag = new object();
 
     void HookDocumentTabContextMenu()
     {
@@ -331,35 +330,23 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
     void DocumentContextMenu_Opened(object sender, RoutedEventArgs e)
     {
         var menu = (ContextMenu)sender;
-        for (int i = menu.Items.Count - 1; i >= 0; i--) {
-            if (menu.Items[i] is FrameworkElement existing && ReferenceEquals(existing.Tag, DocumentTabContextMenuItemTag))
-                menu.Items.RemoveAt(i);
-        }
-
         // DropDownControlArea sets DataContext to the tab's LayoutItem wrapper (see
         // LayoutDocumentTabItem's ControlTemplate binding "LayoutItem"), not directly to the
         // AvalonWorkbenchWindow - LayoutItem.Model (set from LayoutContent.Content in
         // AvalonDock.Controls.LayoutItem) is what actually holds it.
         if (menu.DataContext is not AvalonDock.Controls.LayoutItem layoutItem ||
-            layoutItem.Model is not AvalonWorkbenchWindow window)
+            layoutItem.Model is not AvalonWorkbenchWindow window) {
+            DocumentTabMenu.Join(menu, null);
             return;
+        }
 
-        IList items;
+        IList items = null;
         try {
             items = MenuService.CreateMenuItems(menu, window, DocumentTabContextMenuPath);
         } catch (Exception ex) {
             LoggingService.Warn("Failed to build document tab context menu extensions", ex);
-            return;
         }
-        if (items == null || items.Count == 0)
-            return;
-
-        menu.Items.Add(new Separator { Tag = DocumentTabContextMenuItemTag });
-        foreach (object item in items) {
-            if (item is FrameworkElement element)
-                element.Tag = DocumentTabContextMenuItemTag;
-            menu.Items.Add(item);
-        }
+        DocumentTabMenu.Join(menu, items);
     }
 
     /// <summary>
