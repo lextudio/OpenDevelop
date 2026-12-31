@@ -9543,6 +9543,18 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Šablon</mrk>y WinUI byly nainstalovány.</target>
       </segment>
     </unit>
+    <unit id="u-3bac135f09a7" name="NewProject.WindowsOnly" lx:written="7e945c5996b5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Windows only</source>
+        <target>Jen Windows</target>
+      </segment>
+    </unit>
+    <unit id="u-f5224d6c08d9" name="NewProject.WindowsOnly.Description" lx:written="2a5714dde6a5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program runs only on Windows. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> "<mrk id="m2" translate="no">{0}</mrk>" makes one that runs here too.</source>
+        <target>Program běží pouze ve Windows. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Šablona</mrk> „<mrk id="m2" translate="no">{0}</mrk>“ vytvoří takový, který běží i zde.</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="9ddc49f63d29" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

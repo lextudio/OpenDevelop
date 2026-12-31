@@ -9450,6 +9450,18 @@ Erreur lors du démarrage :
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Modèle</mrk>s WinUI installés.</target>
       </segment>
     </unit>
+    <unit id="u-3bac135f09a7" name="NewProject.WindowsOnly" lx:written="21a05e837089" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Windows only</source>
+        <target>Windows uniquement</target>
+      </segment>
+    </unit>
+    <unit id="u-f5224d6c08d9" name="NewProject.WindowsOnly.Description" lx:written="826c150ac3a4" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program runs only on Windows. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> "<mrk id="m2" translate="no">{0}</mrk>" makes one that runs here too.</source>
+        <target>Le programme ne fonctionne que sous Windows. Le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">modèle</mrk> « <mrk id="m2" translate="no">{0}</mrk> » en crée un qui fonctionne aussi ici.</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="2d137bb62779" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

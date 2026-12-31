@@ -217,6 +217,53 @@ public sealed class AspNetCoreSdkTemplateTests
         Assert.Equal(rank, new TemplateSummary("id", "Class Library", "classlib", "For .NET or netstandard",
             new Dictionary<string, string> { ["language"] = "C#" }, null, [], []).SearchRank(query));
 
+    // Ubuntu, search "wpf": Microsoft's template was the first hit and selected, and its project does not build there.
+    [Theory]
+    [InlineData("wpf", "OpenAvalon.Templates.Wpf", "Microsoft.Common.WPF")]
+    [InlineData("WPF Application", "OpenAvalon.Templates.Wpf", "Microsoft.Common.WPF")]
+    [InlineData("winforms", "OpenAvalon.Templates.WinForms", "Microsoft.Common.WinForms")]
+    [InlineData("windows forms app", "OpenAvalon.Templates.WinForms", "Microsoft.Common.WinForms")]
+    [InlineData("", "Microsoft.Common.Console", "Microsoft.Common.WPF")]
+    public async Task NewProject_OffersWindowsOnlyTemplatesLast_OutsideWindows(string query, string selected, string windowsOnly)
+    {
+        string id = "opendevelop-test-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            using var service = new TemplateDiscoveryService(TemplateEngineHost.Create(id, new ProductTemplatePackages(
+                TemplateDiscoveryService.ProductPackages)));
+            var templates = (await service.GetInstalledTemplatesAsync(TestContext.Current.CancellationToken))
+                .Where(t => t.Tags.GetValueOrDefault("type") != "item" && t.SearchRank(query) >= 0).ToArray();
+            // C# and VB; what their names say must not count.
+            Assert.All(templates.Where(t => t.Identity.StartsWith("Microsoft.") && (t.Categories.Contains("WPF") || t.Categories.Contains("WinForms"))),
+                t => Assert.True(t.IsForWindowsOnly, t.Identity));
+            Assert.All(templates.Where(t => t.Identity.StartsWith("OpenAvalon.")), t => Assert.False(t.IsForWindowsOnly, t.Identity));
+            string? Group(IReadOnlyList<IReadOnlyList<TemplateLanguageChoice>> list, int index) => list[index][0].Template.GroupIdentity;
+
+            foreach (var last in new[] { null, "Microsoft.Common.WPF.VisualBasic.10.0", "Microsoft.Common.WinForms.CSharp.11.0" })
+            {
+                // Also as the template used most recently
+                var ordered = TemplateListOrder.Create(templates, query, onWindows: false, choice => choice[0].Template.IsForWindowsOnly ? 0 : 1);
+                var ranks = ordered.Select(choice => choice[0].Template.IsForWindowsOnly).ToArray();
+                Assert.Contains(true, ranks);
+                Assert.Equal(ranks.Order(), ranks);
+                Assert.Equal(selected, Group(ordered, TemplateListOrder.Preselect(ordered, query, onWindows: false, last)));
+            }
+
+            var onWindows = TemplateListOrder.Create(templates, query, onWindows: true);
+            Assert.Equal(onWindows.OrderBy(choice => choice[0].Template.SearchRank(query)), onWindows);
+            if (query.Length > 0)
+                Assert.Equal(windowsOnly, Group(onWindows, 0));
+            string saved = templates.First(t => t.GroupIdentity == windowsOnly).Identity;
+            Assert.Equal(windowsOnly, Group(onWindows, TemplateListOrder.Preselect(onWindows, query, onWindows: true, saved)));
+        }
+        finally
+        {
+            string engine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".templateengine", id);
+            if (Directory.Exists(engine))
+                Directory.Delete(engine, recursive: true);
+        }
+    }
+
     /// <summary>.NET 10 where the SDK has its runtime, else the newest version: what New Project starts with.</summary>
     static int InstalledMajor(IReadOnlyList<TemplateSummary> templates) =>
         TemplateLanguageChoice.Create(templates.Where(t => t.GroupIdentity == "Microsoft.Web.WebApi")).First().Template.DotNetVersion!.Value;

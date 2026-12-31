@@ -9177,6 +9177,18 @@ Wilt u de foutopsporing stoppen?</target>
         <target>WinUI-<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">sjablon</mrk>en geïnstalleerd.</target>
       </segment>
     </unit>
+    <unit id="u-3bac135f09a7" name="NewProject.WindowsOnly" lx:written="eb4b8043e151" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Windows only</source>
+        <target>Alleen Windows</target>
+      </segment>
+    </unit>
+    <unit id="u-f5224d6c08d9" name="NewProject.WindowsOnly.Description" lx:written="5a593e34ea10" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program runs only on Windows. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> "<mrk id="m2" translate="no">{0}</mrk>" makes one that runs here too.</source>
+        <target>Het programma draait alleen op Windows. Het <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">sjabloon</mrk> "<mrk id="m2" translate="no">{0}</mrk>" maakt een programma dat ook hier draait.</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="88132810721e" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

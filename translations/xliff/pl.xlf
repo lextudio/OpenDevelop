@@ -9456,6 +9456,18 @@ Czy chcesz zatrzymać debugowanie?</target>
         <target>Zainstalowano <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">szablon</mrk>y WinUI.</target>
       </segment>
     </unit>
+    <unit id="u-3bac135f09a7" name="NewProject.WindowsOnly" lx:written="6af04242063d" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Windows only</source>
+        <target>Tylko Windows</target>
+      </segment>
+    </unit>
+    <unit id="u-f5224d6c08d9" name="NewProject.WindowsOnly.Description" lx:written="00e82382bbf3" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program runs only on Windows. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> "<mrk id="m2" translate="no">{0}</mrk>" makes one that runs here too.</source>
+        <target>Program działa tylko w systemie Windows. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Szablon</mrk> „<mrk id="m2" translate="no">{0}</mrk>” tworzy taki, który działa także tutaj.</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="c96420ce7145" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

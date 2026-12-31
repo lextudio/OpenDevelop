@@ -9438,6 +9438,18 @@ Başlatılırken <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">hata<
         <target>WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">şablon</mrk>ları yüklendi.</target>
       </segment>
     </unit>
+    <unit id="u-3bac135f09a7" name="NewProject.WindowsOnly" lx:written="fb4082b1881c" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Windows only</source>
+        <target>Yalnızca Windows</target>
+      </segment>
+    </unit>
+    <unit id="u-f5224d6c08d9" name="NewProject.WindowsOnly.Description" lx:written="b5da6bd07a32" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program runs only on Windows. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> "<mrk id="m2" translate="no">{0}</mrk>" makes one that runs here too.</source>
+        <target>Program yalnızca Windows'ta çalışır. "<mrk id="m2" translate="no">{0}</mrk>" <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">şablon</mrk>u, burada da çalışan bir program oluşturur.</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="9b8aa8f4efff" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

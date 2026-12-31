@@ -9177,6 +9177,18 @@ Deseja parar a depuração?</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">Modelo</mrk>s WinUI instalados.</target>
       </segment>
     </unit>
+    <unit id="u-3bac135f09a7" name="NewProject.WindowsOnly" lx:written="4be38b9de106" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Windows only</source>
+        <target>Apenas Windows</target>
+      </segment>
+    </unit>
+    <unit id="u-f5224d6c08d9" name="NewProject.WindowsOnly.Description" lx:written="67f269fe7ffb" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>The program runs only on Windows. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> "<mrk id="m2" translate="no">{0}</mrk>" makes one that runs here too.</source>
+        <target>O programa só é executado no Windows. O <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">modelo</mrk> "<mrk id="m2" translate="no">{0}</mrk>" cria um que também é executado aqui.</target>
+      </segment>
+    </unit>
     <unit id="u-f24e5f1630ea" name="NewProject.WinUI.NoTemplate" lx:written="da56f9bd56f5" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>The pack installed, but it has no WinUI <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> this IDE recognizes.</source>

@@ -67,15 +67,25 @@ namespace ICSharpCode.SharpDevelop.Templates
 
         sealed class TemplateChoice
         {
-            public TemplateChoice(IEnumerable<TemplateSummary> variants)
+            /// <param name="portable">The name of the template to take instead where this one's program does not run, null where it does.</param>
+            public TemplateChoice(IReadOnlyList<TemplateLanguageChoice> variants, bool runsHere, string? portable)
             {
-                Variants = TemplateLanguageChoice.Create(variants);
+                Variants = variants;
+                Description = DefaultTemplate.Description;
+                if (runsHere)
+                    return;
+                Mark = ResourceService.GetString("NewProject.WindowsOnly");
+                // First: the row shows two lines, and this has to be read.
+                if (portable is not null)
+                    Description = Format("NewProject.WindowsOnly.Description", portable) + " " + Description;
             }
 
             public IReadOnlyList<TemplateLanguageChoice> Variants { get; }
             public TemplateSummary DefaultTemplate => Variants[0].Template;
             public string DisplayName { get; set; } = "";
-            public string? Description => DefaultTemplate.Description;
+            public string? Description { get; }
+            /// <summary>"Windows only", beside the name; null for a template whose program runs on this system.</summary>
+            public string? Mark { get; }
             public System.Windows.Media.ImageSource? Icon => TemplateIcons.For(DefaultTemplate);
 
             /// <summary>"C# · F# · Desktop · Common": the languages to choose from, then the template's categories.</summary>
@@ -278,29 +288,17 @@ namespace ICSharpCode.SharpDevelop.Templates
             if (LanguageFilterBox.SelectedItem is string language && language != AllLanguages)
                 filtered = filtered.Where(t => string.Equals(t.Language, language, StringComparison.OrdinalIgnoreCase));
 			var filteredTemplates = filtered.ToArray();
-			var choices = filteredTemplates
-                .GroupBy(t => string.IsNullOrWhiteSpace(t.GroupIdentity) ? t.Identity : t.GroupIdentity, StringComparer.OrdinalIgnoreCase)
-                .Select(group => new TemplateChoice(group))
-                .OrderBy(choice => choice.DefaultTemplate.SearchRank(query))
-                .ThenBy(choice => category == RecentCategory ? RecentRank(choice) : 0)
-                .ThenBy(choice => SortName(choice.DefaultTemplate.Name), StringComparer.OrdinalIgnoreCase)
-                .ToArray();
+			var onWindows = OperatingSystem.IsWindows();
+			var ordered = TemplateListOrder.Create(filteredTemplates, query, onWindows, category == RecentCategory ? RecentRank : null);
+			var choices = ordered.Select(variants => new TemplateChoice(variants, onWindows || !variants[0].Template.IsForWindowsOnly,
+				Templates.FirstOrDefault(t => t.GroupIdentity is not null && t.GroupIdentity == variants[0].Template.PortableGroupIdentity)?.Name)).ToArray();
 			var names = TemplateListNames.Create(choices.Select(choice => choice.DefaultTemplate).ToArray());
 			for (var i = 0; i < choices.Length; i++)
 				choices[i].DisplayName = names[i];
 			TemplateList.ItemsSource = choices;
-			if (TemplateList.Tag is string lastTemplate && TemplateList.SelectedItem is null)
-            {
-                var savedChoice = choices.FirstOrDefault(choice => choice.Variants.Any(variant =>
-                    string.Equals(variant.Template.Identity, lastTemplate, StringComparison.OrdinalIgnoreCase)));
-                if (savedChoice is not null && savedChoice.DefaultTemplate.SearchRank(query) == choices[0].DefaultTemplate.SearchRank(query))
-                    TemplateList.SelectedItem = savedChoice;
-            }
 			// Always something selected, so Enter goes on with the best match.
-			if (TemplateList.SelectedItem is null && choices.Length > 0)
-				TemplateList.SelectedItem = string.IsNullOrEmpty(query)
-					? choices.FirstOrDefault(c => string.Equals(c.DefaultTemplate.ShortName, "console", StringComparison.OrdinalIgnoreCase)) ?? choices[0]
-					: choices[0];
+			if (TemplateList.SelectedItem is null)
+				TemplateList.SelectedIndex = TemplateListOrder.Preselect(ordered, query, onWindows, TemplateList.Tag as string);
 			if (TemplateList.SelectedItem is not null)
 				TemplateList.ScrollIntoView(TemplateList.SelectedItem);
 			StatusText.Text = Templates.Count == 0 ? ResourceService.GetString("NewProject.Status.NoTemplates")
@@ -314,14 +312,10 @@ namespace ICSharpCode.SharpDevelop.Templates
                 StepTitleText.Text = Format("NewProject.ConfigureProject", SelectedTemplate.DisplayName);
         }
 
-        // ".NET MAUI App" files under M, beside the other MAUI templates, not above everything.
-        static string SortName(string name) =>
-            name.StartsWith(".NET ", StringComparison.OrdinalIgnoreCase) ? name.Substring(5) : name;
-
-        int RecentRank(TemplateChoice choice)
+        int RecentRank(IReadOnlyList<TemplateLanguageChoice> variants)
         {
             for (var i = 0; i < _recentTemplates.Count; i++) {
-                if (choice.Variants.Any(v => string.Equals(v.Template.Identity, _recentTemplates[i], StringComparison.OrdinalIgnoreCase)
+                if (variants.Any(v => string.Equals(v.Template.Identity, _recentTemplates[i], StringComparison.OrdinalIgnoreCase)
                     || string.Equals(v.Template.GroupIdentity, _recentTemplates[i], StringComparison.OrdinalIgnoreCase)))
                     return i;
             }

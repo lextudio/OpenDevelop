@@ -67,6 +67,54 @@ namespace ICSharpCode.SharpDevelop.Templates
         }
     }
 
+    /// <summary>The order of the entries of New Project's template list, and the one to start with.</summary>
+    public static class TemplateListOrder
+    {
+        /// <summary>
+        /// The variants of each template, the default first; the templates by <see cref="TemplateSummary.SearchRank"/>, <paramref name="recentRank"/>
+        /// and name. Outside Windows those whose program runs only there come last, however well they fit.
+        /// </summary>
+        public static IReadOnlyList<IReadOnlyList<TemplateLanguageChoice>> Create(IEnumerable<TemplateSummary> templates, string? query, bool onWindows,
+            Func<IReadOnlyList<TemplateLanguageChoice>, int>? recentRank = null) =>
+            templates.GroupBy(t => string.IsNullOrWhiteSpace(t.GroupIdentity) ? t.Identity : t.GroupIdentity, StringComparer.OrdinalIgnoreCase)
+                .Select(TemplateLanguageChoice.Create)
+                .OrderBy(choice => SystemRank(choice, onWindows))
+                .ThenBy(choice => choice[0].Template.SearchRank(query))
+                .ThenBy(choice => recentRank?.Invoke(choice) ?? 0)
+                .ThenBy(choice => SortName(choice[0].Template.Name), StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+        /// <summary>
+        /// The entry selected at first: the template used last where nothing fits better, else the best match, or a console application
+        /// without a search. -1 for an empty list.
+        /// </summary>
+        public static int Preselect(IReadOnlyList<IReadOnlyList<TemplateLanguageChoice>> ordered, string? query, bool onWindows, string? lastTemplate)
+        {
+            for (var i = 0; i < ordered.Count; i++) {
+                if (ordered[i].Any(variant => string.Equals(variant.Template.Identity, lastTemplate, StringComparison.OrdinalIgnoreCase))) {
+                    if (SystemRank(ordered[i], onWindows) == SystemRank(ordered[0], onWindows)
+                        && ordered[i][0].Template.SearchRank(query) == ordered[0][0].Template.SearchRank(query))
+                        return i;
+                    break;
+                }
+            }
+            if (string.IsNullOrEmpty(query)) {
+                for (var i = 0; i < ordered.Count; i++) {
+                    if (string.Equals(ordered[i][0].Template.ShortName, "console", StringComparison.OrdinalIgnoreCase))
+                        return i;
+                }
+            }
+            return ordered.Count > 0 ? 0 : -1;
+        }
+
+        static int SystemRank(IReadOnlyList<TemplateLanguageChoice> choice, bool onWindows) =>
+            !onWindows && choice[0].Template.IsForWindowsOnly ? 1 : 0;
+
+        // ".NET MAUI App" files under M, beside the other MAUI templates, not above everything.
+        static string SortName(string name) =>
+            name.StartsWith(".NET ", StringComparison.OrdinalIgnoreCase) ? name.Substring(5) : name;
+    }
+
     /// <summary>The titles of the entries of the template list.</summary>
     public static class TemplateListNames
     {
@@ -124,6 +172,18 @@ namespace ICSharpCode.SharpDevelop.Templates
                 return 1;
             return Has(Description) || Tags.Any(tag => Has(tag.Key) || Has(tag.Value)) ? 2 : -1;
         }
+
+        /// <summary>
+        /// Whether the project is for Windows only: Microsoft's WPF and Windows Forms, their applications, libraries and controls. The SDK has
+        /// their templates on every system, and they say it nowhere; their identities, Microsoft.Common.WPF.CSharp.10.0, are fixed.
+        /// </summary>
+        public bool IsForWindowsOnly => IsOf("Microsoft.Common.WPF") || IsOf("Microsoft.Common.WinForms");
+
+        /// <summary>The group of the OpenAvalon application that runs everywhere, for a template that is for Windows only.</summary>
+        public string? PortableGroupIdentity => IsOf("Microsoft.Common.WPF") ? "OpenAvalon.Templates.Wpf"
+            : IsOf("Microsoft.Common.WinForms") ? "OpenAvalon.Templates.WinForms" : null;
+
+        bool IsOf(string family) => Identity.StartsWith(family + ".", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>Whether the template names this language.</summary>
         public bool IsFor(string? language) => language is not null && string.Equals(Language, language, StringComparison.OrdinalIgnoreCase);
