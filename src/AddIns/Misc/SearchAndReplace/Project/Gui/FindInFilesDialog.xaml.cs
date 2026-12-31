@@ -151,6 +151,12 @@ namespace SearchAndReplace
 		(ISearchStrategy Strategy, SearchLocation Location)? CreateSearch()
 		{
 			SaveOptions();
+			return CreateSearchFromOptions();
+		}
+
+		/// <summary>The same from the options of the last search, for Find Next without the dialog.</summary>
+		internal static (ISearchStrategy Strategy, SearchLocation Location)? CreateSearchFromOptions()
+		{
 			var location = new SearchLocation(
 				SearchOptions.SearchTarget,
 				SearchOptions.LookIn,

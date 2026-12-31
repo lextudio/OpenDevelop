@@ -67,9 +67,8 @@ namespace SearchAndReplace
 		static void Run()
 		{
 			if (SearchOptions.CurrentFindPattern.Length > 0) {
-				var location = new SearchLocation(SearchOptions.SearchTarget, SearchOptions.LookIn, SearchOptions.LookInFiletypes, SearchOptions.IncludeSubdirectories, SearchOptions.SearchTarget == SearchTarget.CurrentSelection ? SearchManager.GetActiveSelection(true) : null);
-				var strategy = SearchStrategyFactory.Create(SearchOptions.FindPattern, !SearchOptions.MatchCase, SearchOptions.MatchWholeWord, SearchOptions.SearchMode);
-				SearchManager.SelectNext(strategy, location);
+				if (FindInFilesDialog.CreateSearchFromOptions() is var (strategy, location))
+					SearchManager.SelectNext(strategy, location);
 			} else {
 				Find.Run();
 			}
