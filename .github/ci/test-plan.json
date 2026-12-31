@@ -198,6 +198,7 @@
       "kind": "xunit-exe",
       "project": "tests/OpenDevelop.Base.Tests/OpenDevelop.Base.Tests.csproj",
       "target": "tests/OpenDevelop.Base.Tests/bin/Debug/net11.0-windows/OpenDevelop.Base.Tests.dll",
+      "args": ["-longRunning", "120"],
       "measuredSeconds": 64,
       "timeoutMinutes": 20,
       "platforms": { "windows-x64": "required", "windows-arm64": "required", "macos-arm64": "required", "linux-x64": "observe", "linux-arm64": "observe" },

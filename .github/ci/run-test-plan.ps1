@@ -134,17 +134,38 @@ function Save-Screenshot([string]$path) {
     catch { Write-Host "::warning::Could not capture the screen: $($_.Exception.Message)" }
 }
 
-# The managed stacks of every IDE still running when an entry's budget ends: the log stops at the last thing that worked,
-# and only the stacks say what the process is waiting for. The workflow installs dotnet-stack; without it this does nothing.
-function Save-IdeStacks([string]$logBase) {
+# The dotnet processes below the entry's process (that one included; on Linux it is xvfb-run), the nearest first: the test
+# process, then the fresh test processes and the builds that it started and may be waiting for.
+function Get-DotNetTree([int]$rootId) {
+    $found = foreach ($candidate in @(Get-Process -Name dotnet -ErrorAction SilentlyContinue)) {
+        $ancestor = $candidate
+        for ($depth = 0; $ancestor -and $depth -lt 20; $depth++) {
+            if ($ancestor.Id -eq $rootId) { [pscustomobject]@{ Process = $candidate; Depth = $depth }; break }
+            $ancestor = try { $ancestor.Parent } catch { $null }
+        }
+    }
+    return @($found | Sort-Object Depth | ForEach-Object { $_.Process })
+}
+
+# The managed stacks of the test process, of the dotnet processes it started, and of every IDE still running when an entry's
+# budget ends: the log stops at the last thing that worked, and only the stacks say what the process is waiting for. Those of
+# the test process are printed too. The workflow installs dotnet-stack; without it this does nothing.
+function Save-Stacks([string]$logBase, [int]$rootId) {
     try {
         $tool = Get-Command dotnet-stack -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
         if (-not $tool) { return }
-        foreach ($ide in @(Get-Process -Name OpenDevelop -ErrorAction SilentlyContinue)) {
-            $path = "$logBase.timeout-stacks-$($ide.Id).log"
-            $report = Start-Process -FilePath $tool.Source -ArgumentList 'report', '--process-id', $ide.Id -RedirectStandardOutput $path -PassThru
-            if (-not $report.WaitForExit(60000)) { $report.Kill($true); Write-Host "::warning::dotnet-stack did not finish for process $($ide.Id)." }
-            if (Test-Path $path) { Write-Host "Saved the stacks of the hung IDE: $path ($((Get-Item $path).Length) bytes)" }
+        $tests = @(Get-DotNetTree $rootId)
+        $ides = @(Get-Process -Name OpenDevelop -ErrorAction SilentlyContinue)
+        $deadline = [DateTime]::UtcNow.AddMinutes(4)
+        foreach ($hung in @($tests | Select-Object -First 1) + $ides + @($tests | Select-Object -Skip 1)) {
+            if ([DateTime]::UtcNow -gt $deadline) { Write-Host '::warning::No time left for the stacks of the other processes.'; break }
+            $path = "$logBase.timeout-stacks-$($hung.Id).log"
+            $report = Start-Process -FilePath $tool.Source -ArgumentList 'report', '--process-id', $hung.Id -RedirectStandardOutput $path -PassThru
+            if (-not $report.WaitForExit(60000)) { $report.Kill($true); Write-Host "::warning::dotnet-stack did not finish for process $($hung.Id)." }
+            if (Test-Path $path) {
+                Write-Host "Saved the stacks of the hung process $($hung.ProcessName) $($hung.Id): $path ($((Get-Item $path).Length) bytes)"
+                if ($tests.Count -gt 0 -and $hung.Id -eq $tests[0].Id) { Get-Content -LiteralPath $path -TotalCount 1500 | ForEach-Object { Write-Host $_ } }
+            }
         }
     }
     catch { Write-Host "::warning::Could not capture the stacks: $($_.Exception.Message)" }
@@ -238,7 +259,7 @@ function Invoke-Entry([string[]]$arguments, [int]$timeoutSeconds, [string]$logBa
             $timedOut = $true
             Write-Host "::warning::Budget of ${timeoutSeconds}s exceeded; killing the process tree."
             Save-Screenshot "$logBase.timeout.png"
-            Save-IdeStacks $logBase
+            Save-Stacks $logBase $process.Id
             try { $process.Kill($true) } catch { Write-Host "Kill failed: $($_.Exception.Message)" }
             $null = $process.WaitForExit(30000)
             break
