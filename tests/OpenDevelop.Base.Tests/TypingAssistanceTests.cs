@@ -116,18 +116,41 @@ public sealed class TypingAssistanceTests : IDisposable
 	{
 		public ILanguageServerFeatures? Real;
 		public TaskCompletionSource Gate = new();
+		/// <summary>When set, each answer waits for a gate of its own instead, which the test finds here.</summary>
+		public System.Collections.Generic.List<(int Key, TaskCompletionSource Gate, Task Answer)>? Gates;
+		/// <summary>The number of the last typed key.</summary>
+		public int Key;
 
 		protected override object? Invoke(MethodInfo? method, object?[]? args)
 			=> method!.Name switch {
-				nameof(ILanguageServerFeatures.CompleteTypingAsync) => AnswerAsync(args!),
-				nameof(ILanguageServerFeatures.FormatOnTypeAsync) => Real!.FormatOnTypeAsync((DocumentId)args![0]!, (int)args[1]!, (char)args[2]!, Options, default),
+				nameof(ILanguageServerFeatures.CompleteTypingAsync) => Hold(gate => AnswerAsync(args!, gate)),
+				nameof(ILanguageServerFeatures.FormatOnTypeAsync) => Gates == null
+					? Real!.FormatOnTypeAsync((DocumentId)args![0]!, (int)args[1]!, (char)args[2]!, Options, default)
+					: Hold(gate => FormatAsync(args!, gate)),
 				_ => throw new NotSupportedException(method.Name),
 			};
 
-		async Task<TypingResult?> AnswerAsync(object?[] args)
+		Task<T> Hold<T>(Func<Task, Task<T>> answer)
+		{
+			if (Gates == null)
+				return answer(Gate.Task);
+			var gate = new TaskCompletionSource();
+			var held = answer(gate.Task);
+			Gates.Add((Key, gate, held));
+			return held;
+		}
+
+		async Task<TypingResult?> AnswerAsync(object?[] args, Task gate)
 		{
 			var result = await Real!.CompleteTypingAsync((DocumentId)args[0]!, (int)args[1]!, (char)args[2]!, Options, default);
-			await Gate.Task;
+			await gate;
+			return result;
+		}
+
+		async Task<System.Collections.Generic.IReadOnlyList<TextEdit>> FormatAsync(object?[] args, Task gate)
+		{
+			var result = await Real!.FormatOnTypeAsync((DocumentId)args[0]!, (int)args[1]!, (char)args[2]!, Options, default);
+			await gate;
 			return result;
 		}
 	}
@@ -154,7 +177,8 @@ public sealed class TypingAssistanceTests : IDisposable
 
 	/// <summary>Types into an editor as CodeEditor passes it on. "\b" is Backspace, "\u001a" Undo.</summary>
 	/// <param name="waits">False for a user who types on before any answer has come.</param>
-	async Task<string> TypeAsync(string source, string keys, bool waits)
+	/// <param name="keysLate">Above 0, an answer comes when so many more keys were typed, and the last ones after the last key.</param>
+	async Task<string> TypeAsync(string source, string keys, bool waits, int keysLate = 0)
 	{
 		int offset = source.IndexOf('|');
 		var control = new TextEditor { Text = source.Remove(offset, 1), CaretOffset = offset };
@@ -164,6 +188,20 @@ public sealed class TypingAssistanceTests : IDisposable
 		late.Real = service;
 		if (waits)
 			late.Gate.SetResult();
+		if (keysLate > 0)
+			late.Gates = new();
+		// Lets the answers go that are old enough, and what they lead to happen.
+		async Task ReleaseAsync(int key)
+		{
+			await Task.Delay(5);
+			while (late.Gates!.FindIndex(held => held.Key <= key) is >= 0 and var next) {
+				var (_, gate, answer) = late.Gates[next];
+				late.Gates.RemoveAt(next);
+				gate.SetResult();
+				await answer;
+				await Task.Delay(5);
+			}
+		}
 		var completions = new System.Collections.Generic.List<Task>();
 		void Format(char c)
 		{
@@ -188,10 +226,15 @@ public sealed class TypingAssistanceTests : IDisposable
 				control.TextArea.PerformTextInput(key.ToString());
 			if (waits)
 				await Task.WhenAll(completions);
+			if (keysLate > 0)
+				await ReleaseAsync(late.Key++ - keysLate);
 		}
 		if (!waits)
 			late.Gate.SetResult();
-		await Task.WhenAll(completions);
+		var all = Task.WhenAll(completions);
+		while (keysLate > 0 && !all.IsCompleted)
+			await ReleaseAsync(int.MaxValue);
+		await all;
 		return control.Text.Insert(control.CaretOffset, "|").ReplaceLineEndings("\n");
 	}
 
@@ -218,6 +261,21 @@ public sealed class TypingAssistanceTests : IDisposable
 		Assert.Equal(expected, await TypeAsync(source, keys, waits: true));
 		// The same text for a fast typist, or a slow language service.
 		Assert.Equal(expected.Replace("|", ""), (await TypeAsync(source, keys, waits: false)).Replace("|", ""));
+	}
+
+	/// <summary>Each answer comes while the user types the next keys.</summary>
+	[UITheory]
+	[InlineData("class A\n{\nvoid M()\n{\nif (true)\n{\nConsole.WriteLine();\n}\n}\n}", "class A\n{\n    void M()\n    {\n        if (true)\n        {\n            Console.WriteLine();\n        }\n    }\n}")]
+	[InlineData("class A\n{\nvoid M()\n{\nif (a) { F(); }\nx=1;\nG();\n}\nint y;\n}", "class A\n{\n    void M()\n    {\n        if (a) { F(); }\n        x = 1;\n        G();\n    }\n    int y;\n}")]
+	public async Task ALateAnswer_StillIndentsTheBlock(string keys, string expected)
+	{
+		string wrong = "";
+		foreach (int keysLate in new[] { 1, 3, 8 }) {
+			string text = (await TypeAsync("|", keys, waits: false, keysLate)).Replace("|", "");
+			if (text != expected)
+				wrong += $"\n{keysLate} keys late:\n{text}";
+		}
+		Assert.True(wrong == "", wrong);
 	}
 
 	[UITheory]

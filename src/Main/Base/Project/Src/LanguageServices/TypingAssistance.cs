@@ -34,16 +34,39 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		internal static TypingOptions OptionsOf(ITextEditor editor)
 			=> new(editor.Options.AutoInsertBlockEnd, !editor.Options.ConvertTabsToSpaces, editor.Options.IndentationSize);
 
-		/// <summary>The last completion of a document, and the closing braces that completions put in.</summary>
+		/// <summary>The last completion or formatting of a document, and the closing braces that completions put in.</summary>
 		sealed class State
 		{
 			public Task Last = Task.CompletedTask;
 			public readonly List<(ITextAnchor Open, ITextAnchor Start, ITextAnchor End)> Braces = new();
+			/// <summary>The places of the completions that are not finished.</summary>
+			public readonly List<Place> Waiting = new();
+		}
+
+		/// <summary>Where a character was typed. Who types on before the answer still gets it: what was typed since lies between the two.</summary>
+		sealed class Place
+		{
+			public Place(IDocument document, int offset)
+			{
+				Caret = document.CreateAnchor(offset);
+				Caret.MovementType = AnchorMovementType.BeforeInsertion;
+				TypedEnd = document.CreateAnchor(offset);
+			}
+
+			public ITextAnchor Caret { get; }
+			public ITextAnchor TypedEnd { get; set; }
+			public bool IsDeleted => Caret.IsDeleted || TypedEnd.IsDeleted;
 		}
 
 		static readonly ConditionalWeakTable<IDocument, State> states = new();
 
-		/// <summary>The same with the service at hand. Completions of a document come one after the other: each needs the text that the one before made.</summary>
+		/// <summary>How often the service is asked again because the text in front changed.</summary>
+		const int Tries = 3;
+
+		/// <summary>
+		/// The same with the service at hand. Completions of a document, and the formatting in <see cref="FormatAsync"/>, come one after the
+		/// other: each needs the text that the one before made, such as the place of a closing brace for the indentation of the next line.
+		/// </summary>
 		public static async Task CompleteAsync(ITextEditor editor, ILanguageService service, ILanguageServerFeatures features, char ch)
 		{
 			var document = editor.Document;
@@ -51,45 +74,45 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			var before = state.Last;
 			var done = new TaskCompletionSource();
 			state.Last = done.Task;
+			var place = new Place(document, editor.Caret.Offset);
+			state.Waiting.Add(place);
 			try {
-				// Who types on before the answer still gets it: what was typed since lies between these two.
-				var caret = document.CreateAnchor(editor.Caret.Offset);
-				caret.MovementType = AnchorMovementType.BeforeInsertion;
-				var typedEnd = document.CreateAnchor(editor.Caret.Offset);
-				var version = document.Version;
+				var isBroken = ch == '\n' ? LineBreakBefore(document, editor.Caret.Offset) : () => true;
 				await before;
 				// Another change in front of the caret, such as the formatting of the line above, makes the answer old: ask again.
-				for (int i = 0; i < 3; i++) {
+				for (int i = 0; i < Tries; i++) {
 					// Without the line break there is nothing left to complete.
-					if (editor.Document != document || caret.IsDeleted || typedEnd.IsDeleted || version.GetChangesTo(document.Version).Any(change => change.RemovedText.Text.Contains('\n')))
+					if (editor.Document != document || place.IsDeleted || !isBroken() || !state.Waiting.Contains(place))
 						return;
-					if (await TryCompleteAsync(editor, document, service, features, ch, caret, typedEnd, state))
+					if (await TryCompleteAsync(editor, document, service, features, ch, place, state))
 						return;
 				}
 			} catch (Exception ex) {
 				LoggingService.Warn("Completing what was typed failed. " + ex.Message);
 			} finally {
+				state.Waiting.Remove(place);
 				done.SetResult();
 			}
 		}
 
 		/// <summary>False when the text changed in the meantime.</summary>
 		static async Task<bool> TryCompleteAsync(ITextEditor editor, IDocument document, ILanguageService service, ILanguageServerFeatures features, char ch,
-			ITextAnchor caretAnchor, ITextAnchor typedEnd, State state)
+			Place place, State state)
 		{
-			string TextAsTyped() => document.Text.Remove(caretAnchor.Offset, typedEnd.Offset - caretAnchor.Offset);
+			string TextAsTyped() => document.Text.Remove(place.Caret.Offset, place.TypedEnd.Offset - place.Caret.Offset);
 
 			var id = new DocumentId(editor.FileName);
-			int caret = caretAnchor.Offset;
+			int caret = place.Caret.Offset;
 			var snapshot = new TextDocument(TextAsTyped());
 			await service.UpsertDocumentAsync(id, snapshot.Text, CancellationToken.None);
 			var result = await features.CompleteTypingAsync(id, caret, ch, OptionsOf(editor), CancellationToken.None);
-			if (result is not { Edits.Count: > 0 } || editor.Document != document || caretAnchor.IsDeleted || typedEnd.IsDeleted)
+			if (result is not { Edits.Count: > 0 } || editor.Document != document || place.IsDeleted)
 				return true;
-			if (caretAnchor.Offset != caret || TextAsTyped() != snapshot.Text)
+			if (place.Caret.Offset != caret || TextAsTyped() != snapshot.Text)
 				return false;
 			var edits = result.Edits.Select(edit => (Start: snapshot.GetOffset(edit.Span.Start.Line, edit.Span.Start.Column),
 				End: snapshot.GetOffset(edit.Span.End.Line, edit.Span.End.Column), Text: edit.NewText)).OrderByDescending(edit => edit.Start).ToArray();
+			var typedEnd = place.TypedEnd;
 			bool typedOn = typedEnd.Offset > caret, atCaret = editor.Caret.Offset == caret;
 			if (typedOn && edits[0].End > caret)
 				return true;
@@ -124,30 +147,55 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 		/// <summary>Formats what was typed (a closing brace, a semicolon) where the server offers to.</summary>
 		public static async Task FormatAsync(ITextEditor editor, ILanguageService service, ILanguageServerFeatures features, char ch)
 		{
+			var document = editor.Document;
+			var state = states.GetValue(document, _ => new State());
+			var before = state.Last;
+			var done = new TaskCompletionSource();
+			state.Last = done.Task;
 			try {
-				var document = editor.Document;
 				var typedEnd = document.CreateAnchor(editor.Caret.Offset);
 				typedEnd.MovementType = AnchorMovementType.BeforeInsertion;
-				// The completions of the characters before still change the lines above.
-				if (states.TryGetValue(document, out var state))
-					await state.Last;
-				if (editor.Document != document || typedEnd.IsDeleted || typedEnd.Offset == 0 || document.GetCharAt(typedEnd.Offset - 1) != ch)
-					return;
-				var version = document.Version;
-				var documentId = new DocumentId(editor.FileName);
-				await service.UpsertDocumentAsync(documentId, document.Text, CancellationToken.None);
-				var edits = await features.FormatOnTypeAsync(documentId, typedEnd.Offset, ch, OptionsOf(editor), CancellationToken.None);
-				if (edits.Count == 0 || editor.Document != document || !document.Version.Equals(version))
-					return;
-				using (document.OpenUndoGroup()) {
-					foreach (var edit in edits.OrderByDescending(e => e.Span.Start.Line).ThenByDescending(e => e.Span.Start.Column)) {
-						int start = document.GetOffset(edit.Span.Start.Line, edit.Span.Start.Column);
-						document.Replace(start, document.GetOffset(edit.Span.End.Line, edit.Span.End.Column) - start, edit.NewText);
+				await before;
+				for (int i = 0; i < Tries; i++) {
+					if (editor.Document != document || typedEnd.IsDeleted || typedEnd.Offset == 0 || document.GetCharAt(typedEnd.Offset - 1) != ch)
+						return;
+					int end = typedEnd.Offset;
+					var version = document.Version;
+					var snapshot = new TextDocument(document.Text);
+					var documentId = new DocumentId(editor.FileName);
+					await service.UpsertDocumentAsync(documentId, snapshot.Text, CancellationToken.None);
+					var answer = await features.FormatOnTypeAsync(documentId, end, ch, OptionsOf(editor), CancellationToken.None);
+					if (answer.Count == 0 || editor.Document != document)
+						return;
+					var edits = answer.Select(edit => (Start: snapshot.GetOffset(edit.Span.Start.Line, edit.Span.Start.Column),
+						End: snapshot.GetOffset(edit.Span.End.Line, edit.Span.End.Column), Text: edit.NewText)).OrderByDescending(edit => edit.Start).ToArray();
+					// Who types on before the answer still gets it: only what changed in front makes it old. Then ask again.
+					if (version.GetChangesTo(document.Version).Any(change => change.Offset < end) || !document.Version.Equals(version) && edits.Any(edit => edit.End > end))
+						continue;
+					using (document.OpenUndoGroup()) {
+						foreach (var (start, stop, text) in edits)
+							document.Replace(start, stop - start, text);
 					}
+					return;
 				}
 			} catch (Exception ex) {
 				LoggingService.Warn("Formatting while typing failed. " + ex.Message);
+			} finally {
+				done.SetResult();
 			}
+		}
+
+		/// <summary>Tells later whether the line break in front of the line is still there. That others were removed does not matter.</summary>
+		static Func<bool> LineBreakBefore(IDocument document, int offset)
+		{
+			if (document.GetLineByOffset(offset).PreviousLine is not { } previous)
+				return () => false;
+			var start = document.CreateAnchor(previous.EndOffset);
+			var end = document.CreateAnchor(previous.EndOffset + previous.DelimiterLength);
+			start.SurviveDeletion = end.SurviveDeletion = true;
+			start.MovementType = AnchorMovementType.AfterInsertion;
+			end.MovementType = AnchorMovementType.BeforeInsertion;
+			return () => end.Offset > start.Offset && document.GetText(start.Offset, end.Offset - start.Offset).Contains('\n');
 		}
 
 		static ITextAnchor? OpenBraceBefore(IDocument document, int offset)
@@ -213,9 +261,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
 			// On a line of its own the brace keeps its place.
 			bool isBlank = string.IsNullOrWhiteSpace(document.GetText(line.Offset, caret - line.Offset)) && string.IsNullOrWhiteSpace(document.GetText(braceLine.Offset, brace - braceLine.Offset));
 			int from = isBlank ? line.Offset : caret, to = isBlank ? braceLine.Offset : brace;
+			// Nothing is left to complete on the lines that go. For the others the brace is one that was typed.
+			state.Waiting.RemoveAll(place => place.IsDeleted || isBlank && place.Caret.Offset >= from && place.Caret.Offset < to);
+			var typedOver = state.Waiting.Where(place => place.TypedEnd.Offset >= caret && place.TypedEnd.Offset <= brace).ToArray();
 			if (to > from)
 				document.Remove(from, to - from);
 			editor.Caret.Offset = brace + 1 - Math.Max(0, to - from);
+			foreach (var place in typedOver)
+				place.TypedEnd = document.CreateAnchor(editor.Caret.Offset);
 			return true;
 		}
 	}
