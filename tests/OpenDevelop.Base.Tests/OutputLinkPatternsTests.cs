@@ -31,4 +31,18 @@ public sealed class OutputLinkPatternsTests
 	[InlineData("/src/a.cpp(12): error C2065", "/src/a.cpp|12")]
 	[InlineData(@"C:\src\a.cpp(12) : error C2065", @"C:\src\a.cpp|12")]
 	public void LinesOnly(string line, string place) => Assert.Equal(place, Place(OutputLinkPatterns.LineOnly, line));
+
+	[Fact]
+	public void OnlyAFileThatExistsIsALink()
+	{
+		string file = Path.Combine(Directory.CreateTempSubdirectory("links #1 ").FullName, "a b%20.cs");
+		try {
+			File.WriteAllText(file, "");
+			Assert.Equal(file, OutputLinkPatterns.ExistingFile(OutputLinkPatterns.LineAndColumn.Match(file + "(1,2): error"))?.LocalPath);
+			Assert.Null(OutputLinkPatterns.ExistingFile(OutputLinkPatterns.LineAndColumn.Match(file + ".gone(1,2): error")));
+			Assert.Null(OutputLinkPatterns.ExistingFile(OutputLinkPatterns.LineAndColumn.Match(Path.GetDirectoryName(file) + "(1,2)")));
+		} finally {
+			Directory.Delete(Path.GetDirectoryName(file)!, true);
+		}
+	}
 }

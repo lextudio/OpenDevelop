@@ -1,3 +1,4 @@
+using System;
 using System.Text.RegularExpressions;
 
 namespace ICSharpCode.SharpDevelop.Gui;
@@ -16,4 +17,11 @@ static class OutputLinkPatterns
 
     /// <summary>File(12): C++ and Visual Basic.</summary>
     public static readonly Regex LineOnly = new(File + @"\((\d+)\)");
+
+    /// <summary>
+    /// The file of a match, or null when there is none: other text can look like a path, and on Windows a path of another system
+    /// (a build in WSL or a container) is no file to open. It asks the disk, so only for lines that are shown.
+    /// </summary>
+    public static Uri ExistingFile(Match match)
+        => Uri.TryCreate(match.Groups[1].Value.Trim(), UriKind.Absolute, out var uri) && uri.IsFile && System.IO.File.Exists(uri.LocalPath) ? uri : null;
 }

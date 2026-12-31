@@ -129,11 +129,8 @@ internal sealed class CompilerMessageViewViewModel : ToolPaneModel, IOutputPad, 
             RequireControlModifierForClick = false;
         }
 
-        protected override Uri GetUriFromMatch(Match match)
-        {
-            // On Windows, a path of another system (a build in WSL or a container) is no file to open.
-            return Uri.TryCreate(match.Groups[1].Value.Trim(), UriKind.Absolute, out var uri) ? uri : null;
-        }
+        // The view makes elements only for the lines that come into view, so most output never asks the disk.
+        protected override Uri GetUriFromMatch(Match match) => OutputLinkPatterns.ExistingFile(match);
 
         protected override VisualLineElement ConstructElementFromMatch(Match m)
         {
