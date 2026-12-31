@@ -186,6 +186,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			var restoreService = new BackgroundWorkspaceRestoreService();
 			SD.Services.AddService(typeof(BackgroundWorkspaceRestoreService), restoreService);
 			SD.Services.AddService(typeof(IWorkspaceRestoreService), restoreService);
+			SD.Workbench.MainWindow.Activated += new ImportedFilesRefresh().OnWindowActivated;
 		}
 
 #if LIBREWPF_CUSTOM_EXTENSIONS

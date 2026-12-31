@@ -354,6 +354,18 @@ namespace ICSharpCode.SharpDevelop.Project
 				ReloadImport(projectCollection, Path.Combine(extensionsDirectory, projectFileName + extension));
 		}
 
+		/// <summary>Reads an imported file again if it changed on disk, and forgets it if it is gone.</summary>
+		internal static void ReloadChangedImport(MSBuild.Evaluation.ProjectCollection projectCollection, string file)
+		{
+			ReloadImport(projectCollection, file, onlyIfChanged: true);
+			lock (SolutionProjectCollectionLock) {
+				// For MSBuild a file exists as long as it has it in memory, also in Exists('...'), and it cannot be unloaded
+				// while a project uses it. Under another name it is not found any more.
+				if (!File.Exists(file) && ProjectRootElement.TryOpen(file, projectCollection) is { } gone)
+					gone.FullPath = file + "." + Guid.NewGuid().ToString("N");
+			}
+		}
+
 		/// <summary>Reads an imported file again. The projects that import it are evaluated anew on their next use.</summary>
 		/// <param name="onlyIfChanged">Only when the file on disk is not the one that was read.</param>
 		internal static void ReloadImport(MSBuild.Evaluation.ProjectCollection projectCollection, string file, bool onlyIfChanged = false)

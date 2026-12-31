@@ -242,6 +242,68 @@ public class ProjectFilePropertiesTests
 
 		""");
 
+	/// <summary>Each change of an import is reported once, with a file that appears or goes; without a change nothing is evaluated.</summary>
+	[Fact]
+	public void AProjectWithAChangedImportIsFoundOnce() => WithProject(isCpp: false, (project, file) => {
+		string directory = Path.GetDirectoryName(file)!, import = Path.Combine(directory, "my.targets"), props = Path.Combine(directory, "Directory.Build.props");
+		void Write(string path, int minute)
+		{
+			File.WriteAllText(path, "<Project />");
+			File.SetLastWriteTimeUtc(path, new System.DateTime(2026, 1, 1, 0, minute, 0, System.DateTimeKind.Utc));
+		}
+		Write(import, 1);
+		var changes = new ImportedFileChanges();
+		int Found() => changes.Take([project]).Count;
+		project.PerformUpdateOnProjectFile(() => { });
+		_ = project.GetEvaluatedProperty("Any");
+		Assert.Equal(0, Found());
+		Assert.True(changes.Has(import) && changes.Has(props));
+		Assert.False(changes.Has(file) || changes.Has(Path.Combine(directory, "obj", "generated.props")));
+
+		Write(import, 2);
+		Assert.Equal([1, 0], [Found(), Found()]);
+		Write(props, 1);
+		Assert.Equal([1, 0], [Found(), Found()]);
+		project.ReloadFromDisk();
+		_ = project.GetEvaluatedProperty("Any");
+		Assert.Equal(0, Found());
+		Write(props, 2);
+		project.ReloadFromDisk(); // as a restore does it
+		_ = project.GetEvaluatedProperty("Any");
+		changes.Reloaded(project);
+		Assert.Equal(0, Found());
+		File.Delete(props);
+		Assert.Equal([1, 0], [Found(), Found()]);
+	}, """
+		  <PropertyGroup>
+		    <MSBuildProjectExtensionsPath>$(MSBuildProjectDirectory)/obj/</MSBuildProjectExtensionsPath>
+		  </PropertyGroup>
+		  <Import Project="my.targets" Condition="Exists('my.targets')" />
+		  <Import Project="Directory.Build.props" Condition="Exists('Directory.Build.props')" />
+
+		""");
+
+	/// <summary>Directory.Build.props and the like, changed by an editor or git: the way of a changed project file reads them again too.</summary>
+	[Fact]
+	public void AChangedImportIsReadWithTheProject() => WithProject(isCpp: false, (project, file) => {
+		string import = Path.Combine(Path.GetDirectoryName(file)!, "Directory.Build.props");
+		void Write(string value) => File.WriteAllText(import, "<Project><PropertyGroup><Shared>" + value + "</Shared></PropertyGroup></Project>");
+		Write("one");
+		project.PerformUpdateOnProjectFile(() => { });
+		Assert.Equal("one", project.GetEvaluatedProperty("Shared"));
+
+		Write("other");
+		project.ReloadFromDisk();
+		Assert.Equal("other", project.GetEvaluatedProperty("Shared"));
+
+		File.Delete(import);
+		project.ReloadFromDisk();
+		Assert.True(string.IsNullOrEmpty(project.GetEvaluatedProperty("Shared")));
+	}, """
+		  <Import Project="Directory.Build.props" Condition="Exists('Directory.Build.props')" />
+
+		""");
+
 	[Theory]
 	[InlineData("File", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]
 	[InlineData("SolutionItem", "a.txt", new[] { "Extension", "LastModified", "ReadOnly", "Size" })]

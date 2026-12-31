@@ -211,6 +211,8 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			string extensionsDirectory = GetExtensionsDirectory();
 			ReloadCentralPackageVersions();
+			foreach (string import in GetImportTimes().Keys)
+				MSBuildInternals.ReloadChangedImport(MSBuildProjectCollection, import);
 			PerformUpdateOnProjectFile(delegate {
 				MSBuildInternals.ReloadRestoredImports(MSBuildProjectCollection, extensionsDirectory, Path.GetFileName(this.FileName.ToString()));
 				// ProjectRootElement.Open(path, collection) returns the collection's cached instance
@@ -272,6 +274,41 @@ namespace ICSharpCode.SharpDevelop.Project
 					.Distinct(StringComparer.OrdinalIgnoreCase)
 					.ToArray();
 			}
+		}
+
+		static readonly string[] automaticImports = { "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props" };
+
+		/// <summary>
+		/// The imported files a user may change, with the time each had when it was read; null for one that does not exist but
+		/// would be imported. Without the files of the SDK, of packages and of a restore. Evaluates nothing: empty for a project
+		/// that was not evaluated yet.
+		/// </summary>
+		internal Dictionary<string, DateTime?> GetImportTimes()
+		{
+			var times = new Dictionary<string, DateTime?>(StringComparer.OrdinalIgnoreCase);
+			lock (SyncRoot) {
+				var evaluations = targetFrameworkProjects.Values.Prepend(currentlyOpenProject).Where(project => project != null).ToArray();
+				if (evaluations.Length == 0)
+					return times;
+				var generated = new[] { "NetCoreRoot", "MSBuildExtensionsPath", "NuGetPackageRoot", "MSBuildProjectExtensionsPath" }
+					.Select(name => evaluations[0].GetPropertyValue(name)).Where(path => path.Length > 0)
+					.Select(path => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path, Directory.ToString())) + Path.DirectorySeparatorChar)
+					.Append(FileName + ".user").ToArray(); // written by the IDE itself
+				foreach (var import in evaluations.SelectMany(project => project.Imports).Select(import => import.ImportedProject)) {
+					if (!string.IsNullOrEmpty(import.FullPath) && !generated.Any(path => import.FullPath.StartsWith(path, StringComparison.OrdinalIgnoreCase)))
+						times[import.FullPath] = import.LastWriteTimeWhenRead.ToUniversalTime();
+				}
+			}
+			// The nearest one counts, so a new file above it changes nothing.
+			foreach (string name in automaticImports) {
+				for (var directory = new DirectoryInfo(Directory.ToString()); directory != null; directory = directory.Parent) {
+					string file = Path.Combine(directory.FullName, name);
+					if (File.Exists(file))
+						break;
+					times.TryAdd(file, null);
+				}
+			}
+			return times;
 		}
 
 		static EvaluatedProjectItem[] GetEvaluatedProjectItems(MSBuild.Project project)
