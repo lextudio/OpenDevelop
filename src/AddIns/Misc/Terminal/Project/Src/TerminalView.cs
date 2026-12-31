@@ -376,11 +376,20 @@ namespace OpenDevelop.Terminal
 			}
 		}
 
-		/// <summary>True while the shell has printed nothing yet, so the view says it is starting instead of showing a blank screen.</summary>
 		/// <summary>Whether the last paint drew the starting notice, for the integration-test probes.</summary>
 		public bool StartingNoticePainted { get; private set; }
 
-		public bool ShowsStartingNotice => session != null && !session.HasOutput && !session.HasExited;
+		/// <summary>True while the shell has printed nothing yet, so the view says it is starting instead of showing a blank screen.</summary>
+		public bool ShowsStartingNotice => session != null && !isUsersProgram && !session.HasOutput && !session.HasExited;
+
+		bool isUsersProgram;
+
+		/// <summary>The terminal runs the user's program: it runs from the beginning, and may print nothing for long or wait at a breakpoint.</summary>
+		public void SetUsersProgram()
+		{
+			isUsersProgram = true;
+			InvalidateVisual();
+		}
 
 		public double CellWidth => cellWidth;
 		public double CellHeight => cellHeight;

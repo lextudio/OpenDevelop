@@ -272,6 +272,7 @@ namespace OpenDevelop.Terminal
 				throw new ArgumentException("A terminal launch request requires an executable.", nameof(request));
 			await TerminalWorkspace.ShowAsync(activate: true);
 			var pane = await TerminalPaneModel.Instance.NewSessionAsync(request.Executable, request.WorkingDirectory, request.Arguments, request.Environment, request.Title, request.SessionKey, request.Starter, outputReceived: request.OutputReceived);
+			pane?.View.SetUsersProgram();
 			return pane?.Session?.Pid;
 		}
 	}
