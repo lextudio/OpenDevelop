@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using ICSharpCode.SharpDevelop.Widgets;
 using Xunit;
@@ -45,6 +46,34 @@ public class DocumentOutlineControlTests
 			IconSelector = _ => null,
 			NameSelector = ICSharpCode.SharpDevelop.Designer.Surface.ContributedDesignerPropertyAdapter.NameOf
 		}));
+	}
+
+	/// <summary>Del and Edit > Delete did nothing while the focus was in the outline.</summary>
+	[Xunit.UIFactAttribute]
+	public void Edit_commands_in_the_outline_go_to_the_design_surface()
+	{
+		var outline = CreateOutline(rootId: "0", childId: "1");
+		var row = (TreeViewItem)outline.Items[0];
+		var surface = new Border();
+		var enabled = false;
+		var executed = new List<ICommand>();
+		var commands = new[] { ApplicationCommands.Delete, ApplicationCommands.Cut, ApplicationCommands.Copy,
+			ApplicationCommands.Paste, ApplicationCommands.Undo, ApplicationCommands.Redo };
+		foreach (var command in commands)
+			surface.CommandBindings.Add(new CommandBinding(command, (_, _) => executed.Add(command), (_, e) => e.CanExecute = enabled));
+
+		Assert.All(commands, command => Assert.False(command.CanExecute(null, row)));
+		outline.CommandTarget = () => surface;
+		Assert.All(commands, command => Assert.False(command.CanExecute(null, row)));
+		enabled = true;
+		Assert.All(commands, command => Assert.True(command.CanExecute(null, row)));
+		foreach (var command in commands)
+			command.Execute(null, row);
+		Assert.Equal(commands, executed);
+
+		// A designer that is closed has no surface any more.
+		outline.CommandTarget = () => null;
+		Assert.False(ApplicationCommands.Delete.CanExecute(null, row));
 	}
 
 	[Xunit.UIFactAttribute]

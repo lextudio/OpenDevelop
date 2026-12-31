@@ -144,6 +144,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 		grid.Children.Add(diagnostic);
 		UserContent = grid;
 		outline.SelectionCommitted += (_, _) => { if (pads.CommitOutlineSelection(outline.SelectedNode?.Id)) MarkChosenSelection(); };
+		outline.CommandTarget = () => canvas;
 		grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Undo, (_, _) => Undo(), (_, e) => e.CanExecute = commands.CanExecute(DesignerCommandNames.Undo)));
 		grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Redo, (_, _) => Redo(), (_, e) => e.CanExecute = commands.CanExecute(DesignerCommandNames.Redo)));
 		grid.CommandBindings.Add(new CommandBinding(ApplicationCommands.Delete, (_, _) => DeleteSelected(), (_, e) => e.CanExecute = commands.CanExecute(DesignerCommandNames.Delete)));

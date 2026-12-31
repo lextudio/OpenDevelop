@@ -1591,6 +1591,7 @@ namespace ICSharpCode.FormsDesigner
 						SetRemoteProperty(e.ComponentName, "Text", e.NewName);
 				};
 				outline.SelectionCommitted += OnOutlineSelectionCommitted;
+				outline.CommandTarget = () => remoteControl;
 				remoteControl.Show(state);
 				UpdateOutline(state);
 				base.UserContent = remoteControl;

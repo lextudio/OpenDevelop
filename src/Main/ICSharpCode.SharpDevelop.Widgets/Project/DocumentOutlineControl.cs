@@ -12,6 +12,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 
 using ICSharpCode.Core.Presentation;
@@ -109,6 +110,10 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		/// <summary>Optional per-node context menu factory (e.g. designer-specific commands).</summary>
 		public Func<DesignerElementNode, ContextMenu> ContextMenuFactory { get; set; }
 
+		/// <summary>The design surface that shows the same selection. With the focus in the outline, Edit > Delete and its like and
+		/// their keys go there. When not set, or when the surface does not take a command now, it goes on as before.</summary>
+		public Func<IInputElement?>? CommandTarget { get; set; }
+
 		/// <summary>Picks each row's icon. Defaults to the VS Image Library glyph for the element
 		/// type (<see cref="DesignerTypeIcons"/>); a designer with its own icon set (WinForms'
 		/// toolbox icons) replaces it. Set before the first <see cref="SetRoots"/>.</summary>
@@ -149,6 +154,11 @@ namespace ICSharpCode.SharpDevelop.Widgets
 				SelectionCommitted?.Invoke(this, EventArgs.Empty);
 			};
 			PreviewMouseLeftButtonDown += OnPreviewMouseLeftButtonDown;
+			foreach (var command in new[] { ApplicationCommands.Delete, ApplicationCommands.Cut, ApplicationCommands.Copy,
+				ApplicationCommands.Paste, ApplicationCommands.Undo, ApplicationCommands.Redo })
+				CommandBindings.Add(new CommandBinding(command,
+					(_, e) => { if (CommandTarget?.Invoke() is { } target) command.Execute(e.Parameter, target); },
+					(_, e) => e.CanExecute = CommandTarget?.Invoke() is { } target && command.CanExecute(e.Parameter, target)));
 		}
 
 		void OnPreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)

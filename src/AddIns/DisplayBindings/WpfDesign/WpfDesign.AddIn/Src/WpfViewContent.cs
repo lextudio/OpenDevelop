@@ -1426,6 +1426,7 @@ namespace ICSharpCode.WpfDesign.AddIn
 			if (!outlineSubscribed)
 			{
 				outline.SelectionCommitted += OnOutlineSelectionCommitted;
+				outline.CommandTarget = () => surfaceControl;
 				outline.DesignTimeFlagToggled += (_, toggled) => surfaceControl?.SetDesignTimeFlag(toggled.Node.Id, toggled.Flag, toggled.Value);
 				outline.AllowElementMoves = true;
 				outline.MoveRequested += (_, move) => surfaceControl?.MoveInto(move.Node.Id, move.Target.Id, move.After?.Id);
