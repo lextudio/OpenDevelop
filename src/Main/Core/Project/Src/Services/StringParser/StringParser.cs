@@ -69,7 +69,8 @@ namespace ICSharpCode.Core
 		
 		/// <summary>
 		/// Formats a count with the resource <paramref name="resourceKey"/> (its <c>${Count}</c> tag), using
-		/// <c>resourceKey.One</c> for a count of one when the language defines it ("1 error", "2 errors").
+		/// <c>resourceKey.One</c> for a count of one when the language defines it ("1 error", "2 errors"), and in the
+		/// languages that have a form for a few ("2 года", "5 лет") <c>resourceKey.Few</c> when it is defined.
 		/// A language without plural forms defines only <paramref name="resourceKey"/>.
 		/// </summary>
 		public static string FormatCount(string resourceKey, int count)
@@ -77,12 +78,32 @@ namespace ICSharpCode.Core
 			var resourceService = (IResourceService)ServiceSingleton.ServiceProvider.GetService(typeof(IResourceService));
 			string format = null;
 			if (resourceService != null) {
-				if (count == 1)
-					format = TryGetString(resourceService, resourceKey + ".One");
+				string form = PluralForm(resourceService.Language, count);
+				if (form != null)
+					format = TryGetString(resourceService, resourceKey + form);
 				format ??= TryGetString(resourceService, resourceKey);
 			}
 			string text = count.ToString(CultureInfo.CurrentCulture);
 			return format == null ? text : Parse(format, new StringTagPair("Count", text));
+		}
+
+		/// <summary>The plural rules of Unicode CLDR for whole numbers, in the languages that the IDE is translated to.</summary>
+		static string PluralForm(string language, int count)
+		{
+			int ones = count % 10, tens = count % 100;
+			bool few = ones is >= 2 and <= 4 && tens is < 12 or > 14;
+			switch (language?.Split('-')[0]) {
+				case "ru":
+					return ones == 1 && tens != 11 ? ".One" : few ? ".Few" : null;
+				case "pl":
+					return count == 1 ? ".One" : few ? ".Few" : null;
+				case "cs":
+					return count == 1 ? ".One" : count is >= 2 and <= 4 ? ".Few" : null;
+				case "ro":
+					return count == 1 ? ".One" : count == 0 || tens is >= 1 and <= 19 ? ".Few" : null;
+				default:
+					return count == 1 ? ".One" : null;
+			}
 		}
 
 		static string TryGetString(IResourceService resourceService, string name)

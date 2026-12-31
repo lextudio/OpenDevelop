@@ -238,29 +238,5 @@ namespace ICSharpCode.GitAddIn
 
 			return lines.Count == 0 ? null : lines.ToArray();
 		}
-
-		/// <summary>"3 days ago"/"just now"/"2 years ago" - deliberately coarse (doc §10.4's
-		/// "4 days ago" example), not a full localized relative-time library.</summary>
-		public static string FormatRelativeTime(DateTimeOffset time, DateTimeOffset now)
-		{
-			var delta = now - time;
-			if (delta.TotalSeconds < 60)
-				return "just now";
-			if (delta.TotalMinutes < 60)
-				return FormatUnit(delta.TotalMinutes, "minute");
-			if (delta.TotalHours < 24)
-				return FormatUnit(delta.TotalHours, "hour");
-			if (delta.TotalDays < 30)
-				return FormatUnit(delta.TotalDays, "day");
-			if (delta.TotalDays < 365)
-				return FormatUnit(delta.TotalDays / 30, "month");
-			return FormatUnit(delta.TotalDays / 365, "year");
-		}
-
-		static string FormatUnit(double value, string unit)
-		{
-			int rounded = Math.Max(1, (int)value);
-			return rounded == 1 ? "1 " + unit + " ago" : rounded + " " + unit + "s ago";
-		}
 	}
 }

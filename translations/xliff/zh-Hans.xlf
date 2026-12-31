@@ -4807,6 +4807,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>属性</target>
       </segment>
     </unit>
+    <unit id="u-f796874e4306" name="MainWindow.Windows.SearchResultPanel.Canceled" its:tool="Claude Opus 5.6" lx:written="a37778f17c5f">
+      <segment state="translated">
+        <source>canceled</source>
+        <target>已取消</target>
+      </segment>
+    </unit>
     <unit id="u-b577943157cd" name="MainWindow.Windows.SearchResultPanel.ClearHistory" lx:written="0855a60751cb" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&lt;Clear History&gt;</source>
@@ -28294,6 +28300,84 @@ End Module
         <target>中止正在进行的操作 (<mrk id="m1" translate="no">{0}</mrk>)？目前已解决的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-conflict">冲突</mrk>将会丢失。</target>
       </segment>
     </unit>
+    <unit id="u-435bde3604cf" name="AddIns.Git.Ago.Day" its:tool="Claude Opus 5.6" lx:written="f1768a78fee8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> days ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 天前</target>
+      </segment>
+    </unit>
+    <unit id="u-f4b91b737980" name="AddIns.Git.Ago.Day.Few" its:tool="Claude Opus 5.6" lx:written="f1768a78fee8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> days ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 天前</target>
+      </segment>
+    </unit>
+    <unit id="u-26dc5b893526" name="AddIns.Git.Ago.Day.One" its:tool="Claude Opus 5.6" lx:written="f1768a78fee8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> day ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 天前</target>
+      </segment>
+    </unit>
+    <unit id="u-c615fa98b9d5" name="AddIns.Git.Ago.Hour" its:tool="Claude Opus 5.6" lx:written="afcc5cefec22">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> hours ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 小时前</target>
+      </segment>
+    </unit>
+    <unit id="u-68df14b6fc06" name="AddIns.Git.Ago.Hour.One" its:tool="Claude Opus 5.6" lx:written="afcc5cefec22">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> hour ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 小时前</target>
+      </segment>
+    </unit>
+    <unit id="u-e76579623af0" name="AddIns.Git.Ago.Minute" its:tool="Claude Opus 5.6" lx:written="80dc90abd894">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> minutes ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 分钟前</target>
+      </segment>
+    </unit>
+    <unit id="u-15171a6aefe7" name="AddIns.Git.Ago.Minute.One" its:tool="Claude Opus 5.6" lx:written="80dc90abd894">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> minute ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 分钟前</target>
+      </segment>
+    </unit>
+    <unit id="u-64b0b98c2307" name="AddIns.Git.Ago.Month" its:tool="Claude Opus 5.6" lx:written="35a2a262a02a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> months ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 个月前</target>
+      </segment>
+    </unit>
+    <unit id="u-ea2f2ffc56ba" name="AddIns.Git.Ago.Month.One" its:tool="Claude Opus 5.6" lx:written="35a2a262a02a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> month ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 个月前</target>
+      </segment>
+    </unit>
+    <unit id="u-8ea1d619c403" name="AddIns.Git.Ago.Now" its:tool="Claude Opus 5.6" lx:written="de6785d99e02">
+      <segment state="translated">
+        <source>just now</source>
+        <target>刚刚</target>
+      </segment>
+    </unit>
+    <unit id="u-422dbeefc635" name="AddIns.Git.Ago.Year" its:tool="Claude Opus 5.6" lx:written="75f02128e785">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> years ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 年前</target>
+      </segment>
+    </unit>
+    <unit id="u-8758f0e46127" name="AddIns.Git.Ago.Year.Few" its:tool="Claude Opus 5.6" lx:written="75f02128e785">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> years ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 年前</target>
+      </segment>
+    </unit>
+    <unit id="u-146baf0359a2" name="AddIns.Git.Ago.Year.One" its:tool="Claude Opus 5.6" lx:written="75f02128e785">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> year ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 年前</target>
+      </segment>
+    </unit>
     <unit id="u-5492f0eaa68d" name="AddIns.Git.AllBranches" lx:written="5ff4433f172c" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>All branches</source>
@@ -28367,6 +28451,18 @@ End Module
       <segment state="translated">
         <source>Before <mrk id="m1" translate="no">{0}</mrk></source>
         <target><mrk id="m1" translate="no">{0}</mrk> 之前</target>
+      </segment>
+    </unit>
+    <unit id="u-75d95247bbac" name="AddIns.Git.Blame.NoHistory" its:tool="Claude Opus 5.6" lx:written="d29f7e4ee099">
+      <segment state="translated">
+        <source>no history</source>
+        <target>无历史记录</target>
+      </segment>
+    </unit>
+    <unit id="u-ddfa0d5933b2" name="AddIns.Git.Blame.Uncommitted" its:tool="Claude Opus 5.6" lx:written="8032af4a590f">
+      <segment state="translated">
+        <source>uncommitted</source>
+        <target>未提交</target>
       </segment>
     </unit>
     <unit id="u-925a380036db" name="AddIns.Git.Both" lx:written="f0b9c39faf67" its:tool="Claude Opus 5.6">

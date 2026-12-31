@@ -4744,6 +4744,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Eigenschaften</target>
       </segment>
     </unit>
+    <unit id="u-f796874e4306" name="MainWindow.Windows.SearchResultPanel.Canceled" its:tool="Claude Opus 5.6" lx:written="1b347fa5449b">
+      <segment state="translated">
+        <source>canceled</source>
+        <target>abgebrochen</target>
+      </segment>
+    </unit>
     <unit id="u-b577943157cd" name="MainWindow.Windows.SearchResultPanel.ClearHistory" lx:written="18828c0df3b3" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>&lt;Clear History&gt;</source>
@@ -28176,6 +28182,84 @@ Ohne die <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-line">Zeile</mrk> m
         <target>Den laufenden Vorgang (<mrk id="m1" translate="no">{0}</mrk>) abbrechen? Die bisher gelösten <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-conflict">Konflikt</mrk>e gehen verloren.</target>
       </segment>
     </unit>
+    <unit id="u-435bde3604cf" name="AddIns.Git.Ago.Day" its:tool="Claude Opus 5.6" lx:written="c58dbd4158ec">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> days ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Tagen</target>
+      </segment>
+    </unit>
+    <unit id="u-f4b91b737980" name="AddIns.Git.Ago.Day.Few" its:tool="Claude Opus 5.6" lx:written="c58dbd4158ec">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> days ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Tagen</target>
+      </segment>
+    </unit>
+    <unit id="u-26dc5b893526" name="AddIns.Git.Ago.Day.One" its:tool="Claude Opus 5.6" lx:written="73e7c439dbb5">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> day ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Tag</target>
+      </segment>
+    </unit>
+    <unit id="u-c615fa98b9d5" name="AddIns.Git.Ago.Hour" its:tool="Claude Opus 5.6" lx:written="f9623728c3da">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> hours ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Stunden</target>
+      </segment>
+    </unit>
+    <unit id="u-68df14b6fc06" name="AddIns.Git.Ago.Hour.One" its:tool="Claude Opus 5.6" lx:written="c67bfef05a0e">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> hour ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Stunde</target>
+      </segment>
+    </unit>
+    <unit id="u-e76579623af0" name="AddIns.Git.Ago.Minute" its:tool="Claude Opus 5.6" lx:written="227a827fc1f8">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> minutes ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Minuten</target>
+      </segment>
+    </unit>
+    <unit id="u-15171a6aefe7" name="AddIns.Git.Ago.Minute.One" its:tool="Claude Opus 5.6" lx:written="baec5ee947da">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> minute ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Minute</target>
+      </segment>
+    </unit>
+    <unit id="u-64b0b98c2307" name="AddIns.Git.Ago.Month" its:tool="Claude Opus 5.6" lx:written="55169a121443">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> months ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Monaten</target>
+      </segment>
+    </unit>
+    <unit id="u-ea2f2ffc56ba" name="AddIns.Git.Ago.Month.One" its:tool="Claude Opus 5.6" lx:written="d5b1b1d8cb83">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> month ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Monat</target>
+      </segment>
+    </unit>
+    <unit id="u-8ea1d619c403" name="AddIns.Git.Ago.Now" its:tool="Claude Opus 5.6" lx:written="6df1f93830d9">
+      <segment state="translated">
+        <source>just now</source>
+        <target>gerade eben</target>
+      </segment>
+    </unit>
+    <unit id="u-422dbeefc635" name="AddIns.Git.Ago.Year" its:tool="Claude Opus 5.6" lx:written="63605d200caf">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> years ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Jahren</target>
+      </segment>
+    </unit>
+    <unit id="u-8758f0e46127" name="AddIns.Git.Ago.Year.Few" its:tool="Claude Opus 5.6" lx:written="63605d200caf">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> years ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Jahren</target>
+      </segment>
+    </unit>
+    <unit id="u-146baf0359a2" name="AddIns.Git.Ago.Year.One" its:tool="Claude Opus 5.6" lx:written="456e537f26da">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> year ago</source>
+        <target>vor <mrk id="m1" translate="no">${Count}</mrk> Jahr</target>
+      </segment>
+    </unit>
     <unit id="u-5492f0eaa68d" name="AddIns.Git.AllBranches" lx:written="e459f5b47dd6" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>All branches</source>
@@ -28246,6 +28330,18 @@ Ohne die <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-line">Zeile</mrk> m
       <segment state="translated">
         <source>Before <mrk id="m1" translate="no">{0}</mrk></source>
         <target>Vor <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-75d95247bbac" name="AddIns.Git.Blame.NoHistory" its:tool="Claude Opus 5.6" lx:written="6857f89a583a">
+      <segment state="translated">
+        <source>no history</source>
+        <target>kein Verlauf</target>
+      </segment>
+    </unit>
+    <unit id="u-ddfa0d5933b2" name="AddIns.Git.Blame.Uncommitted" its:tool="Claude Opus 5.6" lx:written="dc4a85bb9949">
+      <segment state="translated">
+        <source>uncommitted</source>
+        <target>nicht committet</target>
       </segment>
     </unit>
     <unit id="u-925a380036db" name="AddIns.Git.Both" lx:written="a31aed100eab" its:tool="Claude Opus 5.6">

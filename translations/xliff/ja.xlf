@@ -4802,6 +4802,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>プロパティ</target>
       </segment>
     </unit>
+    <unit id="u-f796874e4306" name="MainWindow.Windows.SearchResultPanel.Canceled" its:tool="Claude Opus 5.6" lx:written="bca84ea5c65f">
+      <segment state="translated">
+        <source>canceled</source>
+        <target>キャンセル</target>
+      </segment>
+    </unit>
     <unit id="u-b577943157cd" name="MainWindow.Windows.SearchResultPanel.ClearHistory" lx:written="d225038384bd" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>&lt;Clear History&gt;</source>
@@ -28262,6 +28268,84 @@ CurrentUICulture のある<mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-li
         <target>進行中の操作 (<mrk id="m1" translate="no">{0}</mrk>) を中止しますか? これまでに解決した<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-conflict">競合</mrk>は失われます。</target>
       </segment>
     </unit>
+    <unit id="u-435bde3604cf" name="AddIns.Git.Ago.Day" its:tool="Claude Opus 5.6" lx:written="5524a0411817">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> days ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 日前</target>
+      </segment>
+    </unit>
+    <unit id="u-f4b91b737980" name="AddIns.Git.Ago.Day.Few" its:tool="Claude Opus 5.6" lx:written="5524a0411817">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> days ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 日前</target>
+      </segment>
+    </unit>
+    <unit id="u-26dc5b893526" name="AddIns.Git.Ago.Day.One" its:tool="Claude Opus 5.6" lx:written="5524a0411817">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> day ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 日前</target>
+      </segment>
+    </unit>
+    <unit id="u-c615fa98b9d5" name="AddIns.Git.Ago.Hour" its:tool="Claude Opus 5.6" lx:written="869beb8fa3f4">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> hours ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 時間前</target>
+      </segment>
+    </unit>
+    <unit id="u-68df14b6fc06" name="AddIns.Git.Ago.Hour.One" its:tool="Claude Opus 5.6" lx:written="869beb8fa3f4">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> hour ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 時間前</target>
+      </segment>
+    </unit>
+    <unit id="u-e76579623af0" name="AddIns.Git.Ago.Minute" its:tool="Claude Opus 5.6" lx:written="cc4c40b40007">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> minutes ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 分前</target>
+      </segment>
+    </unit>
+    <unit id="u-15171a6aefe7" name="AddIns.Git.Ago.Minute.One" its:tool="Claude Opus 5.6" lx:written="cc4c40b40007">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> minute ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 分前</target>
+      </segment>
+    </unit>
+    <unit id="u-64b0b98c2307" name="AddIns.Git.Ago.Month" its:tool="Claude Opus 5.6" lx:written="4bb7fe5c0b48">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> months ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> か月前</target>
+      </segment>
+    </unit>
+    <unit id="u-ea2f2ffc56ba" name="AddIns.Git.Ago.Month.One" its:tool="Claude Opus 5.6" lx:written="4bb7fe5c0b48">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> month ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> か月前</target>
+      </segment>
+    </unit>
+    <unit id="u-8ea1d619c403" name="AddIns.Git.Ago.Now" its:tool="Claude Opus 5.6" lx:written="2a9869850557">
+      <segment state="translated">
+        <source>just now</source>
+        <target>たった今</target>
+      </segment>
+    </unit>
+    <unit id="u-422dbeefc635" name="AddIns.Git.Ago.Year" its:tool="Claude Opus 5.6" lx:written="75f02128e785">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> years ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 年前</target>
+      </segment>
+    </unit>
+    <unit id="u-8758f0e46127" name="AddIns.Git.Ago.Year.Few" its:tool="Claude Opus 5.6" lx:written="75f02128e785">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> years ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 年前</target>
+      </segment>
+    </unit>
+    <unit id="u-146baf0359a2" name="AddIns.Git.Ago.Year.One" its:tool="Claude Opus 5.6" lx:written="75f02128e785">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">${Count}</mrk> year ago</source>
+        <target><mrk id="m1" translate="no">${Count}</mrk> 年前</target>
+      </segment>
+    </unit>
     <unit id="u-5492f0eaa68d" name="AddIns.Git.AllBranches" lx:written="213ef599ec0d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>All branches</source>
@@ -28332,6 +28416,18 @@ CurrentUICulture のある<mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-li
       <segment state="translated">
         <source>Before <mrk id="m1" translate="no">{0}</mrk></source>
         <target><mrk id="m1" translate="no">{0}</mrk> の前</target>
+      </segment>
+    </unit>
+    <unit id="u-75d95247bbac" name="AddIns.Git.Blame.NoHistory" its:tool="Claude Opus 5.6" lx:written="447526f0de5d">
+      <segment state="translated">
+        <source>no history</source>
+        <target>履歴なし</target>
+      </segment>
+    </unit>
+    <unit id="u-ddfa0d5933b2" name="AddIns.Git.Blame.Uncommitted" its:tool="Claude Opus 5.6" lx:written="463f2ac49126">
+      <segment state="translated">
+        <source>uncommitted</source>
+        <target>未コミット</target>
       </segment>
     </unit>
     <unit id="u-925a380036db" name="AddIns.Git.Both" lx:written="3cea95b13bbe" its:tool="Claude Opus 5.6">

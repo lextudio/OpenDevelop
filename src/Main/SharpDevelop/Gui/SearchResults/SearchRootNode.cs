@@ -199,7 +199,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Search
 		public static string GetWasCancelledString(bool wasCancelled)
 		{
 			if (wasCancelled)
-				return "; was cancelled";
+				return "; " + StringParser.Parse("${res:MainWindow.Windows.SearchResultPanel.Canceled}");
 			
 			return "";
 		}

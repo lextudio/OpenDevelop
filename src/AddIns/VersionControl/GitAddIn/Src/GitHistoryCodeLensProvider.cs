@@ -19,6 +19,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.GitAddIn.Repositories;
 using ICSharpCode.SharpDevelop;
 using OpenDevelop.Extensibility;
 using OpenDevelop.Extensibility.Commands;
@@ -57,9 +58,9 @@ namespace ICSharpCode.GitAddIn
 				int line = codeElementContext.Document.GetLineNumberFromPosition(codeElementContext.Range.Start) + 1;
 				var blame = await GitBlame.GetLastEditAsync(codeElementContext.Document.FilePath, line, cancellationToken).ConfigureAwait(false);
 				if (blame == null)
-					return new CodeLensLabel { Text = "no history" };
+					return new CodeLensLabel { Text = Texts.L("Blame.NoHistory") };
 				return new CodeLensLabel {
-					Text = blame.IsUncommitted ? "uncommitted" : blame.Author + ", " + GitBlame.FormatRelativeTime(blame.AuthorTime, DateTimeOffset.Now),
+					Text = blame.IsUncommitted ? Texts.L("Blame.Uncommitted") : blame.Author + ", " + Texts.Ago(blame.AuthorTime, DateTimeOffset.Now),
 					Tooltip = blame.Summary,
 				};
 			}

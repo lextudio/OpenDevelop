@@ -2453,6 +2453,10 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
   <data name="MainWindow.Windows.PropertiesScoutLabel" xml:space="preserve">
     <value>Properties</value>
   </data>
+  <data name="MainWindow.Windows.SearchResultPanel.Canceled" xml:space="preserve">
+    <value>canceled</value>
+    <comment>Search Results: behind the counts of a search that was stopped</comment>
+  </data>
   <data name="MainWindow.Windows.SearchResultPanel.ClearHistory" xml:space="preserve">
     <value>&lt;Clear History&gt;</value>
     <comment>Menu command to remove previous searches</comment>
