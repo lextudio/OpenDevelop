@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using Debugger.AddIn.Tooltips;
 using Debugger.AddIn.TreeModel;
@@ -20,6 +21,7 @@ public sealed class SmallButtonsTests
 	[Theory]
 	[InlineData("The_find_box_shows_its_buttons_whole")]
 	[InlineData("A_press_opens_the_visualizers_of_a_data_tip")]
+	[InlineData("The_buttons_of_a_data_tip_have_the_colours_of_the_theme")]
 	public void In_a_fresh_process(string test) => WpfTestChild.Run("-method", "*SmallButtonsChildTests." + test);
 }
 
@@ -106,5 +108,31 @@ public sealed class SmallButtonsChildTests
 		Assert.True(((ITooltip)tip).CloseWhenMouseMovesAway);
 
 		void Raise(RoutedEvent what) => button.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = what });
+	}
+
+	[UIFact]
+	public void The_buttons_of_a_data_tip_have_the_colours_of_the_theme()
+	{
+		SkipInTheParent();
+		AddInTestSupport.InitializeServices();
+		foreach (var theme in new[] { "Light", "Dark" }) {
+			var tip = new DebuggerTooltipControl(new TreeNode("numbers", () => [])) { PinTarget = ("a.cs", 1, "numbers") };
+			var content = tip.Child;
+			tip.Child = null;
+			var root = new Border { Child = content, Resources = tip.Resources };
+			using var end = Show(root, theme);
+			Color Of(object key) => ((SolidColorBrush)root.FindResource(key)).Color;
+			Color text = Of(SystemColors.WindowTextBrushKey), window = Of(SystemColors.WindowBrushKey);
+			Assert.Equal(theme == "Dark", text.R > window.R);
+
+			var pin = Assert.Single(All<Button>(root), button => button.Name == "PinButton");
+			Assert.Equal(window, Assert.IsType<SolidColorBrush>(All<Border>(pin).First().Background).Color);
+			Assert.All(All<Line>(pin), line => Assert.Equal(text, ((SolidColorBrush)line.Stroke).Color));
+			Assert.Equal(text, ((SolidColorBrush)Assert.Single(All<Rectangle>(pin)).Fill).Color);
+
+			var expander = Assert.Single(All<ToggleButton>(root), button => button.Name == "btnExpander");
+			Assert.All(All<Border>(expander), border => Assert.True(border.Background is null or SolidColorBrush { Color.A: 0 }));
+			Assert.Equal(text, ((SolidColorBrush)Assert.Single(All<System.Windows.Shapes.Path>(expander)).Fill).Color);
+		}
 	}
 }

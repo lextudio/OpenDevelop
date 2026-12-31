@@ -14,80 +14,26 @@
 				<ResourceDictionary Source="VisualizerPicker.xaml" />
 			</ResourceDictionary.MergedDictionaries>
 			
-			<LinearGradientBrush x:Key="OrangeBrushKey" EndPoint="0,1" StartPoint="0,0">
-				<LinearGradientBrush.GradientStops>
-					<GradientStop Offset="0" Color="White" />
-					<GradientStop Offset="0.5" Color="Orange" />
-					<GradientStop Offset="1" Color="Orange" />
-				</LinearGradientBrush.GradientStops>
-			</LinearGradientBrush>
-			
-			<LinearGradientBrush x:Key="OrangePressedBrushKey" EndPoint="0,1" StartPoint="0,0">
-				<LinearGradientBrush.GradientStops>
-					<GradientStop Offset="1" Color="White" />
-					<GradientStop Offset="0.5" Color="Orange" />
-					<GradientStop Offset="0" Color="Orange" />
-				</LinearGradientBrush.GradientStops>
-			</LinearGradientBrush>
-			
-			<LinearGradientBrush x:Key="SilverBrushKey" EndPoint="0,1" StartPoint="0,0">
-				<LinearGradientBrush.GradientStops>
-					<GradientStop Offset="0" Color="White" />
-					<GradientStop Offset="0.5" Color="LightGray" />
-					<GradientStop Offset="1" Color="LightGray" />
-				</LinearGradientBrush.GradientStops>
-			</LinearGradientBrush>
-			
-			<LinearGradientBrush x:Key="SilverPressedBrushKey" EndPoint="0,1" StartPoint="0,0">
-				<LinearGradientBrush.GradientStops>
-					<GradientStop Offset="1" Color="White" />
-					<GradientStop Offset="0.5" Color="LightGray" />
-					<GradientStop Offset="0" Color="LightGray" />
-				</LinearGradientBrush.GradientStops>
-			</LinearGradientBrush>
-			
-			<ControlTemplate x:Key="CloseButtonTemplate" TargetType="Button">
-				<Border Width="16" Height="16" Name="TheBorder" CornerRadius="2,2,0,0" BorderThickness="1" BorderBrush="Black" Background="{StaticResource SilverPressedBrushKey}">
-					<Canvas>
-						<Line X1="3.5" X2="10.5" Y1="3.5" Y2="10.5" Stroke="Black" StrokeThickness="2"/>
-						<Line X1="3.5" X2="10.5" Y1="10.5" Y2="3.5" Stroke="Black" StrokeThickness="2"/>
-					</Canvas>
-				</Border>
-				<ControlTemplate.Triggers>
-					<Trigger Property="UIElement.IsMouseOver" Value="true">
-						<Setter TargetName="TheBorder" Property="Background" Value="{StaticResource OrangeBrushKey}"/>
-						<Setter TargetName="TheBorder" Property="BorderBrush" Value="Silver"/>
-					</Trigger>
-					<Trigger Property="ButtonBase.IsPressed" Value="True">
-						<Setter TargetName="TheBorder" Property="Background" Value="{StaticResource OrangePressedBrushKey}"/>
-						<Setter TargetName="TheBorder" Property="BorderBrush" Value="Silver"/>
-					</Trigger>
-				</ControlTemplate.Triggers>
-			</ControlTemplate>
-			
+			<!-- Beside the grid the popup is transparent, so the button has a background of its own. -->
 			<ControlTemplate x:Key="PinButtonTemplate" TargetType="Button">
-				<Border Width="16" Height="16" Name="TheBorder" CornerRadius="3" BorderThickness="1" BorderBrush="Black" Background="{StaticResource SilverPressedBrushKey}">
+				<Border Width="16" Height="16" Name="TheBorder" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource Border}" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}">
 					<Canvas Name="TheCanvas">
-						<Line X1="4" X2="10" Y1="2" Y2="2" Stroke="Black" StrokeThickness="1"/>
-						<Line X1="9" X2="9" Y1="2" Y2="8" Stroke="Black" StrokeThickness="1"/>
-						<Line X1="2" X2="12" Y1="8" Y2="8" Stroke="Black" StrokeThickness="1"/>
-						<Rectangle Fill="Black" Width="2" Height="5" Canvas.Left="4" Canvas.Top="3"/>
-						<Line X1="7" X2="7" Y1="9" Y2="12" Stroke="Black" StrokeThickness="1"/>
+						<Line X1="4" X2="10" Y1="2" Y2="2" Stroke="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" StrokeThickness="1"/>
+						<Line X1="9" X2="9" Y1="2" Y2="8" Stroke="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" StrokeThickness="1"/>
+						<Line X1="2" X2="12" Y1="8" Y2="8" Stroke="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" StrokeThickness="1"/>
+						<Rectangle Fill="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" Width="2" Height="5" Canvas.Left="4" Canvas.Top="3"/>
+						<Line X1="7" X2="7" Y1="9" Y2="12" Stroke="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" StrokeThickness="1"/>
 					</Canvas>
 				</Border>
 				<ControlTemplate.Triggers>
 					<Trigger Property="UIElement.IsMouseOver" Value="true">
-						<Setter TargetName="TheBorder" Property="Background" Value="{StaticResource OrangeBrushKey}"/>
-						<Setter TargetName="TheBorder" Property="BorderBrush" Value="Silver"/>
+						<Setter TargetName="TheBorder" Property="Background" Value="{DynamicResource HoverBackground}"/>
 					</Trigger>
 					<Trigger Property="ButtonBase.IsPressed" Value="True">
-						<Setter TargetName="TheBorder" Property="Background" Value="{StaticResource OrangePressedBrushKey}"/>
-						<Setter TargetName="TheBorder" Property="BorderBrush" Value="Silver"/>
+						<Setter TargetName="TheBorder" Property="Background" Value="{DynamicResource ToolBarPressedBackground}"/>
 					</Trigger>
 				</ControlTemplate.Triggers>
 			</ControlTemplate>
-			
-			<SolidColorBrush x:Key="MouseOverPinBrush" Color="Black" />
 			
 			<Style TargetType="{x:Type TextBox}" x:Key="TextStyle">
 				<Setter Property="OverridesDefaultStyle" Value="True" />
@@ -103,16 +49,6 @@
 							<Border Name="Border" Background="Transparent" BorderBrush="Transparent" BorderThickness="0">
 								<ScrollViewer Margin="0" Name="PART_ContentHost" />
 							</Border>
-						</ControlTemplate>
-					</Setter.Value>
-				</Setter>
-			</Style>
-			
-			<Style x:Key="PinThumbStyle" TargetType="Thumb">
-				<Setter Property="Template">
-					<Setter.Value>
-						<ControlTemplate TargetType="Thumb">
-							<StackPanel x:Name="Container"/>
 						</ControlTemplate>
 					</Setter.Value>
 				</Setter>
@@ -186,20 +122,12 @@
 													<Border Width="9"
 													        Height="9"
 													        BorderThickness="1"
-													        BorderBrush="#FF7898B5"
+													        BorderBrush="{DynamicResource MutedForeground}"
 													        CornerRadius="1"
 													        SnapsToDevicePixels="true">
-														<Border.Background>
-															<LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-																<LinearGradientBrush.GradientStops>
-																	<GradientStop Color="White" Offset=".2"/>
-																	<GradientStop Color="#FFC0B7A6" Offset="1"/>
-																</LinearGradientBrush.GradientStops>
-															</LinearGradientBrush>
-														</Border.Background>
 														<Path x:Name="ExpandPath"
 														      Margin="1,1,1,1"
-														      Fill="Black"
+														      Fill="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"
 														      Data="M 0 2 L 0 3 L 2 3 L 2 5 L 3 5 L 3 3 L 5 3 L 5 2 L 3 2 L 3 0 L 2 0 L 2 2 Z"/>
 													</Border>
 												</Border>
