@@ -105,6 +105,8 @@ public partial class WorkbenchView : UserControl, IDisposable
         commitList.ItemsSource = rows = [];
         updating = false;
         notFound = "";
+        moreButton.Visibility = Visibility.Collapsed;
+        loadingDetails?.Cancel();
         ShowDetails("", null);
     }
 

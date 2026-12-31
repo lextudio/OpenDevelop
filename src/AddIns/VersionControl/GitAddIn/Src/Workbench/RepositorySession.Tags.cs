@@ -23,6 +23,8 @@ partial class RepositorySession
     void ForgetTags()
     {
         askingForTags?.Cancel();
+        // An answer that is there already is not for the next repository.
+        askingForTags = null;
         knownTags.Clear();
     }
 

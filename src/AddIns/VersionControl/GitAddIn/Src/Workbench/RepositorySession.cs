@@ -59,8 +59,7 @@ public sealed partial class RepositorySession
         } else if (FolderWithoutRepository != null) {
             FolderWithoutRepository = null;
             ShowProblem(null);
-            if (Repository == null)
-                ShowNotice(L("NothingOpen"));
+            ShowNotice(L("NothingOpen"));
         }
     }
 
@@ -83,7 +82,7 @@ public sealed partial class RepositorySession
 
     public string Problem { get; private set; } = "";
 
-    /// <summary>The folder of the open solution, or the open folder, when it is in no repository, so that one can be made there.</summary>
+    /// <summary>The folder of the open solution, or the open folder, when it is in no repository, so that one can be made there. No <see cref="Repository"/> is shown then.</summary>
     public string? FolderWithoutRepository { get; private set; }
 
     /// <summary>What the last command did, when nothing else shows it: the commit that was made. Null after the next command.</summary>
@@ -220,8 +219,11 @@ public sealed partial class RepositorySession
         if (wanted == null) {
             if (start != starts)
                 return;
-            if (solution != null && solution == WorkspaceFolder && path != null && FileUtility.IsBaseDirectory(solution, path))
+            if (solution != null && solution == WorkspaceFolder && path != null && FileUtility.IsBaseDirectory(solution, path)) {
+                // The repository of the solution before is not that of this one.
+                CloseRepository();
                 FolderWithoutRepository = solution;
+            }
             if (Repository == null)
                 ShowNotice(path == null ? L("NothingOpen") : L("NotInRepository", path));
             else if (path != null)
@@ -247,6 +249,24 @@ public sealed partial class RepositorySession
         if (await GitRepository.FindAsync(git, item.Path) is { } found && start == starts)
             await OpenAsync(found);
     });
+
+    /// <summary>Shows no repository any more, and nothing of the one that was shown.</summary>
+    void CloseRepository()
+    {
+        if (Repository == null)
+            return;
+        loading?.Cancel();
+        watcher?.Dispose();
+        watcher = null;
+        ForgetTags();
+        Repository = null;
+        Repositories = [];
+        Snapshot = null;
+        Done = null;
+        shownState = "";
+        RepositoryChanged?.Invoke();
+        ShowProblem(null);
+    }
 
     async Task OpenAsync(GitRepository found)
     {

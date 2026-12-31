@@ -89,8 +89,7 @@ public partial class ChangesView : UserControl
         stageAllButton.IsEnabled = discardAllButton.IsEnabled = ready && unstagedList.Items.Count > 0;
         unstageAllButton.IsEnabled = ready && stagedList.Items.Count > 0;
         busyText.Text = session.Busy ?? (session.Snapshot == null ? session.Notice : session.Done ?? "");
-        // With another repository still shown, the bar with the problem has the button.
-        createButton.Visibility = session.Busy == null && session.Snapshot == null && session.FolderWithoutRepository != null ? Visibility.Visible : Visibility.Collapsed;
+        createButton.Visibility = session.Busy == null && session.FolderWithoutRepository != null ? Visibility.Visible : Visibility.Collapsed;
         busyPanel.Visibility = busyText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         cancelButton.Visibility = session.Busy != null ? Visibility.Visible : Visibility.Collapsed;
         EnableCommit();

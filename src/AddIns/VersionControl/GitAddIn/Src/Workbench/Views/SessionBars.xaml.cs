@@ -38,8 +38,6 @@ public partial class SessionBars : UserControl, IDisposable
     {
         problemText.Text = session.Problem;
         problemBar.Visibility = Shown(session.Problem.Length > 0 && (session.ProblemView is not { IsVisible: true } view || view == Host));
-        // Another repository is still shown, and the problem is that of the solution opened since: each such message names its folder.
-        createButton.Visibility = Shown(Host is ChangesView && session.Snapshot != null && session.Busy == null && session.FolderWithoutRepository is { } folder && session.Problem.Contains(folder, StringComparison.Ordinal));
         var pending = session.Snapshot?.Pending ?? PendingOperation.None;
         pendingBar.Visibility = Shown(pending != PendingOperation.None && (Host is ChangesView || !ChangesView.IsShown));
         // The window at the side is too narrow for text and buttons in one line.
@@ -52,8 +50,6 @@ public partial class SessionBars : UserControl, IDisposable
     static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
 
     void DismissClick(object sender, RoutedEventArgs e) => session.ShowProblem(null);
-
-    void CreateRepositoryClick(object sender, RoutedEventArgs e) => session.Guard(session.CreateRepositoryAsync);
 
     void ContinueClick(object sender, RoutedEventArgs e) => session.Guard(session.ContinueAsync);
 
