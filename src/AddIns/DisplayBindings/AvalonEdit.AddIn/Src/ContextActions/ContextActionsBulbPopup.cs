@@ -118,6 +118,19 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			this.IsOpenIfFocused = true;
 		}
 
+		/// <summary>Moves the open bulb when the layout moved the line it belongs to.</summary>
+		internal void FollowCaretLine(int line)
+		{
+			if (!IsOpenIfFocused || !TryGetBulbScreenPosition(line, out Point position))
+				return;
+			// A screen position comes from whole pixels.
+			if (Math.Abs(position.X - HorizontalOffset) < 1 && Math.Abs(position.Y - VerticalOffset) < 1 && Placement == PlacementMode.Absolute)
+				return;
+			HorizontalOffset = position.X;
+			VerticalOffset = position.Y;
+			Placement = PlacementMode.Absolute;
+		}
+
 		/// <summary>
 		/// Where the bulb goes for a document line, in screen device-independent units: vertically centred
 		/// on the text line that has the caret, and horizontally at the start of the line-number column, so the

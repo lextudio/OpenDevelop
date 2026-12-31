@@ -73,6 +73,8 @@ namespace ICSharpCode.AvalonEdit.AddIn.ContextActions
 			editor.TextArea.TextView.ScrollOffsetChanged += ScrollChanged;
 			// The bulb is a popup at a place on the screen: it does not follow the editor when the window or a pane is resized.
 			editor.TextArea.TextView.SizeChanged += ScrollChanged;
+			// And the place is not final when it opens before the layout of a docked or floated document is settled.
+			editor.TextArea.TextView.LayoutUpdated += delegate { popup?.FollowCaretLine(this.editorView.TextArea.Caret.Line); };
 			this.delayMoveTimer = new DispatcherTimer() { Interval = TimeSpan.FromMilliseconds(delayMoveMilliseconds) };
 			this.delayMoveTimer.Stop();
 			this.delayMoveTimer.Tick += TimerMoveTick;

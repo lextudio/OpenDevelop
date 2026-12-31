@@ -1,8 +1,10 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
+using System.Windows.Media;
 using ICSharpCode.AvalonEdit.AddIn;
 using ICSharpCode.AvalonEdit.AddIn.ContextActions;
 using Xunit;
@@ -37,14 +39,21 @@ public sealed class EditorTipsAndDialogsTests : IDisposable
 	public void AMovedWindowClosesTheBulbAndTheTipOfItsEditor()
 	{
 		using var editor = new CodeEditorView();
-		var first = new Window { Content = editor };
-		editor.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+		var first = new Window { Content = new Border() };
+		// As in a docking layout, the logical parent stays in the main window when the document floats.
+		((Border)first.Content).Child = new LogicalParent(editor);
+		Assert.Same(first, Window.GetWindow(editor));
+		var firstPlace = new ContentPresenterOf(editor);
+		firstPlace.Take();
+		_ = new NoWindow { RootVisual = Holding(first, firstPlace) };
 		Assert.True(MoveClosesBoth(first));
 
-		// The document is docked: the editor has another window.
-		first.Content = null;
-		var second = new Window { Content = editor };
-		editor.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+		var second = new Window();
+		var secondPlace = new ContentPresenterOf(editor);
+		_ = new NoWindow { RootVisual = Holding(second, secondPlace) };
+		firstPlace.Give();
+		secondPlace.Take();
+		Assert.Same(first, Window.GetWindow(editor));
 		Assert.True(MoveClosesBoth(second));
 		Assert.False(MoveClosesBoth(first));
 
@@ -63,6 +72,69 @@ public sealed class EditorTipsAndDialogsTests : IDisposable
 			Assert.Equal(shown.ViewModel == null, Tip.GetValue(editor) == null);
 			return shown.ViewModel == null;
 		}
+	}
+
+	/// <summary>The light bulb was drawn in the middle of the code after a floating document was docked.</summary>
+	[UIFact]
+	public void TheBulbFollowsItsLineWhenTheLayoutMovesIt()
+	{
+		using var editor = new CodeEditorView { Document = new("class C\n{\n}\n") };
+		var root = new Border { Child = editor };
+		var source = (PresentationSource)Activator.CreateInstance(typeof(PresentationSource).Assembly.GetType("System.Windows.PortablePresentationSource", true)!, true)!;
+		using var end = (IDisposable)source;
+		source.RootVisual = root;
+		Arrange();
+		var renderer = typeof(CodeEditorView).GetField("contextActionsRenderer", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(editor)!;
+		// Without the keyboard focus in the editor it does not open a window.
+		var bulb = new ContextActionsBulbPopup(editor.TextArea) { IsOpenIfFocused = true };
+		renderer.GetType().GetField("popup", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(renderer, bulb);
+		Arrange();
+		var (x, y) = (bulb.HorizontalOffset, bulb.VerticalOffset);
+
+		root.Padding = new Thickness(60, 40, 0, 0);
+		Arrange();
+		Assert.False(bulb.IsOpen);
+		Assert.Equal((x + 60, y + 40), (bulb.HorizontalOffset, bulb.VerticalOffset));
+
+		void Arrange()
+		{
+			root.InvalidateMeasure();
+			// The editor keeps its size.
+			root.Measure(new Size(600 + root.Padding.Left, 400 + root.Padding.Top));
+			root.Arrange(new Rect(0, 0, 600 + root.Padding.Left, 400 + root.Padding.Top));
+			root.UpdateLayout();
+		}
+	}
+
+	static Window Holding(Window window, UIElement place)
+	{
+		typeof(Visual).GetMethod("AddVisualChild", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, [place]);
+		return window;
+	}
+
+	sealed class LogicalParent : FrameworkElement
+	{
+		readonly object child;
+		public LogicalParent(object child) => AddLogicalChild(this.child = child);
+		protected override System.Collections.IEnumerator LogicalChildren => new[] { child }.GetEnumerator();
+	}
+
+	/// <summary>Shows an element without being its logical parent, as a ContentPresenter does.</summary>
+	sealed class ContentPresenterOf(UIElement child) : FrameworkElement
+	{
+		bool has;
+		public void Take() { has = true; AddVisualChild(child); }
+		public void Give() { has = false; RemoveVisualChild(child); }
+		protected override int VisualChildrenCount => has ? 1 : 0;
+		protected override Visual GetVisualChild(int index) => child;
+	}
+
+	sealed class NoWindow : PresentationSource
+	{
+		Visual root = null!;
+		public override Visual RootVisual { get => root; set { var old = root; root = value; AddSource(); RootChanged(old, value); } }
+		public override bool IsDisposed => false;
+		protected override CompositionTarget GetCompositionTargetCore() => null!;
 	}
 
 	[UIFact]

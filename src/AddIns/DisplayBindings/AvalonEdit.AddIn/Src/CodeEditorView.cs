@@ -94,8 +94,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.TextArea.Caret.PositionChanged += HighlightBrackets;
 			this.TextArea.TextView.VisualLinesChanged += CodeEditorView_VisualLinesChanged;
 			ComponentDispatcher.EnterThreadModal += EnterThreadModal;
-			Loaded += FollowWindow;
-			Unloaded += LeaveWindow;
+			PresentationSource.AddSourceChangedHandler(this, FollowWindow);
 			
 			SetupTabSnippetHandler();
 			EditorKeyBindings.Attach(this.TextArea);
@@ -126,8 +125,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.TextArea.Caret.PositionChanged -= HighlightBrackets;
 			this.TextArea.TextView.VisualLinesChanged -= CodeEditorView_VisualLinesChanged;
 			ComponentDispatcher.EnterThreadModal -= EnterThreadModal;
-			Loaded -= FollowWindow;
-			Unloaded -= LeaveWindow;
+			PresentationSource.RemoveSourceChangedHandler(this, FollowWindow);
 			SetWindow(null);
 			TryCloseExistingPopup(true);
 			contextActionsRenderer.Dispose();
@@ -513,10 +511,13 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		Window window;
 
-		// Another one after the document was floated or docked.
-		void FollowWindow(object sender, RoutedEventArgs e) => SetWindow(Window.GetWindow(this));
-
-		void LeaveWindow(object sender, RoutedEventArgs e) => SetWindow(null);
+		// Another one after the document was floated or docked, for which Loaded does not come when it goes there in one step.
+		// Window.GetWindow follows the logical parents, and those of a floating document lead to the main window.
+		void FollowWindow(object sender, SourceChangedEventArgs e)
+		{
+			SetWindow(e.NewSource?.RootVisual as Window);
+			WindowMoved(this, EventArgs.Empty);
+		}
 
 		void SetWindow(Window newWindow)
 		{
