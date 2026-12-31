@@ -15,7 +15,8 @@ namespace ICSharpCode.UnitTesting
 
 		public event EventHandler<TestFinishedEventArgs> TestFinished;
 
-		/// <summary>Raised as soon as the MTP host has reported its complete discovered test set for
+		/// <summary>Raised with the number of tests of the whole run, all target frameworks together, as soon as the MTP host
+		/// has reported its complete discovered test set for
 		/// a target framework - the earliest point at which the true test count (including every
 		/// parameterized Theory data row, which a lazy UI tree snapshot can miss) is known. The
 		/// status bar consumes this so Total matches the results that follow instead of a stale
@@ -42,15 +43,28 @@ namespace ICSharpCode.UnitTesting
 			var testMethods = await testProject.FindTestMethodsAsync(selectedTests.ToList(), cancellationToken);
 			if (testMethods.Count == 0) {
 				output.WriteLine("No tests to run.");
+				OnTestCountDiscovered(0);
 				return;
 			}
 
-			foreach (var group in testMethods.GroupBy(method => method.TargetFramework, StringComparer.OrdinalIgnoreCase)) {
-				await RunTargetFrameworkAsync(group.Key, group.ToList(), output, cancellationToken);
+			// The same test counts once for each target framework, as in the tree. Until a framework's host has told its
+			// number, that of the tree stands for it.
+			var groups = testMethods.GroupBy(method => method.TargetFramework, StringComparer.OrdinalIgnoreCase).ToList();
+			var counts = groups.Select(group => group.Count()).ToArray();
+			for (int i = 0; i < counts.Length; i++) {
+				int current = i;
+				await RunTargetFrameworkAsync(groups[i].Key, groups[i].ToList(), count => {
+					counts[current] = count;
+					OnTestCountDiscovered(counts.Sum());
+				}, output, cancellationToken);
 			}
 		}
 
-		async Task RunTargetFrameworkAsync(string targetFramework, IReadOnlyList<MtpTestMethod> testMethods, TextWriter output, CancellationToken cancellationToken)
+		/// <summary>How many of a host's tests a run reports: those with <paramref name="selectedUids"/>, or all for null.</summary>
+		internal static int CountTests(IEnumerable<MtpTestNode> discovered, IReadOnlySet<string> selectedUids)
+			=> discovered.Count(node => node.NodeType == "action" && (selectedUids == null || selectedUids.Contains(node.Uid)));
+
+		async Task RunTargetFrameworkAsync(string targetFramework, IReadOnlyList<MtpTestMethod> testMethods, Action<int> countDiscovered, TextWriter output, CancellationToken cancellationToken)
 		{
 			var testNodes = testMethods.Select(method => method.Node).ToList();
 			var assemblyPath = MtpTestProject.ResolveAssemblyDll(testProject.Project, targetFramework);
@@ -97,7 +111,7 @@ namespace ICSharpCode.UnitTesting
 				// data row) is known. Report it immediately so the status bar's Total matches the
 				// results that will follow, instead of a possibly-stale lazy UI tree snapshot.
 				discovered = await server.DiscoverTestsAsync(cancellationToken);
-				OnTestCountDiscovered(discovered.Count(node => node.NodeType == "action"));
+				countDiscovered(CountTests(discovered, selectedUids));
 				if (allTestsSelected) {
 					results = await server.RunTestsAsync(cancellationToken);
 				} else {

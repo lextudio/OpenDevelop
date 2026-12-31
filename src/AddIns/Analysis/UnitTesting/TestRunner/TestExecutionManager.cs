@@ -64,6 +64,8 @@ namespace ICSharpCode.UnitTesting.Frameworks
 		ITestProject currentProjectBeingTested;
 		IProgressMonitor testProgressMonitor;
 		UnitTestsPadContent unitTestsPad;
+		// The tests of each project in this run: those of the tree, then what its test host reports. Main thread only.
+		readonly Dictionary<ITestProject, int> testCounts = new Dictionary<ITestProject, int>();
 		
 		public async Task RunTestsAsync(IEnumerable<ITest> selectedTests, TestExecutionOptions options, CancellationToken cancellationToken)
 		{
@@ -181,9 +183,9 @@ namespace ICSharpCode.UnitTesting.Frameworks
 		
 		void StartUnitTestsPadStatus()
 		{
-			if (unitTestsPad != null) {
-				unitTestsPad.StartRunStatus(testsByProject.Values.Sum(CountLeafTests));
-			}
+			foreach (IGrouping<ITestProject, ITest> g in testsByProject)
+				testCounts[g.Key] = g.Sum(CountLeafTests);
+			unitTestsPad?.StartRunStatus(testCounts.Values.Sum());
 		}
 		
 		static int CountLeafTests(ITest test)
@@ -237,8 +239,10 @@ namespace ICSharpCode.UnitTesting.Frameworks
 
 		void MtpRunner_TestCountDiscovered(object sender, int count)
 		{
+			ITestProject project = currentProjectBeingTested;
 			mainThread.InvokeAsyncAndForget(delegate {
-				unitTestsPad?.StartRunStatus(count);
+				testCounts[project] = count;
+				unitTestsPad?.UpdateRunTotal(testCounts.Values.Sum());
 			});
 		}
 		

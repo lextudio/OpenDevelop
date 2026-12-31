@@ -44,6 +44,7 @@ namespace ICSharpCode.UnitTesting
 			var requested = await testProject.FindTestMethodsAsync(selectedSnapshot, cancellationToken);
 			if (requested.Count == 0) {
 				output.WriteLine("No tests to run.");
+				TestCountDiscovered?.Invoke(this, 0);
 				return;
 			}
 			var confirmed = await testProject.ConfirmTestMethodsAsync(selectedSnapshot, cancellationToken);

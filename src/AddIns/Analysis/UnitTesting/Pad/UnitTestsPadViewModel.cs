@@ -43,6 +43,13 @@ namespace ICSharpCode.UnitTesting
 			NotifyStatusChanged();
 		}
 
+		/// <summary>Another total for the run that <see cref="StartRun"/> began, whose results stay.</summary>
+		public void UpdateTotal(int testCount)
+		{
+			total = testCount;
+			NotifyStatusChanged();
+		}
+
 		public void RecordResult(TestResult result)
 		{
 			if (result == null)

@@ -112,6 +112,12 @@ namespace ICSharpCode.UnitTesting
 			viewModel.StartRun(total);
 		}
 
+		/// <summary>Corrects the total of the run under way; the results it has so far stay.</summary>
+		internal void UpdateRunTotal(int total)
+		{
+			viewModel.UpdateTotal(total);
+		}
+
 		public void RecordRunResult(TestResult result)
 		{
 			viewModel.RecordResult(result);

@@ -101,6 +101,35 @@ public sealed class DebugTestRunTests : IDisposable
 	}
 }
 
+/// <summary>The totals below the test tree.</summary>
+public sealed class TestRunTotalTests
+{
+	[Fact]
+	public void AHostCountsTheSelectedTestsOnly()
+	{
+		static MtpTestNode Node(string uid, string type) => MtpTestNode.FromJson(JsonSerializer.SerializeToElement(new Dictionary<string, object?> { ["uid"] = uid, ["display-name"] = uid, ["node-type"] = type }));
+		MtpTestNode[] discovered = [Node("class", "group"), Node("a", "action"), Node("b", "action"), Node("c", "action")];
+
+		Assert.Equal(3, MtpTestRunner.CountTests(discovered, null));
+		Assert.Equal(1, MtpTestRunner.CountTests(discovered, new HashSet<string> { "b", "gone" }));
+	}
+
+	// As when the next target framework or project of the run starts.
+	[Fact]
+	public void AnotherTotalKeepsTheResultsOfTheRun()
+	{
+		var status = new UnitTestsPadViewModel();
+		status.StartRun(2);
+		status.RecordResult(new ICSharpCode.UnitTesting.TestResult("a") { ResultType = TestResultType.Success });
+		int version = status.RunVersion;
+
+		status.UpdateTotal(3);
+		status.RecordResult(new ICSharpCode.UnitTesting.TestResult("a") { ResultType = TestResultType.Failure });
+
+		Assert.Equal(("1", "1", "1", version), (status.PassedText, status.FailedText, status.NotRunText, status.RunVersion));
+	}
+}
+
 /// <summary>In a child process, as for <see cref="BoxValueEditorTests"/>.</summary>
 public sealed class SelectedTestsCommandTests
 {
