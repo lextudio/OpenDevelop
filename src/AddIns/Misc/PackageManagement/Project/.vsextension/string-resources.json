@@ -152,7 +152,7 @@
   "Walkthrough.Packages.Look.Text": "Right-click the project and choose Edit Project File. A line with PackageReference names the package and its version. Everybody who builds the project gets the same package.\n\nThen mark this step as done.",
   "Walkthrough.Packages.Use.Title": "Use it",
   "Walkthrough.Packages.Use.Text": "Replace the text of Program.cs (Program.vb) with these lines:\n\nC#:\n\nusing Humanizer;\n\nConsole.WriteLine(DateTime.UtcNow.AddHours(-3).Humanize());\nConsole.WriteLine(\"case\".ToQuantity(5));\n\nVisual Basic:\n\nImports Humanizer\n\nModule Program\n    Sub Main()\n        Console.WriteLine(Date.UtcNow.AddHours(-3).Humanize())\n        Console.WriteLine(\"case\".ToQuantity(5))\n    End Sub\nEnd Module\n\nThen mark this step as done.",
-  "Walkthrough.Packages.Run.Text": "Press F5. The program prints \"3 hours ago\" and \"5 cases\".",
+  "Walkthrough.Packages.Run.Text": "Press ${Key:Start}. The program prints \"3 hours ago\" and \"5 cases\".",
   "Walkthrough.Packages.Update.Title": "Keep it up to date",
   "Walkthrough.Packages.Update.Text": "Manage Packages lists the packages of the project on the tab Installed, where you can remove one. The tab Updates shows newer versions.\n\nThen mark this step as done.",
   "PackageManagement.MissingPackage.Install": "Install NuGet package '{0}' {1} in '{2}'",

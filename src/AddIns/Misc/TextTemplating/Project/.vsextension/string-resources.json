@@ -10,5 +10,5 @@
   "Walkthrough.T4.Process.Text": "The command runs all templates of the solution, and writes Planets.cs beside Planets.tt. Saving the template does the same.",
   "Walkthrough.T4.Process.Button": "Process T4 Templates",
   "Walkthrough.T4.Use.Title": "Use the generated code",
-  "Walkthrough.T4.Use.Text": "Replace the text of Program.cs with this line and press F5. The program prints Earth:\n\nConsole.WriteLine(Planets.Earth);\n\nAdd a planet to the template and save it, and the class has it too. Never change Planets.cs by hand."
+  "Walkthrough.T4.Use.Text": "Replace the text of Program.cs with this line and press ${Key:Start}. The program prints Earth:\n\nConsole.WriteLine(Planets.Earth);\n\nAdd a planet to the template and save it, and the class has it too. Never change Planets.cs by hand."
 }

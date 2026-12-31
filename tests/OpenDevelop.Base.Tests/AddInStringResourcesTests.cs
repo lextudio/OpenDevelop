@@ -62,6 +62,19 @@ public sealed class AddInStringResourcesTests
 	[Fact]
 	public void EveryTextTheIdeNames_IsTheIdes() => AssertKnown(Path.Combine(Root, "src", "Main"), IdeKeys());
 
+	/// <summary>The keys depend on the chosen scheme, so a walkthrough names them with a tag such as ${Key:Build}. An unknown tag would be shown as it stands.</summary>
+	[Fact]
+	public void AWalkthrough_NamesAKeyByItsTag()
+	{
+		var texts = XDocument.Load(Path.Combine(Resources, "StringResources.resx")).Root!.Elements("data")
+			.Select(data => (Key: (string)data.Attribute("name")!, Text: data.Element("value")!.Value))
+			.Concat(Directory.GetDirectories(AddIns).SelectMany(Directory.GetDirectories).SelectMany(NeutralFiles).SelectMany(Read).Select(text => (text.Key, Text: text.Value)));
+		var wrong = texts.Where(text => text.Key.StartsWith("Walkthrough.", StringComparison.Ordinal) && Regex.IsMatch(text.Text, @"\bF([1-9]|1[0-2])\b")).Select(text => text.Key).ToList();
+		foreach (string file in Directory.GetFiles(Path.Combine(Root, "translations", "xliff"), "*.xlf"))
+			wrong.AddRange(Regex.Matches(File.ReadAllText(file), @"\$\{Key:(\w*)\}").Select(tag => tag.Groups[1].Value)
+				.Where(tag => !ICSharpCode.Core.Presentation.ShortcutTagProvider.Commands.ContainsKey(tag)).Distinct().Select(tag => Path.GetFileName(file) + ": " + tag));
+		Assert.Empty(wrong);
+	}
 	// A property and its value: SizeToContent="{od:Localize Global.Height}", or the two attributes of a Setter.
 	static readonly Regex TextOfAProperty = new Regex("""
 		(?:Property="(?<name>[\w.]+)"\s+Value|(?<name>[\w.:]+))="\{(?:\w+:Localize\s|x:Static\s+\w+:Resources\.)

@@ -10,11 +10,11 @@
   "Walkthrough.FSharp.Create.Title": "Create an F# program",
   "Walkthrough.FSharp.Create.Text": "Choose File > New > Solution. In the window, choose Console App, set the language to F#, enter a name and create the solution.",
   "Walkthrough.FSharp.Write.Text": "Open Program.fs from the Projects pad and replace its text with these lines:\n\ntype Shape =\n    | Circle of radius: float\n    | Rectangle of width: float * height: float\n\nlet area shape =\n    match shape with\n    | Circle radius -> System.Math.PI * radius * radius\n    | Rectangle(width, height) -> width * height\n\nfor shape in [ Circle 1.0; Rectangle(2.0, 3.0) ] do\n    printfn \"%A has the area %.1f\" shape (area shape)\n\nShape is a union: a value of it is either a circle or a rectangle. match has a line for each case.",
-  "Walkthrough.FSharp.Run.Text": "Press F5. The Terminal pad shows the two shapes and their areas, 3.1 and 6.0.",
+  "Walkthrough.FSharp.Run.Text": "Press ${Key:Start}. The Terminal pad shows the two shapes and their areas, 3.1 and 6.0.",
   "Walkthrough.FSharp.Case.Title": "Let the compiler find what is missing",
   "Walkthrough.FSharp.Case.Text": "Add this line below the one with Circle of radius:\n\n    | Square of side: float\n\nOpenDevelop now warns at match: the case Square is missing. Add this line below the one with | Circle radius, and the warning goes away:\n\n    | Square side -> side * side\n\nThen mark this step as done.",
   "Walkthrough.FSharp.Files.Title": "Use two files",
   "Walkthrough.FSharp.Files.Text": "Right-click the project, choose Add > New Item and create an empty file named Shapes.fs. Move everything above the for line into it, and put this at its top:\n\nmodule Shapes\n\nThe first line of Program.fs becomes:\n\nopen Shapes\n\nF# compiles the files in the order of the Projects pad, so Shapes.fs has to be above Program.fs. Move Up and Move Down in the context menu of a file change the order. Then mark this step as done.",
-  "Walkthrough.FSharp.Breakpoint.Text": "Click in the margin to the left of the line with | Circle radius to set a breakpoint, and press F5. When the program stops, point at radius or look in the Local variables pad (View > Debug > Local variables). F10 goes to the next line, F5 continues.",
+  "Walkthrough.FSharp.Breakpoint.Text": "Click in the margin to the left of the line with | Circle radius to set a breakpoint, and press ${Key:Start}. When the program stops, point at radius or look in the Local variables pad (View > Debug > Local variables). ${Key:StepOver} goes to the next line, ${Key:Continue} continues.",
   "Walkthrough.FSharp.More.Text": "The manual says what works in F# projects, and how to test and format the code."
 }

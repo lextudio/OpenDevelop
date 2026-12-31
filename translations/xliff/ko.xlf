@@ -16724,12 +16724,12 @@ Reverse("<mrk id="m8" translate="no">abc</mrk>")
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에서 코드 보내기</target>
       </segment>
     </unit>
-    <unit id="u-ee665b07b5c1" name="Walkthrough.CSharpInteractive.Send.Text" lx:written="2dffc05b1b08" its:tool="Claude Opus 5.6">
+    <unit id="u-ee665b07b5c1" name="Walkthrough.CSharpInteractive.Send.Text" lx:written="f651ba3bb3f9" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Open a C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, select some <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press Alt+Enter. C# Interactive runs them. It does not know the other <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, nor its <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>.
+        <source>Open a C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>, select some <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press <mrk id="m3" translate="no">${Key:SendToCSharpInteractive}</mrk>. C# Interactive runs them. It does not know the other <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> of the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk>, nor its <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>.
 
 Then mark this step as done.</source>
-        <target>C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 열고 몇 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 선택한 다음 Alt+Enter 키를 누릅니다. C# Interactive가 그 줄을 실행합니다. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>의 다른 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>이나 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-package">패키지</mrk>는 인식하지 못합니다.
+        <target>C# <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 열고 몇 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 선택한 다음 <mrk id="m3" translate="no">${Key:SendToCSharpInteractive}</mrk> 키를 누릅니다. C# Interactive가 그 줄을 실행합니다. <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>의 다른 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>이나 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-package">패키지</mrk>는 인식하지 못합니다.
 
 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
@@ -16814,12 +16814,12 @@ class Cart
         <target>정의로 이동하기</target>
       </segment>
     </unit>
-    <unit id="u-05e98c64b69d" name="Walkthrough.Improve.Definition.Text" lx:written="6dd8dc3f72ae" its:tool="Claude Opus 5.6">
+    <unit id="u-05e98c64b69d" name="Walkthrough.Improve.Definition.Text" lx:written="558d00eda8fb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Hold Ctrl and click Sum in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> that begins with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk>. The caret goes to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk>. Ctrl+Enter does the same.
+        <source>Hold Ctrl and click Sum in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> that begins with <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-console">Console</mrk>. The caret goes to the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk>. <mrk id="m4" translate="no">${Key:GoToDefinition}</mrk> does the same.
 
 Then mark this step as done.</source>
-        <target>Ctrl 키를 누른 채 Console로 시작하는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>에서 Sum을 클릭합니다. 캐럿이 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">메서드</mrk>로 이동합니다. Ctrl+Enter 키도 똑같이 작동합니다.
+        <target>Ctrl 키를 누른 채 Console로 시작하는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>에서 Sum을 클릭합니다. 캐럿이 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">메서드</mrk>로 이동합니다. <mrk id="m4" translate="no">${Key:GoToDefinition}</mrk> 키도 똑같이 작동합니다.
 
 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
@@ -16830,12 +16830,12 @@ Then mark this step as done.</source>
         <target>사용되는 곳 찾기</target>
       </segment>
     </unit>
-    <unit id="u-36ca1bd66c0b" name="Walkthrough.Improve.References.Text" lx:written="630b8a66ed38" its:tool="Claude Opus 5.6">
+    <unit id="u-36ca1bd66c0b" name="Walkthrough.Improve.References.Text" lx:written="a1107b490752" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Put the caret on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> and press F12. The Search Results pad lists every use in the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. A double-click goes there.
+        <source>Put the caret on <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> and press <mrk id="m2" translate="no">${Key:FindReferences}</mrk>. The Search Results pad lists every use in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>. A double-click goes there.
 
 Then mark this step as done.</source>
-        <target>캐럿을 items에 놓고 F12 키를 누릅니다. "검색 결과" 패널에 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>에서 사용된 곳이 모두 나열됩니다. 두 번 클릭하면 그곳으로 이동합니다.
+        <target>캐럿을 items에 놓고 <mrk id="m2" translate="no">${Key:FindReferences}</mrk> 키를 누릅니다. "검색 결과" 패널에 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>에서 사용된 곳이 모두 나열됩니다. 두 번 클릭하면 그곳으로 이동합니다.
 
 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
@@ -16846,12 +16846,12 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-method">메서드</mrk> 이름 바꾸기</target>
       </segment>
     </unit>
-    <unit id="u-eb7547c67a14" name="Walkthrough.Improve.Rename.Text" lx:written="2e32da13a0fe" its:tool="Claude Opus 5.6">
+    <unit id="u-eb7547c67a14" name="Walkthrough.Improve.Rename.Text" lx:written="cc7d1daae579" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Put the caret on Sum, press Ctrl+R and enter Total. The call changes too, in every <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> of the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.
+        <source>Put the caret on Sum, press <mrk id="m1" translate="no">${Key:Rename}</mrk> and enter Total. The call changes too, in every <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> of the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.
 
 Then mark this step as done.</source>
-        <target>캐럿을 Sum에 놓고 Ctrl+R 키를 누른 다음 Total을 입력합니다. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>의 모든 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에서 호출하는 부분도 함께 바뀝니다.
+        <target>캐럿을 Sum에 놓고 <mrk id="m1" translate="no">${Key:Rename}</mrk> 키를 누른 다음 Total을 입력합니다. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk>의 모든 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에서 호출하는 부분도 함께 바뀝니다.
 
 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
@@ -16878,12 +16878,12 @@ Then mark this step as done.</source>
         <target>코드 정리하기</target>
       </segment>
     </unit>
-    <unit id="u-8278db938723" name="Walkthrough.Improve.Format.Text" lx:written="3b6ec02f1e43" its:tool="Claude Opus 5.6">
+    <unit id="u-8278db938723" name="Walkthrough.Improve.Format.Text" lx:written="956967c90921" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Remove some spaces at the beginning of <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press Ctrl+Shift+I. The editor puts them back. <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; Behavior can do this each time you save.
+        <source>Remove some spaces at the beginning of <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press <mrk id="m2" translate="no">${Key:Format}</mrk>. The editor puts them back. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; Behavior can do this each time you save.
 
 Then mark this step as done.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 시작 부분의 공백을 몇 개 지우고 Ctrl+Shift+I 키를 누릅니다. 편집기가 공백을 다시 넣습니다. "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-text-editor">텍스트 편집기</mrk> &gt; 동작 방식"에서 저장할 때마다 정리하도록 설정할 수 있습니다.
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 시작 부분의 공백을 몇 개 지우고 <mrk id="m2" translate="no">${Key:Format}</mrk> 키를 누릅니다. 편집기가 공백을 다시 넣습니다. "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk> &gt; <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-text-editor">텍스트 편집기</mrk> &gt; 동작 방식"에서 저장할 때마다 정리하도록 설정할 수 있습니다.
 
 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
@@ -16994,10 +16994,10 @@ Shape is a union: a <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-value">va
 Shape는 공용 구조체로, <mrk id="m9" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>은 원 또는 사각형입니다. match에는 각 경우에 대한 <mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>이 있습니다.</target>
       </segment>
     </unit>
-    <unit id="u-d43756246581" name="Walkthrough.FSharp.Run.Text" lx:written="11bfd51b7f81" its:tool="Claude Opus 5.6">
+    <unit id="u-d43756246581" name="Walkthrough.FSharp.Run.Text" lx:written="9f2bdab9ce79" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the two shapes and their areas, <mrk id="m2" translate="no">3.1</mrk> and <mrk id="m3" translate="no">6.0</mrk>.</source>
-        <target>F5 키를 누릅니다. "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk>" 패널에 두 도형과 넓이인 <mrk id="m2" translate="no">3.1</mrk>과 <mrk id="m3" translate="no">6.0</mrk>이 표시됩니다.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> pad shows the two shapes and their areas, <mrk id="m3" translate="no">3.1</mrk> and <mrk id="m4" translate="no">6.0</mrk>.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> 키를 누릅니다. "<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk>" 패널에 두 도형과 넓이인 <mrk id="m3" translate="no">3.1</mrk>과 <mrk id="m4" translate="no">6.0</mrk>이 표시됩니다.</target>
       </segment>
     </unit>
     <unit id="u-cd5ca9c6c462" name="Walkthrough.FSharp.Case.Title" lx:written="61cc9f81994e" its:tool="Claude Opus 5.6">
@@ -17056,10 +17056,10 @@ open Shapes
 F#은 "<mrk id="m10" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>" 패널의 순서대로 <mrk id="m13" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 컴파일하므로 <mrk id="m11" translate="no">Shapes.fs</mrk>가 <mrk id="m12" translate="no">Program.fs</mrk>보다 위에 있어야 합니다. 파일의 상황에 맞는 메뉴에 있는 "위로 이동"과 "아래로 이동"으로 순서를 바꿉니다. 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
     </unit>
-    <unit id="u-08bdcacd2026" name="Walkthrough.FSharp.Breakpoint.Text" lx:written="fbc66bd4e8f5" its:tool="Claude Opus 5.6">
+    <unit id="u-08bdcacd2026" name="Walkthrough.FSharp.Breakpoint.Text" lx:written="219098e73723" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with | Circle radius to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. When the program stops, point at radius or look in the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>| Circle radius가 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 F5 키를 누릅니다. 프로그램이 멈추면 radius를 가리키거나 "지역 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)을 확인합니다. F10 키는 다음 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>로 이동하고 F5 키는 계속 실행합니다.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with | Circle radius to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m3" translate="no">${Key:Start}</mrk>. When the program stops, point at radius or look in the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). <mrk id="m6" translate="no">${Key:StepOver}</mrk> goes to the next <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, <mrk id="m8" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>| Circle radius가 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 <mrk id="m3" translate="no">${Key:Start}</mrk> 키를 누릅니다. 프로그램이 멈추면 radius를 가리키거나 "지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)을 확인합니다. <mrk id="m6" translate="no">${Key:StepOver}</mrk> 키는 다음 <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>로 이동하고 <mrk id="m8" translate="no">${Key:Continue}</mrk> 키는 계속 실행합니다.</target>
       </segment>
     </unit>
     <unit id="u-a0ca4d56dc2a" name="Walkthrough.FSharp.More.Text" lx:written="be4633fbffed" its:tool="Claude Opus 5.6">
@@ -17138,16 +17138,16 @@ Then mark this step as done.</source>
 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
     </unit>
-    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="b54987df1c44" its:tool="Claude Opus 5.6">
+    <unit id="u-a9f828ff928c" name="Walkthrough.Node.Run.Text" lx:written="dcc68ff518cb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
-        <target>F5 키를 누릅니다. 첫 빌드에서는 npm으로 TypeScript 컴파일러를 다운로드하므로 시간이 더 걸립니다. 프로그램이 "출력" 패널에 apple을 출력합니다.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The first build downloads the TypeScript compiler with npm, so it takes longer. The program prints apple in the Output pad.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> 키를 누릅니다. 첫 빌드에서는 npm으로 TypeScript 컴파일러를 다운로드하므로 시간이 더 걸립니다. 프로그램이 "출력" 패널에 apple을 출력합니다.</target>
       </segment>
     </unit>
-    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="a65c4b58f9ff" its:tool="Claude Opus 5.6">
+    <unit id="u-d9313f49eeac" name="Walkthrough.Node.Breakpoint.Text" lx:written="7d31208460c3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press F5. The program stops there, and the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows list. F5 continues.</source>
-        <target>return이 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 F5 키를 누릅니다. 프로그램이 그곳에서 멈추고 "지역 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)에 list가 표시됩니다. F5 키를 누르면 계속됩니다.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with return to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program stops there, and the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) shows list. <mrk id="m6" translate="no">${Key:Continue}</mrk> continues.</source>
+        <target>return이 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 <mrk id="m3" translate="no">${Key:Start}</mrk> 키를 누릅니다. 프로그램이 그곳에서 멈추고 "지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)에 list가 표시됩니다. <mrk id="m6" translate="no">${Key:Continue}</mrk> 키를 누르면 계속됩니다.</target>
       </segment>
     </unit>
   </file>
@@ -19599,10 +19599,10 @@ static int Square(int n)
         <target>필요할 때만 멈추기</target>
       </segment>
     </unit>
-    <unit id="u-cca74bd62733" name="Walkthrough.Debugging.Condition.Text" lx:written="41c0122e5d79" its:tool="Claude Opus 5.6">
+    <unit id="u-cca74bd62733" name="Walkthrough.Debugging.Condition.Text" lx:written="ed42137eef28" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with total += Square(i) to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then right-click it. Choose Conditional, enter i == 50 and press F5. The program stops in the 50th round only.</source>
-        <target>total += Square(i)가 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정한 다음 중단점을 마우스 오른쪽 단추로 클릭합니다. "조건부"를 선택하고 i == 50을 입력한 다음 F5 키를 누릅니다. 프로그램은 50번째 반복에서만 멈춥니다.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with total += Square(i) to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then right-click it. Choose Conditional, enter i == 50 and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program stops in the 50th round only.</source>
+        <target>total += Square(i)가 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정한 다음 중단점을 마우스 오른쪽 단추로 클릭합니다. "조건부"를 선택하고 i == 50을 입력한 다음 <mrk id="m3" translate="no">${Key:Start}</mrk> 키를 누릅니다. 프로그램은 50번째 반복에서만 멈춥니다.</target>
       </segment>
     </unit>
     <unit id="u-db6f0078c133" name="Walkthrough.Debugging.Inspect.Title" lx:written="8df95e54d635" its:tool="Claude Opus 5.6">
@@ -19611,10 +19611,10 @@ static int Square(int n)
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk> 검사 및 변경</target>
       </segment>
     </unit>
-    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="4ce0c7dea30a" its:tool="Claude Opus 5.6">
+    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="f9c91e12e22a" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Put the caret on total and press Shift+F9. QuickWatch shows its <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> and also evaluates <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk> such as total / i. In the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) you can give i another <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>; the program goes on with it.</source>
-        <target>캐럿을 total에 놓고 Shift+F9를 누릅니다. "간략한 조사<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">식</mrk>"은 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 보여 주고 total / i 같은 식도 계산합니다. "지역 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)에서 i에 다른 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 주면 프로그램이 그 값으로 계속 실행됩니다.</target>
+        <source>Put the caret on total and press <mrk id="m1" translate="no">${Key:QuickWatch}</mrk>. QuickWatch shows its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> and also evaluates <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk> such as total / i. In the Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) you can give i another <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>; the program goes on with it.</source>
+        <target>캐럿을 total에 놓고 <mrk id="m1" translate="no">${Key:QuickWatch}</mrk>를 누릅니다. "간략한 조사<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-expression">식</mrk>"은 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 보여 주고 total / i 같은 식도 계산합니다. "지역 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>" 패널(보기 &gt; 디버그 &gt; 지역 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-variable">변수</mrk>)에서 i에 다른 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>을 주면 프로그램이 그 값으로 계속 실행됩니다.</target>
       </segment>
     </unit>
     <unit id="u-513b7509ecab" name="Walkthrough.Debugging.Step.Title" lx:written="0cba4ea3e555" its:tool="Claude Opus 5.6">
@@ -19623,10 +19623,10 @@ static int Square(int n)
         <target>원하는 곳으로 단계 실행</target>
       </segment>
     </unit>
-    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="809d2304c440" its:tool="Claude Opus 5.6">
+    <unit id="u-b35e3ea1a3df" name="Walkthrough.Debugging.Step.Text" lx:written="63f6fa9035d4" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>F11 goes into Square, Shift+F11 comes back out, F10 goes over a call. Right-click a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and choose Run to cursor to go there at once, or Set current statement to continue from there without running the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between.</source>
-        <target>F11 키는 Square 안으로 들어가고, Shift+F11 키는 밖으로 나오며, F10 키는 호출을 건너뜁니다. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 마우스 오른쪽 단추로 클릭해 "커서까지 실행"을 선택하면 바로 그곳까지 가고, "다음 문 설정"을 선택하면 사이의 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 실행하지 않고 그곳부터 계속합니다.</target>
+        <source><mrk id="m1" translate="no">${Key:StepInto}</mrk> goes into Square, <mrk id="m2" translate="no">${Key:StepOut}</mrk> comes back out, <mrk id="m3" translate="no">${Key:StepOver}</mrk> goes over a call. Right-click a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and choose Run to cursor to go there at once, or Set current statement to continue from there without running the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> between.</source>
+        <target><mrk id="m1" translate="no">${Key:StepInto}</mrk> 키는 Square 안으로 들어가고, <mrk id="m2" translate="no">${Key:StepOut}</mrk> 키는 밖으로 나오며, <mrk id="m3" translate="no">${Key:StepOver}</mrk> 키는 호출을 건너뜁니다. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 마우스 오른쪽 단추로 클릭해 "커서까지 실행"을 선택하면 바로 그곳까지 가고, "다음 문 설정"을 선택하면 사이의 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 실행하지 않고 그곳부터 계속합니다.</target>
       </segment>
     </unit>
     <unit id="u-6a4ce004d9c0" name="Walkthrough.Debugging.Log.Title" lx:written="40ce141fb087" its:tool="Claude Opus 5.6">
@@ -19635,18 +19635,18 @@ static int Square(int n)
         <target>멈추지 않고 출력에 기록하기</target>
       </segment>
     </unit>
-    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="9543666570f1" its:tool="Claude Opus 5.6">
+    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="bcc6b0771667" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, clear the condition, choose Log and enter this text:
 
 <mrk id="m2" translate="no">{i}: {total}</mrk>
 
-Press F5. The program does not stop, and the Output pad shows the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> of each round.</source>
+Press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program does not stop, and the Output pad shows the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> of each round.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 마우스 오른쪽 단추로 클릭해 조건을 지우고 "로그"를 선택한 다음 다음 텍스트를 입력합니다:
 
 <mrk id="m2" translate="no">{i}: {total}</mrk>
 
-F5 키를 누릅니다. 프로그램은 멈추지 않고 "출력" 패널에 반복마다의 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>이 표시됩니다.</target>
+<mrk id="m3" translate="no">${Key:Start}</mrk> 키를 누릅니다. 프로그램은 멈추지 않고 "출력" 패널에 반복마다의 <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>이 표시됩니다.</target>
       </segment>
     </unit>
     <unit id="u-3a78d3abc40c" name="Walkthrough.Debugging.Exceptions.Title" lx:written="2c5953f89168" its:tool="Claude Opus 5.6">
@@ -19679,7 +19679,7 @@ F5 키를 누릅니다. 프로그램은 멈추지 않고 "출력" 패널에 반�
         <target>실행 중에 코드 바꾸기</target>
       </segment>
     </unit>
-    <unit id="u-c873f61ca7dd" name="Walkthrough.Debugging.HotReload.Text" lx:written="0caaf4a25edc" its:tool="Claude Opus 5.6">
+    <unit id="u-c873f61ca7dd" name="Walkthrough.Debugging.HotReload.Text" lx:written="cf5ff8c0d5d2" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Stop the program and replace the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> above Square with these:
 
@@ -19689,7 +19689,7 @@ while (true)
     <mrk id="m4" translate="no">Thread.Sleep(1000);</mrk>
 <mrk id="m5" translate="no">}</mrk>
 
-Press F5. Then change n * n to n + n and choose Debug &gt; Apply Hot Reload Changes. The running program prints the new result.</source>
+Press <mrk id="m6" translate="no">${Key:Start}</mrk>. Then change n * n to n + n and choose Debug &gt; Apply Hot Reload Changes. The running program prints the new result.</source>
         <target>프로그램을 중지하고 Square 위의 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>을 다음 줄로 바꿉니다:
 
 while (true)
@@ -19698,7 +19698,7 @@ while (true)
     <mrk id="m4" translate="no">Thread.Sleep(1000);</mrk>
 <mrk id="m5" translate="no">}</mrk>
 
-F5 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 &gt; 핫 리로드 변경 내용 적용"을 선택합니다. 실행 중인 프로그램이 새 결과를 출력합니다.</target>
+<mrk id="m6" translate="no">${Key:Start}</mrk> 키를 누릅니다. 그런 다음 n * n을 n + n으로 바꾸고 "디버그 &gt; 핫 리로드 변경 내용 적용"을 선택합니다. 실행 중인 프로그램이 새 결과를 출력합니다.</target>
       </segment>
     </unit>
     <unit id="u-9c4ebef719d0" name="Walkthrough.Debugging.Attach.Title" lx:written="1d18a78c411d" its:tool="Claude Opus 5.6">
@@ -20083,10 +20083,10 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk> 안으로 들어가기</target>
       </segment>
     </unit>
-    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="e66824b955a1" its:tool="Claude Opus 5.6">
+    <unit id="u-4001aae3ad9c" name="Walkthrough.Decompile.Step.Text" lx:written="ef5133db15ff" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press F5. When the program stops, F11 goes into the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and Shift+F11 comes back out. The first step into a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
-        <target>Join이 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 F5 키를 누릅니다. 프로그램이 멈추면 F11 키로 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk>에 들어가고 Shift+F11 키로 다시 나옵니다. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk>에 처음 들어갈 때는 1분 이상 걸릴 수 있습니다.</target>
+        <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with Join to set a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> and press <mrk id="m3" translate="no">${Key:Start}</mrk>. When the program stops, <mrk id="m4" translate="no">${Key:StepInto}</mrk> goes into the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk>, and <mrk id="m6" translate="no">${Key:StepOut}</mrk> comes back out. The first step into a <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-library">library</mrk> can take a minute or more.</source>
+        <target>Join이 있는 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk> 왼쪽 여백을 클릭해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정하고 <mrk id="m3" translate="no">${Key:Start}</mrk> 키를 누릅니다. 프로그램이 멈추면 <mrk id="m4" translate="no">${Key:StepInto}</mrk> 키로 <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk>에 들어가고 <mrk id="m6" translate="no">${Key:StepOut}</mrk> 키로 다시 나옵니다. <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-library">라이브러리</mrk>에 처음 들어갈 때는 1분 이상 걸릴 수 있습니다.</target>
       </segment>
     </unit>
     <unit id="u-f4da073d79d5" name="Walkthrough.Decompile.Assembly.Title" lx:written="e9dd62431841" its:tool="Claude Opus 5.6">
@@ -24467,10 +24467,10 @@ iOS: App Store에서 Xcode를 설치하고 한 번 실행합니다.</target>
         <target>앱 실행</target>
       </segment>
     </unit>
-    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="4d305e5789d9" its:tool="Claude Opus 5.6">
+    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="2ed38cb3aaad" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. OpenDevelop builds the app, installs it on the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> and starts it. The first time takes a few minutes; the Output pad shows how far it is.</source>
-        <target>F5 키를 누릅니다. OpenDevelop이 앱을 빌드해 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">장치</mrk>에 설치하고 시작합니다. 처음에는 몇 분 걸리며 진행 상황은 "출력" 패널에 표시됩니다.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. OpenDevelop builds the app, installs it on the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> and starts it. The first time takes a few minutes; the Output pad shows how far it is.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> 키를 누릅니다. OpenDevelop이 앱을 빌드해 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-device">장치</mrk>에 설치하고 시작합니다. 처음에는 몇 분 걸리며 진행 상황은 "출력" 패널에 표시됩니다.</target>
       </segment>
     </unit>
     <unit id="u-7a264639ba91" name="Walkthrough.Mobile.Breakpoint.Title" lx:written="b48d6d36a2a6" its:tool="Claude Opus 5.6">
@@ -24479,10 +24479,10 @@ iOS: App Store에서 Xcode를 설치하고 한 번 실행합니다.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>에서 멈추기</target>
       </segment>
     </unit>
-    <unit id="u-8cfc2f7b5ab9" name="Walkthrough.Mobile.Breakpoint.Text" lx:written="bfe1f14d78d5" its:tool="Claude Opus 5.6">
+    <unit id="u-8cfc2f7b5ab9" name="Walkthrough.Mobile.Breakpoint.Text" lx:written="3fc501d48d5e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in <mrk id="m2" translate="no">MainActivity.cs</mrk>, in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> OnCreate, or for iOS in <mrk id="m4" translate="no">AppDelegate.cs</mrk>, in the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> FinishedLaunching. Press F5 again. The <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> works as with a program on this computer.</source>
-        <target><mrk id="m2" translate="no">MainActivity.cs</mrk>의 OnCreate <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">메서드</mrk>에, iOS의 경우 <mrk id="m4" translate="no">AppDelegate.cs</mrk>의 FinishedLaunching <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">메서드</mrk>에 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정합니다. F5 키를 다시 누릅니다. <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-debugger">디버거</mrk>는 이 컴퓨터의 프로그램과 똑같이 동작합니다.</target>
+        <source>Set a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> in <mrk id="m2" translate="no">MainActivity.cs</mrk>, in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> OnCreate, or for iOS in <mrk id="m4" translate="no">AppDelegate.cs</mrk>, in the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">method</mrk> FinishedLaunching. Press <mrk id="m6" translate="no">${Key:Start}</mrk> again. The <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> works as with a program on this computer.</source>
+        <target><mrk id="m2" translate="no">MainActivity.cs</mrk>의 OnCreate <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-method">메서드</mrk>에, iOS의 경우 <mrk id="m4" translate="no">AppDelegate.cs</mrk>의 FinishedLaunching <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-method">메서드</mrk>에 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정합니다. <mrk id="m6" translate="no">${Key:Start}</mrk> 키를 다시 누릅니다. <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-debugger">디버거</mrk>는 이 컴퓨터의 프로그램과 똑같이 동작합니다.</target>
       </segment>
     </unit>
     <unit id="u-6cadbfc7e8a1" name="Walkthrough.Mobile.Change.Title" lx:written="e2589a38b4b0" its:tool="Claude Opus 5.6">
@@ -24491,10 +24491,10 @@ iOS: App Store에서 Xcode를 설치하고 한 번 실행합니다.</target>
         <target>앱 바꾸기</target>
       </segment>
     </unit>
-    <unit id="u-57919b168266" name="Walkthrough.Mobile.Change.Text" lx:written="64f3f44ffdcb" its:tool="Claude Opus 5.6">
+    <unit id="u-57919b168266" name="Walkthrough.Mobile.Change.Text" lx:written="c6f01461eb6e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Search the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> for "Hello, Android!" or "Hello, iOS!", write a text of your own and press F5.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>에서 "Hello, Android!" 또는 "Hello, iOS!"를 검색해 원하는 텍스트로 바꾸고 F5 키를 누릅니다.</target>
+        <source>Search the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> for "Hello, Android!" or "Hello, iOS!", write a text of your own and press <mrk id="m2" translate="no">${Key:Start}</mrk>.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk>에서 "Hello, Android!" 또는 "Hello, iOS!"를 검색해 원하는 텍스트로 바꾸고 <mrk id="m2" translate="no">${Key:Start}</mrk> 키를 누릅니다.</target>
       </segment>
     </unit>
     <unit id="u-6a44ea154b1f" name="Walkthrough.Mobile.Phone.Title" lx:written="48eac5678315" its:tool="Claude Opus 5.6">
@@ -25538,10 +25538,10 @@ End Module
 그런 다음 이 단계를 완료로 표시하세요.</target>
       </segment>
     </unit>
-    <unit id="u-74f9ae054436" name="Walkthrough.Packages.Run.Text" lx:written="448f68972e6a" its:tool="Claude Opus 5.6">
+    <unit id="u-74f9ae054436" name="Walkthrough.Packages.Run.Text" lx:written="30f84daf3aa0" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5. The program prints "3 hours ago" and "5 cases".</source>
-        <target>F5 키를 누릅니다. 프로그램이 "3 hours ago"와 "5 cases"를 출력합니다.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk>. The program prints "3 hours ago" and "5 cases".</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> 키를 누릅니다. 프로그램이 "3 hours ago"와 "5 cases"를 출력합니다.</target>
       </segment>
     </unit>
     <unit id="u-013bb741846c" name="Walkthrough.Packages.Update.Title" lx:written="0107bab5d8eb" its:tool="Claude Opus 5.6">
@@ -26177,10 +26177,10 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
         <target>동작 확인</target>
       </segment>
     </unit>
-    <unit id="u-6fd6d88f28df" name="Walkthrough.Publish.Run.Text" lx:written="298af9525818" its:tool="Claude Opus 5.6">
+    <unit id="u-6fd6d88f28df" name="Walkthrough.Publish.Run.Text" lx:written="866fff740ad3" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Press F5 and try the program. Then close it.</source>
-        <target>F5 키를 누르고 프로그램을 사용해 본 다음 닫습니다.</target>
+        <source>Press <mrk id="m1" translate="no">${Key:Start}</mrk> and try the program. Then close it.</source>
+        <target><mrk id="m1" translate="no">${Key:Start}</mrk> 키를 누르고 프로그램을 사용해 본 다음 닫습니다.</target>
       </segment>
     </unit>
     <unit id="u-a9a771d082f8" name="Walkthrough.Publish.Wizard.Title" lx:written="d0dc75ffe0b0" its:tool="Claude Opus 5.6">
@@ -27103,18 +27103,18 @@ static class Planets
         <target>생성된 코드 사용하기</target>
       </segment>
     </unit>
-    <unit id="u-e9ced02b706a" name="Walkthrough.T4.Use.Text" lx:written="bc2429ab6ef7" its:tool="Claude Opus 5.6">
+    <unit id="u-e9ced02b706a" name="Walkthrough.T4.Use.Text" lx:written="f70c9ccabf7e" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> with this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press F5. The program prints Earth:
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> with this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> and press <mrk id="m3" translate="no">${Key:Start}</mrk>. The program prints Earth:
 
-<mrk id="m3" translate="no">Console.WriteLine</mrk>(<mrk id="m4" translate="no">Planets.Earth</mrk>);
+<mrk id="m4" translate="no">Console.WriteLine</mrk>(<mrk id="m5" translate="no">Planets.Earth</mrk>);
 
-Add a planet to the <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> and save it, and the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> has it too. Never change <mrk id="m7" translate="no">Planets.cs</mrk> by hand.</source>
-        <target><mrk id="m1" translate="no">Program.cs</mrk>의 내용을 이 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>로 바꾸고 F5 키를 누릅니다. 프로그램이 Earth를 출력합니다:
+Add a planet to the <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> and save it, and the <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> has it too. Never change <mrk id="m8" translate="no">Planets.cs</mrk> by hand.</source>
+        <target><mrk id="m1" translate="no">Program.cs</mrk>의 내용을 이 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>로 바꾸고 <mrk id="m3" translate="no">${Key:Start}</mrk> 키를 누릅니다. 프로그램이 Earth를 출력합니다:
 
-<mrk id="m3" translate="no">Console.WriteLine</mrk>(<mrk id="m4" translate="no">Planets.Earth</mrk>);
+<mrk id="m4" translate="no">Console.WriteLine</mrk>(<mrk id="m5" translate="no">Planets.Earth</mrk>);
 
-<mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>에 행성을 추가하고 저장하면 <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>에도 추가됩니다. <mrk id="m7" translate="no">Planets.cs</mrk>는 절대 직접 바꾸지 마세요.</target>
+<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>에 행성을 추가하고 저장하면 <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>에도 추가됩니다. <mrk id="m8" translate="no">Planets.cs</mrk>는 절대 직접 바꾸지 마세요.</target>
       </segment>
     </unit>
   </file>
@@ -28057,62 +28057,62 @@ Bonjour, <mrk id="m3" translate="no">{0}</mrk> !
         <target>번역 사용하기</target>
       </segment>
     </unit>
-    <unit id="u-fe58009a283b" name="Walkthrough.Translate.Run.Text" lx:written="2b2f23255f6b" its:tool="Claude Opus 5.6">
+    <unit id="u-fe58009a283b" name="Walkthrough.Translate.Run.Text" lx:written="3843d0975efb" its:tool="Claude Opus 5.6">
       <segment state="translated">
-        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press F5. The program greets in French:
+        <source>Replace the text of <mrk id="m1" translate="no">Program.cs</mrk> (<mrk id="m2" translate="no">Program.vb</mrk>) with these <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">lines</mrk> and press <mrk id="m4" translate="no">${Key:Start}</mrk>. The program greets in French:
 
 C#:
 
-<mrk id="m4" translate="no">using System.Globalization;</mrk>
-<mrk id="m5" translate="no">using System.Resources;</mrk>
+<mrk id="m5" translate="no">using System.Globalization;</mrk>
+<mrk id="m6" translate="no">using System.Resources;</mrk>
 
-<mrk id="m6" translate="no">var assembly = typeof(Program).Assembly;</mrk>
-<mrk id="m7" translate="no">var texts = new ResourceManager(assembly.GetName().Name + ".Text", assembly);</mrk>
-<mrk id="m8" translate="no">CultureInfo.CurrentUICulture</mrk> = new CultureInfo("<mrk id="m9" translate="no">fr</mrk>");
-<mrk id="m10" translate="no">Console.WriteLine</mrk>(<mrk id="m11" translate="no">texts.GetString</mrk>("<mrk id="m12" translate="no">Greeting</mrk>")!, "<mrk id="m13" translate="no">Ada</mrk>");
+<mrk id="m7" translate="no">var assembly = typeof(Program).Assembly;</mrk>
+<mrk id="m8" translate="no">var texts = new ResourceManager(assembly.GetName().Name + ".Text", assembly);</mrk>
+<mrk id="m9" translate="no">CultureInfo.CurrentUICulture</mrk> = new CultureInfo("<mrk id="m10" translate="no">fr</mrk>");
+<mrk id="m11" translate="no">Console.WriteLine</mrk>(<mrk id="m12" translate="no">texts.GetString</mrk>("<mrk id="m13" translate="no">Greeting</mrk>")!, "<mrk id="m14" translate="no">Ada</mrk>");
 
 Visual Basic:
 
-Imports <mrk id="m14" translate="no">System.Globalization</mrk>
-Imports <mrk id="m15" translate="no">System.Resources</mrk>
+Imports <mrk id="m15" translate="no">System.Globalization</mrk>
+Imports <mrk id="m16" translate="no">System.Resources</mrk>
 
-<mrk id="m16" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
+<mrk id="m17" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk> Program
     Sub Main()
-        <mrk id="m17" translate="no">Dim assembly = GetType(Program).Assembly</mrk>
-        Dim texts As New ResourceManager(<mrk id="m18" translate="no">assembly.GetName</mrk>()<mrk id="m19" translate="no">.Name</mrk> &amp; "<mrk id="m20" translate="no">.Text</mrk>", <mrk id="m21" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>)
-        <mrk id="m22" translate="no">CultureInfo.CurrentUICulture = New CultureInfo("fr")</mrk>
-        <mrk id="m23" translate="no">Console.WriteLine</mrk>(<mrk id="m24" translate="no">texts.GetString</mrk>("<mrk id="m25" translate="no">Greeting</mrk>"), "<mrk id="m26" translate="no">Ada</mrk>")
+        <mrk id="m18" translate="no">Dim assembly = GetType(Program).Assembly</mrk>
+        Dim texts As New ResourceManager(<mrk id="m19" translate="no">assembly.GetName</mrk>()<mrk id="m20" translate="no">.Name</mrk> &amp; "<mrk id="m21" translate="no">.Text</mrk>", <mrk id="m22" type="term" ref="../OpenDevelop.tbx#c-assembly">assembly</mrk>)
+        <mrk id="m23" translate="no">CultureInfo.CurrentUICulture = New CultureInfo("fr")</mrk>
+        <mrk id="m24" translate="no">Console.WriteLine</mrk>(<mrk id="m25" translate="no">texts.GetString</mrk>("<mrk id="m26" translate="no">Greeting</mrk>"), "<mrk id="m27" translate="no">Ada</mrk>")
     End Sub
-End <mrk id="m27" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
+End <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-module">Module</mrk>
 
-Without the <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with CurrentUICulture, a program follows the <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the system.</source>
-        <target><mrk id="m1" translate="no">Program.cs</mrk>(<mrk id="m2" translate="no">Program.vb</mrk>)의 내용을 다음 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>로 바꾸고 F5 키를 누릅니다. 프로그램이 프랑스어로 인사합니다:
+Without the <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with CurrentUICulture, a program follows the <mrk id="m30" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk> of the system.</source>
+        <target><mrk id="m1" translate="no">Program.cs</mrk>(<mrk id="m2" translate="no">Program.vb</mrk>)의 내용을 다음 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>로 바꾸고 <mrk id="m4" translate="no">${Key:Start}</mrk> 키를 누릅니다. 프로그램이 프랑스어로 인사합니다:
 
 C#:
 
-<mrk id="m4" translate="no">using System.Globalization;</mrk>
-<mrk id="m5" translate="no">using System.Resources;</mrk>
+<mrk id="m5" translate="no">using System.Globalization;</mrk>
+<mrk id="m6" translate="no">using System.Resources;</mrk>
 
-<mrk id="m6" translate="no">var assembly = typeof(Program).Assembly;</mrk>
-<mrk id="m7" translate="no">var texts = new ResourceManager(assembly.GetName().Name + ".Text", assembly);</mrk>
-<mrk id="m8" translate="no">CultureInfo.CurrentUICulture</mrk> = new CultureInfo("<mrk id="m9" translate="no">fr</mrk>");
-<mrk id="m10" translate="no">Console.WriteLine</mrk>(<mrk id="m11" translate="no">texts.GetString</mrk>("<mrk id="m12" translate="no">Greeting</mrk>")!, "<mrk id="m13" translate="no">Ada</mrk>");
+<mrk id="m7" translate="no">var assembly = typeof(Program).Assembly;</mrk>
+<mrk id="m8" translate="no">var texts = new ResourceManager(assembly.GetName().Name + ".Text", assembly);</mrk>
+<mrk id="m9" translate="no">CultureInfo.CurrentUICulture</mrk> = new CultureInfo("<mrk id="m10" translate="no">fr</mrk>");
+<mrk id="m11" translate="no">Console.WriteLine</mrk>(<mrk id="m12" translate="no">texts.GetString</mrk>("<mrk id="m13" translate="no">Greeting</mrk>")!, "<mrk id="m14" translate="no">Ada</mrk>");
 
 Visual Basic:
 
-Imports <mrk id="m14" translate="no">System.Globalization</mrk>
-Imports <mrk id="m15" translate="no">System.Resources</mrk>
+Imports <mrk id="m15" translate="no">System.Globalization</mrk>
+Imports <mrk id="m16" translate="no">System.Resources</mrk>
 
 Module Program
     Sub Main()
-        <mrk id="m17" translate="no">Dim assembly = GetType(Program).Assembly</mrk>
-        Dim texts As New ResourceManager(<mrk id="m18" translate="no">assembly.GetName</mrk>()<mrk id="m19" translate="no">.Name</mrk> &amp; "<mrk id="m20" translate="no">.Text</mrk>", assembly)
-        <mrk id="m22" translate="no">CultureInfo.CurrentUICulture = New CultureInfo("fr")</mrk>
-        <mrk id="m23" translate="no">Console.WriteLine</mrk>(<mrk id="m24" translate="no">texts.GetString</mrk>("<mrk id="m25" translate="no">Greeting</mrk>"), "<mrk id="m26" translate="no">Ada</mrk>")
+        <mrk id="m18" translate="no">Dim assembly = GetType(Program).Assembly</mrk>
+        Dim texts As New ResourceManager(<mrk id="m19" translate="no">assembly.GetName</mrk>()<mrk id="m20" translate="no">.Name</mrk> &amp; "<mrk id="m21" translate="no">.Text</mrk>", assembly)
+        <mrk id="m23" translate="no">CultureInfo.CurrentUICulture = New CultureInfo("fr")</mrk>
+        <mrk id="m24" translate="no">Console.WriteLine</mrk>(<mrk id="m25" translate="no">texts.GetString</mrk>("<mrk id="m26" translate="no">Greeting</mrk>"), "<mrk id="m27" translate="no">Ada</mrk>")
     End Sub
 End Module
 
-CurrentUICulture가 있는 <mrk id="m28" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>이 없으면 프로그램은 시스템의 <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk>를 따릅니다.</target>
+CurrentUICulture가 있는 <mrk id="m29" type="term" ref="../OpenDevelop.tbx#c-line">줄</mrk>이 없으면 프로그램은 시스템의 <mrk id="m30" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk>를 따릅니다.</target>
       </segment>
     </unit>
     <unit id="u-d97ea5508864" name="Walkthrough.Translate.More.Text" lx:written="35026c5b0faf" its:tool="Claude Opus 5.6">
