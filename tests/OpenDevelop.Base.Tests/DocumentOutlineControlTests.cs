@@ -203,6 +203,55 @@ public class DocumentOutlineControlTests
 		Assert.Same(other, Keyboard.FocusedElement);
 	}
 
+	/// <summary>After the arrow keys the rows were cut at the left.</summary>
+	[Xunit.UIFactAttribute]
+	public void A_selected_row_scrolls_the_outline_only_up_and_down()
+	{
+		var root = new DesignerElementNode { Id = "0", Type = "Page", Path = "0" };
+		var parent = root;
+		for (var i = 1; i <= 30; i++) {
+			var child = new DesignerElementNode { Id = i.ToString(), Name = "elementWithALongName" + i, Type = "StackPanel", Path = i.ToString() };
+			parent.Children.Add(child);
+			if (i <= 8)
+				parent = child;
+		}
+		var outline = new DocumentOutlineControl { IconSelector = _ => null };
+		outline.SetRoot(root);
+		var source = (PresentationSource)Activator.CreateInstance(typeof(PresentationSource).Assembly.GetType("System.Windows.PortablePresentationSource", true)!, true)!;
+		using var end = (IDisposable)source;
+		source.RootVisual = outline;
+		void Show()
+		{
+			outline.Measure(new Size(150, 120));
+			outline.Arrange(new Rect(0, 0, 150, 120));
+			outline.UpdateLayout();
+			outline.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+			outline.UpdateLayout();
+		}
+		Show();
+		var scroll = Assert.Single(WalkthroughViewChildTests.All<ScrollViewer>(outline));
+		Assert.True(scroll.ScrollableWidth > 20);
+
+		// By the canvas or the program.
+		outline.SelectNodeById("25");
+		Show();
+		Assert.True(scroll.VerticalOffset > 0);
+		Assert.Equal(0, scroll.HorizontalOffset);
+
+		// By a key, which moves the focus. What the user has scrolled sideways stays.
+		scroll.ScrollToHorizontalOffset(10);
+		Show();
+		var before = scroll.VerticalOffset;
+		var row = (TreeViewItem)outline.SelectedItem;
+		var last = (TreeViewItem)ItemsControl.ItemsControlFromItemContainer(row).Items[^1];
+		last.Focus();
+		last.BringIntoView();
+		Show();
+		Assert.Equal("30", outline.SelectedNode?.Id);
+		Assert.True(scroll.VerticalOffset > before);
+		Assert.Equal(10, scroll.HorizontalOffset);
+	}
+
 	/// <summary>Makes elements visible, and so open to a hit test, without a window on the screen.</summary>
 	sealed class NoWindow : PresentationSource
 	{

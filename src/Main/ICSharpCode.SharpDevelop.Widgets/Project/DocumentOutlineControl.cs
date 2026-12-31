@@ -155,11 +155,23 @@ namespace ICSharpCode.SharpDevelop.Widgets
 				SelectionCommitted?.Invoke(this, EventArgs.Empty);
 			};
 			PreviewMouseLeftButtonDown += OnPreviewMouseLeftButtonDown;
+			AddHandler(RequestBringIntoViewEvent, new RequestBringIntoViewEventHandler(KeepHorizontalOffset), handledEventsToo: true);
 			foreach (var command in new[] { ApplicationCommands.Delete, ApplicationCommands.Cut, ApplicationCommands.Copy,
 				ApplicationCommands.Paste, ApplicationCommands.Undo, ApplicationCommands.Redo })
 				CommandBindings.Add(new CommandBinding(command,
 					(_, e) => { if (CommandTarget?.Invoke() is { } target) command.Execute(e.Parameter, target); },
 					(_, e) => e.CanExecute = CommandTarget?.Invoke() is { } target && command.CanExecute(e.Parameter, target)));
+		}
+
+		/// <summary>A row that is brought into view, by a key or the program, scrolls the tree up and down only. The ScrollViewer has
+		/// queued its scrolling by now, so the offset it still has is the one to go back to in the same layout.</summary>
+		void KeepHorizontalOffset(object sender, RequestBringIntoViewEventArgs e)
+		{
+			for (var element = e.TargetObject; element != null && element != this; element = VisualTreeHelper.GetParent(element))
+				if (element is ScrollViewer scroll) {
+					scroll.ScrollToHorizontalOffset(scroll.HorizontalOffset);
+					return;
+				}
 		}
 
 		void OnPreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
