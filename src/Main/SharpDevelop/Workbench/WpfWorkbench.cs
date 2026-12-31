@@ -380,23 +380,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				UpdateConstrainedPads();
 			}
 			
-			mainMenu.Items.Clear();
-			foreach (var item in MenuService.CreateMenuItems(this, this, mainMenuPath, activationMethod: "MainMenu", immediatelyExpandMenuBuildersForShortcuts: true)) {
-				mainMenu.Items.Add(item);
-				// macOS knows these menus by their English titles only.
-				var role = MenuService.GetMenuItemId(item) switch {
-					"Edit" => MacMenuRole.Edit,
-					"Window" => MacMenuRole.Window,
-					"Help" => MacMenuRole.Help,
-					_ => MacMenuRole.None
-				};
-				if (role != MacMenuRole.None)
-					MacMenu.SetRole((MenuItem)item, role);
-			}
+			BuildMainMenu();
 			ApplyMacWindowIntegration();
 			
 			// A strip whose items a Keystone Shell product leaves all out would show as a bare drag grip.
-			toolBars = ToolBarService.CreateToolBars(this, this, "/SharpDevelop/Workbench/ToolBar").Where(tb => tb.Items.Count > 0).ToArray();
+			toolBars = ToolBarService.CreateToolBars(this, this, CommandBarCustomization.ToolBarPath)
+				.Where(tb => tb.Items.Count > 0 || CommandBarCustomization.IsEmptied(ToolBarPath(ToolBarId(tb)), this)).ToArray();
 			// VS-style: several category strips (Standard/Edit/Build/Debug/...), each contributed
 			// as its own /SharpDevelop/Workbench/ToolBar/<Category> path, stacked in a ToolBarTray
 			// under the main menu. The tray carries a right-click menu to show/hide strips, and
@@ -409,14 +398,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (ToolBar tb in toolBars) {
 				ToolBarTray.SetIsLocked(tb, false);
 			}
-			toolBarRows = new ToolBarRows(toolBars.Select(ToolBarId).OrderBy(ToolBarOrderIndex).ThenBy(id => id, StringComparer.OrdinalIgnoreCase), CommandBarCustomization.Current.Strips);
-			foreach (ToolBar tb in toolBars) {
-				tb.Visibility = toolBarRows.IsVisible(ToolBarId(tb)) ? Visibility.Visible : Visibility.Collapsed;
+			foreach (ToolBar tb in toolBars)
 				toolBarTray.ToolBars.Add(tb);
-			}
-			SetToolBarRows(toolBarRows.Wrap(double.PositiveInfinity, _ => 0));
+			ReadToolBarRows();
 			toolBarTray.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnToolBarDragged), true);
-			BuildToolBarContextMenu();
 			// ToolBarTray puts every strip on band 0 unless told otherwise, so all strips compete for
 			// a single row's width and whatever doesn't fit disappears into each strip's overflow
 			// popup. Measured on a 1024px-wide window: eight strips wanted ~1010px, leaving the last
@@ -646,8 +631,6 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				CommandBarCustomization.Change(file => file.Strips = toolBarRows.SaveRows(file.Strips));
 		}
 
-		/// <summary>The name of a strip in the user's language; that of an extension's own strip is its id.</summary>
-		string ToolBarTitle(string id) => PreferredToolBarOrder.Contains(id) && id != "ILSpy" ? ResourceService.GetString("MainWindow.ToolBars." + id) : (toolBarRows.NameOf(id) ?? id).Replace("_", "__");
 
 		// VS-style right-click on the toolbar area: toggle each registered strip on/off.
 		void BuildToolBarContextMenu()
@@ -656,16 +639,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			foreach (ToolBar tb in toolBars) {
 				string id = ToolBarId(tb);
 				var item = new MenuItem {
-					Header = ToolBarTitle(id),
+					Header = GetToolBarName(id).Replace("_", "__"),
 					IsCheckable = true,
 					IsChecked = toolBarRows.IsVisible(id)
 				};
-				item.Click += delegate {
-					toolBarRows.SetVisible(id, item.IsChecked);
-					CommandBarCustomization.Change(file => file.Strips = toolBarRows.SaveVisible(file.Strips, id));
-					tb.Visibility = item.IsChecked ? Visibility.Visible : Visibility.Collapsed;
-					AssignToolBarBands(); // a strip that comes back needs room
-				};
+				item.Click += delegate { SetToolBarVisible(id, item.IsChecked); };
 				menu.Items.Add(item);
 			}
 			toolBarTray.ContextMenu = menu;

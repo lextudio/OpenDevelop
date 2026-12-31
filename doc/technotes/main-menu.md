@@ -245,4 +245,7 @@ controls, for the main menu and the main tool bars only; without the file nothin
 - An added command gets a codon of its own (`customizedcommand` names the command), because `KeyBindingService` knows a place by its codon.
 - An item registers its shortcut when it is created, so the items the user removed are created too and thrown away: their shortcuts go on working.
 - Every change reads the file again first and changes one thing in it, because several windows (processes) can run.
+- `CustomizeWindow` has no Cancel: each change goes to the file and to `WpfWorkbench` (`WpfWorkbench.CommandBars.cs`), which builds the main menu or the one
+  strip again. A strip that is filled again keeps the controls of the add-ins (`type="Custom"`): they follow events of the IDE and have a state.
+- Only commands with a place in the main menu, on a main tool bar or in a tool window can be added: one of a context menu needs what the menu was opened on.
 - The `<Strips>` part replaces `layouts/ToolBarLayout.xml` of 6.0.0, which is read while there is no new file and never written.

@@ -11714,6 +11714,174 @@ Soll der Debugger angehalten werden?</target>
         <target>Weisen Sie <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Befehl</mrk>en Tastenkombinationen zu, ändern oder entfernen Sie sie. Änderungen werden beim Klicken auf OK übernommen.</target>
       </segment>
     </unit>
+    <unit id="u-b95958f35bee" name="Dialog.Customize.Title" its:tool="Claude Opus 5.6" lx:written="56743fb5d71a">
+      <segment state="translated">
+        <source>Customize</source>
+        <target>Anpassen</target>
+      </segment>
+    </unit>
+    <unit id="u-dfe2a1fe105b" name="Dialog.Customize.Menu" its:tool="Claude Opus 5.6" lx:written="68712cba77b3">
+      <segment state="translated">
+        <source>&amp;Customize...</source>
+        <target>An&amp;passen...</target>
+      </segment>
+    </unit>
+    <unit id="u-7d6b23dc8027" name="Dialog.Customize.Toolbars" its:tool="Claude Opus 5.6" lx:written="9978444f312a">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbars</mrk>:</source>
+        <target>Symbolleisten:</target>
+      </segment>
+    </unit>
+    <unit id="u-6bcc0047a379" name="Dialog.Customize.New" its:tool="Claude Opus 5.6" lx:written="2c687386b227">
+      <segment state="translated">
+        <source>New...</source>
+        <target>Neu...</target>
+      </segment>
+    </unit>
+    <unit id="u-f8f65c844ea2" name="Dialog.Customize.Rename" its:tool="Claude Opus 5.6" lx:written="df681c97c748">
+      <segment state="translated">
+        <source>Rename...</source>
+        <target>Umbenennen...</target>
+      </segment>
+    </unit>
+    <unit id="u-5482b4e849e7" name="Dialog.Customize.Commands" its:tool="Claude Opus 5.6" lx:written="23a3b7b2229a">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Befehl</mrk>e</target>
+      </segment>
+    </unit>
+    <unit id="u-4c692e31e92b" name="Dialog.Customize.ChooseBar" its:tool="Claude Opus 5.6" lx:written="a1d20149a395">
+      <segment state="translated">
+        <source>Choose a menu or <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> to rearrange:</source>
+        <target>Wählen Sie ein Menü oder eine Symbolleiste zum Neuanordnen aus:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfe9e10df3a4" name="Dialog.Customize.MenuBarOption" its:tool="Claude Opus 5.6" lx:written="7801f25f6fbb">
+      <segment state="translated">
+        <source>Menu bar:</source>
+        <target>Menüleiste:</target>
+      </segment>
+    </unit>
+    <unit id="u-6d98eba9482f" name="Dialog.Customize.ToolbarOption" its:tool="Claude Opus 5.6" lx:written="c345341635a6">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk>:</source>
+        <target>Symbolleiste:</target>
+      </segment>
+    </unit>
+    <unit id="u-cec312c82b50" name="Dialog.Customize.Controls" its:tool="Claude Opus 5.6" lx:written="b61b11284aaa">
+      <segment state="translated">
+        <source>Controls:</source>
+        <target>Steuerelemente:</target>
+      </segment>
+    </unit>
+    <unit id="u-dcbb1db48945" name="Dialog.Customize.AddCommand" its:tool="Claude Opus 5.6" lx:written="25609ebbb24d">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Befehl</mrk> hinzufügen...</target>
+      </segment>
+    </unit>
+    <unit id="u-10e554244ea7" name="Dialog.Customize.BeginGroup" its:tool="Claude Opus 5.6" lx:written="c82ceba0b3b5">
+      <segment state="translated">
+        <source>Begin a Group</source>
+        <target>Gruppe beginnen</target>
+      </segment>
+    </unit>
+    <unit id="u-c89325af15b3" name="Dialog.Customize.Keyboard" its:tool="Claude Opus 5.6" lx:written="b159d7aae85f">
+      <segment state="translated">
+        <source>Keyboard...</source>
+        <target>Tastatur...</target>
+      </segment>
+    </unit>
+    <unit id="u-93994c0ea133" name="Dialog.Customize.Categories" its:tool="Claude Opus 5.6" lx:written="9c464d67e1eb">
+      <segment state="translated">
+        <source>Categories:</source>
+        <target>Kategorien:</target>
+      </segment>
+    </unit>
+    <unit id="u-6627faba898f" name="Dialog.Customize.Separator" its:tool="Claude Opus 5.6" lx:written="e3c12783f177">
+      <segment state="translated">
+        <source>Separator</source>
+        <target>Trennlinie</target>
+      </segment>
+    </unit>
+    <unit id="u-627250a839dd" name="Dialog.Customize.ToolbarName" its:tool="Claude Opus 5.6" lx:written="3b700090acfe">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk> name:</source>
+        <target>Name der Symbolleiste:</target>
+      </segment>
+    </unit>
+    <unit id="u-b92592aeb5b2" name="Dialog.Customize.NameExists" its:tool="Claude Opus 5.6" lx:written="f97ffbafe094">
+      <segment state="translated">
+        <source>There is already a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> named '<mrk id="m2" translate="no">{0}</mrk>'. Enter another name.</source>
+        <target>Eine Symbolleiste mit dem Namen '<mrk id="m2" translate="no">{0}</mrk>' ist bereits vorhanden. Geben Sie einen anderen Namen ein.</target>
+      </segment>
+    </unit>
+    <unit id="u-74457882d255" name="Dialog.Customize.CustomName" its:tool="Claude Opus 5.6" lx:written="d3912c8b339b">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Benutzerdefiniert <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ab3cf94eb978" name="Dialog.Customize.NewToolbar" its:tool="Claude Opus 5.6" lx:written="7aea1ee38f7b">
+      <segment state="translated">
+        <source>New <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target>Neue Symbolleiste</target>
+      </segment>
+    </unit>
+    <unit id="u-23c3d9830330" name="Dialog.Customize.RenameToolbar" its:tool="Claude Opus 5.6" lx:written="6b29057a2438">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target>Symbolleiste umbenennen</target>
+      </segment>
+    </unit>
+    <unit id="u-907a72a9025a" name="Dialog.Customize.ResetQuestion" its:tool="Claude Opus 5.6" lx:written="d6ffd8543323">
+      <segment state="translated">
+        <source>Do you want to reset '<mrk id="m1" translate="no">{0}</mrk>'? Your changes to it will be lost.</source>
+        <target>Möchten Sie '<mrk id="m1" translate="no">{0}</mrk>' zurücksetzen? Ihre Änderungen daran gehen verloren.</target>
+      </segment>
+    </unit>
+    <unit id="u-a2b2a6bac72b" name="Dialog.Customize.ResetAllQuestion" its:tool="Claude Opus 5.6" lx:written="9a11c155197e">
+      <segment state="translated">
+        <source>Do you want to reset all menus and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk>? Your changes and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk> you created will be lost.</source>
+        <target>Möchten Sie alle Menüs und Symbolleisten zurücksetzen? Ihre Änderungen und die von Ihnen erstellten Symbolleisten gehen verloren.</target>
+      </segment>
+    </unit>
+    <unit id="u-ea700f971a5c" name="Dialog.Customize.List" its:tool="Claude Opus 5.6" lx:written="2025ef83692b">
+      <segment state="translated">
+        <source>(List)</source>
+        <target>(Liste)</target>
+      </segment>
+    </unit>
+    <unit id="u-ecd3bacd0839" name="Dialog.Customize.DebugTarget" its:tool="Claude Opus 5.6" lx:written="07fe9f88cf73">
+      <segment state="translated">
+        <source>Debug Target</source>
+        <target>Debugziel</target>
+      </segment>
+    </unit>
+    <unit id="u-5dac1a5298f8" name="Dialog.Customize.AddRemoveButtons" its:tool="Claude Opus 5.6" lx:written="390dd284d229">
+      <segment state="translated">
+        <source>Add or Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">Buttons</mrk></source>
+        <target>Schaltflächen hinzufügen oder entfernen</target>
+      </segment>
+    </unit>
+    <unit id="u-737d090640b2" name="Dialog.Customize.CommandsLabel" its:tool="Claude Opus 5.6" lx:written="b7bd120c69be">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk>:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Befehl</mrk>e:</target>
+      </segment>
+    </unit>
+    <unit id="u-fbd72eb2fafa" name="Dialog.Customize.AddCommandTitle" its:tool="Claude Opus 5.6" lx:written="0b62701be93d">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Befehl</mrk> hinzufügen</target>
+      </segment>
+    </unit>
+    <unit id="u-8e2926a8c959" name="Dialog.Customize.MenuBar" its:tool="Claude Opus 5.6" lx:written="49bed836d9d8">
+      <segment state="translated">
+        <source>Menu Bar</source>
+        <target>Menüleiste</target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="6ec9e6948d29" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

@@ -195,6 +195,7 @@ public sealed class CommandBarCustomizationTests : IDisposable
 
 	const string Manifest = """
 <AddIn name="BarTest">
+  <Runtime><Import assembly=":PresentationFramework"/></Runtime>
   <Manifest><Identity name="BarTest" version="1.0"/></Manifest>
   <Path name="/SharpDevelop/Workbench/MainMenu">
     <MenuItem id="BarTestMenu" label="Test" type="Menu">
@@ -206,20 +207,93 @@ public sealed class CommandBarCustomizationTests : IDisposable
   <Path name="/SharpDevelop/Workbench/ToolBar/BarTest">
     <ToolbarItem id="ButtonOne" tooltip="First" link="https://example.com/b" shortcut="Control|Shift|F12"/>
     <ToolbarItem id="Line" type="Separator"/>
+    <ToolbarItem id="Box" type="Custom" class="System.Windows.Controls.TextBox"/>
   </Path>
 </AddIn>
 """;
+
+	const string TestMenu = "/SharpDevelop/Workbench/MainMenu/BarTestMenu", TestBar = CommandBarCustomization.ToolBarPath + "/BarTest";
+
+	static void InsertTestAddIn()
+	{
+		var tree = (AddInTreeImpl)SD.GetRequiredService<IAddInTree>();
+		AddIn addIn = AddIn.Load(tree, new StringReader(Manifest));
+		addIn.Enabled = true;
+		tree.InsertAddIn(addIn);
+	}
+
+	static string ShowRows(string path) => string.Join(" ", CommandBarCustomization.GetRows(path, null).Select(r => r.IsSeparator ? "-" : (r.Label ?? r.Item.Id) + (r.IsMenu ? ">" : "")));
+
+	[UIFact]
+	public void TheRowsOfTheDialogFollowTheChanges()
+	{
+		SD.InitializeForUnitTests();
+		try {
+			InsertTestAddIn();
+			CommandBarCustomization.Use(FilePath);
+			Assert.Equal("One Two Sub>", ShowRows(TestMenu));
+			Assert.Equal(TestMenu + "/Sub", CommandBarCustomization.GetRows(TestMenu, null)[2].Path);
+			Assert.Equal("Three", ShowRows(TestMenu + "/Sub"));
+			Assert.Equal("First - Box", ShowRows(TestBar));
+
+			var ids = new List<string>();
+			for (int i = 0; i < 2; i++) {
+				CommandBarCustomization.ChangeItems(TestBar, null, (items, newId) => {
+					ids.Add(newId);
+					items.Insert(0, new CommandBarItem { Id = newId, Command = "item:BarTest/Two" });
+				});
+			}
+			Assert.Equal(2, ids.Distinct().Count());
+			CommandBarCustomization.ChangeItems(TestMenu, null, (items, _) => items.Clear());
+			Assert.Equal("Two Two First - Box", ShowRows(TestBar));
+			Assert.Equal("", ShowRows(TestMenu));
+			Assert.True(CommandBarCustomization.Current.IsChanged(TestMenu));
+			Assert.False(CommandBarCustomization.Current.IsChanged(TestMenu + "/Sub"));
+
+			Assert.True(CommandBarCustomization.IsEmptied(TestBar, null));
+			Assert.Equal(["Box", "ButtonOne", "One", "Three", "Two"], CommandBarCustomization.GetAddableCommands(SD.AddInTree.AddIns).SelectMany(c => c.Items).Select(c => c.Id).Append("Box").Order());
+		} finally {
+			SD.TearDownForUnitTests();
+		}
+	}
+
+	[UIFact]
+	public void AToolBarFilledAgainKeepsItsControls()
+	{
+		SD.InitializeForUnitTests();
+		try {
+			InsertTestAddIn();
+			CommandBarCustomization.Use(FilePath);
+			var owner = new Border();
+			var bar = ToolBarService.CreateToolBar(owner, null, TestBar);
+			var box = Assert.IsType<TextBox>(bar.Items[2]);
+			box.Text = "typed";
+			void Change(Action<List<CommandBarItem>> edit)
+			{
+				CommandBarCustomization.ChangeItems(TestBar, null, (items, _) => edit(items));
+				ToolBarService.RefreshToolBar(bar, owner, null, TestBar);
+			}
+			Change(items => Move(items, "Box", 0));
+			Assert.Same(box, bar.Items[0]);
+			Assert.Equal(3, bar.Items.Count);
+			Change(items => Remove(items, "Box"));
+			Assert.Equal(2, bar.Items.Count);
+			Change(items => items.Add(new CommandBarItem { Id = "Box" }));
+			Assert.Same(box, bar.Items[2]);
+			// The shortcut of the button is there once, however often the bar is filled.
+			Assert.Single(owner.InputBindings.OfType<InputBinding>(), b => b.Gesture is KeyGesture { Key: Key.F12 });
+		} finally {
+			SD.TearDownForUnitTests();
+		}
+	}
 
 	[UIFact]
 	public void TheMenusAndToolBarsAreBuiltWithTheChanges()
 	{
 		SD.InitializeForUnitTests();
 		try {
-			var tree = (AddInTreeImpl)SD.GetRequiredService<IAddInTree>();
-			AddIn addIn = AddIn.Load(tree, new StringReader(Manifest));
-			addIn.Enabled = true;
-			tree.InsertAddIn(addIn);
-			const string menu = "/SharpDevelop/Workbench/MainMenu/BarTestMenu";
+			InsertTestAddIn();
+			const string menu = TestMenu;
 			CommandBarCustomization.Use(FilePath);
 			CommandBarCustomization.Change(file => {
 				file.Change(menu, ["One", "Two", "Sub"], _ => true, items => {
@@ -227,7 +301,7 @@ public sealed class CommandBarCustomizationTests : IDisposable
 					items.Add(new CommandBarItem { Id = file.NewUserId(), Command = "item:BarTest/Three" });
 				});
 				file.Change(menu + "/Sub", ["Three"], _ => true, items => items.Clear());
-				file.Change("/SharpDevelop/Workbench/ToolBar/BarTest", ["ButtonOne", "Line"], _ => true, items => Remove(items, "ButtonOne"));
+				file.Change("/SharpDevelop/Workbench/ToolBar/BarTest", ["ButtonOne", "Line", "Box"], _ => true, items => { Remove(items, "ButtonOne"); Remove(items, "Box"); });
 				file.Strips = new XElement("Strips", new XElement("Strip", new XAttribute("id", "user:9"), new XAttribute("name", "Mine")));
 				file.Change("/SharpDevelop/Workbench/ToolBar/user:9", [], _ => true, items => items.Add(new CommandBarItem { Id = file.NewUserId(), Command = "item:BarTest/Three" }));
 			});

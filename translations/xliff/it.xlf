@@ -11763,6 +11763,174 @@ Vuoi fermare il debug?</target>
         <target>Assegna scorciatoie da tastiera ai <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">comandi</mrk>, modificale o rimuovile. Le modifiche si applicano quando premi OK.</target>
       </segment>
     </unit>
+    <unit id="u-b95958f35bee" name="Dialog.Customize.Title" its:tool="Claude Opus 5.6" lx:written="58bab5aed26d">
+      <segment state="translated">
+        <source>Customize</source>
+        <target>Personalizza</target>
+      </segment>
+    </unit>
+    <unit id="u-dfe2a1fe105b" name="Dialog.Customize.Menu" its:tool="Claude Opus 5.6" lx:written="cb16cef49247">
+      <segment state="translated">
+        <source>&amp;Customize...</source>
+        <target>Persona&amp;lizza...</target>
+      </segment>
+    </unit>
+    <unit id="u-7d6b23dc8027" name="Dialog.Customize.Toolbars" its:tool="Claude Opus 5.6" lx:written="addec2b376a1">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbars</mrk>:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Barre degli strumenti</mrk>:</target>
+      </segment>
+    </unit>
+    <unit id="u-6bcc0047a379" name="Dialog.Customize.New" its:tool="Claude Opus 5.6" lx:written="f1184181c2a5">
+      <segment state="translated">
+        <source>New...</source>
+        <target>Nuova...</target>
+      </segment>
+    </unit>
+    <unit id="u-f8f65c844ea2" name="Dialog.Customize.Rename" its:tool="Claude Opus 5.6" lx:written="a5c1282f8ec5">
+      <segment state="translated">
+        <source>Rename...</source>
+        <target>Rinomina...</target>
+      </segment>
+    </unit>
+    <unit id="u-5482b4e849e7" name="Dialog.Customize.Commands" its:tool="Claude Opus 5.6" lx:written="3c6824c3a8cf">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Comandi</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-4c692e31e92b" name="Dialog.Customize.ChooseBar" its:tool="Claude Opus 5.6" lx:written="b66fe8f56a6a">
+      <segment state="translated">
+        <source>Choose a menu or <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> to rearrange:</source>
+        <target>Scegliere un menu o una <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">barra degli strumenti</mrk> da ridisporre:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfe9e10df3a4" name="Dialog.Customize.MenuBarOption" its:tool="Claude Opus 5.6" lx:written="87d61e61fedf">
+      <segment state="translated">
+        <source>Menu bar:</source>
+        <target>Barra dei menu:</target>
+      </segment>
+    </unit>
+    <unit id="u-6d98eba9482f" name="Dialog.Customize.ToolbarOption" its:tool="Claude Opus 5.6" lx:written="2886631c3f0b">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk>:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Barra degli strumenti</mrk>:</target>
+      </segment>
+    </unit>
+    <unit id="u-cec312c82b50" name="Dialog.Customize.Controls" its:tool="Claude Opus 5.6" lx:written="7c4824e0a865">
+      <segment state="translated">
+        <source>Controls:</source>
+        <target>Controlli:</target>
+      </segment>
+    </unit>
+    <unit id="u-dcbb1db48945" name="Dialog.Customize.AddCommand" its:tool="Claude Opus 5.6" lx:written="203bb0d41d70">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk>...</source>
+        <target>Aggiungi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">comando</mrk>...</target>
+      </segment>
+    </unit>
+    <unit id="u-10e554244ea7" name="Dialog.Customize.BeginGroup" its:tool="Claude Opus 5.6" lx:written="1d347f0efe91">
+      <segment state="translated">
+        <source>Begin a Group</source>
+        <target>Inizia un gruppo</target>
+      </segment>
+    </unit>
+    <unit id="u-c89325af15b3" name="Dialog.Customize.Keyboard" its:tool="Claude Opus 5.6" lx:written="89c7d3c140ed">
+      <segment state="translated">
+        <source>Keyboard...</source>
+        <target>Tastiera...</target>
+      </segment>
+    </unit>
+    <unit id="u-93994c0ea133" name="Dialog.Customize.Categories" its:tool="Claude Opus 5.6" lx:written="251a69581240">
+      <segment state="translated">
+        <source>Categories:</source>
+        <target>Categorie:</target>
+      </segment>
+    </unit>
+    <unit id="u-6627faba898f" name="Dialog.Customize.Separator" its:tool="Claude Opus 5.6" lx:written="9e6ea46ba57b">
+      <segment state="translated">
+        <source>Separator</source>
+        <target>Separatore</target>
+      </segment>
+    </unit>
+    <unit id="u-627250a839dd" name="Dialog.Customize.ToolbarName" its:tool="Claude Opus 5.6" lx:written="bfa4e70dfd14">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk> name:</source>
+        <target>Nome della <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">barra degli strumenti</mrk>:</target>
+      </segment>
+    </unit>
+    <unit id="u-b92592aeb5b2" name="Dialog.Customize.NameExists" its:tool="Claude Opus 5.6" lx:written="43c4cdfa1710">
+      <segment state="translated">
+        <source>There is already a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> named '<mrk id="m2" translate="no">{0}</mrk>'. Enter another name.</source>
+        <target>Esiste già una <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">barra degli strumenti</mrk> denominata '<mrk id="m2" translate="no">{0}</mrk>'. Immettere un altro nome.</target>
+      </segment>
+    </unit>
+    <unit id="u-74457882d255" name="Dialog.Customize.CustomName" its:tool="Claude Opus 5.6" lx:written="dd5c8f19ac97">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Personalizzata <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ab3cf94eb978" name="Dialog.Customize.NewToolbar" its:tool="Claude Opus 5.6" lx:written="14d8e142b3cd">
+      <segment state="translated">
+        <source>New <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target>Nuova <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">barra degli strumenti</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-23c3d9830330" name="Dialog.Customize.RenameToolbar" its:tool="Claude Opus 5.6" lx:written="8e6eee4e7db0">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target>Rinomina <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">barra degli strumenti</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-907a72a9025a" name="Dialog.Customize.ResetQuestion" its:tool="Claude Opus 5.6" lx:written="6d634352af33">
+      <segment state="translated">
+        <source>Do you want to reset '<mrk id="m1" translate="no">{0}</mrk>'? Your changes to it will be lost.</source>
+        <target>Reimpostare '<mrk id="m1" translate="no">{0}</mrk>'? Le modifiche apportate andranno perse.</target>
+      </segment>
+    </unit>
+    <unit id="u-a2b2a6bac72b" name="Dialog.Customize.ResetAllQuestion" its:tool="Claude Opus 5.6" lx:written="878c172ba4f3">
+      <segment state="translated">
+        <source>Do you want to reset all menus and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk>? Your changes and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk> you created will be lost.</source>
+        <target>Reimpostare tutti i menu e tutte le <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">barre degli strumenti</mrk>? Le modifiche apportate e le <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">barre degli strumenti</mrk> create andranno perse.</target>
+      </segment>
+    </unit>
+    <unit id="u-ea700f971a5c" name="Dialog.Customize.List" its:tool="Claude Opus 5.6" lx:written="a65cf22cb7a6">
+      <segment state="translated">
+        <source>(List)</source>
+        <target>(Elenco)</target>
+      </segment>
+    </unit>
+    <unit id="u-ecd3bacd0839" name="Dialog.Customize.DebugTarget" its:tool="Claude Opus 5.6" lx:written="eeb6cd58ff20">
+      <segment state="translated">
+        <source>Debug Target</source>
+        <target>Destinazione di debug</target>
+      </segment>
+    </unit>
+    <unit id="u-5dac1a5298f8" name="Dialog.Customize.AddRemoveButtons" its:tool="Claude Opus 5.6" lx:written="0ccdc539d7e5">
+      <segment state="translated">
+        <source>Add or Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">Buttons</mrk></source>
+        <target>Aggiungi o rimuovi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">pulsant</mrk>i</target>
+      </segment>
+    </unit>
+    <unit id="u-737d090640b2" name="Dialog.Customize.CommandsLabel" its:tool="Claude Opus 5.6" lx:written="8bcc811dfd81">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk>:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Comandi</mrk>:</target>
+      </segment>
+    </unit>
+    <unit id="u-fbd72eb2fafa" name="Dialog.Customize.AddCommandTitle" its:tool="Claude Opus 5.6" lx:written="2a00318cd444">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk></source>
+        <target>Aggiungi <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">comando</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8e2926a8c959" name="Dialog.Customize.MenuBar" its:tool="Claude Opus 5.6" lx:written="d1bf5f0707b7">
+      <segment state="translated">
+        <source>Menu Bar</source>
+        <target>Barra dei menu</target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="82eaf21a7759" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

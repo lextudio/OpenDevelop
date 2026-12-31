@@ -11349,6 +11349,174 @@ Haluatko lopettaa virheenkorjauksen?</target>
         <target>Anna <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">komen</mrk>noille pikanäppäimiä, muuta niitä tai poista ne. Muutokset otetaan käyttöön, kun painat OK.</target>
       </segment>
     </unit>
+    <unit id="u-b95958f35bee" name="Dialog.Customize.Title" its:tool="Claude Opus 5.6" lx:written="2c0938fae30f">
+      <segment state="translated">
+        <source>Customize</source>
+        <target>Mukauta</target>
+      </segment>
+    </unit>
+    <unit id="u-dfe2a1fe105b" name="Dialog.Customize.Menu" its:tool="Claude Opus 5.6" lx:written="3be87fbd0508">
+      <segment state="translated">
+        <source>&amp;Customize...</source>
+        <target>&amp;Mukauta...</target>
+      </segment>
+    </unit>
+    <unit id="u-7d6b23dc8027" name="Dialog.Customize.Toolbars" its:tool="Claude Opus 5.6" lx:written="4c392e105471">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbars</mrk>:</source>
+        <target>Työkalurivit:</target>
+      </segment>
+    </unit>
+    <unit id="u-6bcc0047a379" name="Dialog.Customize.New" its:tool="Claude Opus 5.6" lx:written="32aadc68a0aa">
+      <segment state="translated">
+        <source>New...</source>
+        <target>Uusi...</target>
+      </segment>
+    </unit>
+    <unit id="u-f8f65c844ea2" name="Dialog.Customize.Rename" its:tool="Claude Opus 5.6" lx:written="23211b560aac">
+      <segment state="translated">
+        <source>Rename...</source>
+        <target>Nimeä uudelleen...</target>
+      </segment>
+    </unit>
+    <unit id="u-5482b4e849e7" name="Dialog.Customize.Commands" its:tool="Claude Opus 5.6" lx:written="2e82efd1e3b3">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Komen</mrk>not</target>
+      </segment>
+    </unit>
+    <unit id="u-4c692e31e92b" name="Dialog.Customize.ChooseBar" its:tool="Claude Opus 5.6" lx:written="bbc7a0dcf066">
+      <segment state="translated">
+        <source>Choose a menu or <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> to rearrange:</source>
+        <target>Valitse valikko tai työkalurivi, jonka järjestystä haluat muuttaa:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfe9e10df3a4" name="Dialog.Customize.MenuBarOption" its:tool="Claude Opus 5.6" lx:written="e2afe28d91ec">
+      <segment state="translated">
+        <source>Menu bar:</source>
+        <target>Valikkorivi:</target>
+      </segment>
+    </unit>
+    <unit id="u-6d98eba9482f" name="Dialog.Customize.ToolbarOption" its:tool="Claude Opus 5.6" lx:written="4838f0f59756">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk>:</source>
+        <target>Työkalurivi:</target>
+      </segment>
+    </unit>
+    <unit id="u-cec312c82b50" name="Dialog.Customize.Controls" its:tool="Claude Opus 5.6" lx:written="b06be9d700ce">
+      <segment state="translated">
+        <source>Controls:</source>
+        <target>Ohjausobjektit:</target>
+      </segment>
+    </unit>
+    <unit id="u-dcbb1db48945" name="Dialog.Customize.AddCommand" its:tool="Claude Opus 5.6" lx:written="a4d689937947">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk>...</source>
+        <target>Lisää <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">komento</mrk>...</target>
+      </segment>
+    </unit>
+    <unit id="u-10e554244ea7" name="Dialog.Customize.BeginGroup" its:tool="Claude Opus 5.6" lx:written="9e3b519ec5ee">
+      <segment state="translated">
+        <source>Begin a Group</source>
+        <target>Aloita ryhmä</target>
+      </segment>
+    </unit>
+    <unit id="u-c89325af15b3" name="Dialog.Customize.Keyboard" its:tool="Claude Opus 5.6" lx:written="bb8c8661d11e">
+      <segment state="translated">
+        <source>Keyboard...</source>
+        <target>Näppäimistö...</target>
+      </segment>
+    </unit>
+    <unit id="u-93994c0ea133" name="Dialog.Customize.Categories" its:tool="Claude Opus 5.6" lx:written="3a668270b47b">
+      <segment state="translated">
+        <source>Categories:</source>
+        <target>Luokat:</target>
+      </segment>
+    </unit>
+    <unit id="u-6627faba898f" name="Dialog.Customize.Separator" its:tool="Claude Opus 5.6" lx:written="e2a2ead913ab">
+      <segment state="translated">
+        <source>Separator</source>
+        <target>Erotin</target>
+      </segment>
+    </unit>
+    <unit id="u-627250a839dd" name="Dialog.Customize.ToolbarName" its:tool="Claude Opus 5.6" lx:written="ad3717d73862">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk> name:</source>
+        <target>Työkalurivin nimi:</target>
+      </segment>
+    </unit>
+    <unit id="u-b92592aeb5b2" name="Dialog.Customize.NameExists" its:tool="Claude Opus 5.6" lx:written="fa07794a9636">
+      <segment state="translated">
+        <source>There is already a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> named '<mrk id="m2" translate="no">{0}</mrk>'. Enter another name.</source>
+        <target>Työkalurivi '<mrk id="m2" translate="no">{0}</mrk>' on jo olemassa. Anna toinen nimi.</target>
+      </segment>
+    </unit>
+    <unit id="u-74457882d255" name="Dialog.Customize.CustomName" its:tool="Claude Opus 5.6" lx:written="c86e104ea3ab">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Mukautettu <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ab3cf94eb978" name="Dialog.Customize.NewToolbar" its:tool="Claude Opus 5.6" lx:written="03cd6dba29a5">
+      <segment state="translated">
+        <source>New <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target>Uusi työkalurivi</target>
+      </segment>
+    </unit>
+    <unit id="u-23c3d9830330" name="Dialog.Customize.RenameToolbar" its:tool="Claude Opus 5.6" lx:written="181b2130a8bf">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target>Nimeä työkalurivi uudelleen</target>
+      </segment>
+    </unit>
+    <unit id="u-907a72a9025a" name="Dialog.Customize.ResetQuestion" its:tool="Claude Opus 5.6" lx:written="9dc5fe056831">
+      <segment state="translated">
+        <source>Do you want to reset '<mrk id="m1" translate="no">{0}</mrk>'? Your changes to it will be lost.</source>
+        <target>Palautetaanko '<mrk id="m1" translate="no">{0}</mrk>'? Siihen tekemäsi muutokset menetetään.</target>
+      </segment>
+    </unit>
+    <unit id="u-a2b2a6bac72b" name="Dialog.Customize.ResetAllQuestion" its:tool="Claude Opus 5.6" lx:written="f23129b54374">
+      <segment state="translated">
+        <source>Do you want to reset all menus and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk>? Your changes and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk> you created will be lost.</source>
+        <target>Palautetaanko kaikki valikot ja työkalurivit? Tekemäsi muutokset ja luomasi työkalurivit menetetään.</target>
+      </segment>
+    </unit>
+    <unit id="u-ea700f971a5c" name="Dialog.Customize.List" its:tool="Claude Opus 5.6" lx:written="2916d2726726">
+      <segment state="translated">
+        <source>(List)</source>
+        <target>(Luettelo)</target>
+      </segment>
+    </unit>
+    <unit id="u-ecd3bacd0839" name="Dialog.Customize.DebugTarget" its:tool="Claude Opus 5.6" lx:written="b7ee4d083241">
+      <segment state="translated">
+        <source>Debug Target</source>
+        <target>Virheenkorjauksen kohde</target>
+      </segment>
+    </unit>
+    <unit id="u-5dac1a5298f8" name="Dialog.Customize.AddRemoveButtons" its:tool="Claude Opus 5.6" lx:written="2155c6eb7f68">
+      <segment state="translated">
+        <source>Add or Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">Buttons</mrk></source>
+        <target>Lisää tai poista <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">painik</mrk>keita</target>
+      </segment>
+    </unit>
+    <unit id="u-737d090640b2" name="Dialog.Customize.CommandsLabel" its:tool="Claude Opus 5.6" lx:written="86bc6487a8e0">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk>:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Komen</mrk>not:</target>
+      </segment>
+    </unit>
+    <unit id="u-fbd72eb2fafa" name="Dialog.Customize.AddCommandTitle" its:tool="Claude Opus 5.6" lx:written="44a11dff01f8">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk></source>
+        <target>Lisää <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">komento</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8e2926a8c959" name="Dialog.Customize.MenuBar" its:tool="Claude Opus 5.6" lx:written="8d6edf4b1036">
+      <segment state="translated">
+        <source>Menu Bar</source>
+        <target>Valikkorivi</target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="2c33d0d0c080" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

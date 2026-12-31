@@ -46,20 +46,25 @@ namespace ICSharpCode.Core.Presentation
 			return CreateToolBarItems(inputBindingOwner, owner, addInTreePath, AddInTree.BuildItems<ToolbarItemDescriptor>(addInTreePath, owner, false));
 		}
 
-		static IList CreateToolBarItems(UIElement inputBindingOwner, object owner, string addInTreePath, IEnumerable<ToolbarItemDescriptor> descriptors)
+		static IList CreateToolBarItems(UIElement inputBindingOwner, object owner, string addInTreePath, IEnumerable<ToolbarItemDescriptor> descriptors, Dictionary<Codon, object> controls = null)
 		{
 			var arranged = CommandBarCustomization.Arrange(addInTreePath, descriptors, owner, out var removed);
 			// A button registers its shortcut when it is created, so those the user removed are created too, for that only.
 			foreach (var button in removed.Where(d => (d.Codon.Properties.Contains("type") ? d.Codon.Properties["type"] : "Item") == "Item"))
 				CreateToolBarItemFromDescriptor(inputBindingOwner, button);
-			return CreateToolBarItems(inputBindingOwner, arranged);
+			return CreateToolBarItems(inputBindingOwner, arranged, controls);
 		}
 		
-		static IList CreateToolBarItems(UIElement inputBindingOwner, IEnumerable descriptors)
+		static IList CreateToolBarItems(UIElement inputBindingOwner, IEnumerable descriptors, Dictionary<Codon, object> controls)
 		{
 			List<object> result = new List<object>();
 			foreach (ToolbarItemDescriptor descriptor in descriptors) {
-				object item = CreateToolBarItemFromDescriptor(inputBindingOwner, descriptor);
+				object item = null;
+				if (controls?.TryGetValue(descriptor.Codon, out item) != true) {
+					item = CreateToolBarItemFromDescriptor(inputBindingOwner, descriptor);
+					if (controls != null && descriptor.Codon.Properties["type"] == "Custom")
+						controls.Add(descriptor.Codon, item);
+				}
 				IMenuItemBuilder submenuBuilder = item as IMenuItemBuilder;
 				if (submenuBuilder != null) {
 					result.AddRange(submenuBuilder.BuildItems(descriptor.Codon, descriptor.Parameter));
@@ -113,15 +118,31 @@ namespace ICSharpCode.Core.Presentation
 		
 		static ToolBar CreateToolBar(UIElement inputBindingOwner, object owner, string addInTreePath, AddInTreeNode treeNode)
 		{
-			ToolBar tb = new CoreToolBar();
+			var tb = new CoreToolBar();
 			ToolBarTray.SetIsLocked(tb, true);
-			tb.ItemsSource = CreateToolBarItems(inputBindingOwner, owner, addInTreePath, treeNode?.BuildChildItems<ToolbarItemDescriptor>(owner) ?? []);
-			UpdateStatus(tb.ItemsSource); // setting Visible is only possible after the items have been added
+			FillToolBar(tb, inputBindingOwner, owner, addInTreePath, treeNode);
 			return tb;
 		}
+
+		static void FillToolBar(CoreToolBar tb, UIElement inputBindingOwner, object owner, string addInTreePath, AddInTreeNode treeNode)
+		{
+			var items = CreateToolBarItems(inputBindingOwner, owner, addInTreePath, treeNode?.BuildChildItems<ToolbarItemDescriptor>(owner) ?? [], tb.Controls);
+			tb.ItemsSource = null; // a control that stays must have left its place
+			tb.ItemsSource = items;
+			UpdateStatus(tb.ItemsSource); // setting Visible is only possible after the items have been added
+		}
+
+		static AddInTreeNode FindNode(string addInTreePath) => CommandBarCustomization.IsUserToolBar(addInTreePath) ? null : AddInTree.GetTreeNode(addInTreePath);
+
+		/// <summary>Fills a tool bar made by <see cref="CreateToolBar(UIElement, object, string)"/> or <see cref="CreateToolBars"/> again after the user changed it.</summary>
+		public static void RefreshToolBar(ToolBar toolBar, UIElement inputBindingOwner, object owner, string addInTreePath)
+			=> FillToolBar((CoreToolBar)toolBar, inputBindingOwner, owner, addInTreePath, FindNode(addInTreePath));
 		
 		sealed class CoreToolBar : ToolBar, IWeakEventListener
 		{
+			/// <summary>The controls of the add-ins, kept when the bar is filled again: they follow events of the IDE and have a state.</summary>
+			public readonly Dictionary<Codon, object> Controls = [];
+
 			public CoreToolBar()
 			{
 				LanguageChangeWeakEventManager.AddListener(this);
@@ -150,7 +171,7 @@ namespace ICSharpCode.Core.Presentation
 		
 		public static ToolBar CreateToolBar(UIElement inputBindingOwner, object owner, string addInTreePath)
 		{
-			return CreateToolBar(inputBindingOwner, owner, addInTreePath, AddInTree.GetTreeNode(addInTreePath));
+			return CreateToolBar(inputBindingOwner, owner, addInTreePath, FindNode(addInTreePath));
 		}
 		
 		public static ToolBar[] CreateToolBars(UIElement inputBindingOwner, object owner, string addInTreePath)

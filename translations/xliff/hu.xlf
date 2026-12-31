@@ -11349,6 +11349,174 @@ Hiba az indításkor:
         <target>Rendeljen billentyű<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">parancs</mrk>okat a parancsokhoz, módosítsa vagy távolítsa el őket. A módosítások az OK gomb megnyomásakor lépnek érvénybe.</target>
       </segment>
     </unit>
+    <unit id="u-b95958f35bee" name="Dialog.Customize.Title" its:tool="Claude Opus 5.6" lx:written="a3cda0ce41b1">
+      <segment state="translated">
+        <source>Customize</source>
+        <target>Testreszabás</target>
+      </segment>
+    </unit>
+    <unit id="u-dfe2a1fe105b" name="Dialog.Customize.Menu" its:tool="Claude Opus 5.6" lx:written="befc104683f5">
+      <segment state="translated">
+        <source>&amp;Customize...</source>
+        <target>&amp;Testreszabás...</target>
+      </segment>
+    </unit>
+    <unit id="u-7d6b23dc8027" name="Dialog.Customize.Toolbars" its:tool="Claude Opus 5.6" lx:written="186fb716ca03">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbars</mrk>:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Eszköztár</mrk>ak:</target>
+      </segment>
+    </unit>
+    <unit id="u-6bcc0047a379" name="Dialog.Customize.New" its:tool="Claude Opus 5.6" lx:written="fefa0b71abc2">
+      <segment state="translated">
+        <source>New...</source>
+        <target>Új...</target>
+      </segment>
+    </unit>
+    <unit id="u-f8f65c844ea2" name="Dialog.Customize.Rename" its:tool="Claude Opus 5.6" lx:written="c158672cf1c0">
+      <segment state="translated">
+        <source>Rename...</source>
+        <target>Átnevezés...</target>
+      </segment>
+    </unit>
+    <unit id="u-5482b4e849e7" name="Dialog.Customize.Commands" its:tool="Claude Opus 5.6" lx:written="007db65fd77f">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Parancs</mrk>ok</target>
+      </segment>
+    </unit>
+    <unit id="u-4c692e31e92b" name="Dialog.Customize.ChooseBar" its:tool="Claude Opus 5.6" lx:written="9c0b74147565">
+      <segment state="translated">
+        <source>Choose a menu or <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> to rearrange:</source>
+        <target>Válassza ki az átrendezni kívánt menüt vagy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">eszköztár</mrk>at:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfe9e10df3a4" name="Dialog.Customize.MenuBarOption" its:tool="Claude Opus 5.6" lx:written="b2e6df9fd7fd">
+      <segment state="translated">
+        <source>Menu bar:</source>
+        <target>Menüsor:</target>
+      </segment>
+    </unit>
+    <unit id="u-6d98eba9482f" name="Dialog.Customize.ToolbarOption" its:tool="Claude Opus 5.6" lx:written="1561adbd4a8a">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk>:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Eszköztár</mrk>:</target>
+      </segment>
+    </unit>
+    <unit id="u-cec312c82b50" name="Dialog.Customize.Controls" its:tool="Claude Opus 5.6" lx:written="eb03a0abec49">
+      <segment state="translated">
+        <source>Controls:</source>
+        <target>Vezérlők:</target>
+      </segment>
+    </unit>
+    <unit id="u-dcbb1db48945" name="Dialog.Customize.AddCommand" its:tool="Claude Opus 5.6" lx:written="c1c9837ea5c0">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Parancs</mrk> hozzáadása...</target>
+      </segment>
+    </unit>
+    <unit id="u-10e554244ea7" name="Dialog.Customize.BeginGroup" its:tool="Claude Opus 5.6" lx:written="e137e91ea369">
+      <segment state="translated">
+        <source>Begin a Group</source>
+        <target>Csoport kezdete</target>
+      </segment>
+    </unit>
+    <unit id="u-c89325af15b3" name="Dialog.Customize.Keyboard" its:tool="Claude Opus 5.6" lx:written="9c497f67577d">
+      <segment state="translated">
+        <source>Keyboard...</source>
+        <target>Billentyűzet...</target>
+      </segment>
+    </unit>
+    <unit id="u-93994c0ea133" name="Dialog.Customize.Categories" its:tool="Claude Opus 5.6" lx:written="1024814dbcd7">
+      <segment state="translated">
+        <source>Categories:</source>
+        <target>Kategóriák:</target>
+      </segment>
+    </unit>
+    <unit id="u-6627faba898f" name="Dialog.Customize.Separator" its:tool="Claude Opus 5.6" lx:written="2923c4d2b768">
+      <segment state="translated">
+        <source>Separator</source>
+        <target>Elválasztó</target>
+      </segment>
+    </unit>
+    <unit id="u-627250a839dd" name="Dialog.Customize.ToolbarName" its:tool="Claude Opus 5.6" lx:written="9e9c88ef89ba">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk> name:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Eszköztár</mrk> neve:</target>
+      </segment>
+    </unit>
+    <unit id="u-b92592aeb5b2" name="Dialog.Customize.NameExists" its:tool="Claude Opus 5.6" lx:written="cd48ca93167b">
+      <segment state="translated">
+        <source>There is already a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> named '<mrk id="m2" translate="no">{0}</mrk>'. Enter another name.</source>
+        <target>Már létezik '<mrk id="m2" translate="no">{0}</mrk>' nevű <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">eszköztár</mrk>. Adjon meg másik nevet.</target>
+      </segment>
+    </unit>
+    <unit id="u-74457882d255" name="Dialog.Customize.CustomName" its:tool="Claude Opus 5.6" lx:written="55fadb3a797c">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Egyéni <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ab3cf94eb978" name="Dialog.Customize.NewToolbar" its:tool="Claude Opus 5.6" lx:written="e7e29bfd8419">
+      <segment state="translated">
+        <source>New <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target>Új <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">eszköztár</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-23c3d9830330" name="Dialog.Customize.RenameToolbar" its:tool="Claude Opus 5.6" lx:written="d19dbbf61d31">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Eszköztár</mrk> átnevezése</target>
+      </segment>
+    </unit>
+    <unit id="u-907a72a9025a" name="Dialog.Customize.ResetQuestion" its:tool="Claude Opus 5.6" lx:written="15ed459a9563">
+      <segment state="translated">
+        <source>Do you want to reset '<mrk id="m1" translate="no">{0}</mrk>'? Your changes to it will be lost.</source>
+        <target>Visszaállítja a következőt: '<mrk id="m1" translate="no">{0}</mrk>'? Az itt végzett módosításai elvesznek.</target>
+      </segment>
+    </unit>
+    <unit id="u-a2b2a6bac72b" name="Dialog.Customize.ResetAllQuestion" its:tool="Claude Opus 5.6" lx:written="f205f5b20e31">
+      <segment state="translated">
+        <source>Do you want to reset all menus and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk>? Your changes and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk> you created will be lost.</source>
+        <target>Visszaállítja az összes menüt és <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">eszköztár</mrk>at? A módosításai és a létrehozott <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">eszköztár</mrk>ak elvesznek.</target>
+      </segment>
+    </unit>
+    <unit id="u-ea700f971a5c" name="Dialog.Customize.List" its:tool="Claude Opus 5.6" lx:written="b65921e88b9f">
+      <segment state="translated">
+        <source>(List)</source>
+        <target>(Lista)</target>
+      </segment>
+    </unit>
+    <unit id="u-ecd3bacd0839" name="Dialog.Customize.DebugTarget" its:tool="Claude Opus 5.6" lx:written="4cc17ba026df">
+      <segment state="translated">
+        <source>Debug Target</source>
+        <target>Hibakeresési cél</target>
+      </segment>
+    </unit>
+    <unit id="u-5dac1a5298f8" name="Dialog.Customize.AddRemoveButtons" its:tool="Claude Opus 5.6" lx:written="826f25646d36">
+      <segment state="translated">
+        <source>Add or Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">Buttons</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">Gomb</mrk>ok hozzáadása vagy eltávolítása</target>
+      </segment>
+    </unit>
+    <unit id="u-737d090640b2" name="Dialog.Customize.CommandsLabel" its:tool="Claude Opus 5.6" lx:written="6c1a98b14206">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk>:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Parancs</mrk>ok:</target>
+      </segment>
+    </unit>
+    <unit id="u-fbd72eb2fafa" name="Dialog.Customize.AddCommandTitle" its:tool="Claude Opus 5.6" lx:written="52beb31d5f02">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Parancs</mrk> hozzáadása</target>
+      </segment>
+    </unit>
+    <unit id="u-8e2926a8c959" name="Dialog.Customize.MenuBar" its:tool="Claude Opus 5.6" lx:written="bf8c654822b7">
+      <segment state="translated">
+        <source>Menu Bar</source>
+        <target>Menüsor</target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="1cbcda25c6a0" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

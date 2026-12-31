@@ -11811,6 +11811,174 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
         <target>Přiřaďte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">příkaz</mrk>ům klávesové zkratky, změňte je nebo je odeberte. Změny se použijí po stisknutí tlačítka OK.</target>
       </segment>
     </unit>
+    <unit id="u-b95958f35bee" name="Dialog.Customize.Title" its:tool="Claude Opus 5.6" lx:written="891535d7af82">
+      <segment state="translated">
+        <source>Customize</source>
+        <target>Přizpůsobit</target>
+      </segment>
+    </unit>
+    <unit id="u-dfe2a1fe105b" name="Dialog.Customize.Menu" its:tool="Claude Opus 5.6" lx:written="6348ceb3bc29">
+      <segment state="translated">
+        <source>&amp;Customize...</source>
+        <target>&amp;Přizpůsobit...</target>
+      </segment>
+    </unit>
+    <unit id="u-7d6b23dc8027" name="Dialog.Customize.Toolbars" its:tool="Claude Opus 5.6" lx:written="2c50170a76bb">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbars</mrk>:</source>
+        <target>Panely nástrojů:</target>
+      </segment>
+    </unit>
+    <unit id="u-6bcc0047a379" name="Dialog.Customize.New" its:tool="Claude Opus 5.6" lx:written="306041fd762a">
+      <segment state="translated">
+        <source>New...</source>
+        <target>Nový...</target>
+      </segment>
+    </unit>
+    <unit id="u-f8f65c844ea2" name="Dialog.Customize.Rename" its:tool="Claude Opus 5.6" lx:written="7ea78226f1f5">
+      <segment state="translated">
+        <source>Rename...</source>
+        <target>Přejmenovat...</target>
+      </segment>
+    </unit>
+    <unit id="u-5482b4e849e7" name="Dialog.Customize.Commands" its:tool="Claude Opus 5.6" lx:written="acb029cfb2da">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Příkaz</mrk>y</target>
+      </segment>
+    </unit>
+    <unit id="u-4c692e31e92b" name="Dialog.Customize.ChooseBar" its:tool="Claude Opus 5.6" lx:written="9ef0f2dac035">
+      <segment state="translated">
+        <source>Choose a menu or <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> to rearrange:</source>
+        <target>Zvolte nabídku nebo panel nástrojů, které chcete přeuspořádat:</target>
+      </segment>
+    </unit>
+    <unit id="u-bfe9e10df3a4" name="Dialog.Customize.MenuBarOption" its:tool="Claude Opus 5.6" lx:written="5aae579dc4f3">
+      <segment state="translated">
+        <source>Menu bar:</source>
+        <target>Řádek nabídek:</target>
+      </segment>
+    </unit>
+    <unit id="u-6d98eba9482f" name="Dialog.Customize.ToolbarOption" its:tool="Claude Opus 5.6" lx:written="aefca6e7b000">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk>:</source>
+        <target>Panel nástrojů:</target>
+      </segment>
+    </unit>
+    <unit id="u-cec312c82b50" name="Dialog.Customize.Controls" its:tool="Claude Opus 5.6" lx:written="38f87bf9f873">
+      <segment state="translated">
+        <source>Controls:</source>
+        <target>Ovládací prvky:</target>
+      </segment>
+    </unit>
+    <unit id="u-dcbb1db48945" name="Dialog.Customize.AddCommand" its:tool="Claude Opus 5.6" lx:written="4790c9de5675">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk>...</source>
+        <target>Přidat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">příkaz</mrk>...</target>
+      </segment>
+    </unit>
+    <unit id="u-10e554244ea7" name="Dialog.Customize.BeginGroup" its:tool="Claude Opus 5.6" lx:written="722f3778bf36">
+      <segment state="translated">
+        <source>Begin a Group</source>
+        <target>Začátek skupiny</target>
+      </segment>
+    </unit>
+    <unit id="u-c89325af15b3" name="Dialog.Customize.Keyboard" its:tool="Claude Opus 5.6" lx:written="400697025676">
+      <segment state="translated">
+        <source>Keyboard...</source>
+        <target>Klávesnice...</target>
+      </segment>
+    </unit>
+    <unit id="u-93994c0ea133" name="Dialog.Customize.Categories" its:tool="Claude Opus 5.6" lx:written="d36ad658771f">
+      <segment state="translated">
+        <source>Categories:</source>
+        <target>Kategorie:</target>
+      </segment>
+    </unit>
+    <unit id="u-6627faba898f" name="Dialog.Customize.Separator" its:tool="Claude Opus 5.6" lx:written="6e533fb2445a">
+      <segment state="translated">
+        <source>Separator</source>
+        <target>Oddělovač</target>
+      </segment>
+    </unit>
+    <unit id="u-627250a839dd" name="Dialog.Customize.ToolbarName" its:tool="Claude Opus 5.6" lx:written="3b120323363e">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk> name:</source>
+        <target>Název panelu nástrojů:</target>
+      </segment>
+    </unit>
+    <unit id="u-b92592aeb5b2" name="Dialog.Customize.NameExists" its:tool="Claude Opus 5.6" lx:written="97fd15c4b0a2">
+      <segment state="translated">
+        <source>There is already a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbar</mrk> named '<mrk id="m2" translate="no">{0}</mrk>'. Enter another name.</source>
+        <target>Panel nástrojů s názvem '<mrk id="m2" translate="no">{0}</mrk>' už existuje. Zadejte jiný název.</target>
+      </segment>
+    </unit>
+    <unit id="u-74457882d255" name="Dialog.Customize.CustomName" its:tool="Claude Opus 5.6" lx:written="980d8a5322d2">
+      <segment state="translated">
+        <source>Custom <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Vlastní <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-ab3cf94eb978" name="Dialog.Customize.NewToolbar" its:tool="Claude Opus 5.6" lx:written="1a2173a9a39a">
+      <segment state="translated">
+        <source>New <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target>Nový panel nástrojů</target>
+      </segment>
+    </unit>
+    <unit id="u-23c3d9830330" name="Dialog.Customize.RenameToolbar" its:tool="Claude Opus 5.6" lx:written="1fae38222b03">
+      <segment state="translated">
+        <source>Rename <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">Toolbar</mrk></source>
+        <target>Přejmenovat panel nástrojů</target>
+      </segment>
+    </unit>
+    <unit id="u-907a72a9025a" name="Dialog.Customize.ResetQuestion" its:tool="Claude Opus 5.6" lx:written="ffc57eb49558">
+      <segment state="translated">
+        <source>Do you want to reset '<mrk id="m1" translate="no">{0}</mrk>'? Your changes to it will be lost.</source>
+        <target>Obnovit '<mrk id="m1" translate="no">{0}</mrk>'? Vaše změny v této položce budou ztraceny.</target>
+      </segment>
+    </unit>
+    <unit id="u-a2b2a6bac72b" name="Dialog.Customize.ResetAllQuestion" its:tool="Claude Opus 5.6" lx:written="f45cbd61f0ce">
+      <segment state="translated">
+        <source>Do you want to reset all menus and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk>? Your changes and the <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-toolbar">toolbars</mrk> you created will be lost.</source>
+        <target>Obnovit všechny nabídky a panely nástrojů? Vaše změny a panely nástrojů, které jste vytvořili, budou ztraceny.</target>
+      </segment>
+    </unit>
+    <unit id="u-ea700f971a5c" name="Dialog.Customize.List" its:tool="Claude Opus 5.6" lx:written="22def444848a">
+      <segment state="translated">
+        <source>(List)</source>
+        <target>(Seznam)</target>
+      </segment>
+    </unit>
+    <unit id="u-ecd3bacd0839" name="Dialog.Customize.DebugTarget" its:tool="Claude Opus 5.6" lx:written="4c68781d3c63">
+      <segment state="translated">
+        <source>Debug Target</source>
+        <target>Cíl ladění</target>
+      </segment>
+    </unit>
+    <unit id="u-5dac1a5298f8" name="Dialog.Customize.AddRemoveButtons" its:tool="Claude Opus 5.6" lx:written="c7d2cbcc761e">
+      <segment state="translated">
+        <source>Add or Remove <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">Buttons</mrk></source>
+        <target>Přidat nebo odebrat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-button">tlačít</mrk>ka</target>
+      </segment>
+    </unit>
+    <unit id="u-737d090640b2" name="Dialog.Customize.CommandsLabel" its:tool="Claude Opus 5.6" lx:written="cb7a01baea92">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Commands</mrk>:</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Příkaz</mrk>y:</target>
+      </segment>
+    </unit>
+    <unit id="u-fbd72eb2fafa" name="Dialog.Customize.AddCommandTitle" its:tool="Claude Opus 5.6" lx:written="6e4c02583b15">
+      <segment state="translated">
+        <source>Add <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">Command</mrk></source>
+        <target>Přidat <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">příkaz</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-8e2926a8c959" name="Dialog.Customize.MenuBar" its:tool="Claude Opus 5.6" lx:written="5a390eca23d2">
+      <segment state="translated">
+        <source>Menu Bar</source>
+        <target>Řádek nabídek</target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="46131bb9b205" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

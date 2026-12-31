@@ -5884,6 +5884,90 @@ Error while starting:
   <data name="Dialog.Options.IDEOptions.Keyboard.Description" xml:space="preserve">
     <value>Give commands keyboard shortcuts, change them or remove them. Changes apply when you press OK.</value>
   </data>
+  <data name="Dialog.Customize.Title" xml:space="preserve">
+    <value>Customize</value>
+  </data>
+  <data name="Dialog.Customize.Menu" xml:space="preserve">
+    <value>&amp;Customize...</value>
+  </data>
+  <data name="Dialog.Customize.Toolbars" xml:space="preserve">
+    <value>Toolbars:</value>
+  </data>
+  <data name="Dialog.Customize.New" xml:space="preserve">
+    <value>New...</value>
+  </data>
+  <data name="Dialog.Customize.Rename" xml:space="preserve">
+    <value>Rename...</value>
+  </data>
+  <data name="Dialog.Customize.Commands" xml:space="preserve">
+    <value>Commands</value>
+  </data>
+  <data name="Dialog.Customize.ChooseBar" xml:space="preserve">
+    <value>Choose a menu or toolbar to rearrange:</value>
+  </data>
+  <data name="Dialog.Customize.MenuBarOption" xml:space="preserve">
+    <value>Menu bar:</value>
+  </data>
+  <data name="Dialog.Customize.ToolbarOption" xml:space="preserve">
+    <value>Toolbar:</value>
+  </data>
+  <data name="Dialog.Customize.Controls" xml:space="preserve">
+    <value>Controls:</value>
+  </data>
+  <data name="Dialog.Customize.AddCommand" xml:space="preserve">
+    <value>Add Command...</value>
+  </data>
+  <data name="Dialog.Customize.BeginGroup" xml:space="preserve">
+    <value>Begin a Group</value>
+  </data>
+  <data name="Dialog.Customize.Keyboard" xml:space="preserve">
+    <value>Keyboard...</value>
+  </data>
+  <data name="Dialog.Customize.Categories" xml:space="preserve">
+    <value>Categories:</value>
+  </data>
+  <data name="Dialog.Customize.Separator" xml:space="preserve">
+    <value>Separator</value>
+  </data>
+  <data name="Dialog.Customize.ToolbarName" xml:space="preserve">
+    <value>Toolbar name:</value>
+  </data>
+  <data name="Dialog.Customize.NameExists" xml:space="preserve">
+    <value>There is already a toolbar named '{0}'. Enter another name.</value>
+  </data>
+  <data name="Dialog.Customize.CustomName" xml:space="preserve">
+    <value>Custom {0}</value>
+  </data>
+  <data name="Dialog.Customize.NewToolbar" xml:space="preserve">
+    <value>New Toolbar</value>
+  </data>
+  <data name="Dialog.Customize.RenameToolbar" xml:space="preserve">
+    <value>Rename Toolbar</value>
+  </data>
+  <data name="Dialog.Customize.ResetQuestion" xml:space="preserve">
+    <value>Do you want to reset '{0}'? Your changes to it will be lost.</value>
+  </data>
+  <data name="Dialog.Customize.ResetAllQuestion" xml:space="preserve">
+    <value>Do you want to reset all menus and toolbars? Your changes and the toolbars you created will be lost.</value>
+  </data>
+  <data name="Dialog.Customize.List" xml:space="preserve">
+    <value>(List)</value>
+  </data>
+  <data name="Dialog.Customize.DebugTarget" xml:space="preserve">
+    <value>Debug Target</value>
+  </data>
+  <data name="Dialog.Customize.AddRemoveButtons" xml:space="preserve">
+    <value>Add or Remove Buttons</value>
+  </data>
+  <data name="Dialog.Customize.CommandsLabel" xml:space="preserve">
+    <value>Commands:</value>
+  </data>
+  <data name="Dialog.Customize.AddCommandTitle" xml:space="preserve">
+    <value>Add Command</value>
+  </data>
+  <data name="Dialog.Customize.MenuBar" xml:space="preserve">
+    <value>Menu Bar</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Keyboard.Search" xml:space="preserve">
     <value>Search commands or shortcuts</value>
   </data>

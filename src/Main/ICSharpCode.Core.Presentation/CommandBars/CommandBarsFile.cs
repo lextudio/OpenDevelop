@@ -194,10 +194,15 @@ public sealed class CommandBarsFile
 			bar.Remove();
 	}
 
+	IEnumerable<XElement> BarsBelow(string path) => Bars.Where(b => ((string)b.Attribute("path") + "/").StartsWith(path + "/", StringComparison.Ordinal));
+
+	/// <summary>Whether there are changes of a menu or tool bar or of the menus in it.</summary>
+	public bool IsChanged(string path) => BarsBelow(path).Any();
+
 	/// <summary>Forgets the changes of a menu or tool bar and of the menus in it.</summary>
 	public void Reset(string path)
 	{
-		foreach (var bar in Bars.Where(b => ((string)b.Attribute("path") + "/").StartsWith(path + "/", StringComparison.Ordinal)).ToList())
+		foreach (var bar in BarsBelow(path).ToList())
 			bar.Remove();
 	}
 

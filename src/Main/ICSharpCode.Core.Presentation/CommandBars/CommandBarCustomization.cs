@@ -23,6 +23,7 @@ public static class CommandBarCustomization
 	static string filePath;
 	static string olderToolBarFile;
 	static bool isLocated;
+	static readonly Dictionary<(string Path, string Id, string Command), Codon> codons = [];
 	static CommandBarsFile file;
 
 	/// <summary>
@@ -35,6 +36,7 @@ public static class CommandBarCustomization
 		CommandBarCustomization.olderToolBarFile = olderToolBarFile;
 		isLocated = true;
 		file = null;
+		codons.Clear();
 	}
 
 	static CommandBarsFile Read()
@@ -118,8 +120,88 @@ public static class CommandBarCustomization
 		var ids = CommandBarsFile.WithUniqueIds(items.Select(i => codonOf(i).Id)).ToList();
 		var arranged = Current.Arrange(path, ids, key => commands.Find(key) != null, out var removedItems);
 		removed.AddRange(removedItems.Where(i => !i.IsUserItem).Select(i => items[ids.IndexOf(i.Id)]));
-		return arranged.Select(i => i.IsUserItem ? create(CreateCodon(kind, i, commands.Find(i.Command))) : items[ids.IndexOf(i.Id)]).ToList();
+		return arranged.Select(i => i.IsUserItem ? create(GetCodon(path, kind, i, commands.Find(i.Command))) : items[ids.IndexOf(i.Id)]).ToList();
 	}
+
+	/// <summary>One line of a menu or tool bar in the Customize dialog.</summary>
+	public sealed class Row
+	{
+		public CommandBarItem Item { get; init; }
+
+		/// <summary>The name in the user's language without its access key; null for a separator, a list of commands and a control.</summary>
+		public string Label { get; init; }
+
+		/// <summary>The name of the picture; null for none.</summary>
+		public string Icon { get; init; }
+
+		public bool IsSeparator { get; init; }
+
+		/// <summary>A menu with items of its own, at <see cref="Path"/>.</summary>
+		public bool IsMenu { get; init; }
+
+		/// <summary>One entry that makes several commands, such as the list of the open files.</summary>
+		public bool IsList { get; init; }
+
+		/// <summary>The path in the AddIn tree; for an item the user added only its id is of use.</summary>
+		public string Path { get; init; }
+	}
+
+	/// <summary>What a menu or tool bar holds now, with the user's changes.</summary>
+	/// <param name="owner">What the bar was built for.</param>
+	public static IReadOnlyList<Row> GetRows(string path, object owner)
+	{
+		var commands = new Commands();
+		var codons = DefaultCodons(path, owner);
+		var ids = CommandBarsFile.WithUniqueIds(codons.Select(c => c.Id)).ToList();
+		return Current.Arrange(path, ids, key => commands.Find(key) != null, out _).Select(item => {
+			var codon = item.IsUserItem ? GetCodon(path, IsBelow(path, ToolBarPath) ? "ToolbarItem" : "MenuItem", item, commands.Find(item.Command)) : codons[ids.IndexOf(item.Id)];
+			string label = new[] { "label", "title", "tooltip" }.Select(name => codon.Properties[name]).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+			string type = codon.Properties["type"];
+			return new Row {
+				Item = item,
+				Label = label == null ? null : CommandCatalog.StripMnemonic(StringParser.Parse(label)),
+				Icon = codon.Properties.Contains("icon") ? StringParser.Parse(codon.Properties["icon"]) : null,
+				IsSeparator = type == "Separator",
+				IsMenu = type == "Menu",
+				IsList = type == "Builder",
+				Path = path + "/" + codon.Id
+			};
+		}).ToList();
+	}
+
+	/// <summary>Changes the items of a menu or tool bar in the file, as <see cref="CommandBarsFile.Change"/>.</summary>
+	/// <param name="edit">Gets the items, and an id for one it adds.</param>
+	public static void ChangeItems(string path, object owner, Action<List<CommandBarItem>, string> edit)
+	{
+		var commands = new Commands();
+		var ids = DefaultCodons(path, owner).Select(c => c.Id).ToList();
+		Change(file => file.Change(path, ids, key => commands.Find(key) != null, items => edit(items, file.NewUserId())));
+	}
+
+	/// <summary>Whether this is a tool bar to be shown although nothing is on it: one of the user, or one the user took everything off.</summary>
+	public static bool IsEmptied(string path, object owner) => IsUserToolBar(path) || DefaultCodons(path, owner).Count > 0;
+
+	internal static bool IsUserToolBar(string path) => path.StartsWith(ToolBarPath + "/" + CommandBarsFile.UserPrefix, StringComparison.Ordinal);
+
+	static List<Codon> DefaultCodons(string path, object owner)
+	{
+		if (IsUserToolBar(path))
+			return [];
+		return IsBelow(path, ToolBarPath)
+			? AddInTree.BuildItems<ToolbarItemDescriptor>(path, owner, false).Select(d => d.Codon).ToList()
+			: AddInTree.BuildItems<MenuItemDescriptor>(path, owner, false).Select(d => d.Codon).ToList();
+	}
+
+	/// <summary>
+	/// The commands that make sense anywhere: those of the main menu, the main tool bars and the tool windows. One that is only in a context menu
+	/// needs what the menu was opened on.
+	/// </summary>
+	public static IReadOnlyList<CommandCatalogEntry> GetAddableCommands(IEnumerable<AddIn> addIns)
+		=> CommandCatalog.Build(addIns).Where(entry => entry.Items.Where((_, index) => IsInMainWindow(entry, index)).Any()).ToList();
+
+	static bool IsInMainWindow(CommandCatalogEntry entry, int index)
+		=> entry.Items[index].Name == "Pad" || IsBelow(entry.ItemPaths[index], CommandCatalog.MainMenuPath) || IsBelow(entry.ItemPaths[index], ToolBarPath)
+			|| IsBelow(entry.ItemPaths[index], "/SharpDevelop/Workbench/Tools"); // included in the Tools menu
 
 	/// <summary>The commands of the loaded add-ins, collected only when the user has added one.</summary>
 	sealed class Commands
@@ -131,6 +213,14 @@ public static class CommandBarCustomization
 			entries ??= CommandCatalog.Build(ServiceSingleton.GetRequiredService<IAddInTree>().AddIns).ToDictionary(e => e.Key);
 			return key == null ? null : entries.GetValueOrDefault(key);
 		}
+	}
+
+	/// <summary>The same codon each time the bar is built, so its shortcut is registered once.</summary>
+	static Codon GetCodon(string path, string kind, CommandBarItem item, CommandCatalogEntry command)
+	{
+		if (!codons.TryGetValue((path, item.Id, item.Command), out var codon) || command != null && command.Items.All(c => c.AddIn != codon.AddIn))
+			codons[(path, item.Id, item.Command)] = codon = CreateCodon(kind, item, command);
+		return codon;
 	}
 
 	/// <summary>
@@ -145,7 +235,9 @@ public static class CommandBarCustomization
 			properties.Set("type", "Separator");
 			return new Codon(null, kind, properties, []);
 		}
-		var source = command.Items.FirstOrDefault(c => c.Name == kind) ?? command.Items[0];
+		// One of a context menu can have conditions that need what the menu was opened on.
+		var sources = command.Items.Where((_, index) => IsInMainWindow(command, index)).DefaultIfEmpty(command.Items[0]).ToList();
+		var source = sources.FirstOrDefault(c => c.Name == kind) ?? sources[0];
 		foreach (string name in new[] { "class", "command", "link", "loadclasslazy" }) {
 			if (!string.IsNullOrEmpty(source.Properties[name]) && source.Name != "Pad")
 				properties.Set(name, source.Properties[name]);

@@ -34,24 +34,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			public ShortcutRow Row { get; private set; }
 			public string Name { get { return Row.Name; } }
 			public string Group { get { return Row.Group; } }
-			public string GroupName {
-				get {
-					switch (Row.Group) {
-						case "Toolbars": return Text("Group.Toolbars}");
-						case "Pads": return Text("Group.Pads}");
-						case "Tools": return Text("Group.Tools}");
-						case "Designer": return Text("Group.Designer}");
-						case "OpenFileTab": return Text("Group.DocumentTabs}");
-						case "Extensibility": return Text("Group.ContextMenus}"); // the menus that add-ins show themselves
-						case "ModuleContextMenu": return ExternalCommand.Localize("MainWindow.Windows.Debug.Modules", Row.GroupName);
-						case "Terminal": return ExternalCommand.Localize("Terminal.Options.Title", Row.GroupName); // a text of the add-in
-						case EditorKeyBindings.Scope:
-						case "TextEditor":
-						case "AvalonEdit": return StringParser.Parse("${res:Dialog.Options.IDEOptions.TextEditorOptionsText}");
-						default: return Row.GroupName;
-					}
-				}
-			}
+			public string GroupName { get { return GetGroupName(Row); } }
 			public string Shortcut { get { return Row.Gesture ?? Text("None}"); } }
 			public string Default { get { return Row.DefaultGesture ?? ""; } }
 			public string ScopeName { get { return Row.IsRouted ? Text("BuiltIn}") : Row.Scope == KeyboardShortcutsModel.WorkbenchScope ? Text("Workbench}") : GroupName; } }
@@ -71,6 +54,31 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			return StringParser.Parse(ResourcePrefix + key);
 		}
 
+		/// <summary>The heading of a command in the user's language.</summary>
+		internal static string GetGroupName(ShortcutRow row)
+		{
+			switch (row.Group) {
+				case "Toolbars": return Text("Group.Toolbars}");
+				case "Pads": return Text("Group.Pads}");
+				case "Tools": return Text("Group.Tools}");
+				case "Designer": return Text("Group.Designer}");
+				case "OpenFileTab": return Text("Group.DocumentTabs}");
+				case "Extensibility": return Text("Group.ContextMenus}"); // the menus that add-ins show themselves
+				case "ModuleContextMenu": return ExternalCommand.Localize("MainWindow.Windows.Debug.Modules", row.GroupName);
+				case "Terminal": return ExternalCommand.Localize("Terminal.Options.Title", row.GroupName); // a text of the add-in
+				case EditorKeyBindings.Scope:
+				case "TextEditor":
+				case "AvalonEdit": return StringParser.Parse("${res:Dialog.Options.IDEOptions.TextEditorOptionsText}");
+				default: return row.GroupName;
+			}
+		}
+
+		/// <summary>The labels of the main menus and the titles of the pads, which are the headings of most commands.</summary>
+		internal static IReadOnlyDictionary<string, string> GetGroupLabels(IReadOnlyList<AddIn> addIns)
+		{
+			return CommandCatalog.MainMenuLabels(addIns).Concat(CommandCatalog.PadTitles(addIns)).DistinctBy(label => label.Key).ToDictionary(label => label.Key, label => label.Value);
+		}
+
 		readonly KeyboardShortcutsModel model;
 		readonly List<RowView> views;
 		readonly ICollectionView collection;
@@ -79,8 +87,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 		{
 			InitializeComponent();
 			var addIns = SD.AddInTree.AddIns;
-			model = new KeyboardShortcutsModel(CommandCatalog.Build(addIns, ExternalCommands.All()), KeyBindingService.Default.Overrides,
-				CommandCatalog.MainMenuLabels(addIns).Concat(CommandCatalog.PadTitles(addIns)).DistinctBy(label => label.Key).ToDictionary(label => label.Key, label => label.Value));
+			model = new KeyboardShortcutsModel(CommandCatalog.Build(addIns, ExternalCommands.All()), KeyBindingService.Default.Overrides, GetGroupLabels(addIns));
 			views = model.Rows.Select(r => new RowView(model, r)).ToList();
 			collection = CollectionViewSource.GetDefaultView(views);
 			collection.GroupDescriptions.Add(new PropertyGroupDescription("GroupName"));
