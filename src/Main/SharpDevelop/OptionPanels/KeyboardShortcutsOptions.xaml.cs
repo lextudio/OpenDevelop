@@ -195,7 +195,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 		}
 
 		/// <summary>
-		/// The height the page needs, measured at the default dialog size: the parts that do not shrink (description, scheme, search, details, buttons, margins) are about 190 px
+		/// The height the page needs, measured at the default dialog size: the parts that do not shrink (description, scheme, search, details, buttons, margins) are about 180 px
 		/// and the list gives way down to its MinHeight of 100 px. Some headroom is added for wrapped text (translated strings, narrow dialog). The section of overrides for
 		/// commands that are not loaded adds its header (about 26 px) when it is shown and its list (up to 80 px) when it is open. Below this the dialog scrolls the whole page;
 		/// the dialog's own MinHeight keeps that from happening in practice.
@@ -254,6 +254,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 		void GestureSearchChanged(object sender, RoutedEventArgs e)
 		{
 			searchBox.Text = "";
+			searchHint.Text = Text(gestureSearchBox.IsChecked == true ? "Capture.Prompt}" : "Search}");
 			if (collection != null)
 				collection.Refresh();
 		}
@@ -277,6 +278,18 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			}
 		}
 
+		/// <summary>The columns share the width of the list, so that a wider dialog shows more of each text.</summary>
+		void ListSizeChanged(object sender, SizeChangedEventArgs e)
+		{
+			double width = commandList.ActualWidth - 20 - SystemParameters.VerticalScrollBarWidth - 14; // the marks, the scroll bar, the borders
+			if (!e.WidthChanged || width < 200)
+				return;
+			nameColumn.Width = width * 0.31;
+			shortcutColumn.Width = width * 0.26;
+			defaultColumn.Width = width * 0.2;
+			scopeColumn.Width = width * 0.23;
+		}
+
 		void FilterChanged(object sender, SelectionChangedEventArgs e)
 		{
 			if (collection != null)
@@ -295,7 +308,8 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			bool editable = view != null && !view.Row.IsRouted;
 			captureBox.IsEnabled = editable;
 			selectedText.Text = view == null ? "" : string.Format(Text("Selected}"), view.Name);
-			locationsText.Text = view == null ? "" : string.Format(Text("Locations}"), (view.Row.Locations.Count == 0 ? view.GroupName : string.Join(", ", view.Row.Locations)));
+			// paths of the add-in tree: for the authors of add-ins, not for everybody
+			selectedText.ToolTip = view == null || view.Row.Locations.Count == 0 ? null : string.Format(Text("Locations}"), string.Join(", ", view.Row.Locations));
 			resetButton.IsEnabled = editable && view.Row.IsCustomized;
 			removeButton.IsEnabled = editable && view.Row.Gesture != null;
 			Evaluate();
@@ -324,7 +338,7 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 				return;
 			}
 			if (check.Shadows.Count > 0)
-				Say(string.Format(Text("Shadows}"), check.Gesture, Describe(check.Shadows)));
+				Say(string.Format(Text("Shadows}"), check.Gesture, Describe(check.Shadows)), isProblem: false);
 			assignButton.IsEnabled = changed;
 			// a second shortcut beside those the command has (as Visual Studio allows)
 			addButton.IsEnabled = view.Row.Gesture != null && !model.Has(view.Row.Key, check.Gesture);
@@ -340,9 +354,10 @@ namespace ICSharpCode.SharpDevelop.OptionPanels
 			return text;
 		}
 
-		void Say(string message)
+		void Say(string message, bool isProblem = true)
 		{
 			messageText.Text = message;
+			messageText.SetResourceReference(TextBlock.ForegroundProperty, isProblem ? "ErrorForeground" : "MutedForeground");
 			messageText.Visibility = Visibility.Visible;
 		}
 

@@ -4,6 +4,25 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:core="http://icsharpcode.net/sharpdevelop/core"
                  xmlns:gui="clr-namespace:ICSharpCode.SharpDevelop.Gui;assembly=ICSharpCode.SharpDevelop">
+    <gui:OptionPanel.Resources>
+        <!-- What to type into an empty box: Tag is the text of the box -->
+        <Style x:Key="HintStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="Tag" Value="" />
+                        <Condition Property="IsEnabled" Value="True" />
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Visibility" Value="Visible" />
+                </MultiTrigger>
+            </Style.Triggers>
+        </Style>
+    </gui:OptionPanel.Resources>
     <Grid Margin="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -20,7 +39,6 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button x:Name="saveSchemeButton" Padding="8,2" Margin="6,0,0,0" Click="SaveSchemeClick" />
                     <Button x:Name="deleteSchemeButton" Content="{core:Localize Global.Delete}" Padding="8,2" Margin="4,0,0,0" Click="DeleteSchemeClick" />
-                    <Button x:Name="resetAllButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.ResetAll}" Padding="8,2" Margin="4,0,0,0" Click="ResetAllClick" />
                 </StackPanel>
                 <ComboBox x:Name="schemeBox" SelectionChanged="SchemeChanged" />
             </DockPanel>
@@ -32,9 +50,11 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBox x:Name="searchBox" Grid.Column="0" Margin="0,0,6,0"
+            <TextBox x:Name="searchBox" Grid.Column="0" Margin="0,0,6,0" VerticalContentAlignment="Center"
                      AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Search}"
                      TextChanged="SearchChanged" PreviewKeyDown="SearchKeyDown" />
+            <TextBlock x:Name="searchHint" Grid.Column="0" Margin="5,0,10,0" Style="{StaticResource HintStyle}"
+                       Text="{core:Localize Dialog.Options.IDEOptions.Keyboard.Search}" Tag="{Binding Text, ElementName=searchBox}" />
             <CheckBox x:Name="gestureSearchBox" Grid.Column="1" Margin="0,0,6,0" VerticalAlignment="Center"
                       Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.SearchByShortcut}"
                       ToolTip="{core:Localize Dialog.Options.IDEOptions.Keyboard.SearchByShortcut.Tooltip}"
@@ -49,7 +69,7 @@
             </ComboBox>
         </Grid>
 
-        <ListView x:Name="commandList" Grid.Row="2" SelectionMode="Single" SelectionChanged="SelectionChanged"
+        <ListView x:Name="commandList" Grid.Row="2" SelectionMode="Single" SelectionChanged="SelectionChanged" SizeChanged="ListSizeChanged"
                   AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Column.Command}"
                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.IsVirtualizingWhenGrouping="True">
             <ListView.GroupStyle>
@@ -64,10 +84,38 @@
             <ListView.View>
                 <GridView>
                     <GridViewColumn Width="20" DisplayMemberBinding="{Binding Mark}" />
-                    <GridViewColumn Header="{core:Localize Dialog.Options.IDEOptions.Keyboard.Column.Command}" Width="170" DisplayMemberBinding="{Binding Name}" />
-                    <GridViewColumn Header="{core:Localize Dialog.Options.IDEOptions.Keyboard.Column.Shortcut}" Width="110" DisplayMemberBinding="{Binding Shortcut}" />
-                    <GridViewColumn Header="{core:Localize Dialog.Options.IDEOptions.Keyboard.Column.Default}" Width="95" DisplayMemberBinding="{Binding Default}" />
-                    <GridViewColumn Header="{core:Localize Dialog.Options.IDEOptions.Keyboard.Column.Scope}" Width="100" DisplayMemberBinding="{Binding ScopeName}" />
+                    <GridViewColumn x:Name="nameColumn" Width="160">
+                        <GridViewColumnHeader Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Column.Command}" HorizontalContentAlignment="Left" Padding="10,0,2,0" />
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn x:Name="shortcutColumn" Width="110">
+                        <GridViewColumnHeader Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Column.Shortcut}" HorizontalContentAlignment="Left" Padding="10,0,2,0" />
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Shortcut}" ToolTip="{Binding Shortcut}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn x:Name="defaultColumn" Width="100">
+                        <GridViewColumnHeader Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Column.Default}" HorizontalContentAlignment="Left" Padding="10,0,2,0" />
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Default}" ToolTip="{Binding Default}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn x:Name="scopeColumn" Width="110">
+                        <GridViewColumnHeader Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Column.Scope}" HorizontalContentAlignment="Left" Padding="10,0,2,0" />
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding ScopeName}" ToolTip="{Binding ScopeName}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
                 </GridView>
             </ListView.View>
         </ListView>
@@ -89,15 +137,16 @@
 
         <StackPanel Grid.Row="4" Margin="0,8,0,0">
             <TextBlock x:Name="selectedText" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <TextBlock x:Name="locationsText" Foreground="Gray" TextWrapping="Wrap" />
             <Grid Margin="0,4,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="1*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="captureBox" Grid.Column="0" IsReadOnly="True" IsEnabled="False"
+                <TextBox x:Name="captureBox" Grid.Column="0" VerticalContentAlignment="Center" IsReadOnly="True" IsEnabled="False"
                          AutomationProperties.Name="{core:Localize Dialog.Options.IDEOptions.Keyboard.Capture.Prompt}"
                          PreviewKeyDown="CaptureKeyDown" TextChanged="CaptureTextChanged" GotKeyboardFocus="CaptureFocused" />
+                <TextBlock Grid.Column="0" Margin="5,0" Style="{StaticResource HintStyle}" Text="{core:Localize Dialog.Options.IDEOptions.Keyboard.Capture.Prompt}"
+                           Tag="{Binding Text, ElementName=captureBox}" IsEnabled="{Binding IsEnabled, ElementName=captureBox}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0">
                     <Button x:Name="assignButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Assign}" IsEnabled="False" Click="AssignClick" Margin="0,0,4,0" Padding="8,2" />
                     <Button x:Name="addButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Add}" IsEnabled="False" Click="AddClick" Margin="0,0,4,0" Padding="8,2"
@@ -106,15 +155,19 @@
                     <Button x:Name="resetButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Reset}" IsEnabled="False" Click="ResetClick" Padding="8,2" />
                 </StackPanel>
             </Grid>
-            <TextBlock x:Name="messageText" Margin="0,4,0,0" Foreground="DarkOrange" TextWrapping="Wrap" Visibility="Collapsed" />
-            <Button x:Name="reassignButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Reassign}" Visibility="Collapsed"
-                    HorizontalAlignment="Left" Margin="0,4,0,0" Padding="8,2" Click="ReassignClick" />
-            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <DockPanel>
+                <Button x:Name="reassignButton" DockPanel.Dock="Right" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Reassign}" Visibility="Collapsed"
+                        VerticalAlignment="Top" Margin="6,4,0,0" Padding="8,2" Click="ReassignClick" />
+                <TextBlock x:Name="messageText" Margin="0,4,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Visibility="Collapsed" />
+            </DockPanel>
+            <DockPanel LastChildFill="False" Margin="0,8,0,0">
                 <Button x:Name="importButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Import}"
                         Padding="8,2" Margin="0,0,6,0" Click="ImportClick" />
                 <Button x:Name="exportButton" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.Export}"
                         Padding="8,2" Click="ExportClick" />
-            </StackPanel>
+                <Button x:Name="resetAllButton" DockPanel.Dock="Right" Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.ResetAll}"
+                        Padding="8,2" Click="ResetAllClick" />
+            </DockPanel>
         </StackPanel>
     </Grid>
 </gui:OptionPanel>

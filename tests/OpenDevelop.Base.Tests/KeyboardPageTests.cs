@@ -2,6 +2,10 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Xml.Linq;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
@@ -29,6 +33,7 @@ public sealed class KeyboardPageTests : IDisposable
   <Manifest><Identity name='Page.Test'/></Manifest>
   <Path name='/SharpDevelop/Workbench/MainMenu/Build'>
     <MenuItem id='Build' label='Build' class='ICSharpCode.SharpDevelop.Project.Commands.Build' shortcut='F8'/>
+    <MenuItem id='Clean' label='Clean' class='ICSharpCode.SharpDevelop.Project.Commands.Clean' shortcut='Ctrl+F8'/>
   </Path>
 </AddIn>"));
 		addIn.Enabled = true;
@@ -114,5 +119,78 @@ public sealed class KeyboardPageTests : IDisposable
 		var reset = Part<Button>(page, "resetAllButton");
 		Assert.InRange(reset.TranslatePoint(new Point(reset.ActualWidth, 0), page).X, 1, 520);
 		Assert.True(Part<ComboBox>(page, "schemeBox").ActualWidth > 80);
+	}
+
+	[Theory]
+	[InlineData("Light")]
+	[InlineData("Dark")]
+	public void ThePageFitsInEveryLanguageAndTheme(string theme)
+		=> WpfTestChild.Run("-method", "*KeyboardPageTests.EveryLanguage_Child", ("LIBREWPF_THEME", theme));
+
+	/// <summary>At the width of the dialog's default size. For a look at the page: a folder named by OD_TEST_PICTURES.</summary>
+	[UIFact]
+	public void EveryLanguage_Child()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by ThePageFitsInEveryLanguageAndTheme in a fresh process.");
+		string theme = Environment.GetEnvironmentVariable("LIBREWPF_THEME")!;
+		using var stream = File.OpenRead(Path.Combine(ProductCopyrightTests.RepositoryRoot(), "src", "Main", "SharpDevelop", "Themes", "Theme." + theme + ".xaml"));
+		var colors = (ResourceDictionary)XamlReader.Load(stream);
+		SD.Services.RemoveService(typeof(IResourceService));
+		SD.Services.AddService(typeof(IResourceService), AddInTestSupport.KeyEchoingResourceService.Create());
+		var problems = new List<string>();
+		foreach (string file in TranslatedFiles.OfTheIde().Prepend(TranslatedFiles.OfTheIde("StringResources.resx"))) {
+			foreach (var text in XDocument.Load(file).Root!.Elements("data"))
+				AddInTestSupport.KeyEchoingResourceService.Overrides[text.Attribute("name")!.Value] = text.Element("value")!.Value;
+			string language = Path.GetFileNameWithoutExtension(file);
+			var page = NewPage();
+			page.Resources.MergedDictionaries.Add(colors);
+			page.Foreground = (Brush)colors["Foreground"]; // the dialog's
+			var size = new Size(540, 440);
+			Lay(page, size);
+			Picture(page, colors, theme + "-" + language + "-0");
+			var list = Part<ListView>(page, "commandList");
+			list.SelectedItem = list.Items[0];
+			Part<TextBox>(page, "captureBox").Text = "Ctrl+Shift+B";
+			list.SelectedItem = list.Items[1];
+			Part<TextBox>(page, "captureBox").Text = "Ctrl+Shift+B";
+			Lay(page, size);
+			Picture(page, colors, theme + "-" + language + "-1");
+			Assert.Same(colors["ErrorForeground"], Part<TextBlock>(page, "messageText").Foreground);
+			Assert.Equal(Visibility.Visible, Part<Button>(page, "reassignButton").Visibility);
+			var columns = ((GridView)list.View).Columns;
+			Assert.InRange(columns.Sum(c => c.Width), list.ActualWidth * 0.85, list.ActualWidth - 10);
+			foreach (string name in new[] { "saveSchemeButton", "deleteSchemeButton", "resetAllButton", "gestureSearchBox", "filterBox", "assignButton", "addButton", "removeButton", "resetButton", "reassignButton", "importButton", "exportButton" }) {
+				var part = Part<FrameworkElement>(page, name);
+				var end = part.TranslatePoint(new Point(part.ActualWidth, part.ActualHeight), page);
+				if (part.ActualWidth < part.DesiredSize.Width - part.Margin.Left - part.Margin.Right - 0.5 || end.X > size.Width || end.Y > size.Height)
+					problems.Add(language + ": " + name + " is cut off");
+			}
+			foreach (string name in new[] { "schemeBox", "searchBox", "captureBox" })
+				if (Part<FrameworkElement>(page, name).ActualWidth < 150)
+					problems.Add(language + ": " + name + " has only " + Part<FrameworkElement>(page, name).ActualWidth.ToString("0"));
+		}
+		Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+	}
+
+	static void Lay(FrameworkElement element, Size size)
+	{
+		element.Measure(size);
+		element.Arrange(new Rect(size));
+		element.UpdateLayout();
+	}
+
+	static void Picture(FrameworkElement element, ResourceDictionary colors, string name)
+	{
+		if (Environment.GetEnvironmentVariable("OD_TEST_PICTURES") is not { Length: > 0 } folder)
+			return;
+		var bitmap = new RenderTargetBitmap((int)element.ActualWidth * 2, (int)element.ActualHeight * 2, 192, 192, PixelFormats.Pbgra32);
+		var background = new DrawingVisual();
+		using (var context = background.RenderOpen())
+			context.DrawRectangle((Brush)colors[SystemColors.ControlBrushKey], null, new Rect(element.RenderSize));
+		bitmap.Render(background);
+		bitmap.Render(element);
+		using var stream = File.Create(Path.Combine(folder, name + ".png"));
+		new PngBitmapEncoder { Frames = { BitmapFrame.Create(bitmap) } }.Save(stream);
 	}
 }
