@@ -392,6 +392,15 @@ internal partial class StickyTreeView : UserControl
         }
     }
 
+    /// <summary>Scrolls the row of the last item of a path into view at once and returns it, for what opens beside the row.</summary>
+    public TreeViewItem? ShowRow(IReadOnlyList<object> path)
+    {
+        // The panel corrects its heights when new rows are laid out, which can move the row away again.
+        for (var attempt = 0; attempt < 3 && Reveal(path); attempt++)
+            tree.UpdateLayout();
+        return MakeRow(path);
+    }
+
     /// <summary>The row of the last item of a path; the tree scrolls to it when it has none yet. Rows made on the way can move the others
     /// away, so it takes up to three attempts.</summary>
     private TreeViewItem? MakeRow(IReadOnlyList<object> path)

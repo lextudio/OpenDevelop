@@ -485,10 +485,13 @@ internal partial class ProjectBrowserView : UserControl
     {
         if (!ICSharpCode.Core.Presentation.MenuService.IsFromKeyboard(e) || Controls.InPlaceNameEditor.IsIn(e.OriginalSource as DependencyObject))
             return;
-        if (ViewModel.SelectedNode is not { } node || CreateMenuOfRow(node) is not { } menu)
+        if (ViewModel.SelectedNode is not { } node)
+            return;
+        var row = treeView.ShowRow(ProjectBrowserNodeModel.PathTo(ViewModel.RootNodes, node));
+        if (CreateMenuOfRow(node) is not { } menu)
             return;
         e.Handled = true;
-        menu.PlacementTarget = treeView.ContainerOf(node) is { } row ? Controls.StickyTreeView.HeaderOf(row) : treeView;
+        menu.PlacementTarget = row != null ? Controls.StickyTreeView.HeaderOf(row) : treeView;
         menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
         menu.IsOpen = true;
     }

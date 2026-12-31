@@ -103,6 +103,23 @@ public class StickyTreeViewTests
 			=> node.Name == name ? [node] : node.Children.Select(child => PathTo(child, name)).FirstOrDefault(path => path != null) is { } path ? [node, .. path] : null;
 	}
 
+	/// <summary>Shift+F10 opens the menu below the selected row, which can be scrolled out of view.</summary>
+	[UITheory]
+	[InlineData(0), InlineData(100000)]
+	public void A_row_out_of_view_is_shown_at_once(double offset)
+	{
+		var tree = Create();
+		tree.ScrollToVerticalOffset(offset);
+		Settle(tree);
+		var b = solution.Children[0].Children[1];
+		var node = b.Children[20];
+
+		var row = tree.ShowRow([solution, solution.Children[0], b, node]);
+
+		Assert.Same(node, row?.DataContext);
+		Assert.InRange(TopOf(tree, node), tree.GetLayoutSnapshot().OverlayPanel.Bottom - 1.5, 199);
+	}
+
 	[UIFact]
 	public void The_pinned_rows_leave_the_scroll_bar_free()
 	{
