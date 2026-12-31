@@ -14476,10 +14476,10 @@ Drücken Sie wieder F5 und hängen Sie im <mrk id="m6" type="term" ref="../OpenD
         <target>An einem <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Haltepunkt</mrk> anhalten</target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="2bd3d1fdae8e" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="3e10e2b4e244" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Klicken Sie in den Rand links neben der <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Zeile</mrk> mit <mrk id="m2" translate="no">Console.WriteLine</mrk>, um einen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Haltepunkt</mrk> zu setzen, und starten Sie dann den <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">Debugger</mrk> mit dieser Schaltfläche. Wenn das Programm anhält, sehen Sie sich i und name im Bereich „Lokale <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>n“ (Ansicht &gt; Debug &gt; Lokale <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>n) an. F10 geht zur nächsten <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">Zeile</mrk>, F5 setzt fort.</target>
+        <target>Klicken Sie in den Rand links neben der <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">Zeile</mrk> mit <mrk id="m2" translate="no">Console.WriteLine</mrk>, um einen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Haltepunkt</mrk> zu setzen, und starten Sie dann den <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">Debugger</mrk> mit dieser Schaltfläche. Wenn das Programm anhält, sehen Sie sich i und name im Bereich „Lokale <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>n“ (Ansicht &gt; Debuggen &gt; Lokale <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>n) an. F10 geht zur nächsten <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">Zeile</mrk>, F5 setzt fort.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="7ddeabcded70" its:tool="Claude Opus 5.6">
@@ -19370,10 +19370,10 @@ static int Square(int n)
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Wert</mrk>e untersuchen und ändern</target>
       </segment>
     </unit>
-    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="86ec6751fc79" its:tool="Claude Opus 5.6">
+    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="3b3c8d380807" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Put the caret on total and press Shift+F9. QuickWatch shows its <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> and also evaluates <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk> such as total / i. In the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) you can give i another <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>; the program goes on with it.</source>
-        <target>Setzen Sie die Einfügemarke auf total und drücken Sie Umschalt+F9. Die „Schnellüberwachung“ zeigt den <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Wert</mrk> und <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">wert</mrk>et auch <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">Ausdrück</mrk>e wie total / i aus. Im Bereich „Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>n“ (Ansicht &gt; Debug &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>n) können Sie i einen anderen Wert geben; das Programm arbeitet damit weiter.</target>
+        <target>Setzen Sie die Einfügemarke auf total und drücken Sie Umschalt+F9. Die „Schnellüberwachung“ zeigt den <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">Wert</mrk> und <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">wert</mrk>et auch <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">Ausdrück</mrk>e wie total / i aus. Im Bereich „Lokale <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>n“ (Ansicht &gt; Debuggen &gt; Lokale <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variable</mrk>n) können Sie i einen anderen Wert geben; das Programm arbeitet damit weiter.</target>
       </segment>
     </unit>
     <unit id="u-513b7509ecab" name="Walkthrough.Debugging.Step.Title" lx:written="7f7062b0ed1a" its:tool="Claude Opus 5.6">
@@ -22509,10 +22509,10 @@ Markieren Sie diesen Schritt dann als erledigt.</target>
         <target>Aus Archiv installieren...</target>
       </segment>
     </unit>
-    <unit id="u-a4f33a8519c7" name="AddInManager2.AddInsView.NoTrustedRepositories" lx:written="636b1d86a544" its:tool="Claude Opus 5.5">
+    <unit id="u-a4f33a8519c7" name="AddInManager2.AddInsView.NoTrustedRepositories" lx:written="f363a3c7ed97" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No GitHub repositories are trusted yet. Add one under <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; AddIns &gt; Trusted repositories.</source>
-        <target>Es sind noch keine GitHub-Repositorys als vertrauenswürdig eingestuft. Fügen Sie eines unter Extras &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Option</mrk>en &gt; AddIns &gt; Vertrauenswürdige Repositorys hinzu.</target>
+        <target>Es sind noch keine GitHub-Repositorys als vertrauenswürdig eingestuft. Fügen Sie eines unter Extras &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Option</mrk>en &gt; Add-Ins &gt; Vertrauenswürdige Repositorys hinzu.</target>
       </segment>
     </unit>
     <unit id="u-173ab589df17" name="AddInManager2.AddInsView.Refresh" lx:written="96bf0098166f" its:tool="Claude Opus 5.5">
@@ -23583,10 +23583,10 @@ Sie funktionieren nicht mehr, solange dieses AddIn angehalten ist! Möchten Sie 
         <target>Ein kleines Beispiel mit diesen Einstellungen vervollständigen und die benötigte Zeit anzeigen</target>
       </segment>
     </unit>
-    <unit id="u-f9e94acb30e0" name="OpenDevelop.Chat.Options.Hint" lx:written="29bcd2836e72" its:tool="Claude Opus 5.5">
+    <unit id="u-f9e94acb30e0" name="OpenDevelop.Chat.Options.Hint" lx:written="b33529ac7122" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Turn completion on or off, and choose whether it is requested while you type, in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; General. Press Alt+\ to ask for a suggestion, Tab to accept it, Esc to dismiss it.</source>
-        <target>Schalten Sie die Vervollständigung unter Text Editor &gt; Allgemein ein oder aus und legen Sie fest, ob sie während der Eingabe angefordert wird. Drücken Sie Alt+\, um einen Vorschlag anzufordern, Tab, um ihn anzunehmen, Esc, um ihn zu verwerfen.</target>
+        <target>Schalten Sie die Vervollständigung unter Text-Editor &gt; Allgemein ein oder aus und legen Sie fest, ob sie während der Eingabe angefordert wird. Drücken Sie Alt+\, um einen Vorschlag anzufordern, Tab, um ihn anzunehmen, Esc, um ihn zu verwerfen.</target>
       </segment>
     </unit>
     <unit id="u-df77a7328f9c" name="OpenDevelop.Chat.Options.Summary" lx:written="4683cb24487a" its:tool="Claude Opus 5.5">
@@ -23823,10 +23823,10 @@ Was Sie senden, geht an den Dienst dieses Werkzeugs und unterliegt dessen Beding
         <target>Code vervollständigen lassen</target>
       </segment>
     </unit>
-    <unit id="u-fb0bcafab599" name="Walkthrough.Chat.Completion.Text" lx:written="a8b412e6ba55" its:tool="Claude Opus 5.6">
+    <unit id="u-fb0bcafab599" name="Walkthrough.Chat.Completion.Text" lx:written="050562813a12" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>In an editor, press Alt+\ to ask for a suggestion and Tab to accept it. The agent and the model for this are in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; AI Completion.</source>
-        <target>Drücken Sie in einem Editor Alt+\, um einen Vorschlag anzufordern, und Tab, um ihn anzunehmen. Agent und Modell dafür finden Sie unter Extras &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Option</mrk>en &gt; Text Editor &gt; KI-Vervollständigung.</target>
+        <target>Drücken Sie in einem Editor Alt+\, um einen Vorschlag anzufordern, und Tab, um ihn anzunehmen. Agent und Modell dafür finden Sie unter Extras &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Option</mrk>en &gt; Text-Editor &gt; KI-Vervollständigung.</target>
       </segment>
     </unit>
   </file>

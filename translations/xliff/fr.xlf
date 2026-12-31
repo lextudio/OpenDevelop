@@ -6148,10 +6148,10 @@ Essayez SD3.2 pour une conversion; ou créez un nouveau <mrk id="m3" type="term"
         <target>R&amp;econstruire <mrk id="m1" translate="no">${CurrentProjectName}</mrk></target>
       </segment>
     </unit>
-    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="b463ccbc6b94" its:person="SharpDevelop translators">
+    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="9469f084b661" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target>&amp;Recontruire la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></target>
+        <target>&amp;Reconstruire la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk></target>
       </segment>
     </unit>
     <unit id="u-e54a42dfc68f" name="XML.MainMenu.BuildMenu.SetConfiguration" lx:written="c85d3a2f2059" its:person="SharpDevelop translators">
@@ -22493,10 +22493,10 @@ Voulez-vous continuer ?</target>
         <target>Installer depuis un fichier...</target>
       </segment>
     </unit>
-    <unit id="u-a4f33a8519c7" name="AddInManager2.AddInsView.NoTrustedRepositories" lx:written="a64c6bf944f3" its:tool="Claude Opus 5.5">
+    <unit id="u-a4f33a8519c7" name="AddInManager2.AddInsView.NoTrustedRepositories" lx:written="da76bcd4f21e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No GitHub repositories are trusted yet. Add one under <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Tools</mrk> &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Options</mrk> &gt; AddIns &gt; Trusted repositories.</source>
-        <target>Aucun dépôt GitHub n'est encore approuvé. Ajoutez-en un dans <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Outil</mrk>s &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Option</mrk>s &gt; AddIns &gt; Dépôts approuvés.</target>
+        <target>Aucun dépôt GitHub n'est encore approuvé. Ajoutez-en un dans <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">Outil</mrk>s &gt; <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-option">Option</mrk>s &gt; Add-Ins &gt; Dépôts approuvés.</target>
       </segment>
     </unit>
     <unit id="u-173ab589df17" name="AddInManager2.AddInsView.Refresh" lx:written="d7d646faaecb" its:tool="Claude Opus 5.5">

@@ -2916,10 +2916,10 @@ You can also choose to store the <mrk id="m14" type="term" ref="../OpenDevelop.t
         <target>Excluir o layout "<mrk id="m1" translate="no">{0}</mrk>"?</target>
       </segment>
     </unit>
-    <unit id="u-e1ecc670f89e" name="Dialog.WindowLayouts.Empty" lx:written="ddf9bfa4db1a" its:tool="Claude Opus 5.5">
+    <unit id="u-e1ecc670f89e" name="Dialog.WindowLayouts.Empty" lx:written="8628039a2b64" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>No saved layouts. Use Window &gt; Save Window Layout to keep the current arrangement under a name.</source>
-        <target>Nenhum layout salvo. Use Janela &gt; Salvar Layout da Janela para guardar a disposição atual com um nome.</target>
+        <target>Nenhum layout salvo. Use Janelas &gt; Salvar Layout da Janela para guardar a disposição atual com um nome.</target>
       </segment>
     </unit>
     <unit id="u-c5155d0e7989" name="Dialog.ChooseWindow.NewWindow" its:tool="Claude Opus 5.6" lx:written="1b81baf7adb8">
@@ -14459,10 +14459,10 @@ Pressione F5 de novo e acrescente /time ao endereço no <mrk id="m6" type="term"
         <target>Pare em um <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ponto de interrupção</mrk></target>
       </segment>
     </unit>
-    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="218471e342b9" its:tool="Claude Opus 5.6">
+    <unit id="u-d689189afaeb" name="Walkthrough.File.Debug.Text" lx:written="548431db2f35" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Click in the margin to the left of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk> with <mrk id="m2" translate="no">Console.WriteLine</mrk> to set a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, then start the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> with this <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">button</mrk>. When the program stops, look at i and name in the Local <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>). F10 goes to the next <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">line</mrk>, F5 continues.</source>
-        <target>Clique na margem à esquerda da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk> com <mrk id="m2" translate="no">Console.WriteLine</mrk> para definir um <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ponto de interrupção</mrk> e depois inicie o <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> com este <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">botão</mrk>. Quando o programa parar, veja i e name no painel "<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais" (Visualizar &gt; Depurar &gt; <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais). F10 vai para a próxima <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk>, F5 continua.</target>
+        <target>Clique na margem à esquerda da <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk> com <mrk id="m2" translate="no">Console.WriteLine</mrk> para definir um <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-breakpoint">ponto de interrupção</mrk> e depois inicie o <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> com este <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-button">botão</mrk>. Quando o programa parar, veja i e name no painel "<mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais" (Exibir &gt; Depurar &gt; <mrk id="m7" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais). F10 vai para a próxima <mrk id="m8" type="term" ref="../OpenDevelop.tbx#c-line">linha</mrk>, F5 continua.</target>
       </segment>
     </unit>
     <unit id="u-0a3e2c6b900c" name="Walkthrough.File.Arguments.Title" lx:written="d802f9a773f6" its:tool="Claude Opus 5.6">
@@ -19350,10 +19350,10 @@ static int Square(int n)
         <target>Examine e altere <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">valor</mrk>es</target>
       </segment>
     </unit>
-    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="8275cf41d87e" its:tool="Claude Opus 5.6">
+    <unit id="u-45ae19d06de8" name="Walkthrough.Debugging.Inspect.Text" lx:written="7487001caaf7" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Put the caret on total and press Shift+F9. QuickWatch shows its <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk> and also evaluates <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">expressions</mrk> such as total / i. In the Local <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk> pad (View &gt; Debug &gt; Local <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">variables</mrk>) you can give i another <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>; the program goes on with it.</source>
-        <target>Coloque o cursor em total e pressione Shift+F9. A "Inspeção Rápida" mostra o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">valor</mrk> e também avalia <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">express</mrk>ões como total / i. No painel "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais" (Visualizar &gt; Depurar &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais) você pode dar outro <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">valor</mrk> a i; o programa continua com ele.</target>
+        <target>Coloque o cursor em total e pressione Shift+F9. A "Inspeção Rápida" mostra o <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">valor</mrk> e também avalia <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-expression">express</mrk>ões como total / i. No painel "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais" (Exibir &gt; Depurar &gt; <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-variable">Variáve</mrk>is Locais) você pode dar outro <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-value">valor</mrk> a i; o programa continua com ele.</target>
       </segment>
     </unit>
     <unit id="u-513b7509ecab" name="Walkthrough.Debugging.Step.Title" lx:written="1ef69e623bfd" its:tool="Claude Opus 5.6">
@@ -19406,10 +19406,10 @@ Pressione F5. O programa não para, e o painel "Saída" mostra os <mrk id="m3" t
         <target>Veja <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk>s e tarefas</target>
       </segment>
     </unit>
-    <unit id="u-fc96d9f0f327" name="Walkthrough.Debugging.Threads.Text" lx:written="deae1074d225" its:tool="Claude Opus 5.6">
+    <unit id="u-fc96d9f0f327" name="Walkthrough.Debugging.Threads.Text" lx:written="fb87cffbe6d1" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>While a program is paused, View &gt; Debug has pads for this: Parallel <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Stacks</mrk> draws the calls of all <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">threads</mrk> in one picture, Tasks lists the asynchronous work that is not finished, and <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">Threads</mrk> lets you switch to a <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk> or freeze it.</source>
-        <target>Com um programa em pausa, Visualizar &gt; Depurar tem painéis para isso: "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Pilha</mrk>s paralelas" desenha as chamadas de todos os <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk>s em uma só imagem, "Tarefas" lista o trabalho assíncrono ainda não concluído e "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">Thread</mrk>s" permite mudar para um <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk> ou congelá-lo.</target>
+        <target>Com um programa em pausa, Exibir &gt; Depurar tem painéis para isso: "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">Pilha</mrk>s paralelas" desenha as chamadas de todos os <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk>s em uma só imagem, "Tarefas" lista o trabalho assíncrono ainda não concluído e "<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-thread">Thread</mrk>s" permite mudar para um <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-thread">thread</mrk> ou congelá-lo.</target>
       </segment>
     </unit>
     <unit id="u-8913730bd86f" name="Walkthrough.Debugging.HotReload.Title" lx:written="287b2eea4965" its:tool="Claude Opus 5.6">

@@ -23101,10 +23101,10 @@ Ne lakkaavat toimimasta, kun tämä apuohjelma on keskeytettynä! Haluatko varma
         <target>Täydennä pieni esimerkki näillä asetuksilla ja näytä, kauanko se kesti</target>
       </segment>
     </unit>
-    <unit id="u-f9e94acb30e0" name="OpenDevelop.Chat.Options.Hint" lx:written="00dcd95350e5" its:tool="Claude Opus 5.5">
+    <unit id="u-f9e94acb30e0" name="OpenDevelop.Chat.Options.Hint" lx:written="c13409a43d26" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Turn completion on or off, and choose whether it is requested while you type, in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; General. Press Alt+\ to ask for a suggestion, Tab to accept it, Esc to dismiss it.</source>
-        <target>Ota täydennys käyttöön tai poista se käytöstä ja valitse, pyydetäänkö sitä kirjoittaessasi, kohdassa Tekstieditori &gt; Yleistä. Pyydä ehdotusta painamalla Alt+\, hyväksy se painamalla Tab ja hylkää painamalla Esc.</target>
+        <target>Ota täydennys käyttöön tai poista se käytöstä ja valitse, pyydetäänkö sitä kirjoittaessasi, kohdassa Tekstieditori &gt; Yleiset. Pyydä ehdotusta painamalla Alt+\, hyväksy se painamalla Tab ja hylkää painamalla Esc.</target>
       </segment>
     </unit>
     <unit id="u-df77a7328f9c" name="OpenDevelop.Chat.Options.Summary" lx:written="2cf76b6ec53d" its:tool="Claude Opus 5.5">

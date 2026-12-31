@@ -20775,10 +20775,10 @@ Después marque este paso como hecho.</target>
         <target>Posición de la regla de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-column">columna</mrk></target>
       </segment>
     </unit>
-    <unit id="u-060b351fd286" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote" lx:written="07eacc2c827a" its:tool="Claude Opus 5.6">
+    <unit id="u-060b351fd286" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.EditorConfigNote" lx:written="fe5ac47859b3" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>A matching <mrk id="m1" translate="no">.editorconfig</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> overrides the indent size and the tabs <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-setting">setting</mrk> below for that <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk>. Use EditorConfig: Show Effective <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-setting">Settings</mrk> in the Edit &gt; Format menu to see which <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> applies.</source>
-        <target>Un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> <mrk id="m1" translate="no">.editorconfig</mrk> que corresponda tiene prioridad, para ese <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>, sobre el tamaño de sangría y la opción de tabulaciones de abajo. Use EditorConfig: Mostrar la configuración efectiva en el menú Editar &gt; Formatear para ver qué <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> se aplica.</target>
+        <target>Un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> <mrk id="m1" translate="no">.editorconfig</mrk> que corresponda tiene prioridad, para ese <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk>, sobre el tamaño de sangría y la opción de tabulaciones de abajo. Use EditorConfig: Mostrar la configuración efectiva en el menú Editar &gt; Formato para ver qué <mrk id="m6" type="term" ref="../OpenDevelop.tbx#c-file">archivo</mrk> se aplica.</target>
       </segment>
     </unit>
     <unit id="u-f0b5454fb4db" name="Dialog.Options.IDEOptions.TextEditor.Behaviour.MiddleClickPastes" lx:written="561599342904" its:tool="Claude Opus 5.6">

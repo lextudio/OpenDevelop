@@ -17233,10 +17233,10 @@ Then mark this step as done.</source>
         <target>このスタック フレームのソースはありません。ここで逆コンパイルされたコードを表示するには、逆コンパイラの<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk>で「デバッグ中に<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-symbol">シンボル</mrk>のないコードを逆コンパイルする」をオンにしてください。</target>
       </segment>
     </unit>
-    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="1906200c6372" its:tool="Claude Opus 5.6">
+    <unit id="u-1d83f8114adf" name="MainWindow.Windows.Debug.CallStack.NotDecompiled" lx:written="a28c1d139a6f" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>The code of this <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-stack">stack</mrk> frame cannot be shown: its <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">module</mrk> could not be decompiled. The reason is in the Output pad, under "<mrk id="m3" translate="no">${Category}</mrk>".</source>
-        <target>このスタック フレームのコードは表示できません。<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">モジュール</mrk>を逆コンパイルできませんでした。理由は「アウトプット」パッドの「<mrk id="m3" translate="no">${Category}</mrk>」に表示されています。</target>
+        <target>このスタック フレームのコードは表示できません。<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-module">モジュール</mrk>を逆コンパイルできませんでした。理由は「出力」パッドの「<mrk id="m3" translate="no">${Category}</mrk>」に表示されています。</target>
       </segment>
     </unit>
     <unit id="u-a27de27cf3ed" name="MainWindow.Windows.Debug.CallStack.ExternalMethods" lx:written="261173037d82" its:tool="Claude Opus 5.5">
@@ -19465,7 +19465,7 @@ static int Square(int n)
         <target>停止せずに出力に書き込む</target>
       </segment>
     </unit>
-    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="bc2c6ef912a3" its:tool="Claude Opus 5.6">
+    <unit id="u-cdf6ebd0a23a" name="Walkthrough.Debugging.Log.Text" lx:written="a2d6ba8de47b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Right-click the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk>, clear the condition, choose Log and enter this text:
 
@@ -19476,7 +19476,7 @@ Press F5. The program does not stop, and the Output pad shows the <mrk id="m3" t
 
 <mrk id="m2" translate="no">{i}: {total}</mrk>
 
-F5 キーを押します。プログラムは停止せず、「アウトプット」パッドに各回の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>が表示されます。</target>
+F5 キーを押します。プログラムは停止せず、「出力」パッドに各回の<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">値</mrk>が表示されます。</target>
       </segment>
     </unit>
     <unit id="u-3a78d3abc40c" name="Walkthrough.Debugging.Exceptions.Title" lx:written="7aa4f42eb6cc" its:tool="Claude Opus 5.6">
@@ -24171,10 +24171,10 @@ iOS: App Store から Xcode をインストールし、一度起動します。<
         <target>アプリを実行する</target>
       </segment>
     </unit>
-    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="8ca6c9b12e67" its:tool="Claude Opus 5.6">
+    <unit id="u-0c4039d93af5" name="Walkthrough.Mobile.Run.Text" lx:written="cc1de4f7b82d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Press F5. OpenDevelop builds the app, installs it on the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">device</mrk> and starts it. The first time takes a few minutes; the Output pad shows how far it is.</source>
-        <target>F5 キーを押します。OpenDevelop がアプリをビルドし、<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">デバイス</mrk>にインストールして起動します。初回は数分かかります。進み具合は「アウトプット」パッドに表示されます。</target>
+        <target>F5 キーを押します。OpenDevelop がアプリをビルドし、<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-device">デバイス</mrk>にインストールして起動します。初回は数分かかります。進み具合は「出力」パッドに表示されます。</target>
       </segment>
     </unit>
     <unit id="u-7a264639ba91" name="Walkthrough.Mobile.Breakpoint.Title" lx:written="95605e29f072" its:tool="Claude Opus 5.6">

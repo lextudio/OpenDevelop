@@ -23101,10 +23101,10 @@ Deixarão de funcionar enquanto este suplemento estiver suspenso! Tem a certeza 
         <target>Completar um pequeno exemplo com estas definições e mostrar quanto tempo demorou</target>
       </segment>
     </unit>
-    <unit id="u-f9e94acb30e0" name="OpenDevelop.Chat.Options.Hint" lx:written="625534b7f01c" its:tool="Claude Opus 5.5">
+    <unit id="u-f9e94acb30e0" name="OpenDevelop.Chat.Options.Hint" lx:written="39b4df583438" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Turn completion on or off, and choose whether it is requested while you type, in <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-text-editor">Text Editor</mrk> &gt; General. Press Alt+\ to ask for a suggestion, Tab to accept it, Esc to dismiss it.</source>
-        <target>Ative ou desative a conclusão, e escolha se é pedida enquanto escreve, em <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-text-editor">Editor de texto</mrk> &gt; Gerais. Prima Alt+\ para pedir uma sugestão, Tab para a aceitar, Esc para a descartar.</target>
+        <target>Ative ou desative a conclusão, e escolha se é pedida enquanto escreve, em <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-text-editor">Editor de texto</mrk> &gt; Geral. Prima Alt+\ para pedir uma sugestão, Tab para a aceitar, Esc para a descartar.</target>
       </segment>
     </unit>
     <unit id="u-df77a7328f9c" name="OpenDevelop.Chat.Options.Summary" lx:written="9ff4e631f2a7" its:tool="Claude Opus 5.5">
