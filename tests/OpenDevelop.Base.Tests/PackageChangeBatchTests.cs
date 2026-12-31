@@ -328,6 +328,9 @@ public sealed class PackageChangeBatchTests : IDisposable
 						break;
 					}
 				}
+				// A real restore takes longer than the 15 ms after which the clock of Windows moves. Without that, a file that is
+				// set back has the time of the change, and nobody sees that it is another one.
+				Thread.Sleep(50);
 				if (first)
 					dotnet.AtTheEnd?.Invoke();
 				exit.TrySetResult(failed ? 1 : 0);

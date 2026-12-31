@@ -181,7 +181,7 @@ public class ReferenceResolutionBatchTests
               </ItemGroup>
             </Project>
             """);
-        Assert.Equal(0, Dotnet(tree.Root, "restore", app).ExitCode);
+        Restore(tree.Root, app);
         var traversal = tree.File("resolve.proj", ReferenceResolutionBatch.CreateResolveReferencesTraversal(new[] { (lib, (string?)null), (app, (string?)null) }));
 
         var run = Dotnet(tree.Root, "msbuild", traversal, "-nologo", "-t:Resolve", "-getItem:ODReferencePath");
@@ -255,7 +255,7 @@ public class ReferenceResolutionBatchTests
               <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
             </Project>
             """);
-        Assert.Equal(0, Dotnet(tree.Root, "restore", lib).ExitCode);
+        Restore(tree.Root, lib);
         var analyzersTargets = tree.File("od.analyzers.targets", ReferenceResolutionBatch.AnalyzersTargetsContent);
         var traversal = tree.File("resolve.proj", ReferenceResolutionBatch.CreateResolveReferencesTraversal(
             new[] { (lib, (string?)null, (string?)null) }, analyzersTargets));
@@ -281,6 +281,12 @@ public class ReferenceResolutionBatchTests
         });
 
         Assert.Equal(new[] { "global::System", "static global::System.Math", "Builder = global::System.Text.StringBuilder" }, directives);
+    }
+
+    static void Restore(string directory, string project)
+    {
+        var run = Dotnet(directory, "restore", project);
+        Assert.True(run.ExitCode == 0, "dotnet restore ended with " + run.ExitCode + ":" + Environment.NewLine + run.Output);
     }
 
     static (int ExitCode, string Output) Dotnet(string directory, params string[] args)

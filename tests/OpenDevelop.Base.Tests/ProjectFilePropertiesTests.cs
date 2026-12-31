@@ -82,6 +82,13 @@ public class ProjectFilePropertiesTests
 		public override DirectoryName ConfigDirectory => DirectoryName.Create(directory);
 	}
 
+	/// <summary>Each write has a time of its own: two in quick succession can have the same one, since the clock of Windows moves every 15 ms.</summary>
+	static void WriteLater(string path, string content, int minute)
+	{
+		File.WriteAllText(path, content);
+		File.SetLastWriteTimeUtc(path, new System.DateTime(2026, 1, 1, 0, minute, 0, System.DateTimeKind.Utc));
+	}
+
 	static void WithProject(bool isCpp, System.Action<MSBuildBasedProject, string> test, string properties, string condition = "")
 	{
 		var directory = Directory.CreateTempSubdirectory("od-file-properties");
@@ -199,6 +206,7 @@ public class ProjectFilePropertiesTests
 	/// <summary>MSBuild keeps the imported file in memory: without reading it again the old version stayed until the IDE was restarted.</summary>
 	[Fact]
 	public void AChangedCentralVersionIsSeenAtOnce() => WithProject(isCpp: false, (project, file) => {
+		int minute = 0;
 		string central = Path.Combine(Path.GetDirectoryName(file)!, "Directory.Packages.props");
 		string Content(string version) => $"""
 			<Project>
@@ -208,7 +216,8 @@ public class ProjectFilePropertiesTests
 			  </ItemGroup>
 			</Project>
 			""";
-		File.WriteAllText(central, Content("1.0.0"));
+		void Write(string version) => WriteLater(central, Content(version), ++minute);
+		Write("1.0.0");
 		project.PerformUpdateOnProjectFile(() => { });
 		string Evaluated() => project.GetEvaluatedProjectItems().Single(item => item.ItemType == "PackageVersion" && item.EvaluatedInclude == "Central").GetMetadata("Version");
 		Assert.Equal("1.0.0", Evaluated());
@@ -218,14 +227,14 @@ public class ProjectFilePropertiesTests
 		Assert.Contains("Include=\"Central\" Version=\"2.0.0\"", File.ReadAllText(central));
 		Assert.Equal("2.0.0", Evaluated());
 
-		File.WriteAllText(central, Content("3.0.0")); // by an editor or git
+		Write("3.0.0"); // by an editor or git
 		Assert.Equal("3.0.0", Evaluated());
 		var import = Microsoft.Build.Construction.ProjectRootElement.TryOpen(central, project.MSBuildProjectCollection)!;
 		int read = import.Version;
 		Assert.Equal("3.0.0", Evaluated());
 		Assert.Equal(read, import.Version); // unchanged: not read once more
 
-		File.WriteAllText(central, Content("4.0.0")); // a change that is taken back
+		Write("4.0.0"); // a change that is taken back
 		project.ReloadFromDisk();
 		Assert.Equal("4.0.0", Evaluated());
 		Assert.Equal("4.0.0", ICSharpCode.PackageManagement.SolutionPackages.CollectAll(project)["OneFramework"]);
@@ -287,7 +296,8 @@ public class ProjectFilePropertiesTests
 	[Fact]
 	public void AChangedImportIsReadWithTheProject() => WithProject(isCpp: false, (project, file) => {
 		string import = Path.Combine(Path.GetDirectoryName(file)!, "Directory.Build.props");
-		void Write(string value) => File.WriteAllText(import, "<Project><PropertyGroup><Shared>" + value + "</Shared></PropertyGroup></Project>");
+		int minute = 0;
+		void Write(string value) => WriteLater(import, "<Project><PropertyGroup><Shared>" + value + "</Shared></PropertyGroup></Project>", ++minute);
 		Write("one");
 		project.PerformUpdateOnProjectFile(() => { });
 		Assert.Equal("one", project.GetEvaluatedProperty("Shared"));

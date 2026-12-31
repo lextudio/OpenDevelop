@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.PortableExecutable;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -53,12 +54,28 @@ public sealed class NativeDesignerHostTests : IDisposable
 
 		public override void ConfigureProcess(ProcessStartInfo startInfo)
 		{
-			// The fixture is a .NET program after all, and finds its runtime where the tests found theirs.
-			startInfo.Environment["DOTNET_ROOT"] = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
+			// The fixture is a .NET program after all.
+			startInfo.Environment["DOTNET_ROOT"] = FixtureRuntime.Value;
 			if (Fails)
 				startInfo.Environment["DESIGNER_HOST_FIXTURE_FAILS"] = "1";
 		}
 	}
+
+	/// <summary>
+	/// The .NET folder for the program of the fixture: the one that runs the tests, or, when the tests run on Windows ARM64 from a
+	/// build made on x64, the one for x64 programs, since the program is one. Null when that is not installed.
+	/// </summary>
+	static readonly Lazy<string?> FixtureRuntime = new(() => {
+		if (OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.Arm64) {
+			using var program = new PEReader(File.OpenRead(Path.Combine(AppContext.BaseDirectory, Fixture + ".exe")));
+			if (program.PEHeaders.CoffHeader.Machine == Machine.Amd64) {
+				string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "x64");
+				string runtimes = Path.Combine(root, "shared", "Microsoft.NETCore.App");
+				return Directory.Exists(runtimes) && Directory.EnumerateDirectories(runtimes, Environment.Version.Major + ".*").Any() ? root : null;
+			}
+		}
+		return Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
+	});
 
 	readonly string directory = Path.Combine(Path.GetTempPath(), "od native host " + Guid.NewGuid().ToString("N"));
 
@@ -85,6 +102,7 @@ public sealed class NativeDesignerHostTests : IDisposable
 	/// <summary>Puts the fixture into a folder of the add-in, without the permission to run, as unpacking an add-in leaves it.</summary>
 	string Deploy(string folder)
 	{
+		Assert.SkipWhen(FixtureRuntime.Value == null, "The fixture is an x64 program, and this ARM64 machine has no x64 .NET " + Environment.Version.Major + ".");
 		string target = Path.Combine(directory, folder);
 		Directory.CreateDirectory(target);
 		foreach (string file in Directory.GetFiles(AppContext.BaseDirectory, Fixture + "*"))
