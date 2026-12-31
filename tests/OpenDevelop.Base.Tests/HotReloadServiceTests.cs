@@ -80,6 +80,57 @@ public sealed class HotReloadServiceTests : IDisposable
 		Assert.Null(HotReloadService.CurrentSession);
 	}
 
+	/// <summary>Nothing else tells the IDE that a program started without the debugger was closed.</summary>
+	[Fact]
+	public async Task Session_EndsWithTheProgramItWasStartedFor_AndWithNoOther()
+	{
+		SD.InitializeForUnitTests();
+		try {
+			SD.Services.AddService(typeof(IMessageLoop), FileChangeWatcherTests.Answering<IMessageLoop>.Create((name, arguments) => {
+				if (name == nameof(IMessageLoop.InvokeAsyncAndForget))
+					((Action)arguments[0]!)();
+				return null;
+			}));
+			HotReloadService.SetAdaptersForTesting(new[] { new FakeAdapter("WPF", canHandle: true) });
+			var project = FileChangeWatcherTests.Answering<IProject>.Create((_, _) => null);
+			ProcessStartInfo Launch()
+			{
+				var launch = new ProcessStartInfo("app");
+				Assert.True(HotReloadService.TryConfigureLaunch(project, launch, withDebugger: false));
+				return launch;
+			}
+
+			var first = Launch();
+			var firstEnd = new TaskCompletionSource();
+			HotReloadService.EndSessionWith(first, firstEnd.Task);
+			var second = Launch();
+			var session = HotReloadService.CurrentSession;
+			firstEnd.SetResult();
+			HotReloadService.EndSessionWith(first, Task.CompletedTask);
+			HotReloadService.EndSessionWith(new ProcessStartInfo("another"), Task.CompletedTask);
+			await Task.Delay(100);
+			Assert.Same(session, HotReloadService.CurrentSession);
+
+			var ended = new TaskCompletionSource();
+			HotReloadService.CurrentSessionChanged += Ended;
+			try {
+				// Its owner lets go of the process before it ends
+				using (var program = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--version") { RedirectStandardOutput = true })!)
+					HotReloadService.EndSessionWith(second, program);
+				await ended.Task.WaitAsync(TimeSpan.FromSeconds(30));
+			} finally {
+				HotReloadService.CurrentSessionChanged -= Ended;
+			}
+			Assert.Null(HotReloadService.CurrentSession);
+			Assert.Equal(HotReloadSessionState.Stopped, session.State);
+
+			void Ended(object? sender, EventArgs e) => ended.TrySetResult();
+		} finally {
+			HotReloadService.DisposeCurrentSession();
+			SD.TearDownForUnitTests();
+		}
+	}
+
 	[Fact]
 	public async Task FrameworkDrivenAdapter_RefusesToApply_InsteadOfReportingAFakeSuccess()
 	{

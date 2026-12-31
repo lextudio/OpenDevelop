@@ -1734,7 +1734,9 @@ namespace ICSharpCode.SharpDevelop.Services
 				string program = processStartInfo.FileName;
 				var start = CreateStartWithoutDebuggingInfo(processStartInfo);
 				if (!start.UseShellExecute && SD.GetService<IProgramProcessStarter>() is { } starter) {
-					StartupRun.Track(starter.Start(CreateProgramStart(start)));
+					var started = starter.Start(CreateProgramStart(start));
+					HotReloadService.EndSessionWith(processStartInfo, started.Exit);
+					StartupRun.Track(started);
 					return;
 				}
 				if (start.UseShellExecute && ShellOpener.Registered is { } opener && Uri.TryCreate(start.FileName, UriKind.Absolute, out var url) && !url.IsFile) {
@@ -1745,29 +1747,35 @@ namespace ICSharpCode.SharpDevelop.Services
 				if (!OperatingSystem.IsWindows() && !start.UseShellExecute && !start.CreateNoWindow && !start.RedirectStandardOutput
 					&& DebuggingOptions.Instance.RunConsoleProgramsInTerminal && ManagedAssemblyOf(program) is var assembly && IsConsoleProgram(assembly)
 					&& SD.GetService<ICSharpCode.SharpDevelop.Gui.ITerminalHost>() is { } terminal) {
-					StartInTerminalAsync(terminal, CreateTerminalRequest(start, Path.GetFileNameWithoutExtension(assembly))).FireAndForget();
+					StartInTerminalAsync(terminal, CreateTerminalRequest(start, Path.GetFileNameWithoutExtension(assembly)), processStartInfo).FireAndForget();
 					return;
 				}
 				// A test has nobody to press the key.
 				if (OperatingSystem.IsWindows() && !TestMode.IsActive && !start.UseShellExecute && !start.CreateNoWindow && IsConsoleProgram(program))
 					start = KeepConsoleOpen(start);
 				LastProcessStartedWithoutDebugging = Process.Start(start);
+				// Null when the shell opened something in a program that ran already
+				if (LastProcessStartedWithoutDebugging != null)
+					HotReloadService.EndSessionWith(processStartInfo, LastProcessStartedWithoutDebugging);
 				StartupRun.Track(LastProcessStartedWithoutDebugging);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is FileNotFoundException) {
 				SD.MessageService.ShowError("Could not start " + processStartInfo.FileName + ": " + ex.Message);
 			}
 		}
 
-		async Task StartInTerminalAsync(ICSharpCode.SharpDevelop.Gui.ITerminalHost terminal, ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest request)
+		async Task StartInTerminalAsync(ICSharpCode.SharpDevelop.Gui.ITerminalHost terminal, ICSharpCode.SharpDevelop.Gui.TerminalLaunchRequest request,
+			ProcessStartInfo launch)
 		{
 			try {
 				if (await terminal.StartProgramAsync(request) is not { } processId)
 					return;
 				var process = Process.GetProcessById(processId);
 				LastProcessStartedWithoutDebugging = process;
+				HotReloadService.EndSessionWith(launch, process);
 				StartupRun.Track(process);
 			} catch (ArgumentException) {
 				// It has ended already.
+				HotReloadService.EndSessionWith(launch, Task.CompletedTask);
 			} catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException || ex is IOException) {
 				SD.MessageService.ShowError("Could not start " + request.Executable + ": " + ex.Message);
 			}

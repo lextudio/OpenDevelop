@@ -787,7 +787,8 @@ Reload agent (`kind: "liveTree"` on its pipe, `AgentPipeHotReloadSession.SendLiv
 a program that is not paused. The agent's side is `WpfHotReloadAgent.LiveTree.cs` in the sibling repository `../WpfHotReload.Runtime`,
 which OpenDevelop consumes as a source package; `OD_WPF_HOTRELOAD_AGENT` names a local build of the agent for a try.
 The badge in the program's title bar has two buttons for them, shown under the pointer (`Pads/HotReloadBadgeButtons.cs`): the IDE asks the agent once a second
-whether one was pressed (`liveTree`, action `badge`, answered without the program's UI thread), after `agent.badge` said that it has them.
+whether one was pressed (`liveTree`, action `badge`, answered without the program's UI thread), after `agent.badge` said that it has them. The Hot Reload session of a program that was started
+without the debugger ends when that program does (`HotReloadService.EndSessionWith`).
 
 - The agent numbers an element when it first meets it; the number is good for as long as the element and the program live.
 - **Following the program.** The pipe only answers, it cannot notify. While one of the two windows is shown and the program runs, the

@@ -75,6 +75,9 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 
 		static int lifecycleHooked;
 
+		/// <summary>The start information of the launch that the current session belongs to; null for an attached program.</summary>
+		static ProcessStartInfo currentLaunch;
+
 		/// <summary>
 		/// A session outlives nothing: once the application it belongs to is gone, keeping it would
 		/// leave Apply enabled and send edits into a dead endpoint. Subscribed lazily on the first
@@ -88,9 +91,9 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 			MessageBus<SolutionClosedMessageEventArgs>.Subscribers += (_, _) => DisposeCurrentSession();
 			FileUtility.FileSaved += OnFileSaved;
 
-			// A debugger-hosted application dies with its debug session. A Run-without-debugging
-			// launch is not covered by this, which is why the session also treats a dead endpoint
-			// as Disconnected rather than trusting this signal alone.
+			// A debugger-hosted application dies with its debug session. For a Run-without-debugging
+			// launch the debugger service calls EndSessionWith. The session also treats a dead endpoint
+			// as Disconnected rather than trusting these signals alone.
 			try {
 				var debugger = SD.Debugger;
 				if (debugger != null)
@@ -173,6 +176,7 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 				}
 
 				CurrentSession = session;
+				currentLaunch = startInfo;
 				CurrentSessionStartedUtc = DateTime.UtcNow;
 				if (!TryCaptureLaunchSnapshot(project, startInfo.FileName, out var protocol, out var request, out var snapshotDiagnostic)) {
 					// Code edits cannot be applied in this session: say why where Apply results go.
@@ -362,12 +366,58 @@ namespace ICSharpCode.SharpDevelop.Project.HotReload
 			}
 		}
 
+		/// <summary>
+		/// Called for a program that was started without the debugger, whose end nothing else reports: the session of
+		/// <paramref name="launch"/> ends with it. Does nothing when that launch has no session.
+		/// </summary>
+		public static void EndSessionWith(ProcessStartInfo launch, Process program)
+		{
+			if (CurrentSession == null || launch == null || !ReferenceEquals(launch, currentLaunch))
+				return;
+			Process own;
+			try {
+				// One of its own: whoever started the program may dispose theirs, which then never reports the end
+				own = Process.GetProcessById(program.Id);
+			} catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException) {
+				EndSessionWith(launch, Task.CompletedTask); // It has ended already
+				return;
+			}
+			EndSessionWith(launch, WaitForExitAsync(own));
+		}
+
+		static async Task WaitForExitAsync(Process program)
+		{
+			using (program)
+				await program.WaitForExitAsync().ConfigureAwait(false);
+		}
+
+		/// <summary>As <see cref="EndSessionWith(ProcessStartInfo, Process)"/>, for a program whose end is a task.</summary>
+		public static void EndSessionWith(ProcessStartInfo launch, Task ended)
+		{
+			if (CurrentSession is { } session && launch != null && ReferenceEquals(launch, currentLaunch))
+				EndWithAsync(session, ended).FireAndForget();
+		}
+
+		static async Task EndWithAsync(IHotReloadSession session, Task ended)
+		{
+			await ended.ConfigureAwait(false);
+			SD.MainThread.InvokeAsyncAndForget(() => {
+				if (!ReferenceEquals(CurrentSession, session))
+					return; // Superseded by another launch
+				LoggingService.Info($"Hot Reload: the {session.Framework} program has ended, and its session with it.");
+				DisposeCurrentSession();
+				// No debugger event follows that would have the commands asked again
+				System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+			});
+		}
+
 		public static void DisposeCurrentSession()
 		{
 			var session = CurrentSession;
 			if (session == null)
 				return;
 			CurrentSession = null;
+			currentLaunch = null;
 			try {
 				Task.Run(() => session.DisposeAsync().AsTask()).GetAwaiter().GetResult();
 			} catch (Exception ex) {
