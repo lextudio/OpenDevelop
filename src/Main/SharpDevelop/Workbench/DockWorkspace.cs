@@ -385,14 +385,9 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         }
 
         var serializer = new WorkspaceLayoutSerializer(dockingManager);
-        if (keepDocuments) {
-            // A window tells its layout only at times where it is.
-            foreach (var window in dockingManager.FloatingWindows.Where(window => window.WindowState == System.Windows.WindowState.Normal)) {
-                if (window.Model is LayoutDocumentFloatingWindow { RootPanel: { } root })
-                    (root.FloatingLeft, root.FloatingTop, root.FloatingWidth, root.FloatingHeight) = (window.Left, window.Top, window.Width, window.Height);
-            }
+        dockingManager.KeepDocumentWindowsOnLayoutChange = keepDocuments;
+        if (keepDocuments)
             serializer.Prepared += layout => DocumentPlaces.Copy(Layout, layout);
-        }
         if (visibleWhenAbsent != null) {
             serializer.LayoutRead += named => {
                 foreach (var pane in ToolPanes.Where(pane => !named.Contains(pane.ContentId)))

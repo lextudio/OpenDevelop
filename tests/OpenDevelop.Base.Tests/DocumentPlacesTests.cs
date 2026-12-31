@@ -53,7 +53,7 @@ public sealed class DocumentPlacesTests
 
 	static DockingManager Load(LayoutRoot current, LayoutRoot next, params string[] opened)
 	{
-		var manager = new DockingManager { Layout = current };
+		var manager = new DockingManager { Layout = current, KeepDocumentWindowsOnLayoutChange = true };
 		manager.DocumentsSource = new ObservableCollection<string>(opened);
 		DocumentPlaces.Copy(current, next);
 		manager.Layout = next;
@@ -64,16 +64,21 @@ public sealed class DocumentPlacesTests
 	public void WindowsOfTheirOwn_KeepTheirDocuments_OrderAndPlace()
 	{
 		var two = Pane("d", "b");
+		var second = two.Children[1];
 		var current = new LayoutRoot { RootPanel = new LayoutPanel(Pane("c", "a")) };
 		current.FloatingWindows.Add(Window(100, 120, two));
 		current.FloatingWindows.Add(Window(900, 50, Pane("e")));
 		two.Children[1].IsSelected = true;
 		current.RootPanel.Descendents().OfType<LayoutDocument>().First().IsSelected = true;
+		var before = current.FloatingWindows.ToList();
 
 		var manager = Load(current, NewLayout(), "a", "b", "c", "d", "e");
 
 		Assert.Equal("c* a", MainWindow(manager.Layout));
 		var windows = manager.Layout.FloatingWindows.Cast<LayoutDocumentFloatingWindow>().ToList();
+		Assert.Equal(before, windows); // the very same ones: on Wayland a new window cannot be put where the old one was
+		Assert.Same(second, two.Children[1]);
+		Assert.Same(manager.Layout, second.Root);
 		Assert.Equal(["[d b*]", "[e*]"], windows.Select(w => Describe(w.RootPanel)));
 		Assert.Equal([new Rect(100, 120, 640, 480), new Rect(900, 50, 640, 480)],
 			windows.Select(w => new Rect(w.RootPanel.FloatingLeft, w.RootPanel.FloatingTop, w.RootPanel.FloatingWidth, w.RootPanel.FloatingHeight)));

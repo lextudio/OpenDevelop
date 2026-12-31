@@ -11,22 +11,14 @@ namespace ICSharpCode.SharpDevelop.Workbench;
 static class DocumentPlaces
 {
     /// <summary>
-    /// Gives <paramref name="to"/>, before it is shown, the documents of <paramref name="from"/>: the same groups and order in the main window and
-    /// the same windows of their own. The documents are new entries for the same content, because the shown layout must not change on the way out.
+    /// Gives <paramref name="to"/>, before it is shown, the documents of <paramref name="from"/>: the same groups and order in the main window.
+    /// The documents are new entries for the same content, because the shown layout must not change on the way out. The windows of their own stay
+    /// open, see <see cref="AvalonDock.DockingManager.KeepDocumentWindowsOnLayoutChange"/>.
     /// </summary>
     public static void Copy(LayoutRoot from, LayoutRoot to)
     {
         if (from == null || to.RootPanel.Descendents().OfType<LayoutDocumentPane>().FirstOrDefault() is not { } place)
             return;
-        CopyMainWindow(from, place);
-        foreach (var window in from.FloatingWindows.OfType<LayoutDocumentFloatingWindow>()) {
-            if (window.RootPanel != null && Copy(window.RootPanel) is { } root)
-                to.FloatingWindows.Add(new LayoutDocumentFloatingWindow { RootPanel = root });
-        }
-    }
-
-    static void CopyMainWindow(LayoutRoot from, LayoutDocumentPane place)
-    {
         var panes = from.RootPanel.Descendents().OfType<LayoutDocumentPane>().Where(p => Documents(p).Any()).ToList();
         if (panes.Count == 0)
             return;
