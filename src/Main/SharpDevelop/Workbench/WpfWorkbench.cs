@@ -716,6 +716,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		
 		void OnLanguageChanged(object sender, EventArgs e)
 		{
+			ThreadLanguage.Keep(Dispatcher);
 			MenuService.UpdateText(mainMenu.Items);
 			BuildToolBarContextMenu();
 			SetTitle(SD.ProjectService.CurrentProject);

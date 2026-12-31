@@ -54,6 +54,7 @@
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\ToolBarRows.cs" Link="Workbench\ToolBarRows.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DocumentTabMenu.cs" Link="Workbench\DocumentTabMenu.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\DockMenuTexts.cs" Link="Workbench\DockMenuTexts.cs" />
+    <Compile Include="..\..\src\Main\SharpDevelop\Workbench\ThreadLanguage.cs" Link="Workbench\ThreadLanguage.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\ReplacedArrangements.cs" Link="Workbench\ReplacedArrangements.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\WindowLayoutStore.cs" Link="Workbench\WindowLayoutStore.cs" />
     <Compile Include="..\..\src\Main\SharpDevelop\Workbench\TextBoxMenuStyles.cs" Link="Workbench\TextBoxMenuStyles.cs" />
