@@ -7089,10 +7089,10 @@ Do you want to stop debugging?</source>
         <target>偵錯(&amp;D)</target>
       </segment>
     </unit>
-    <unit id="u-b8a8b8b51df2" name="XML.MainMenu.ViewMenu.FullScreen" lx:written="179c39d274e5" its:tool="AI (model unknown)">
+    <unit id="u-b8a8b8b51df2" name="XML.MainMenu.ViewMenu.FullScreen" lx:written="5926014633a5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>&amp;Fullscreen</source>
-        <target>全屏模式(&amp;F)</target>
+        <target>全螢幕(&amp;F)</target>
       </segment>
     </unit>
     <unit id="u-8de7b11a7722" name="XML.MainMenu.ViewMenu.ToolsMenu" lx:written="896f3ac0f56a" its:tool="AI (model unknown)">

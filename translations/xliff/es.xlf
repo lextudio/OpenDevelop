@@ -6886,10 +6886,10 @@ Do you want to stop debugging?</source>
         <target>&amp;Buscar</target>
       </segment>
     </unit>
-    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="2b79f2323084" its:person="SharpDevelop translators">
+    <unit id="u-054eba8cddcc" name="XML.MainMenu.SearchMenu.ClrBookmark" lx:written="957220653b4b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Clear &amp;All Bookmarks</source>
-        <target>Limpia todos los mar&amp;cadores</target>
+        <target>Borrar todos los mar&amp;cadores</target>
       </segment>
     </unit>
     <unit id="u-f1f0db7dbfba" name="XML.MainMenu.SearchMenu.ClrBookmark.Description" lx:written="c4e9c9cf2f63" its:person="SharpDevelop translators">

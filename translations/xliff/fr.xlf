@@ -6877,10 +6877,10 @@ Essayez SD3.2 pour une conversion; ou créez un nouveau <mrk id="m3" type="term"
         <target>Effacer l'historique de navigation</target>
       </segment>
     </unit>
-    <unit id="u-ea7bc452a143" name="XML.MainMenu.Navigation.Forward" lx:written="2fc316e55012" its:person="SharpDevelop translators">
+    <unit id="u-ea7bc452a143" name="XML.MainMenu.Navigation.Forward" lx:written="2ad95fbb961e" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Navigate Forward</source>
-        <target>Naviguation avant</target>
+        <target>Navigation avant</target>
       </segment>
     </unit>
     <unit id="u-3c747c084173" name="XML.MainMenu.ProjectMenu" lx:written="fee30f2a1361" its:person="SharpDevelop translators">
