@@ -118,7 +118,13 @@ namespace ICSharpCode.PackageManagement
 		static Dispatcher? lastDispatcher;
 
 		/// <summary>Kept, because Application.Current is null while the IDE ends: calls must not run on the caller's thread then.</summary>
-		static Dispatcher? Dispatcher => Application.Current?.Dispatcher is { } current ? lastDispatcher = current : lastDispatcher;
+		static Dispatcher? Dispatcher {
+			get {
+				Dispatcher? dispatcher = Application.Current?.Dispatcher is { } current ? lastDispatcher = current : lastDispatcher;
+				// In a test run the thread of the Application may have ended: a call to it would wait for ever.
+				return dispatcher?.Thread.IsAlive == true ? dispatcher : null;
+			}
+		}
 
 		public static void Invoke(Action action)
 		{
