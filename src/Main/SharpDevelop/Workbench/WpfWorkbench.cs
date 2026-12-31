@@ -416,8 +416,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					e.Handled = OpenToolBarMenuFromMenuBar();
 			};
 			topStrip.PreviewKeyUp += (_, e) => {
-				if (e.Key == Key.Apps)
-					e.Handled = OpenToolBarMenuFromMenuBar();
+				if (e.Key == Key.Apps) // while a menu is open WPF would open the list itself, over the menu
+					e.Handled = OpenToolBarMenuFromMenuBar() || IsMenuOfMenuBarOpen;
 			};
 			toolBarTray.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnToolBarDragged), true);
 			// ToolBarTray puts every strip on band 0 unless told otherwise, so all strips compete for
@@ -665,10 +665,12 @@ namespace ICSharpCode.SharpDevelop.Workbench
 		}
 
 
+		bool IsMenuOfMenuBarOpen => mainMenu.Items.OfType<MenuItem>().Any(item => item.IsSubmenuOpen);
+
 		/// <summary>The list of the tool bars by the keyboard, below the menu bar that has the focus; not while one of its menus is open.</summary>
 		bool OpenToolBarMenuFromMenuBar()
 		{
-			if (!mainMenu.IsKeyboardFocusWithin || mainMenu.Items.OfType<MenuItem>().Any(item => item.IsSubmenuOpen) || topStrip.ContextMenu is not { } menu)
+			if (!mainMenu.IsKeyboardFocusWithin || IsMenuOfMenuBarOpen || topStrip.ContextMenu is not { } menu)
 				return false;
 			Mouse.Capture(null); // ends the menu mode and gives the focus back
 			Dispatcher.BeginInvoke(DispatcherPriority.Input, () => {
