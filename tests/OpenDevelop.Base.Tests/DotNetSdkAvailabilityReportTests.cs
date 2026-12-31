@@ -38,9 +38,20 @@ public sealed class DotNetSdkAvailabilityReportTests
 
         Assert.Contains(lines, line => line.Contains(".NET SDK 10 or newer: NOT FOUND"));
         Assert.Contains(lines, line => line.Contains($"In-process SDK (must match this {Process} process): NONE"));
-        Assert.Contains(lines, line => line.Contains("winget install Microsoft.DotNet.SDK.11 --architecture"));
+        Assert.Contains(lines, line => line.Contains("To fix: ") && line.Contains(DotNetSdkService.InstallAdvice()));
         // Nothing is installed, so there is no list to print - the shape issue #21's follow-up had.
         Assert.DoesNotContain(lines, line => line.Contains("Installed .NET SDK roots:"));
+    }
+
+    [Theory]
+    [InlineData("WINDOWS", "winget install Microsoft.DotNet.SDK.11 --architecture arm64")]
+    [InlineData("OSX", "arm64 installer from https://dotnet.microsoft.com/download/dotnet/11.0")]
+    [InlineData("LINUX", "sudo apt install dotnet-sdk-11.0")]
+    public void InstallAdvice_NamesAWayThatExistsOnTheSystem(string platform, string expected)
+    {
+        string advice = DotNetSdkService.InstallAdvice(OSPlatform.Create(platform), Architecture.Arm64);
+        Assert.Contains(expected, advice);
+        Assert.Equal(platform == "WINDOWS", advice.Contains("winget"));
     }
 
     [Fact]

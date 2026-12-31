@@ -30,47 +30,48 @@ tar -xf OpenDevelop-linux-x64.tar.xz
 ./OpenDevelop-linux-x64/OpenDevelop
 ```
 
-or, from inside the extracted directory, `dotnet OpenDevelop.dll`.
+`OpenDevelop` is a small script that looks for a suitable .NET and runs `dotnet OpenDevelop.dll` with it. If it finds none, it
+says what to install. The rest of this page lists what usually goes wrong first.
 
-`OpenDevelop` is a small shell wrapper around `dotnet OpenDevelop.dll`, so both forms need a .NET
-runtime the program can find. The rest of this page lists what usually goes wrong first.
+.NET 11 SDK
+-----------
 
-Missing .NET Runtime
---------------------
+OpenDevelop runs on the **.NET 11 runtime** and needs an SDK to load and build projects. The .NET 11 SDK contains both. Check the
+release notes for what older releases need.
 
-Current builds are framework-dependent and need the **.NET 11 runtime**; check the release notes for older releases. Check what is installed with
-`dotnet --info`, then run the app directly to see which locations it searched:
-
-``` sh
-$ ./OpenDevelop
-You must install .NET to run this application.
-
-App: /home/user/Downloads/OpenDevelop-linux-x64/OpenDevelop.dll
-Architecture: x64
-App host version: 11.0.0
-.NET location: Not found
-```
-
-Install the runtime from https://dotnet.microsoft.com/download/dotnet/11.0, or point the app at it:
+**Ubuntu 26.04** has .NET 11 only in the [.NET backports archive](https://launchpad.net/~dotnet/+archive/ubuntu/backports), not in
+its own packages:
 
 ``` sh
-export DOTNET_ROOT="$HOME/.dotnet"
-export PATH="$DOTNET_ROOT:$PATH"
-./OpenDevelop
+sudo add-apt-repository ppa:dotnet/backports
+sudo apt update
+sudo apt install dotnet-sdk-11.0
 ```
 
-Distributions that install .NET through Snap keep it under `/var/snap/dotnet/common/dotnet`, which
-is not one of the locations the runtime host probes. A runtime installed with the official script
-avoids that:
+**Ubuntu 26.10 and newer** have it in their own packages: `sudo apt install dotnet-sdk-11.0`.
+
+**Without administrator rights**, or on another distribution, Microsoft's script installs it into your home folder:
 
 ``` sh
 curl -sSL https://dot.net/v1/dotnet-install.sh -o ~/dotnet-install.sh
 chmod +x ~/dotnet-install.sh
-~/dotnet-install.sh --channel 11.0 --runtime dotnet --install-dir ~/.dotnet
-
-~/.dotnet/dotnet --info
-~/.dotnet/dotnet ~/Downloads/OpenDevelop-linux-x64/OpenDevelop.dll
+~/dotnet-install.sh --channel 11.0 --install-dir ~/.dotnet
 ```
+
+OpenDevelop looks for .NET in this order, and takes the first one with a .NET 11 runtime and an SDK:
+
+1. the folder in `DOTNET_ROOT`
+2. the `dotnet` on `PATH`
+3. the folder named in `/etc/dotnet/install_location`
+4. `/usr/lib/dotnet`, `/usr/share/dotnet`, `/usr/local/share/dotnet`, the folder of the .NET snap, and `~/.dotnet`
+
+To use a .NET in another folder, set `DOTNET_ROOT`:
+
+``` sh
+DOTNET_ROOT=/opt/dotnet ./OpenDevelop
+```
+
+`dotnet --list-runtimes` and `dotnet --list-sdks` show what is installed. A preview of .NET 11 does not count.
 
 Missing native libraries
 ------------------------

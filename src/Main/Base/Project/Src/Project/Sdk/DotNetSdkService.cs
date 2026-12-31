@@ -796,7 +796,7 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 			if (availability.InProcessSdk == null || availability.SupportedSdkRoot == null) {
 				lines.Add(
 					$"  To fix: install the {installerName} .NET SDK 10 or newer side-by-side - "
-					+ $"\"winget install Microsoft.DotNet.SDK.{HighestAutomaticallyDiscoveredSdkMajor} --architecture {installerName}\" - "
+					+ InstallAdvice(CurrentPlatform, architecture) + " - "
 					+ "then restart OpenDevelop. An SDK added under Tools > Options > .NET SDK is picked up the same way.");
 				lines.Add(
 					$"  .NET SDK {HighestAutomaticallyDiscoveredSdkMajor + 1} and newer are not discovered "
@@ -805,6 +805,23 @@ namespace ICSharpCode.SharpDevelop.Project.Sdk
 
 			return lines;
 		}
+
+		/// <summary>How to install the newest SDK that automatic discovery accepts on this system, as part of a sentence.</summary>
+		internal static string InstallAdvice() => InstallAdvice(CurrentPlatform, RuntimeInformation.ProcessArchitecture);
+
+		internal static string InstallAdvice(OSPlatform platform, Architecture architecture)
+		{
+			const int major = HighestAutomaticallyDiscoveredSdkMajor;
+			string installerName = ArchitectureInstallerName(architecture);
+			if (platform == OSPlatform.Windows)
+				return $"\"winget install Microsoft.DotNet.SDK.{major} --architecture {installerName}\"";
+			if (platform == OSPlatform.OSX)
+				return $"the {installerName} installer from https://dotnet.microsoft.com/download/dotnet/{major}.0";
+			return $"on Ubuntu 26.04 \"sudo add-apt-repository ppa:dotnet/backports\", then \"sudo apt install dotnet-sdk-{major}.0\"; "
+				+ "for other ways see https://github.com/lextudio/OpenDevelop/blob/master/LINUX.md";
+		}
+
+		static OSPlatform CurrentPlatform => OperatingSystem.IsWindows() ? OSPlatform.Windows : OperatingSystem.IsMacOS() ? OSPlatform.OSX : OSPlatform.Linux;
 
 		/// <summary>The spelling the .NET installers and winget use for an architecture.</summary>
 		static string ArchitectureInstallerName(Architecture architecture)

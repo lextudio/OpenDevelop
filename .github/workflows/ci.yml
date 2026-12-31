@@ -121,6 +121,9 @@ jobs:
       - name: Verify typography payload checks
         shell: pwsh
         run: ./.github/ci/tests/verify-typography-payload.ps1
+      - name: Verify how the Linux start script finds .NET
+        shell: pwsh
+        run: ./.github/ci/tests/verify-linux-start-script.ps1
       - name: Verify Windows GTK validation
         shell: pwsh
         run: ./.github/ci/tests/verify-gtk-windows.ps1

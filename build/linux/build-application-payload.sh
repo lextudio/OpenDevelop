@@ -53,10 +53,4 @@ cp -p "$glfw" "$payload/libglfw.so.3"
 # file names of the host's own assemblies, i.e. what the dev build writes from SharpDevelop's TargetDir *.dll.
 # An add-in built against this installed IDE drops exactly these from its output instead of carrying a second copy.
 find "$payload" -maxdepth 1 -type f -name '*.dll' -exec basename {} \; | LC_ALL=C sort -u > "$payload/OpenDevelop.host-assemblies.txt"
-cat > "$payload/OpenDevelop" <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec dotnet "$here/OpenDevelop.dll" "$@"
-EOF
-chmod +x "$payload/OpenDevelop"
+install -m 755 "$root/build/linux/start-opendevelop.sh" "$payload/OpenDevelop"

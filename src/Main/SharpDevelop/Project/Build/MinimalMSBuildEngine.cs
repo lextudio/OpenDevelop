@@ -166,7 +166,7 @@ namespace ICSharpCode.SharpDevelop.Project
 			if (choice == null)
 				throw new InvalidOperationException(
 					"No .NET 10 (or newer) SDK is installed, so this build cannot run. Install one"
-					+ " side-by-side (\"winget install Microsoft.DotNet.SDK.10\"), or select one under"
+					+ " side-by-side (" + DotNetSdkService.InstallAdvice() + "), or select one under"
 					+ " Tools > Options > .NET SDK, then build again.");
 			var sdk = choice.Sdk;
 			LoggingService.Info("Build child process: " + sdk.DotnetExecutablePath + " (SDK " + choice.Version + ")");
