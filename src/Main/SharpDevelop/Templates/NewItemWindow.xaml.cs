@@ -199,7 +199,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             }
 
             TemplateTitleText.Text = SelectedTemplate.DisplayName;
-            TemplateDescriptionText.Text = SelectedTemplate.Description ?? "No description was supplied by this template.";
+            TemplateDescriptionText.Text = SelectedTemplate.Description ?? ResourceService.GetString("Dialog.NewItem.NoDescription");
             TemplateDetailsText.Text = ResourceService.GetString("NewItem.ShortName") + SelectedTemplate.ShortName;
         }
 

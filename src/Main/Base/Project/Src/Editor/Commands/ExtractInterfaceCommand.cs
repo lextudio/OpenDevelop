@@ -75,17 +75,16 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				await service.UpsertDocumentAsync(id, editor.Document.Text, CancellationToken.None);
 				info = await service.GetExtractInterfaceInfoAsync(id, offset, CancellationToken.None);
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Error resolving type for Extract Interface.");
+				SD.MessageService.ShowException(ex, "${res:SharpDevelop.Refactoring.ExtractInterfaceError}");
 				return;
 			}
 
 			if (info == null) {
-				SD.MessageService.ShowMessage(
-					StringParser.Parse("${res:SharpDevelop.Refactoring.ExtractInterfaceCommand}") + ": place the caret on a class name.");
+				SD.MessageService.ShowMessage("${res:SharpDevelop.Refactoring.ExtractInterface.NoClass}");
 				return;
 			}
 			if (info.Members.Count == 0) {
-				SD.MessageService.ShowMessage("This class has no public instance members to extract.");
+				SD.MessageService.ShowMessage("${res:SharpDevelop.Refactoring.ExtractInterface.NoMembers}");
 				return;
 			}
 
@@ -116,7 +115,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				foreach (var pair in result.Edits)
 					RenameSymbolCommand.ApplyEdits(pair.Key, pair.Value);
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Error extracting interface.");
+				SD.MessageService.ShowException(ex, "${res:SharpDevelop.Refactoring.ExtractInterfaceError}");
 			}
 		}
 

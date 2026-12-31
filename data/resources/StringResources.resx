@@ -2669,6 +2669,18 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
     <value>Declaring type</value>
     <comment>Menu item that contains refactoring entries for the class that contains the selected member.</comment>
   </data>
+  <data name="SharpDevelop.Refactoring.ExtractInterface.Incomplete" xml:space="preserve">
+    <value>Enter a valid interface name and file name, and select at least one member.</value>
+    <comment>Extract Interface: an entry of the dialog is missing</comment>
+  </data>
+  <data name="SharpDevelop.Refactoring.ExtractInterface.NoClass" xml:space="preserve">
+    <value>Place the caret on the name of a class first.</value>
+    <comment>Extract Interface: the caret is not on a class</comment>
+  </data>
+  <data name="SharpDevelop.Refactoring.ExtractInterface.NoMembers" xml:space="preserve">
+    <value>This class has no public instance members to extract.</value>
+    <comment>Extract Interface: nothing to extract</comment>
+  </data>
   <data name="SharpDevelop.Refactoring.ExtractInterfaceCommand" xml:space="preserve">
     <value>Extract Interface</value>
     <comment>Used by the refactoring context menu to call the Extract Interface dialog.</comment>
@@ -2688,11 +2700,19 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
   <data name="SharpDevelop.LanguageServer.NothingFound" xml:space="preserve">
     <value>The language service found nothing for this position.</value>
   </data>
+  <data name="SharpDevelop.Refactoring.ExtractInterfaceError" xml:space="preserve">
+    <value>The interface could not be extracted.</value>
+    <comment>Above the error that ended Extract Interface</comment>
+  </data>
   <data name="SharpDevelop.Refactoring.FindReferences" xml:space="preserve">
     <value>Find References</value>
   </data>
   <data name="SharpDevelop.Refactoring.FindReferencesCommand" xml:space="preserve">
     <value>Find reference&amp;s</value>
+  </data>
+  <data name="SharpDevelop.Refactoring.InvalidIdentifier" xml:space="preserve">
+    <value>'${Name}' is not a valid name in this language.</value>
+    <comment>Rename: the new name is a keyword, for example</comment>
   </data>
   <data name="SharpDevelop.Refactoring.InvalidName" xml:space="preserve">
     <value>Names may only contain letters, digits or underscores.</value>
@@ -2707,6 +2727,10 @@ Breaks the execution.  Shows the current location of debuggee in the editor.</co
   <data name="SharpDevelop.Refactoring.RenameCommand" xml:space="preserve">
     <value>R&amp;ename</value>
     <comment>Menu command to rename a member</comment>
+  </data>
+  <data name="SharpDevelop.Refactoring.RenameError" xml:space="preserve">
+    <value>The symbol could not be renamed.</value>
+    <comment>Above the error that ended Rename</comment>
   </data>
   <data name="SharpDevelop.Refactoring.RenameIncludeComments" xml:space="preserve">
     <value>Include comments</value>
@@ -3924,6 +3948,10 @@ Error while starting:
   </data>
   <data name="Global.Cancel" xml:space="preserve">
     <value>Cancel</value>
+  </data>
+  <data name="Dialog.NewItem.NoDescription" xml:space="preserve">
+    <value>This template has no description.</value>
+    <comment>Stands for the description of the selected template</comment>
   </data>
   <data name="Dialog.NewItem.Title" xml:space="preserve">
     <value>New Item</value>

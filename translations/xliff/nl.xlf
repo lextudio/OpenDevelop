@@ -4981,6 +4981,24 @@ U kunt de oplossing upgraden om nieuwe <mrk id="m3" type="term" ref="../OpenDeve
         <target>Declarerend type</target>
       </segment>
     </unit>
+    <unit id="u-854675ead07b" name="SharpDevelop.Refactoring.ExtractInterface.Incomplete" its:tool="Claude Opus 5.6" lx:written="d4ecc6cd01d2">
+      <segment state="translated">
+        <source>Enter a valid interface name and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name, and select at least one <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>.</source>
+        <target>Voer een geldige interfacenaam en <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">bestand</mrk>snaam in en selecteer ten minste één <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">lid</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-020a5942c638" name="SharpDevelop.Refactoring.ExtractInterface.NoClass" its:tool="Claude Opus 5.6" lx:written="73aca86c8fce">
+      <segment state="translated">
+        <source>Place the caret on the name of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> first.</source>
+        <target>Plaats de cursor eerst op de naam van een <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">klasse</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-a57cf2faca52" name="SharpDevelop.Refactoring.ExtractInterface.NoMembers" its:tool="Claude Opus 5.6" lx:written="7b599ef4dcb4">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> has no public instance <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk> to extract.</source>
+        <target>Deze <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">klasse</mrk> heeft geen openbare exemplaar<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">leden</mrk> om te extraheren.</target>
+      </segment>
+    </unit>
     <unit id="u-cb3e5fc17c9d" name="SharpDevelop.Refactoring.ExtractInterfaceCommand" lx:written="9f0b158668ea" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Extract Interface</source>
@@ -5017,6 +5035,12 @@ U kunt de oplossing upgraden om nieuwe <mrk id="m3" type="term" ref="../OpenDeve
         <target>De <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">service</mrk> heeft voor deze positie niets gevonden.</target>
       </segment>
     </unit>
+    <unit id="u-6489e9879f01" name="SharpDevelop.Refactoring.ExtractInterfaceError" its:tool="Claude Opus 5.6" lx:written="26fd44101c69">
+      <segment state="translated">
+        <source>The interface could not be extracted.</source>
+        <target>De interface kan niet worden geëxtraheerd.</target>
+      </segment>
+    </unit>
     <unit id="u-00cbcd49e98d" name="SharpDevelop.Refactoring.FindReferences" lx:written="64ce89135f1d" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">References</mrk></source>
@@ -5027,6 +5051,12 @@ U kunt de oplossing upgraden om nieuwe <mrk id="m3" type="term" ref="../OpenDeve
       <segment state="translated">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">V&amp;erwijzing</mrk>en zoeken</target>
+      </segment>
+    </unit>
+    <unit id="u-875abab0ef42" name="SharpDevelop.Refactoring.InvalidIdentifier" its:tool="Claude Opus 5.6" lx:written="788cb1159646">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">${Name}</mrk>' is not a valid name in this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>.</source>
+        <target>'<mrk id="m1" translate="no">${Name}</mrk>' is geen geldige naam in deze <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">taal</mrk>.</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="948a0244b289" its:tool="Claude Opus 5.6">
@@ -5051,6 +5081,12 @@ U kunt de oplossing upgraden om nieuwe <mrk id="m3" type="term" ref="../OpenDeve
       <segment state="translated">
         <source>R&amp;ename</source>
         <target>Naa&amp;m wijzigen</target>
+      </segment>
+    </unit>
+    <unit id="u-64cd45f5e386" name="SharpDevelop.Refactoring.RenameError" its:tool="Claude Opus 5.6" lx:written="606d70829cd2">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk> could not be renamed.</source>
+        <target>De naam van het <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbool</mrk> kan niet worden gewijzigd.</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="ba814f808a1e" its:tool="Claude Opus 5.5">
@@ -7429,6 +7465,12 @@ Wilt u de foutopsporing stoppen?</target>
       <segment state="translated">
         <source>Cancel</source>
         <target>Annuleren</target>
+      </segment>
+    </unit>
+    <unit id="u-58dc7bad9d38" name="Dialog.NewItem.NoDescription" its:tool="Claude Opus 5.6" lx:written="0ece0e3ffd72">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> has no description.</source>
+        <target>Deze <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">sjabloon</mrk> heeft geen beschrijving.</target>
       </segment>
     </unit>
     <unit id="u-991266b0641f" name="Dialog.NewItem.Title" lx:written="9a78776f12e5" its:tool="Claude Opus 5.5">

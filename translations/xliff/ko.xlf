@@ -5189,6 +5189,24 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>형식 선언</target>
       </segment>
     </unit>
+    <unit id="u-854675ead07b" name="SharpDevelop.Refactoring.ExtractInterface.Incomplete" its:tool="Claude Opus 5.6" lx:written="3b7baa7074eb">
+      <segment state="translated">
+        <source>Enter a valid interface name and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name, and select at least one <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>.</source>
+        <target>올바른 인터페이스 이름과 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 이름을 입력하고 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">멤버</mrk>를 하나 이상 선택하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-020a5942c638" name="SharpDevelop.Refactoring.ExtractInterface.NoClass" its:tool="Claude Opus 5.6" lx:written="2116ab65d1b1">
+      <segment state="translated">
+        <source>Place the caret on the name of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> first.</source>
+        <target>먼저 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk> 이름에 커서를 놓으세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-a57cf2faca52" name="SharpDevelop.Refactoring.ExtractInterface.NoMembers" its:tool="Claude Opus 5.6" lx:written="208adcf28af5">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> has no public instance <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk> to extract.</source>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">클래스</mrk>에는 추출할 public 인스턴스 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">멤버</mrk>가 없습니다.</target>
+      </segment>
+    </unit>
     <unit id="u-cb3e5fc17c9d" name="SharpDevelop.Refactoring.ExtractInterfaceCommand" lx:written="e7c5fc033002" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.ko.xlf#L1241</note>
@@ -5231,6 +5249,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">서비스</mrk>가 이 위치에서 아무것도 찾지 못했습니다.</target>
       </segment>
     </unit>
+    <unit id="u-6489e9879f01" name="SharpDevelop.Refactoring.ExtractInterfaceError" its:tool="Claude Opus 5.6" lx:written="5e733d900a95">
+      <segment state="translated">
+        <source>The interface could not be extracted.</source>
+        <target>인터페이스를 추출할 수 없습니다.</target>
+      </segment>
+    </unit>
     <unit id="u-00cbcd49e98d" name="SharpDevelop.Refactoring.FindReferences" lx:written="66802a739d85" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.ko.xlf#L801</note>
@@ -5247,6 +5271,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       <segment state="reviewed">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">참조</mrk> 찾기(&amp;S)</target>
+      </segment>
+    </unit>
+    <unit id="u-875abab0ef42" name="SharpDevelop.Refactoring.InvalidIdentifier" its:tool="Claude Opus 5.6" lx:written="44be692197f9">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">${Name}</mrk>' is not a valid name in this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>.</source>
+        <target>'<mrk id="m1" translate="no">${Name}</mrk>'은(는) 이 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">언어</mrk>에서 올바른 이름이 아닙니다.</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="569c02295c3d" its:person="SharpDevelop translators">
@@ -5277,6 +5307,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       <segment state="reviewed">
         <source>R&amp;ename</source>
         <target>이름 바꾸기(&amp;E)</target>
+      </segment>
+    </unit>
+    <unit id="u-64cd45f5e386" name="SharpDevelop.Refactoring.RenameError" its:tool="Claude Opus 5.6" lx:written="9c228a9c06e5">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk> could not be renamed.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">기호</mrk>의 이름을 바꿀 수 없습니다.</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="c3d6d1de8197" its:tool="Claude Opus 5.5">
@@ -7723,6 +7759,12 @@ Do you want to stop debugging?</source>
       <segment state="reviewed">
         <source>Cancel</source>
         <target>취소</target>
+      </segment>
+    </unit>
+    <unit id="u-58dc7bad9d38" name="Dialog.NewItem.NoDescription" its:tool="Claude Opus 5.6" lx:written="5204f209a686">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> has no description.</source>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">템플릿</mrk>에는 설명이 없습니다.</target>
       </segment>
     </unit>
     <unit id="u-991266b0641f" name="Dialog.NewItem.Title" lx:written="ce5233e93240" its:tool="Claude Opus 5.5">

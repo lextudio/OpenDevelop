@@ -5212,6 +5212,24 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>声明类型</target>
       </segment>
     </unit>
+    <unit id="u-854675ead07b" name="SharpDevelop.Refactoring.ExtractInterface.Incomplete" its:tool="Claude Opus 5.6" lx:written="2aa8719709a9">
+      <segment state="translated">
+        <source>Enter a valid interface name and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name, and select at least one <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>.</source>
+        <target>请输入有效的接口名称和<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk>名，并至少选择一个<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">成员</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-020a5942c638" name="SharpDevelop.Refactoring.ExtractInterface.NoClass" its:tool="Claude Opus 5.6" lx:written="6d36024837c8">
+      <segment state="translated">
+        <source>Place the caret on the name of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> first.</source>
+        <target>请先将光标置于<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">类</mrk>名上。</target>
+      </segment>
+    </unit>
+    <unit id="u-a57cf2faca52" name="SharpDevelop.Refactoring.ExtractInterface.NoMembers" its:tool="Claude Opus 5.6" lx:written="9b039eb0481e">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> has no public instance <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk> to extract.</source>
+        <target>此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">类</mrk>没有可提取的公共实例<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">成员</mrk>。</target>
+      </segment>
+    </unit>
     <unit id="u-cb3e5fc17c9d" name="SharpDevelop.Refactoring.ExtractInterfaceCommand" lx:written="cebd7de8c101" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L1241</note>
@@ -5254,6 +5272,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">服务</mrk>在此位置未找到任何内容。</target>
       </segment>
     </unit>
+    <unit id="u-6489e9879f01" name="SharpDevelop.Refactoring.ExtractInterfaceError" its:tool="Claude Opus 5.6" lx:written="9bdb0e910b22">
+      <segment state="translated">
+        <source>The interface could not be extracted.</source>
+        <target>无法提取接口。</target>
+      </segment>
+    </unit>
     <unit id="u-00cbcd49e98d" name="SharpDevelop.Refactoring.FindReferences" lx:written="70074641f148" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.zh-Hans.xlf#L801</note>
@@ -5270,6 +5294,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       <segment state="reviewed">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
         <target>查找<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">引用</mrk>(&amp;S)</target>
+      </segment>
+    </unit>
+    <unit id="u-875abab0ef42" name="SharpDevelop.Refactoring.InvalidIdentifier" its:tool="Claude Opus 5.6" lx:written="f95d77f67af0">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">${Name}</mrk>' is not a valid name in this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>.</source>
+        <target>“<mrk id="m1" translate="no">${Name}</mrk>”在此<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">语言</mrk>中不是有效的名称。</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="0a52e61b7b86" its:tool="AI (model unknown)">
@@ -5300,6 +5330,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       <segment state="reviewed">
         <source>R&amp;ename</source>
         <target>重命名(&amp;E)</target>
+      </segment>
+    </unit>
+    <unit id="u-64cd45f5e386" name="SharpDevelop.Refactoring.RenameError" its:tool="Claude Opus 5.6" lx:written="30fa4fb702cc">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk> could not be renamed.</source>
+        <target>无法重命名该<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">符号</mrk>。</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="e695af3ba2ad" its:tool="AI (model unknown)">
@@ -7756,6 +7792,12 @@ Do you want to stop debugging?</source>
       <segment state="reviewed">
         <source>Cancel</source>
         <target>取消</target>
+      </segment>
+    </unit>
+    <unit id="u-58dc7bad9d38" name="Dialog.NewItem.NoDescription" its:tool="Claude Opus 5.6" lx:written="fcdc0cf503f9">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> has no description.</source>
+        <target>此<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">模板</mrk>没有说明。</target>
       </segment>
     </unit>
     <unit id="u-991266b0641f" name="Dialog.NewItem.Title" lx:written="a2ef380ddd08" its:tool="AI (model unknown)">

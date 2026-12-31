@@ -196,7 +196,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				await service.UpsertDocumentAsync(id, editor.Document.Text, CancellationToken.None);
 				oldName = await service.GetSymbolNameAsync(id, editor.Caret.Offset, CancellationToken.None);
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Error resolving symbol for Rename.");
+				SD.MessageService.ShowException(ex, "${res:SharpDevelop.Refactoring.RenameError}");
 				return;
 			}
 			if (oldName == null)
@@ -218,7 +218,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			// The real check, once, off the keystroke path: this is what rejects a language keyword
 			// or anything else the local shape test cannot know about.
 			if (!await IsValidIdentifierAsync(service, id, dialog.NewSymbolName)) {
-				SD.MessageService.ShowError("'" + dialog.NewSymbolName + "' is not a valid identifier in this language.");
+				SD.MessageService.ShowError(StringParser.Parse("${res:SharpDevelop.Refactoring.InvalidIdentifier}", new StringTagPair("Name", dialog.NewSymbolName)));
 				return;
 			}
 
@@ -231,7 +231,7 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				foreach (var pair in editsByFile)
 					ApplyEdits(pair.Key, pair.Value);
 			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "Error renaming symbol.");
+				SD.MessageService.ShowException(ex, "${res:SharpDevelop.Refactoring.RenameError}");
 			}
 		}
 

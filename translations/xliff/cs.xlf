@@ -5233,6 +5233,24 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target>Deklarující typ</target>
       </segment>
     </unit>
+    <unit id="u-854675ead07b" name="SharpDevelop.Refactoring.ExtractInterface.Incomplete" its:tool="Claude Opus 5.6" lx:written="9b435fa6e5d6">
+      <segment state="translated">
+        <source>Enter a valid interface name and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name, and select at least one <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>.</source>
+        <target>Zadejte platný název rozhraní a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">soubor</mrk>u a vyberte alespoň jeden <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-020a5942c638" name="SharpDevelop.Refactoring.ExtractInterface.NoClass" its:tool="Claude Opus 5.6" lx:written="7bcd137f8745">
+      <segment state="translated">
+        <source>Place the caret on the name of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> first.</source>
+        <target>Nejprve umístěte kurzor na název třídy.</target>
+      </segment>
+    </unit>
+    <unit id="u-a57cf2faca52" name="SharpDevelop.Refactoring.ExtractInterface.NoMembers" its:tool="Claude Opus 5.6" lx:written="3d35c8bb6da3">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> has no public instance <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk> to extract.</source>
+        <target>Tato třída nemá žádné veřejné <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">člen</mrk>y instance, které by šlo extrahovat.</target>
+      </segment>
+    </unit>
     <unit id="u-cb3e5fc17c9d" name="SharpDevelop.Refactoring.ExtractInterfaceCommand" lx:written="b1a476d0730b" its:tool="Claude Opus 5.6">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.cs.xlf#L1241</note>
@@ -5275,6 +5293,12 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">Jazyk</mrk>ová <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-service">služba</mrk> pro tuto pozici nic nenašla.</target>
       </segment>
     </unit>
+    <unit id="u-6489e9879f01" name="SharpDevelop.Refactoring.ExtractInterfaceError" its:tool="Claude Opus 5.6" lx:written="64aed3cd1467">
+      <segment state="translated">
+        <source>The interface could not be extracted.</source>
+        <target>Rozhraní se nepodařilo extrahovat.</target>
+      </segment>
+    </unit>
     <unit id="u-00cbcd49e98d" name="SharpDevelop.Refactoring.FindReferences" lx:written="e1516acace5f" its:person="SharpDevelop translators">
       <notes>
         <note category="review" appliesTo="target">Compared with Microsoft's documentation: https://github.com/dotnet/roslyn/blob/3d56c95bad984d562e02812340f7f0b9c7d11723/src/EditorFeatures/Core/xlf/EditorFeaturesResources.cs.xlf#L801</note>
@@ -5291,6 +5315,12 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
       <segment state="reviewed">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
         <target>Naj&amp;ít odkazy</target>
+      </segment>
+    </unit>
+    <unit id="u-875abab0ef42" name="SharpDevelop.Refactoring.InvalidIdentifier" its:tool="Claude Opus 5.6" lx:written="6117220df706">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">${Name}</mrk>' is not a valid name in this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>.</source>
+        <target>„<mrk id="m1" translate="no">${Name}</mrk>“ není v tomto <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">jazy</mrk>ce platný název.</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="543505f724f2" its:tool="Claude Opus 5.6">
@@ -5321,6 +5351,12 @@ Možná jej budete chtít upgradovat, abyste mohli používat nové funkce <mrk 
       <segment state="reviewed">
         <source>R&amp;ename</source>
         <target>&amp;Přejmenovat</target>
+      </segment>
+    </unit>
+    <unit id="u-64cd45f5e386" name="SharpDevelop.Refactoring.RenameError" its:tool="Claude Opus 5.6" lx:written="0f450bab4481">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk> could not be renamed.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">Symbol</mrk> se nepodařilo přejmenovat.</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="8ac1d0ef1c0d" its:tool="Claude Opus 5.5">
@@ -7774,6 +7810,12 @@ Došlo k <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-error">chyb</mrk>ě 
       <segment state="reviewed">
         <source>Cancel</source>
         <target>Zrušit</target>
+      </segment>
+    </unit>
+    <unit id="u-58dc7bad9d38" name="Dialog.NewItem.NoDescription" its:tool="Claude Opus 5.6" lx:written="67f092d67e75">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> has no description.</source>
+        <target>Tato <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">šablona</mrk> nemá popis.</target>
       </segment>
     </unit>
     <unit id="u-991266b0641f" name="Dialog.NewItem.Title" lx:written="a8e04746e0b0" its:tool="Claude Opus 5.5">

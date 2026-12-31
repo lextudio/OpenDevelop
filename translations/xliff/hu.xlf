@@ -4981,6 +4981,24 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>Deklaráló típus</target>
       </segment>
     </unit>
+    <unit id="u-854675ead07b" name="SharpDevelop.Refactoring.ExtractInterface.Incomplete" its:tool="Claude Opus 5.6" lx:written="f061dd28111c">
+      <segment state="translated">
+        <source>Enter a valid interface name and <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> name, and select at least one <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">member</mrk>.</source>
+        <target>Adjon meg érvényes interfésznevet és <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>nevet, és jelöljön ki legalább egy tagot.</target>
+      </segment>
+    </unit>
+    <unit id="u-020a5942c638" name="SharpDevelop.Refactoring.ExtractInterface.NoClass" its:tool="Claude Opus 5.6" lx:written="3623304e1d83">
+      <segment state="translated">
+        <source>Place the caret on the name of a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> first.</source>
+        <target>Először vigye a kurzort egy <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">osztály</mrk> nevére.</target>
+      </segment>
+    </unit>
+    <unit id="u-a57cf2faca52" name="SharpDevelop.Refactoring.ExtractInterface.NoMembers" its:tool="Claude Opus 5.6" lx:written="69549bda952c">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">class</mrk> has no public instance <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-member">members</mrk> to extract.</source>
+        <target>Ennek az <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-class">osztály</mrk>nak nincsenek kinyerhető nyilvános példánytagjai.</target>
+      </segment>
+    </unit>
     <unit id="u-cb3e5fc17c9d" name="SharpDevelop.Refactoring.ExtractInterfaceCommand" lx:written="1c6b6ccf4255" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Extract Interface</source>
@@ -5017,6 +5035,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
         <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-language">nyelv</mrk>i szolgáltatás nem talált semmit ezen a pozíción.</target>
       </segment>
     </unit>
+    <unit id="u-6489e9879f01" name="SharpDevelop.Refactoring.ExtractInterfaceError" its:tool="Claude Opus 5.6" lx:written="3277e743a2d5">
+      <segment state="translated">
+        <source>The interface could not be extracted.</source>
+        <target>Az interfészt nem sikerült kinyerni.</target>
+      </segment>
+    </unit>
     <unit id="u-00cbcd49e98d" name="SharpDevelop.Refactoring.FindReferences" lx:written="883694c47774" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">References</mrk></source>
@@ -5027,6 +5051,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       <segment state="translated">
         <source>Find <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">reference&amp;s</mrk></source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-reference">Hivatk&amp;ozás</mrk>ok keresése</target>
+      </segment>
+    </unit>
+    <unit id="u-875abab0ef42" name="SharpDevelop.Refactoring.InvalidIdentifier" its:tool="Claude Opus 5.6" lx:written="0bb0fdcddbb0">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">${Name}</mrk>' is not a valid name in this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">language</mrk>.</source>
+        <target>A(z) „<mrk id="m1" translate="no">${Name}</mrk>” nem érvényes név ezen a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-language">nyelv</mrk>en.</target>
       </segment>
     </unit>
     <unit id="u-029e838f90b3" name="SharpDevelop.Refactoring.InvalidName" lx:written="e5eea6f02828" its:tool="Claude Opus 5.6">
@@ -5051,6 +5081,12 @@ You might want to upgrade it so that you can use new <mrk id="m3" type="term" re
       <segment state="translated">
         <source>R&amp;ename</source>
         <target>Át&amp;nevezés</target>
+      </segment>
+    </unit>
+    <unit id="u-64cd45f5e386" name="SharpDevelop.Refactoring.RenameError" its:tool="Claude Opus 5.6" lx:written="9df1295c6b63">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">symbol</mrk> could not be renamed.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-symbol">szimbólum</mrk>ot nem sikerült átnevezni.</target>
       </segment>
     </unit>
     <unit id="u-3c2236087202" name="SharpDevelop.Refactoring.RenameIncludeComments" lx:written="69ed86508484" its:tool="Claude Opus 5.5">
@@ -7429,6 +7465,12 @@ Hiba az indításkor:
       <segment state="translated">
         <source>Cancel</source>
         <target>Mégse</target>
+      </segment>
+    </unit>
+    <unit id="u-58dc7bad9d38" name="Dialog.NewItem.NoDescription" its:tool="Claude Opus 5.6" lx:written="8f90eb90b30b">
+      <segment state="translated">
+        <source>This <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">template</mrk> has no description.</source>
+        <target>Ennek a <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-template">sablon</mrk>nak nincs leírása.</target>
       </segment>
     </unit>
     <unit id="u-991266b0641f" name="Dialog.NewItem.Title" lx:written="05a088c96fb1" its:tool="Claude Opus 5.5">
