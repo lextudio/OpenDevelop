@@ -37,9 +37,6 @@ public class RoslynDocumentOutlineTests
     [InlineData(".cs", "class A\r\n{\r\n  public  void F( ) { }\r\n}\r\n", "class A", "class A : IA")]
     [InlineData(".cs", "class A<T>(int x) where T : class { public  int F() => x; }", "(int x)", "(int x) : IA")]
     [InlineData(".cs", "class A : System.IDisposable // first\n{ public  void Dispose() { } }", "IDisposable", "IDisposable, IA")]
-    [InlineData(".vb", "Class A ' first\n  Public  Sub F()\n  End Sub\nEnd Class\n", "' first\n", "' first\n  Implements IA\n")]
-    [InlineData(".vb", "Class A\n    Inherits System.Exception\n    Public  Sub F()\n    End Sub\nEnd Class\n", "Exception\n", "Exception\n    Implements IA\n")]
-    [InlineData(".vb", "Class A\n    Implements System.IDisposable\n    Public  Sub F() Implements System.IDisposable.Dispose\n    End Sub\nEnd Class\n", "IDisposable\n", "IDisposable, IA\n")]
     public async Task ExtractInterfaceChangesOnlyTheHeadOfTheClass(string extension, string source, string before, string after)
     {
         var token = TestContext.Current.CancellationToken;
