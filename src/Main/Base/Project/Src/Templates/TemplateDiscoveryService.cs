@@ -47,14 +47,20 @@ namespace ICSharpCode.SharpDevelop.Templates
         /// <param name="project">The project that gets the new files: item templates take its root namespace. Null if there is none.</param>
         /// <param name="targetDirectory">The folder of the new files, which is part of their namespace. Null for the project's own.</param>
         public TemplateDiscoveryService(IProject? project, string? targetDirectory = null)
-            : this(TemplateEngineHost.Create("opendevelop", new ProductTemplatePackages(ProductPackages),
-                project: project is null ? null : new ProjectBindSource(project, targetDirectory)))
+            : this(project is null ? null : new ProjectBindSource(project, targetDirectory), "opendevelop", ProductPackages)
         {
             ProjectLanguage = project?.Language;
             _project = project as MSBuildBasedProject;
         }
 
+        internal TemplateDiscoveryService(ProjectBindSource? bindSource, string engine, Func<IEnumerable<string>> packages)
+            : this(TemplateEngineHost.Create(engine, new ProductTemplatePackages(packages), project: bindSource))
+        {
+            _bindSource = bindSource;
+        }
+
         readonly MSBuildBasedProject? _project;
+        readonly ProjectBindSource? _bindSource;
 
         /// <summary>Whether the project that gets the new files sets this property to true, such as UseWPF.</summary>
         public bool IsSetInProject(string property) =>
@@ -121,7 +127,8 @@ namespace ICSharpCode.SharpDevelop.Templates
                 .OrderBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 #pragma warning restore CS0618
-            return WithoutMissingRuntimes(summaries, runtimes).Select(summary => summary.WithRunnableFramework(runtimes)).ToArray();
+            string? itemNamespace = _bindSource?.NamespaceOfNewFiles;
+            return WithoutMissingRuntimes(summaries, runtimes).Select(summary => summary.WithRunnableFramework(runtimes).WithNamespace(itemNamespace)).ToArray();
         }
 
         /// <summary>
@@ -159,7 +166,11 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             var given = new Dictionary<string, string?>(parameters ?? new Dictionary<string, string?>());
             foreach (var option in template.TemplateParameters.Where(p => p.ReplacesDefault))
-                given.TryAdd(option.Name, option.DefaultValue);
+            {
+                // An emptied box asks for no value of its own.
+                if (string.IsNullOrWhiteSpace(given.GetValueOrDefault(option.Name)))
+                    given[option.Name] = option.DefaultValue;
+            }
 
             // A file name typed whole, such as Widget.cs, would give Widget.cs.cs with the class Widget.cs.
             if (Path.GetExtension(name) is { Length: > 1 } extension)

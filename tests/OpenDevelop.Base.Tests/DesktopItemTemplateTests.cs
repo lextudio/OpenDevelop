@@ -148,11 +148,18 @@ public sealed class DesktopItemTemplateTests : IDisposable
 				Assert.Contains(languageVersion is null ? "namespace My.App.Views;" : "namespace My.App.Views\n{", text.ReplaceLineEndings("\n"));
 		}
 
+		await BuildProject(project);
+	}
+
+	/// <summary>Builds a project with the packages of the repository, and expects neither errors nor warnings of the compiler.</summary>
+	internal static async Task BuildProject(string project)
+	{
+		string root = ProductCopyrightTests.RepositoryRoot(), directory = Path.GetDirectoryName(project)!;
 		string dotnet = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "..", "..", "..", OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet"));
 		var start = new ProcessStartInfo(dotnet) { WorkingDirectory = directory, RedirectStandardOutput = true, RedirectStandardError = true };
 		foreach (string argument in new[] { "build", project, "-nodeReuse:false", "-v:q", "-warnaserror:MSB3270", "-p:RestoreConfigFile=" + Path.Combine(root, "NuGet.config") })
 			start.ArgumentList.Add(argument);
-		start.Environment["NUGET_PACKAGES"] = packages;
+		start.Environment["NUGET_PACKAGES"] = Path.Combine(root, "artifacts", "nuget-packages");
 		foreach (string variable in new[] { "MSBuildSDKsPath", "MSBUILD_EXE_PATH", "MSBuildExtensionsPath", "MSBuildLoadMicrosoftTargetsReadOnly" })
 			start.Environment.Remove(variable);
 		using var process = Process.Start(start)!;

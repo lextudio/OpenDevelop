@@ -181,6 +181,66 @@ public sealed class AspNetCoreSdkTemplateTests
         }
     }
 
+    // These ask for the namespace in an option and wrote their placeholder, MyApp.Namespace.
+    [Fact]
+    public async Task NewItem_OfAspNetCore_HasTheNamespaceOfItsFolder()
+    {
+        string id = "opendevelop-test-" + Guid.NewGuid().ToString("N");
+        string directory = Directory.CreateTempSubdirectory("opendevelop-template-").FullName;
+        try
+        {
+            string project = Path.Combine(directory, "Web.csproj"), pages = Path.Combine(directory, "Pages");
+            File.WriteAllText(project, """
+                <Project Sdk="Microsoft.NET.Sdk.Web">
+                  <PropertyGroup>
+                    <TargetFramework>net11.0</TargetFramework>
+                    <OutputType>Library</OutputType>
+                    <RootNamespace>My.App</RootNamespace>
+                    <ImplicitUsings>enable</ImplicitUsings>
+                    <Nullable>enable</Nullable>
+                  </PropertyGroup>
+                </Project>
+                """);
+            var source = new ProjectBindSource(name => name == "RootNamespace" ? "My.App" : null) { Folder = "Pages", AddsFolderToRootNamespace = true };
+            using var service = new TemplateDiscoveryService(source, id, TemplateDiscoveryService.ProductPackages);
+            var cancellationToken = TestContext.Current.CancellationToken;
+            var templates = await service.GetInstalledTemplatesAsync(cancellationToken);
+            async Task<string> Add(string group, string name, string file, Dictionary<string, string?>? options = null)
+            {
+                var template = templates.Where(t => t.GroupIdentity == group || t.Identity == group).OrderByDescending(t => t.DotNetVersion).First();
+                var option = template.TemplateParameters.Single(parameter => parameter.Name == "namespace");
+                Assert.Equal("My.App.Pages", option.DefaultValue); // what the box shows
+                var result = await service.InstantiateAsync(template, name, pages, options, cancellationToken);
+                Assert.True(result.Success, result.ErrorMessage);
+                return File.ReadAllText(Path.Combine(pages, file));
+            }
+
+            const string mvc = "Microsoft.AspNetCore.Mvc.";
+            Assert.Contains("namespace My.App.Pages", await Add(mvc + "ApiController", "ValuesController", "ValuesController.cs"));
+            Assert.Contains("namespace My.App.Pages", await Add(mvc + "MvcController", "HomeController", "HomeController.cs", new() { ["namespace"] = " " })); // an emptied box
+            Assert.Contains("@model My.App.Pages.StartModel", await Add(mvc + "RazorPage", "Start", "Start.cshtml"));
+            Assert.Contains("namespace My.App.Pages", File.ReadAllText(Path.Combine(pages, "Start.cshtml.cs")));
+            Assert.Contains("@namespace My.App.Pages", await Add(mvc + "ViewImports", "_ViewImports", "_ViewImports.cshtml"));
+            Assert.Contains("namespace My.App.Pages", await Add("Microsoft.AspNetCore.Components.RazorComponent", "Counter", "Counter.razor.cs", new() { ["use-code-behind"] = "true" }));
+            Assert.Contains("csharp_namespace = \"My.App.Pages\"", await Add("Microsoft.Web.Grpc.Protobuf", "greet", "greet.proto"));
+            Assert.Contains("namespace Mine", await Add(mvc + "ApiController", "OwnController", "OwnController.cs", new() { ["namespace"] = "Mine" }));
+
+            await DesktopItemTemplateTests.BuildProject(project);
+
+            // Without a project nothing is known.
+            using var alone = new TemplateDiscoveryService(null, id, TemplateDiscoveryService.ProductPackages);
+            Assert.All((await alone.GetInstalledTemplatesAsync(cancellationToken)).SelectMany(t => t.TemplateParameters).Where(parameter => parameter.Name == "namespace"),
+                parameter => Assert.False(parameter.ReplacesDefault));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+            string engine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".templateengine", id);
+            if (Directory.Exists(engine))
+                Directory.Delete(engine, recursive: true);
+        }
+    }
+
     [Fact]
     public void NewItem_NamesTheClassAlikeInXamlAndCodeButKeepsFileNames()
     {

@@ -260,6 +260,16 @@ namespace ICSharpCode.SharpDevelop.Templates
         }
 
         /// <summary>
+        /// This item for files in the given namespace. The items of ASP.NET Core ask for it in an option instead of taking it from the
+        /// project, and wrote their placeholder MyApp.Namespace.
+        /// </summary>
+        internal TemplateSummary WithNamespace(string? itemNamespace) =>
+            string.IsNullOrEmpty(itemNamespace) || !string.Equals(Tags.GetValueOrDefault("type"), "item", StringComparison.OrdinalIgnoreCase)
+                ? this
+                : this with { Parameters = TemplateParameters.Select(parameter => parameter.Name.Equals("namespace", StringComparison.OrdinalIgnoreCase)
+                    ? parameter with { DefaultValue = itemNamespace, ReplacesDefault = true } : parameter).ToArray() };
+
+        /// <summary>
         /// The template with a target framework to start with that the SDK can run: a template of a package names a fixed one, such as
         /// net10.0, and without that runtime its project is built but does not start. The newest choice that runs takes its place.
         /// </summary>

@@ -57,7 +57,10 @@ namespace ICSharpCode.SharpDevelop.Templates
         public bool RequiresPrefixMatch => true;
 
         public Task<string?> GetBoundValueAsync(IEngineEnvironmentSettings settings, string bindName, CancellationToken cancellationToken)
-            => Task.FromResult(GetValue(AddsFolderToRootNamespace && string.Equals(bindName, "RootNamespace", StringComparison.OrdinalIgnoreCase) ? "ItemNamespace" : bindName));
+            => Task.FromResult(string.Equals(bindName, "RootNamespace", StringComparison.OrdinalIgnoreCase) ? NamespaceOfNewFiles : GetValue(bindName));
+
+        /// <summary>The namespace that the templates get for the new files.</summary>
+        internal string? NamespaceOfNewFiles => GetValue(AddsFolderToRootNamespace ? "ItemNamespace" : "RootNamespace");
 
         string? GetValue(string bindName)
         {
