@@ -2542,12 +2542,36 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
         static async Task<Compilation?> GetAnalysisCompilationAsync(Project project, CancellationToken cancellationToken)
         {
             var compilation = await project.GetCompilationAsync(cancellationToken).ConfigureAwait(false);
+            await LogFailedGeneratorsAsync(project, cancellationToken).ConfigureAwait(false);
             if (compilation is null
                 || compilation.Options.OutputKind is not (OutputKind.ConsoleApplication or OutputKind.WindowsApplication)
                 || compilation.GetEntryPoint(cancellationToken) is not null)
                 return compilation;
             return s_withoutEntryPoint.GetValue(compilation,
                 static executable => executable.WithOptions(executable.Options.WithOutputKind(OutputKind.DynamicallyLinkedLibrary)));
+        }
+
+        static readonly HashSet<string> s_loggedGeneratorFailures = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// A generator that throws leaves only unknown names in the user's code, and Roslyn keeps the reason (CS8784, CS8785) to itself.
+        /// Each one is logged once.
+        /// </summary>
+        static async Task LogFailedGeneratorsAsync(Project project, CancellationToken cancellationToken)
+        {
+            var run = await project.GetSourceGeneratorRunResultAsync(cancellationToken).ConfigureAwait(false);
+            foreach (var result in run?.Results ?? ImmutableArray<GeneratorRunResult>.Empty)
+            {
+                if (result.Exception is null)
+                    continue;
+                var message = $"Source generator '{result.Generator.GetGeneratorType().FullName}' failed in '{project.Name}': {result.Exception.GetType().Name}: {result.Exception.Message}";
+                lock (s_loggedGeneratorFailures)
+                {
+                    if (!s_loggedGeneratorFailures.Add(message))
+                        continue;
+                }
+                System.Diagnostics.Trace.TraceWarning(message);
+            }
         }
 
         static CompilationOptions CreateCompilationOptions(string language, string? nullableContext = null, LanguageServiceProjectSnapshot? snapshot = null)

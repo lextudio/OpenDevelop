@@ -127,6 +127,39 @@ public class AnalyzerLoadFailureTests
         }
     }
 
+    [Fact]
+    public async Task GeneratorThatThrows_IsLoggedOnceWithItsName()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "AnalyzerLoadFailure-" + Guid.NewGuid().ToString("N"));
+        var generator = Emit(Path.Combine(directory, "generator"), "Throwing.Generator", """
+            using Microsoft.CodeAnalysis;
+            [Generator]
+            public class ThrowingMaker : IIncrementalGenerator
+            {
+                public void Initialize(IncrementalGeneratorInitializationContext context) => throw new System.InvalidOperationException("no neighbour");
+            }
+            """);
+        var log = new StringWriter();
+        using var listener = new System.Diagnostics.TextWriterTraceListener(TextWriter.Synchronized(log));
+        System.Diagnostics.Trace.Listeners.Add(listener);
+        try
+        {
+            var (service, id) = await OpenProjectAsync(directory, generator);
+            using (service)
+            {
+                await service.GetDiagnosticsAsync(id, TestContext.Current.CancellationToken);
+                await service.UpsertDocumentAsync(id, Source + "// more", TestContext.Current.CancellationToken);
+                await service.GetDiagnosticsAsync(id, TestContext.Current.CancellationToken);
+            }
+        }
+        finally
+        {
+            System.Diagnostics.Trace.Listeners.Remove(listener);
+        }
+        listener.Flush();
+        Assert.Single(log.ToString().Split('\n'), line => line.Contains("ThrowingMaker") && line.Contains("no neighbour"));
+    }
+
     static string Emit(string directory, string name, string source, params string[] moreReferences)
     {
         var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Concat(moreReferences).Select(file => MetadataReference.CreateFromFile(file));
