@@ -32,6 +32,7 @@ namespace ICSharpCode.Core.Presentation
 	sealed class ToolBarButton : Button, IStatusUpdate
 	{
 		readonly Codon codon;
+		readonly CommandBarItem look;
 		readonly object caller;
 		string inputGestureText;
 		readonly IEnumerable<ICondition> conditions;
@@ -41,10 +42,11 @@ namespace ICSharpCode.Core.Presentation
 			ToolTipService.SetShowOnDisabled(this, true);
 			
 			this.codon = codon;
+			this.look = CommandBarCustomization.GetLook(codon);
 			this.caller = caller;
 			this.Command = CommandWrapper.CreateLazyCommand(codon, conditions);
 			this.CommandParameter = caller;
-			this.Content = ToolBarService.CreateToolBarItemContent(codon);
+			this.Content = ToolBarService.CreateToolBarItemContent(codon, look);
 			this.conditions = conditions;
 
 			if (codon.Properties.Contains("name")) {
@@ -80,7 +82,7 @@ namespace ICSharpCode.Core.Presentation
 		
 		public void UpdateText()
 		{
-			if (ToolBarService.GetToolTip(codon) is { } toolTip) {
+			if (ToolBarService.GetToolTip(codon, look) is { } toolTip) {
 				if (!string.IsNullOrEmpty(inputGestureText))
 					toolTip = toolTip + " (" + inputGestureText + ")";
 				this.ToolTip = toolTip;

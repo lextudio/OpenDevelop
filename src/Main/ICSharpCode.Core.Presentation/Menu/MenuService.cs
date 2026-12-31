@@ -158,10 +158,25 @@ namespace ICSharpCode.Core.Presentation
 
 		static ContextMenu CreateContextMenu(MenuCreateContext context, object owner, string addInTreePath)
 		{
-			IList items = CreateUnexpandedMenuItems(
-				context,
-				AddInTree.BuildItems<MenuItemDescriptor>(addInTreePath, owner, false));
-			return CreateContextMenu(items);
+			int version = CommandBarCustomization.Version;
+			IList items = CreateItems();
+			return CreateContextMenu(() => {
+				// The user can have changed the menu since.
+				if (version != CommandBarCustomization.Version) {
+					version = CommandBarCustomization.Version;
+					items = CreateItems();
+				}
+				return items;
+			});
+
+			IList CreateItems()
+			{
+				var descriptors = CommandBarCustomization.Arrange(addInTreePath, AddInTree.BuildItems<MenuItemDescriptor>(addInTreePath, owner, false), owner, out var removed);
+				// For their shortcuts, as in CreateMenuItems.
+				if (context.InputBindingOwner != null)
+					CreateUnexpandedMenuItems(context, removed);
+				return CreateUnexpandedMenuItems(context, descriptors);
+			}
 		}
 	
 		public static ContextMenu ShowContextMenu(UIElement parent, object owner, string addInTreePath)
@@ -173,13 +188,15 @@ namespace ICSharpCode.Core.Presentation
 			return menu;
 		}
 		
-		internal static ContextMenu CreateContextMenu(IList subItems)
+		internal static ContextMenu CreateContextMenu(IList subItems) => CreateContextMenu(() => subItems);
+
+		static ContextMenu CreateContextMenu(Func<IList> getItems)
 		{
 			var contextMenu = new ContextMenu() {
 				ItemsSource = new object[1]
 			};
 			contextMenu.Opened += (sender, args) => {
-				contextMenu.ItemsSource = ExpandMenuBuilders(subItems, true);
+				contextMenu.ItemsSource = ExpandMenuBuilders(getItems(), true);
 				args.Handled = true;
 			};
 			return contextMenu;

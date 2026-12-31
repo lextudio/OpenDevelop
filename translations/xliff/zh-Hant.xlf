@@ -11919,6 +11919,72 @@ Do you want to stop debugging?</source>
         <target>功能表列</target>
       </segment>
     </unit>
+    <unit id="u-9fddd019b0b8" name="Dialog.Customize.ContextMenuOption" its:tool="Claude Opus 5.6" lx:written="7aab17848b02">
+      <segment state="translated">
+        <source>Context menu:</source>
+        <target>操作功能表：</target>
+      </segment>
+    </unit>
+    <unit id="u-d01f3ee5c605" name="Dialog.Customize.ModifySelection" its:tool="Claude Opus 5.6" lx:written="a7b4273da479">
+      <segment state="translated">
+        <source>Modify Selection</source>
+        <target>修改選取範圍</target>
+      </segment>
+    </unit>
+    <unit id="u-888dd2c5a7d5" name="Dialog.Customize.ModifyName" its:tool="Claude Opus 5.6" lx:written="6a5bd4c9f6b9">
+      <segment state="translated">
+        <source>Name...</source>
+        <target>名稱...</target>
+      </segment>
+    </unit>
+    <unit id="u-e2104a8fd46f" name="Dialog.Customize.DefaultStyle" its:tool="Claude Opus 5.6" lx:written="7cbeda1ef488">
+      <segment state="translated">
+        <source>Default Style</source>
+        <target>預設樣式</target>
+      </segment>
+    </unit>
+    <unit id="u-e83ebd11e4e1" name="Dialog.Customize.TextOnly" its:tool="Claude Opus 5.6" lx:written="1f709bedc657">
+      <segment state="translated">
+        <source>Text Only (Always)</source>
+        <target>僅文字 (永遠)</target>
+      </segment>
+    </unit>
+    <unit id="u-d9e95517676b" name="Dialog.Customize.TextOnlyInMenus" its:tool="Claude Opus 5.6" lx:written="2c7a3c99823b">
+      <segment state="translated">
+        <source>Text Only (in Menus)</source>
+        <target>僅文字 (在功能表中)</target>
+      </segment>
+    </unit>
+    <unit id="u-a62ee230a0b0" name="Dialog.Customize.ImageAndText" its:tool="Claude Opus 5.6" lx:written="33adc62c26a2">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> and Text</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">影像</mrk>和文字</target>
+      </segment>
+    </unit>
+    <unit id="u-a193cc3c4efa" name="Dialog.Customize.SolutionFolder" its:tool="Claude Opus 5.6" lx:written="e0b1cfb3f204">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">資料夾</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c5efe752ba5e" name="Dialog.Customize.SolutionItem" its:tool="Claude Opus 5.6" lx:written="8647dc8dc85f">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">方案</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1df7d67262c8" name="Dialog.Customize.SeveralItems" its:tool="Claude Opus 5.6" lx:written="7e6e9da22fe2">
+      <segment state="translated">
+        <source>Several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>多個<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">項目</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-a5fe670bcb1d" name="Dialog.Customize.Package" its:tool="Claude Opus 5.6" lx:written="58be5abb3cf5">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">套件</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="00b88f7ef3d7" its:tool="AI (model unknown)">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

@@ -11884,6 +11884,72 @@ Do you want to stop debugging?</source>
         <target>Строка меню</target>
       </segment>
     </unit>
+    <unit id="u-9fddd019b0b8" name="Dialog.Customize.ContextMenuOption" its:tool="Claude Opus 5.6" lx:written="82fb9104af27">
+      <segment state="translated">
+        <source>Context menu:</source>
+        <target>Контекстное меню:</target>
+      </segment>
+    </unit>
+    <unit id="u-d01f3ee5c605" name="Dialog.Customize.ModifySelection" its:tool="Claude Opus 5.6" lx:written="797b355f7013">
+      <segment state="translated">
+        <source>Modify Selection</source>
+        <target>Изменить выделение</target>
+      </segment>
+    </unit>
+    <unit id="u-888dd2c5a7d5" name="Dialog.Customize.ModifyName" its:tool="Claude Opus 5.6" lx:written="c3aec63be018">
+      <segment state="translated">
+        <source>Name...</source>
+        <target>Имя...</target>
+      </segment>
+    </unit>
+    <unit id="u-e2104a8fd46f" name="Dialog.Customize.DefaultStyle" its:tool="Claude Opus 5.6" lx:written="f5f1183f7382">
+      <segment state="translated">
+        <source>Default Style</source>
+        <target>Стиль по умолчанию</target>
+      </segment>
+    </unit>
+    <unit id="u-e83ebd11e4e1" name="Dialog.Customize.TextOnly" its:tool="Claude Opus 5.6" lx:written="3ff2d192099f">
+      <segment state="translated">
+        <source>Text Only (Always)</source>
+        <target>Только текст (всегда)</target>
+      </segment>
+    </unit>
+    <unit id="u-d9e95517676b" name="Dialog.Customize.TextOnlyInMenus" its:tool="Claude Opus 5.6" lx:written="30220b064e90">
+      <segment state="translated">
+        <source>Text Only (in Menus)</source>
+        <target>Только текст (в меню)</target>
+      </segment>
+    </unit>
+    <unit id="u-a62ee230a0b0" name="Dialog.Customize.ImageAndText" its:tool="Claude Opus 5.6" lx:written="e6eb7615e850">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> and Text</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Рисун</mrk>ок и текст</target>
+      </segment>
+    </unit>
+    <unit id="u-a193cc3c4efa" name="Dialog.Customize.SolutionFolder" its:tool="Claude Opus 5.6" lx:written="babc9ac864ce">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Папка</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решени</mrk>я</target>
+      </segment>
+    </unit>
+    <unit id="u-c5efe752ba5e" name="Dialog.Customize.SolutionItem" its:tool="Claude Opus 5.6" lx:written="6f0c4b481a87">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Элемент</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решени</mrk>я</target>
+      </segment>
+    </unit>
+    <unit id="u-1df7d67262c8" name="Dialog.Customize.SeveralItems" its:tool="Claude Opus 5.6" lx:written="3f7945594647">
+      <segment state="translated">
+        <source>Several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>Несколько <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">элемент</mrk>ов</target>
+      </segment>
+    </unit>
+    <unit id="u-a5fe670bcb1d" name="Dialog.Customize.Package" its:tool="Claude Opus 5.6" lx:written="d5cc514f4bbb">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Пакет</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="cdec5bf8865f" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

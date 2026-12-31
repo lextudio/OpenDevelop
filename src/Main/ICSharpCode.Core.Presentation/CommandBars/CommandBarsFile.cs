@@ -7,8 +7,18 @@ using System.Xml.Linq;
 
 namespace ICSharpCode.Core.Presentation;
 
+/// <summary>What an item shows, with the choices of Visual Studio.</summary>
+public enum CommandBarItemStyle
+{
+	/// <summary>What the add-in chose: usually the picture on a tool bar, and both in a menu.</summary>
+	Default,
+	TextOnly,
+	TextOnlyInMenus,
+	ImageAndText
+}
+
 /// <summary>One item of a menu or a tool bar as the user sees it: of an add-in, or added by the user.</summary>
-public sealed class CommandBarItem
+public sealed record CommandBarItem
 {
 	/// <summary>The id in the AddIn tree (a second item with the same id gets <c>#2</c>), or <c>user:</c> and a number.</summary>
 	public string Id { get; init; }
@@ -18,6 +28,11 @@ public sealed class CommandBarItem
 
 	/// <summary>A separator the user added.</summary>
 	public bool IsSeparator { get; init; }
+
+	/// <summary>The name the user gave it, with <c>&amp;</c> in front of the access key; null for its own.</summary>
+	public string Name { get; init; }
+
+	public CommandBarItemStyle Style { get; init; }
 
 	public bool IsUserItem => Command != null || IsSeparator;
 }
@@ -32,6 +47,7 @@ public sealed class CommandBarItem
 ///   &lt;Strips&gt;&lt;Strip id="Edit" startsRow="true" visible="false"/&gt;&lt;/Strips&gt;
 ///   &lt;Bar path="/SharpDevelop/Workbench/ToolBar/Standard"&gt;
 ///     &lt;Remove id="Open"/&gt; &lt;Move id="Save" after="New" before="Print"/&gt; &lt;Add id="user:1" command="class:..." after="Save"/&gt; &lt;Separator id="user:2" after="user:1"/&gt;
+///     &lt;Look id="Save" name="&amp;amp;Keep" style="ImageAndText"/&gt;
 ///   &lt;/Bar&gt;
 /// &lt;/CommandBars&gt;
 /// </code>
@@ -146,7 +162,21 @@ public sealed class CommandBarsFile
 				items.RemoveAt(index);
 			}
 		}
+		foreach (var entry in entries.Where(e => e.Name == "Look")) {
+			SetLook(items, entry);
+			SetLook(removed, entry);
+		}
 		return items;
+	}
+
+	static void SetLook(List<CommandBarItem> items, XElement entry)
+	{
+		int index = items.FindIndex(i => i.Id == (string)entry.Attribute("id"));
+		if (index < 0)
+			return;
+		string name = (string)entry.Attribute("name");
+		Enum.TryParse((string)entry.Attribute("style"), out CommandBarItemStyle style);
+		items[index] = items[index] with { Name = string.IsNullOrWhiteSpace(name) ? null : name, Style = Enum.IsDefined(style) ? style : default };
 	}
 
 	static int FindPlace(List<CommandBarItem> items, string after, string before)
@@ -161,7 +191,7 @@ public sealed class CommandBarsFile
 	}
 
 	/// <summary>
-	/// Changes the items of a menu or tool bar: <paramref name="edit"/> gets the list as <see cref="Arrange"/> gives it, and removes, moves or adds.
+	/// Changes the items of a menu or tool bar: <paramref name="edit"/> gets the list as <see cref="Arrange"/> gives it, and removes, moves, adds or replaces an item by one with another name or style.
 	/// What the file says about items and commands that are not there now stays.
 	/// </summary>
 	public void Change(string path, IEnumerable<string> defaults, Func<string, bool> isKnown, Action<List<CommandBarItem>> edit)
@@ -190,6 +220,11 @@ public sealed class CommandBarsFile
 		}
 		entries.AddRange(original.Except(items.Select(i => i.Id)).Select(id => new XElement("Remove", new XAttribute("id", id))));
 		bar.AddFirst(entries);
+		// One of an add-in that is removed keeps its name and style for when it comes back.
+		bar.Elements("Look").Where(e => (string)e.Attribute("id") is var id && (items.Exists(i => i.Id == id) || known.Contains(id) && !original.Contains(id))).Remove();
+		bar.Add(items.Where(i => i.Name != null || i.Style != CommandBarItemStyle.Default).Select(i => new XElement("Look", new XAttribute("id", i.Id),
+			i.Name == null ? null : new XAttribute("name", i.Name),
+			i.Style == CommandBarItemStyle.Default ? null : new XAttribute("style", i.Style))));
 		if (!bar.HasElements)
 			bar.Remove();
 	}

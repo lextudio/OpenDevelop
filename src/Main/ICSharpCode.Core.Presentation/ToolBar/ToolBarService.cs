@@ -213,15 +213,17 @@ namespace ICSharpCode.Core.Presentation
 			return toolBars.ToArray();
 		}
 
-		/// <summary>The tool tip of an item without its shortcut; a command the user added shows its name. Null for none.</summary>
-		internal static string GetToolTip(Codon codon)
+		/// <summary>The tool tip of an item without its shortcut; a command the user added or gave a name shows its name. Null for none.</summary>
+		internal static string GetToolTip(Codon codon, CommandBarItem look)
 		{
+			if (look?.Name != null)
+				return CommandBarCustomization.StripAccessKey(look.Name);
 			if (codon.Properties.Contains("tooltip"))
 				return StringParser.Parse(codon.Properties["tooltip"]);
 			return codon.Properties.Contains(CommandBarCustomization.DisplayProperty) ? CommandCatalog.StripMnemonic(StringParser.Parse(codon.Properties["label"])) : null;
 		}
 
-		internal static object CreateToolBarItemContent(Codon codon)
+		internal static object CreateToolBarItemContent(Codon codon, CommandBarItem look)
 		{
 			object result = null;
 			Image image = null;
@@ -229,7 +231,12 @@ namespace ICSharpCode.Core.Presentation
 			bool isImage = false;
 			bool isLabel = false;
 			// Set for a command the user added, which has both.
-			string display = codon.Properties[CommandBarCustomization.DisplayProperty];
+			string display = look?.Style switch {
+				CommandBarItemStyle.TextOnly => "text",
+				CommandBarItemStyle.TextOnlyInMenus => codon.Properties.Contains("icon") ? "image" : "text",
+				CommandBarItemStyle.ImageAndText => "both",
+				_ => codon.Properties[CommandBarCustomization.DisplayProperty]
+			};
 			if (codon.Properties.Contains("icon") && display != "text")
 			{
 				image = new Image();
@@ -244,11 +251,13 @@ namespace ICSharpCode.Core.Presentation
 				image.SetResourceReference(FrameworkElement.StyleProperty, ToolBarService.ImageStyleKey);
 				isImage = true;
 			}
-			if (codon.Properties.Contains("label") && display != "image")
+			// A button that shows its picture only can have no label, but a tool tip.
+			string text = codon.Properties.Contains("label") ? codon.Properties["label"] : display is "text" or "both" ? codon.Properties["tooltip"] : null;
+			if (!string.IsNullOrEmpty(text) && display != "image")
 			{
 				label = new Label();
-				string text = StringParser.Parse(codon.Properties["label"]);
-				label.Content = string.IsNullOrEmpty(display) ? text : CommandCatalog.StripMnemonic(text);
+				text = StringParser.Parse(text);
+				label.Content = look?.Name != null ? CommandBarCustomization.StripAccessKey(look.Name) : string.IsNullOrEmpty(display) ? text : CommandCatalog.StripMnemonic(text);
 				label.Padding = new Thickness(0);
 				label.VerticalContentAlignment = VerticalAlignment.Center;
 				isLabel = true;

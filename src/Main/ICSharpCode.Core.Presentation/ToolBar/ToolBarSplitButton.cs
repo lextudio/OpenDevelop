@@ -32,6 +32,7 @@ namespace ICSharpCode.Core.Presentation
 	{
 		object caller;
 		Codon codon;
+		readonly CommandBarItem look;
 		IReadOnlyCollection<ICondition> conditions;
 		
 		public ToolBarSplitButton(Codon codon, object caller, IList submenu, IReadOnlyCollection<ICondition> conditions)
@@ -39,10 +40,11 @@ namespace ICSharpCode.Core.Presentation
 			ToolTipService.SetShowOnDisabled(this, true);
 			
 			this.codon = codon;
+			this.look = CommandBarCustomization.GetLook(codon);
 			this.caller = caller;
 			this.conditions = conditions;
 
-			this.Content = ToolBarService.CreateToolBarItemContent(codon);
+			this.Content = ToolBarService.CreateToolBarItemContent(codon, look);
 			if (codon.Properties.Contains("name")) {
 				this.Name = codon.Properties["name"];
 			}
@@ -56,9 +58,8 @@ namespace ICSharpCode.Core.Presentation
 		
 		public void UpdateText()
 		{
-			if (codon.Properties.Contains("tooltip")) {
-				this.ToolTip = StringParser.Parse(codon.Properties["tooltip"]);
-			}
+			if (ToolBarService.GetToolTip(codon, look) is { } toolTip)
+				this.ToolTip = toolTip;
 		}
 		
 		public void UpdateStatus()

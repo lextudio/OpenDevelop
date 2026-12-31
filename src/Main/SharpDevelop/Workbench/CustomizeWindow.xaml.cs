@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.Core;
@@ -150,7 +151,7 @@ sealed partial class CustomizeWindow : Window
 
 	// The tab Commands
 
-	Bar SelectedBar => (toolBarOption.IsChecked == true ? toolBarBox : menuBox).SelectedItem as Bar;
+	Bar SelectedBar => (toolBarOption.IsChecked == true ? toolBarBox : contextMenuOption.IsChecked == true ? contextMenuBox : menuBox).SelectedItem as Bar;
 
 	IEnumerable<Bar> GetMenus(string path, string prefix)
 	{
@@ -162,12 +163,42 @@ sealed partial class CustomizeWindow : Window
 		}
 	}
 
+	/// <summary>The context menus that have a name users know, each followed by the menus in it; those of an add-in that is not there are left out.</summary>
+	IEnumerable<Bar> GetContextMenus()
+	{
+		const string projectBrowser = "/SharpDevelop/Pads/ProjectBrowser/ContextMenu/";
+		var pads = CommandCatalog.PadTitles(SD.AddInTree.AddIns);
+		string projects = ResourceService.GetString("ProjectBrowser.PadTitle") + " | ";
+		(string Path, string Name)[] menus = [
+			("/SharpDevelop/ViewContent/AvalonEdit/ContextMenu", ResourceService.GetString("Dialog.Options.IDEOptions.TextEditorOptionsText")),
+			("/SharpDevelop/Workbench/OpenFileTab/ContextMenu", ResourceService.GetString("Dialog.Options.IDEOptions.Keyboard.Group.DocumentTabs")),
+			(projectBrowser + "SolutionNode", projects + ResourceService.GetString("MainWindow.Windows.TaskList.Solution")),
+			(projectBrowser + "SolutionFolderNode", projects + GetText("SolutionFolder")),
+			(projectBrowser + "SolutionItemNode", projects + GetText("SolutionItem")),
+			(projectBrowser + "ProjectNode", projects + ResourceService.GetString("SolutionConfiguration.Project")),
+			(projectBrowser + "FolderNode", projects + ResourceService.GetString("Global.Folder")),
+			(projectBrowser + "FileNode", projects + ResourceService.GetString("CompilerResultView.FileText")),
+			(projectBrowser + "SeveralNodes", projects + GetText("SeveralItems")),
+			(projectBrowser + "ReferenceNode", projects + ResourceService.GetString("Designer.Category.Reference")),
+			(projectBrowser + "PackagesFolderNode", projects + ResourceService.GetString("ProjectBrowser.Dependencies.Packages")),
+			(projectBrowser + "PackageReferenceNode", projects + GetText("Package")),
+			("/SharpDevelop/Pads/CompilerMessageView/ContextMenu", ResourceService.GetString("Pad.Output.Title")),
+			("/SharpDevelop/Pads/ErrorList/TaskContextMenu", ResourceService.GetString("Pad.ErrorList.Title")),
+			("/SharpDevelop/Pads/TaskList/TaskContextMenu", ResourceService.GetString("Pad.TaskList.Title")),
+			("/OpenDevelop/Extensibility/ContextMenus/Debugger.CallStack", pads.GetValueOrDefault("CallStackPad")),
+			("/OpenDevelop/Extensibility/ContextMenus/UnitTesting.TestsPadMenu", pads.GetValueOrDefault("UnitTestsPad"))
+		];
+		return menus.Where(menu => menu.Name != null && AddInTree.GetTreeNode(menu.Path, false) != null).OrderBy(menu => menu.Name, StringComparer.CurrentCultureIgnoreCase)
+			.SelectMany(menu => GetMenus(menu.Path, menu.Name + " | ").Prepend(new Bar(menu.Path, menu.Name)));
+	}
+
 	/// <summary>The menus and tool bars to choose from; the choice stays if it is still there.</summary>
 	void FillBars()
 	{
 		isFilling = true;
 		Fill(menuBox, GetMenus(CommandCatalog.MainMenuPath, "").Prepend(new Bar(CommandCatalog.MainMenuPath, GetText("MenuBar"))));
 		Fill(toolBarBox, workbench.GetToolBarIds().Select(id => new Bar(PathOf(id), workbench.GetToolBarName(id))));
+		Fill(contextMenuBox, GetContextMenus());
 		isFilling = false;
 		FillRows(SelectedRow?.Row.Item.Id);
 
@@ -186,7 +217,7 @@ sealed partial class CustomizeWindow : Window
 			return;
 		// Choosing a menu or a tool bar in its list switches to it.
 		if (sender is ComboBox box)
-			(box == toolBarBox ? toolBarOption : menuOption).IsChecked = true;
+			(box == toolBarBox ? toolBarOption : box == contextMenuBox ? contextMenuOption : menuOption).IsChecked = true;
 		FillRows(null);
 	}
 
@@ -215,6 +246,7 @@ sealed partial class CustomizeWindow : Window
 	{
 		int index = rowList.SelectedIndex;
 		deleteButton.IsEnabled = index >= 0;
+		modifyButton.IsEnabled = index >= 0 && Rows[index].Row.EditableName != null;
 		moveUpButton.IsEnabled = index > 0;
 		moveDownButton.IsEnabled = index >= 0 && index < Rows.Count - 1;
 		beginGroupBox.IsEnabled = index > 0 && !Rows[index].Row.IsSeparator;
@@ -268,6 +300,49 @@ sealed partial class CustomizeWindow : Window
 		}, id);
 	}
 
+	/// <summary>The name and what is shown, as in Visual Studio's menu of this button.</summary>
+	void ModifyClick(object sender, RoutedEventArgs e)
+	{
+		CreateModifyMenu().IsOpen = true;
+	}
+
+	internal ContextMenu CreateModifyMenu()
+	{
+		var row = SelectedRow.Row;
+		var menu = new ContextMenu { PlacementTarget = modifyButton, Placement = PlacementMode.Bottom };
+		Add(ResourceService.GetString("Global.Reset"), delegate { Modify(row, null, CommandBarItemStyle.Default); }).IsEnabled = row.Item.Name != null || row.Item.Style != CommandBarItemStyle.Default;
+		menu.Items.Add(new Separator());
+		Add(GetText("ModifyName"), delegate { AskItemName(row); });
+		// A menu shows its name only.
+		if (!row.IsMenu) {
+			menu.Items.Add(new Separator());
+			foreach (var (style, name) in new[] { (CommandBarItemStyle.Default, "DefaultStyle"), (CommandBarItemStyle.TextOnly, "TextOnly"), (CommandBarItemStyle.TextOnlyInMenus, "TextOnlyInMenus"), (CommandBarItemStyle.ImageAndText, "ImageAndText") })
+				Add(GetText(name), delegate { Modify(row, row.Item.Name, style); }).IsChecked = row.Item.Style == style;
+		}
+		return menu;
+
+		MenuItem Add(string text, RoutedEventHandler click)
+		{
+			var item = new MenuItem { Header = MenuService.ConvertLabel(text) };
+			item.Click += click;
+			menu.Items.Add(item);
+			return item;
+		}
+	}
+
+	void AskItemName(CommandBarCustomization.Row row)
+	{
+		string name = SD.MessageService.ShowInputBox(GetText("ModifySelection"), ResourceService.GetString("Global.Name"), row.EditableName)?.Trim();
+		if (!string.IsNullOrEmpty(name) && name != row.EditableName)
+			Modify(row, name, row.Item.Style);
+	}
+
+	void Modify(CommandBarCustomization.Row row, string name, CommandBarItemStyle style) => Change((items, _) => {
+		int index = items.FindIndex(i => i.Id == row.Item.Id);
+		if (index >= 0)
+			items[index] = items[index] with { Name = name, Style = style };
+	}, row.Item.Id);
+
 	void BeginGroupClick(object sender, RoutedEventArgs e)
 	{
 		string id = SelectedRow.Row.Item.Id;
@@ -286,15 +361,17 @@ sealed partial class CustomizeWindow : Window
 	{
 		if (SelectedBar == null)
 			return;
-		var dialog = new AddCommandWindow(workbench) { Owner = this };
+		var dialog = new AddCommandWindow(workbench, SelectedBar.Path) { Owner = this };
 		if (dialog.ShowDialog() != true || dialog.CommandKey is not { } command)
 			return;
 		string before = SelectedRow?.Row.Item.Id;
 		string added = null;
+		// One that was removed from here comes back as itself: in a context menu a command can need its conditions.
+		var removed = CommandBarCustomization.GetRows(SelectedBar.Path, workbench, withRemoved: true).FirstOrDefault(r => r.IsRemoved && r.CommandKey == command)?.Item;
 		// As Visual Studio: in front of the selected one.
 		Change((items, newId) => {
-			added = newId;
-			items.Insert(Math.Max(0, items.FindIndex(i => i.Id == before)), new CommandBarItem { Id = added, Command = command });
+			added = removed?.Id ?? newId;
+			items.Insert(Math.Max(0, items.FindIndex(i => i.Id == before)), removed ?? new CommandBarItem { Id = added, Command = command });
 		}, null);
 		FillRows(added);
 	}

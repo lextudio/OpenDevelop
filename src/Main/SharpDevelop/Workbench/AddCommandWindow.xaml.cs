@@ -26,11 +26,11 @@ sealed partial class AddCommandWindow : Window
 
 	readonly List<CommandView> commands;
 
-	public AddCommandWindow(WpfWorkbench workbench)
+	public AddCommandWindow(WpfWorkbench workbench, string path)
 	{
 		InitializeComponent();
 		var addIns = SD.AddInTree.AddIns;
-		var entries = CommandBarCustomization.GetAddableCommands(addIns);
+		var entries = CommandBarCustomization.GetAddableCommands(addIns, path);
 		var icons = entries.ToDictionary(e => e.Key, e => e.Items.Select(c => c.Properties["icon"]).FirstOrDefault(i => !string.IsNullOrEmpty(i)));
 		var model = new KeyboardShortcutsModel(entries, new Dictionary<string, string>(), KeyboardShortcutsOptions.GetGroupLabels(addIns));
 		var places = entries.ToDictionary(e => e.Key, e => e.ItemPaths);

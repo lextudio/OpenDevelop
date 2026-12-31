@@ -5968,6 +5968,39 @@ Error while starting:
   <data name="Dialog.Customize.MenuBar" xml:space="preserve">
     <value>Menu Bar</value>
   </data>
+  <data name="Dialog.Customize.ContextMenuOption" xml:space="preserve">
+    <value>Context menu:</value>
+  </data>
+  <data name="Dialog.Customize.ModifySelection" xml:space="preserve">
+    <value>Modify Selection</value>
+  </data>
+  <data name="Dialog.Customize.ModifyName" xml:space="preserve">
+    <value>Name...</value>
+  </data>
+  <data name="Dialog.Customize.DefaultStyle" xml:space="preserve">
+    <value>Default Style</value>
+  </data>
+  <data name="Dialog.Customize.TextOnly" xml:space="preserve">
+    <value>Text Only (Always)</value>
+  </data>
+  <data name="Dialog.Customize.TextOnlyInMenus" xml:space="preserve">
+    <value>Text Only (in Menus)</value>
+  </data>
+  <data name="Dialog.Customize.ImageAndText" xml:space="preserve">
+    <value>Image and Text</value>
+  </data>
+  <data name="Dialog.Customize.SolutionFolder" xml:space="preserve">
+    <value>Solution Folder</value>
+  </data>
+  <data name="Dialog.Customize.SolutionItem" xml:space="preserve">
+    <value>Solution Item</value>
+  </data>
+  <data name="Dialog.Customize.SeveralItems" xml:space="preserve">
+    <value>Several Items</value>
+  </data>
+  <data name="Dialog.Customize.Package" xml:space="preserve">
+    <value>Package</value>
+  </data>
   <data name="Dialog.Options.IDEOptions.Keyboard.Search" xml:space="preserve">
     <value>Search commands or shortcuts</value>
   </data>

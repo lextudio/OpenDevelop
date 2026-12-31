@@ -41,6 +41,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -55,6 +56,10 @@
                                      Content="{core:Localize Dialog.Customize.ToolbarOption}" Checked="BarChanged" />
                         <ComboBox x:Name="toolBarBox" Grid.Row="2" Grid.Column="1" DisplayMemberPath="Name"
                                   AutomationProperties.Name="{core:Localize Dialog.Customize.ToolbarOption}" SelectionChanged="BarChanged" />
+                        <RadioButton x:Name="contextMenuOption" Grid.Row="3" VerticalAlignment="Center" Margin="0,6,10,0"
+                                     Content="{core:Localize Dialog.Customize.ContextMenuOption}" Checked="BarChanged" />
+                        <ComboBox x:Name="contextMenuBox" Grid.Row="3" Grid.Column="1" Margin="0,6,0,0" DisplayMemberPath="Name"
+                                  AutomationProperties.Name="{core:Localize Dialog.Customize.ContextMenuOption}" SelectionChanged="BarChanged" />
                     </Grid>
                     <TextBlock DockPanel.Dock="Top" Margin="0,0,0,4" Text="{core:Localize Dialog.Customize.Controls}" />
                     <StackPanel DockPanel.Dock="Right" Margin="10,0,0,0" MinWidth="140">
@@ -62,6 +67,12 @@
                         <Button x:Name="deleteButton" Content="{core:Localize Global.Delete}" Padding="12,3" Margin="0,0,0,6" Click="DeleteClick" />
                         <Button x:Name="moveUpButton" Content="{core:Localize Global.MoveUp}" Padding="12,3" Margin="0,0,0,6" Click="MoveUpClick" />
                         <Button x:Name="moveDownButton" Content="{core:Localize Global.MoveDown}" Padding="12,3" Margin="0,0,0,6" Click="MoveDownClick" />
+                        <Button x:Name="modifyButton" Padding="12,3" Margin="0,0,0,6" Click="ModifyClick" AutomationProperties.Name="{core:Localize Dialog.Customize.ModifySelection}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{core:Localize Dialog.Customize.ModifySelection}" />
+                                <TextBlock Text="&#x25BE;" Margin="6,0,0,0" />
+                            </StackPanel>
+                        </Button>
                         <CheckBox x:Name="beginGroupBox" Content="{core:Localize Dialog.Customize.BeginGroup}" Margin="0,4,0,10" Click="BeginGroupClick" />
                         <Button Content="{core:Localize Dialog.Options.IDEOptions.Keyboard.ResetAll}" Padding="12,3" Click="ResetAllClick" />
                     </StackPanel>

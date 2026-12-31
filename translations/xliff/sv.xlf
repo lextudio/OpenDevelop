@@ -11517,6 +11517,72 @@ Vill du sluta felsöka?</target>
         <target>Menyrad</target>
       </segment>
     </unit>
+    <unit id="u-9fddd019b0b8" name="Dialog.Customize.ContextMenuOption" its:tool="Claude Opus 5.6" lx:written="4109e707498f">
+      <segment state="translated">
+        <source>Context menu:</source>
+        <target>Snabbmeny:</target>
+      </segment>
+    </unit>
+    <unit id="u-d01f3ee5c605" name="Dialog.Customize.ModifySelection" its:tool="Claude Opus 5.6" lx:written="f3ce39670a98">
+      <segment state="translated">
+        <source>Modify Selection</source>
+        <target>Ändra markering</target>
+      </segment>
+    </unit>
+    <unit id="u-888dd2c5a7d5" name="Dialog.Customize.ModifyName" its:tool="Claude Opus 5.6" lx:written="ed971d757786">
+      <segment state="translated">
+        <source>Name...</source>
+        <target>Namn...</target>
+      </segment>
+    </unit>
+    <unit id="u-e2104a8fd46f" name="Dialog.Customize.DefaultStyle" its:tool="Claude Opus 5.6" lx:written="22022ef3db39">
+      <segment state="translated">
+        <source>Default Style</source>
+        <target>Standardformat</target>
+      </segment>
+    </unit>
+    <unit id="u-e83ebd11e4e1" name="Dialog.Customize.TextOnly" its:tool="Claude Opus 5.6" lx:written="68ce80ccf89c">
+      <segment state="translated">
+        <source>Text Only (Always)</source>
+        <target>Endast text (alltid)</target>
+      </segment>
+    </unit>
+    <unit id="u-d9e95517676b" name="Dialog.Customize.TextOnlyInMenus" its:tool="Claude Opus 5.6" lx:written="d2f4bd0f0080">
+      <segment state="translated">
+        <source>Text Only (in Menus)</source>
+        <target>Endast text (i menyer)</target>
+      </segment>
+    </unit>
+    <unit id="u-a62ee230a0b0" name="Dialog.Customize.ImageAndText" its:tool="Claude Opus 5.6" lx:written="04e336a45a28">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> and Text</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Bild</mrk> och text</target>
+      </segment>
+    </unit>
+    <unit id="u-a193cc3c4efa" name="Dialog.Customize.SolutionFolder" its:tool="Claude Opus 5.6" lx:written="3ba3292a6e49">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target>Lösnings<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c5efe752ba5e" name="Dialog.Customize.SolutionItem" its:tool="Claude Opus 5.6" lx:written="168f29c37baf">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk></source>
+        <target>Lösningsobjekt</target>
+      </segment>
+    </unit>
+    <unit id="u-1df7d67262c8" name="Dialog.Customize.SeveralItems" its:tool="Claude Opus 5.6" lx:written="5f3b8235b8cc">
+      <segment state="translated">
+        <source>Several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>Flera objekt</target>
+      </segment>
+    </unit>
+    <unit id="u-a5fe670bcb1d" name="Dialog.Customize.Package" its:tool="Claude Opus 5.6" lx:written="b58bd16905d2">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paket</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="4ad89d72efc7" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

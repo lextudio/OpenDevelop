@@ -11643,6 +11643,72 @@ Error al iniciar:
         <target>Barra de menús</target>
       </segment>
     </unit>
+    <unit id="u-9fddd019b0b8" name="Dialog.Customize.ContextMenuOption" its:tool="Claude Opus 5.6" lx:written="c088e2c2b781">
+      <segment state="translated">
+        <source>Context menu:</source>
+        <target>Menú contextual:</target>
+      </segment>
+    </unit>
+    <unit id="u-d01f3ee5c605" name="Dialog.Customize.ModifySelection" its:tool="Claude Opus 5.6" lx:written="0ddb61b3c24d">
+      <segment state="translated">
+        <source>Modify Selection</source>
+        <target>Modificar selección</target>
+      </segment>
+    </unit>
+    <unit id="u-888dd2c5a7d5" name="Dialog.Customize.ModifyName" its:tool="Claude Opus 5.6" lx:written="bb884116668a">
+      <segment state="translated">
+        <source>Name...</source>
+        <target>Nombre...</target>
+      </segment>
+    </unit>
+    <unit id="u-e2104a8fd46f" name="Dialog.Customize.DefaultStyle" its:tool="Claude Opus 5.6" lx:written="477c15c8808d">
+      <segment state="translated">
+        <source>Default Style</source>
+        <target>Estilo predeterminado</target>
+      </segment>
+    </unit>
+    <unit id="u-e83ebd11e4e1" name="Dialog.Customize.TextOnly" its:tool="Claude Opus 5.6" lx:written="5fe90957ecd1">
+      <segment state="translated">
+        <source>Text Only (Always)</source>
+        <target>Solo texto (siempre)</target>
+      </segment>
+    </unit>
+    <unit id="u-d9e95517676b" name="Dialog.Customize.TextOnlyInMenus" its:tool="Claude Opus 5.6" lx:written="1063c47470f5">
+      <segment state="translated">
+        <source>Text Only (in Menus)</source>
+        <target>Solo texto (en menús)</target>
+      </segment>
+    </unit>
+    <unit id="u-a62ee230a0b0" name="Dialog.Customize.ImageAndText" its:tool="Claude Opus 5.6" lx:written="37dcd1698f37">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> and Text</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Imagen</mrk> y texto</target>
+      </segment>
+    </unit>
+    <unit id="u-a193cc3c4efa" name="Dialog.Customize.SolutionFolder" its:tool="Claude Opus 5.6" lx:written="2e12b60cf822">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Carpeta</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c5efe752ba5e" name="Dialog.Customize.SolutionItem" its:tool="Claude Opus 5.6" lx:written="3830ff935671">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Elemento</mrk> de <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">solución</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1df7d67262c8" name="Dialog.Customize.SeveralItems" its:tool="Claude Opus 5.6" lx:written="3326654b540a">
+      <segment state="translated">
+        <source>Several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>Varios <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">elemento</mrk>s</target>
+      </segment>
+    </unit>
+    <unit id="u-a5fe670bcb1d" name="Dialog.Customize.Package" its:tool="Claude Opus 5.6" lx:written="ad4da2817ec2">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paquete</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="8ac94dfc226f" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

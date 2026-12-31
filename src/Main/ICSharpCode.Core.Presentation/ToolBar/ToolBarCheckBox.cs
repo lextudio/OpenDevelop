@@ -28,6 +28,7 @@ namespace ICSharpCode.Core.Presentation
 	sealed class ToolBarCheckBox : CheckBox, IStatusUpdate
 	{
 		readonly Codon codon;
+		readonly CommandBarItem look;
 		readonly object caller;
 		readonly ICheckableMenuCommand checkable;
 		// IsCheckedChanged may be a weak event, so the handler is kept here
@@ -39,6 +40,7 @@ namespace ICSharpCode.Core.Presentation
 			ToolTipService.SetShowOnDisabled(this, true);
 			
 			this.codon = codon;
+			this.look = CommandBarCustomization.GetLook(codon);
 			this.caller = caller;
 			this.conditions = conditions;
 			this.Command = CommandWrapper.CreateCommand(codon, conditions);
@@ -50,7 +52,7 @@ namespace ICSharpCode.Core.Presentation
 				UpdateIsChecked();
 			}
 
-			this.Content = ToolBarService.CreateToolBarItemContent(codon);
+			this.Content = ToolBarService.CreateToolBarItemContent(codon, look);
 			if (codon.Properties.Contains("name")) {
 				this.Name = codon.Properties["name"];
 			}
@@ -61,11 +63,11 @@ namespace ICSharpCode.Core.Presentation
 		
 		public void UpdateText()
 		{
-			if (ToolBarService.GetToolTip(codon) is { } toolTip) {
+			if (ToolBarService.GetToolTip(codon, look) is { } toolTip) {
 				this.ToolTip = toolTip;
 			}
-			if (codon.Properties.Contains("label")) {
-				this.Content = ToolBarService.CreateToolBarItemContent(codon);
+			if (codon.Properties.Contains("label") || look != null) {
+				this.Content = ToolBarService.CreateToolBarItemContent(codon, look);
 			}
 		}
 		

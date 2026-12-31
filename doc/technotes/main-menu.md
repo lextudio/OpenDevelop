@@ -239,7 +239,7 @@ users override them, with a page in the Settings dialog, is in [`keyboard-shortc
 
 `CommandBars.xml` beside `KeyBindings.xml` holds only the differences from what the add-ins contribute (`CommandBarsFile`, with an example in its
 comment). `CommandBarCustomization` applies them to the descriptors after `AddInTree.BuildItems` and before `MenuService` and `ToolBarService` make
-controls, for the main menu and the main tool bars only; without the file nothing happens.
+controls, for the main menu, the main tool bars and the context menus (every path with `ContextMenu` in it); without the file nothing happens.
 
 - Items are named by the path and the id of the AddIn tree, added commands by their `CommandKey`. What does not resolve stays in the file.
 - An added command gets a codon of its own (`customizedcommand` names the command), because `KeyBindingService` knows a place by its codon.
@@ -251,5 +251,10 @@ controls, for the main menu and the main tool bars only; without the file nothin
   emptied, that row is still there. The web and mobile versions leave the command out (`Launchers/Shared/hidden-entries.txt`), and the context menu follows.
 - A strip of the main window has `ToolBarOverflow.Footer`, the button "Add or Remove Buttons": such a tool bar always shows its arrow. The tool bars of the pads
   have none and show the arrow only when items are hidden.
-- Only commands with a place in the main menu, on a main tool bar or in a tool window can be added: one of a context menu needs what the menu was opened on.
+- Only commands with a place in the main menu, on a main tool bar or in a tool window can be added: one of a context menu needs what the menu was opened on, so
+  it can be added to that menu only. A command of the main window in a context menu gets the main window as its owner there too.
+- "Modify Selection" gives an item another name or shows its text, its picture or both (`Look` in the file). An item takes that when it is made
+  (`CommandBarCustomization.GetLook`), and its codon stays the same, because the shortcuts know a place by its codon.
+- A context menu made by `MenuService.CreateContextMenu` can be kept by its owner: it is built again when it opens after a change (`Version`).
+- `CustomizeWindow.GetContextMenus` lists the context menus a user can name. A new one worth changing needs a line there.
 - The `<Strips>` part replaces `layouts/ToolBarLayout.xml` of 6.0.0, which is read while there is no new file and never written.

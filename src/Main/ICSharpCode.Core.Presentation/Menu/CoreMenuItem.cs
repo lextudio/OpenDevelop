@@ -32,6 +32,7 @@ namespace ICSharpCode.Core.Presentation
 	{
 		protected readonly Codon codon;
 		internal string CodonId => codon?.Id;
+		readonly CommandBarItem look;
 		protected readonly object caller;
 		protected readonly IReadOnlyCollection<ICondition> conditions;
 		
@@ -44,6 +45,7 @@ namespace ICSharpCode.Core.Presentation
 		public CoreMenuItem(Codon codon, object caller, IReadOnlyCollection<ICondition> conditions)
 		{
 			this.codon = codon;
+			this.look = CommandBarCustomization.GetLook(codon);
 			this.caller = caller;
 			this.conditions = conditions;
 			// LibreWPF's implicit-style lookup only queries the exact element type and does
@@ -58,7 +60,7 @@ namespace ICSharpCode.Core.Presentation
 					Style = Application.Current.TryFindResource(typeof(MenuItem)) as Style;
 			};
 			
-			if (codon.Properties.Contains("icon")) {
+			if (codon.Properties.Contains("icon") && look?.Style is not (CommandBarItemStyle.TextOnly or CommandBarItemStyle.TextOnlyInMenus)) {
 				try {
 					var image = new Image();
 					image.Source = PresentationResourceService.GetBitmapSource(codon.Properties["icon"]);
@@ -74,7 +76,7 @@ namespace ICSharpCode.Core.Presentation
 		public void UpdateText()
 		{
 			if (codon != null) {
-				Header = MenuService.ConvertLabel(StringParser.Parse(codon.Properties["label"]));
+				Header = MenuService.ConvertLabel(look?.Name ?? StringParser.Parse(codon.Properties["label"]));
 			}
 		}
 		

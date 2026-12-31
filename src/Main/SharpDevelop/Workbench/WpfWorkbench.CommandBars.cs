@@ -205,9 +205,10 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				foreach (ToolBar tb in toolBars.Where(tb => ToolBarPath(ToolBarId(tb)) == path))
 					ToolBarService.RefreshToolBar(tb, this, this, path);
 				AssignToolBarBands();
-			} else {
+			} else if (path.StartsWith(CommandCatalog.MainMenuPath, StringComparison.Ordinal)) {
 				BuildMainMenu();
 			}
+			// A context menu is built when it opens.
 			UpdateMenu();
 		}
 

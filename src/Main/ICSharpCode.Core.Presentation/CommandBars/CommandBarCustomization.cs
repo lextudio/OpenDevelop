@@ -2,14 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Xml;
 using System.Xml.Linq;
 
 namespace ICSharpCode.Core.Presentation;
 
 /// <summary>
-/// Applies the user's changes (<see cref="CommandBarsFile"/>) to the menus and tool bars of the main window while they are built. It works on the
-/// descriptors of the AddIn tree, so what a Keystone extension contributes is there like everything else. Other menus are left alone.
+/// Applies the user's changes (<see cref="CommandBarsFile"/>) to the menus and tool bars of the main window and to the context menus while they are
+/// built. It works on the descriptors of the AddIn tree, so what a Keystone extension contributes is there like everything else.
 /// </summary>
 public static class CommandBarCustomization
 {
@@ -25,6 +26,19 @@ public static class CommandBarCustomization
 	static bool isLocated;
 	static readonly Dictionary<(string Path, string Id, string Command), Codon> codons = [];
 	static CommandBarsFile file;
+	// What the user changed of the items being built. An item takes it when it is made, because its codon can be in several menus.
+	static readonly ConditionalWeakTable<Codon, CommandBarItem> looks = new();
+	// What the commands of the main window get as their owner, also when the user put one into a context menu.
+	static object mainWindow;
+
+	/// <summary>Counts the changes, so a menu that is kept knows when to be built again.</summary>
+	internal static int Version { get; private set; }
+
+	/// <summary>The name and the style the user gave the item that is being made from this codon; null for none.</summary>
+	internal static CommandBarItem GetLook(Codon codon) => codon != null && looks.TryGetValue(codon, out var look) ? look : null;
+
+	/// <summary>A name the user typed, without its access key.</summary>
+	internal static string StripAccessKey(string name) => name.Replace("&&", "\0").Replace("&", "").Replace("\0", "&");
 
 	/// <summary>
 	/// Uses this file instead of <c>CommandBars.xml</c> in the user's configuration directory; null keeps the changes in memory only.
@@ -37,6 +51,8 @@ public static class CommandBarCustomization
 		isLocated = true;
 		file = null;
 		codons.Clear();
+		looks.Clear();
+		Version++;
 	}
 
 	static CommandBarsFile Read()
@@ -75,6 +91,8 @@ public static class CommandBarCustomization
 		var changed = filePath == null && file != null ? file : Read();
 		edit(changed);
 		file = changed;
+		looks.Clear();
+		Version++;
 		if (filePath == null)
 			return;
 		try {
@@ -84,7 +102,10 @@ public static class CommandBarCustomization
 		}
 	}
 
-	static bool IsCustomizable(string path) => IsBelow(path, CommandCatalog.MainMenuPath) || IsBelow(path, ToolBarPath) && path != ToolBarPath;
+	static bool IsCustomizable(string path) => IsBelow(path, CommandCatalog.MainMenuPath) || IsBelow(path, ToolBarPath) && path != ToolBarPath || IsContextMenu(path);
+
+	/// <summary>By the names all context menus have in the AddIn tree, those of the extensions (<c>ContextMenus/</c>) too.</summary>
+	static bool IsContextMenu(string path) => path.Contains("ContextMenu", StringComparison.Ordinal);
 
 	static bool IsBelow(string path, string root) => path == root || path.StartsWith(root + "/", StringComparison.Ordinal);
 
@@ -93,9 +114,11 @@ public static class CommandBarCustomization
 	{
 		var list = items.ToList();
 		removed = [];
+		if (path == CommandCatalog.MainMenuPath)
+			mainWindow = owner;
 		if (!IsCustomizable(path) || !Current.HasBars)
 			return list;
-		return Arrange(path, list, new Commands(), owner, removed);
+		return Arrange(path, list, new Commands(), IsContextMenu(path) ? mainWindow ?? owner : owner, removed);
 	}
 
 	static List<MenuItemDescriptor> Arrange(string path, List<MenuItemDescriptor> items, Commands commands, object owner, List<MenuItemDescriptor> removed)
@@ -120,7 +143,13 @@ public static class CommandBarCustomization
 		var ids = CommandBarsFile.WithUniqueIds(items.Select(i => codonOf(i).Id)).ToList();
 		var arranged = Current.Arrange(path, ids, key => commands.Find(key) != null, out var removedItems);
 		removed.AddRange(removedItems.Where(i => !i.IsUserItem).Select(i => items[ids.IndexOf(i.Id)]));
-		return arranged.Select(i => i.IsUserItem ? create(GetCodon(path, kind, i, commands.Find(i.Command))) : items[ids.IndexOf(i.Id)]).ToList();
+		return arranged.Select(i => {
+			var item = i.IsUserItem ? create(GetCodon(path, kind, i, commands.Find(i.Command))) : items[ids.IndexOf(i.Id)];
+			looks.Remove(codonOf(item));
+			if (i.Name != null || i.Style != CommandBarItemStyle.Default)
+				looks.Add(codonOf(item), i);
+			return item;
+		}).ToList();
 	}
 
 	/// <summary>One line of a menu or tool bar in the Customize dialog.</summary>
@@ -141,6 +170,12 @@ public static class CommandBarCustomization
 
 		/// <summary>One entry that makes several commands, such as the list of the open files.</summary>
 		public bool IsList { get; init; }
+
+		/// <summary>The name with <c>&amp;</c> in front of its access key, to be changed; null where the user cannot give a name.</summary>
+		public string EditableName { get; init; }
+
+		/// <summary>The <see cref="Presentation.CommandKey"/>; null for what is no command.</summary>
+		public string CommandKey { get; init; }
 
 		/// <summary>The user removed it from the bar.</summary>
 		public bool IsRemoved { get; init; }
@@ -169,7 +204,9 @@ public static class CommandBarCustomization
 			return new Row {
 				Item = item,
 				IsRemoved = removed.Contains(item),
-				Label = label == null ? null : CommandCatalog.StripMnemonic(StringParser.Parse(label)),
+				Label = item.Name != null ? StripAccessKey(item.Name) : label == null ? null : CommandCatalog.StripMnemonic(StringParser.Parse(label)),
+				EditableName = label == null || type is "Separator" or "Builder" or "Custom" ? null : item.Name ?? StringParser.Parse(label),
+				CommandKey = CommandCatalog.IsCommand(codon) ? CommandKey.FromCodon(codon) : null,
 				Icon = codon.Properties.Contains("icon") ? StringParser.Parse(codon.Properties["icon"]) : null,
 				IsSeparator = type == "Separator",
 				IsMenu = type == "Menu",
@@ -217,10 +254,14 @@ public static class CommandBarCustomization
 
 	/// <summary>
 	/// The commands that make sense anywhere: those of the main menu, the main tool bars and the tool windows. One that is only in a context menu
-	/// needs what the menu was opened on.
+	/// needs what the menu was opened on, so it is there for that menu only.
 	/// </summary>
-	public static IReadOnlyList<CommandCatalogEntry> GetAddableCommands(IEnumerable<AddIn> addIns)
-		=> CommandCatalog.Build(addIns).Where(entry => entry.Items.Where((_, index) => IsInMainWindow(entry, index)).Any()).ToList();
+	/// <param name="path">The menu or tool bar to add one to.</param>
+	public static IReadOnlyList<CommandCatalogEntry> GetAddableCommands(IEnumerable<AddIn> addIns, string path = null)
+	{
+		var own = path != null && IsContextMenu(path) ? GetRows(path, null, withRemoved: true).Select(row => row.CommandKey).ToHashSet() : [];
+		return CommandCatalog.Build(addIns).Where(entry => own.Contains(entry.Key) || entry.Items.Where((_, index) => IsInMainWindow(entry, index)).Any()).ToList();
+	}
 
 	static bool IsInMainWindow(CommandCatalogEntry entry, int index)
 		=> entry.Items[index].Name == "Pad" || IsBelow(entry.ItemPaths[index], CommandCatalog.MainMenuPath) || IsBelow(entry.ItemPaths[index], ToolBarPath)

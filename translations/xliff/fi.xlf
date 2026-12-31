@@ -11517,6 +11517,72 @@ Haluatko lopettaa virheenkorjauksen?</target>
         <target>Valikkorivi</target>
       </segment>
     </unit>
+    <unit id="u-9fddd019b0b8" name="Dialog.Customize.ContextMenuOption" its:tool="Claude Opus 5.6" lx:written="43aa7ea652e6">
+      <segment state="translated">
+        <source>Context menu:</source>
+        <target>Pikavalikko:</target>
+      </segment>
+    </unit>
+    <unit id="u-d01f3ee5c605" name="Dialog.Customize.ModifySelection" its:tool="Claude Opus 5.6" lx:written="3a13650fe665">
+      <segment state="translated">
+        <source>Modify Selection</source>
+        <target>Muokkaa valintaa</target>
+      </segment>
+    </unit>
+    <unit id="u-888dd2c5a7d5" name="Dialog.Customize.ModifyName" its:tool="Claude Opus 5.6" lx:written="81097da4e483">
+      <segment state="translated">
+        <source>Name...</source>
+        <target>Nimi...</target>
+      </segment>
+    </unit>
+    <unit id="u-e2104a8fd46f" name="Dialog.Customize.DefaultStyle" its:tool="Claude Opus 5.6" lx:written="01226fec4684">
+      <segment state="translated">
+        <source>Default Style</source>
+        <target>Oletustyyli</target>
+      </segment>
+    </unit>
+    <unit id="u-e83ebd11e4e1" name="Dialog.Customize.TextOnly" its:tool="Claude Opus 5.6" lx:written="5a2a4fc35afd">
+      <segment state="translated">
+        <source>Text Only (Always)</source>
+        <target>Vain teksti (aina)</target>
+      </segment>
+    </unit>
+    <unit id="u-d9e95517676b" name="Dialog.Customize.TextOnlyInMenus" its:tool="Claude Opus 5.6" lx:written="8a99805134ab">
+      <segment state="translated">
+        <source>Text Only (in Menus)</source>
+        <target>Vain teksti (valikoissa)</target>
+      </segment>
+    </unit>
+    <unit id="u-a62ee230a0b0" name="Dialog.Customize.ImageAndText" its:tool="Claude Opus 5.6" lx:written="c9fa355a5005">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-image">Image</mrk> and Text</source>
+        <target>Kuva ja teksti</target>
+      </segment>
+    </unit>
+    <unit id="u-a193cc3c4efa" name="Dialog.Customize.SolutionFolder" its:tool="Claude Opus 5.6" lx:written="3ec3d22bfef4">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">Folder</mrk></source>
+        <target>Ratkaisu<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c5efe752ba5e" name="Dialog.Customize.SolutionItem" its:tool="Claude Opus 5.6" lx:written="4f7f3b229c1a">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Item</mrk></source>
+        <target>Ratkaisun kohde</target>
+      </segment>
+    </unit>
+    <unit id="u-1df7d67262c8" name="Dialog.Customize.SeveralItems" its:tool="Claude Opus 5.6" lx:written="191807ca02c5">
+      <segment state="translated">
+        <source>Several <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Items</mrk></source>
+        <target>Useita kohteita</target>
+      </segment>
+    </unit>
+    <unit id="u-a5fe670bcb1d" name="Dialog.Customize.Package" its:tool="Claude Opus 5.6" lx:written="3142c1990788">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Package</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">Paketti</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-4e6c4d7fa9fe" name="Dialog.Options.IDEOptions.Keyboard.Search" lx:written="2c33d0d0c080" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Search <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-command">commands</mrk> or shortcuts</source>

@@ -209,9 +209,14 @@ public sealed class CommandBarCustomizationTests : IDisposable
     <ToolbarItem id="Line" type="Separator"/>
     <ToolbarItem id="Box" type="Custom" class="System.Windows.Controls.TextBox"/>
   </Path>
+  <Path name="/SharpDevelop/Pads/BarTest/ContextMenu">
+    <MenuItem id="Four" label="&amp;Four" link="https://example.com/4"/>
+    <MenuItem id="Five" label="F&amp;ive" link="https://example.com/5"/>
+  </Path>
 </AddIn>
 """;
 
+	const string TestContextMenu = "/SharpDevelop/Pads/BarTest/ContextMenu";
 	const string TestMenu = "/SharpDevelop/Workbench/MainMenu/BarTestMenu", TestBar = CommandBarCustomization.ToolBarPath + "/BarTest";
 
 	static void InsertTestAddIn()
@@ -223,6 +228,114 @@ public sealed class CommandBarCustomizationTests : IDisposable
 	}
 
 	static string ShowRows(string path) => string.Join(" ", CommandBarCustomization.GetRows(path, null).Select(r => r.IsSeparator ? "-" : (r.Label ?? r.Item.Id) + (r.IsMenu ? ">" : "")));
+
+	[Fact]
+	public void ANameAndAStyleStayWithTheirItem()
+	{
+		var file = new CommandBarsFile();
+		string added = file.NewUserId();
+		Change(file, items => {
+			items[1] = items[1] with { Name = "&Mine", Style = CommandBarItemStyle.ImageAndText };
+			items.Add(new CommandBarItem { Id = added, Command = "class:New", Name = "Added" });
+		});
+		file = Reload(file);
+		var arranged = file.Arrange(Bar, Defaults, IsKnown, out _);
+		Assert.Equal(("&Mine", CommandBarItemStyle.ImageAndText), (arranged[1].Name, arranged[1].Style));
+		Assert.Equal("Added", arranged[^1].Name);
+		Assert.All(arranged.Where(i => i.Id != "B" && i.Id != added), i => Assert.Null(i.Name));
+
+		// Another change keeps them, and one of an add-in that is removed has them when it comes back; one of the user is forgotten.
+		Change(file, items => { Move(items, "B", 0); Remove(items, added); });
+		Change(file, items => Remove(items, "B"));
+		file.Arrange(Bar, Defaults, IsKnown, out var removed);
+		Assert.Equal("&Mine", Assert.Single(removed).Name);
+		Change(file, items => items.Insert(1, removed[0]));
+		file = Reload(file);
+		Assert.Equal("&Mine", file.Arrange(Bar, Defaults, IsKnown, out _)[1].Name);
+		Assert.DoesNotContain("Added", File.ReadAllText(FilePath));
+
+		Change(file, items => items[1] = items[1] with { Name = null, Style = default });
+		Assert.False(file.HasBars);
+	}
+
+	[UIFact]
+	public void ItemsShowTheNameAndTheStyleTheUserChose()
+	{
+		SD.InitializeForUnitTests();
+		try {
+			InsertTestAddIn();
+			CommandBarCustomization.Use(FilePath);
+			var owner = new Border();
+			var bar = ToolBarService.CreateToolBar(owner, null, TestBar);
+			void Change(string path, string id, string name, CommandBarItemStyle style)
+			{
+				CommandBarCustomization.ChangeItems(path, null, (items, _) => {
+					int index = items.FindIndex(i => i.Id == id);
+					items[index] = items[index] with { Name = name, Style = style };
+				});
+				ToolBarService.RefreshToolBar(bar, owner, null, TestBar);
+			}
+			// This button has a tool tip only.
+			Change(TestBar, "ButtonOne", null, CommandBarItemStyle.TextOnly);
+			Assert.Equal("First", Assert.IsType<Label>(((Button)bar.Items[0]).Content).Content);
+			Change(TestBar, "ButtonOne", "&Mine && yours", CommandBarItemStyle.ImageAndText);
+			var button = (Button)bar.Items[0];
+			Assert.Equal("Mine & yours", Assert.IsType<Label>(button.Content).Content);
+			Assert.StartsWith("Mine & yours (", (string)button.ToolTip);
+			Assert.Equal("Mine & yours - Box", ShowRows(TestBar));
+			Assert.Equal("&Mine && yours", CommandBarCustomization.GetRows(TestBar, null)[0].EditableName);
+			Assert.All(CommandBarCustomization.GetRows(TestBar, null).Skip(1), row => Assert.Null(row.EditableName));
+
+			Change(TestMenu, "Two", "Se&cond", CommandBarItemStyle.Default);
+			MenuItem Top()
+			{
+				var top = Assert.IsAssignableFrom<MenuItem>(Assert.Single(MenuService.CreateMenuItems(owner, null, "/SharpDevelop/Workbench/MainMenu", "Test", true)));
+				MenuService.ExpandSubmenus(top);
+				return top;
+			}
+			Assert.Equal("Se_cond", ((MenuItem)Top().Items[1]).Header);
+			CommandBarCustomization.Change(file => file.ResetAll());
+			Assert.Equal("_Two", ((MenuItem)Top().Items[1]).Header);
+		} finally {
+			SD.TearDownForUnitTests();
+		}
+	}
+
+	[UIFact]
+	public void AContextMenuFollowsTheChangesAlsoWhenItIsKept()
+	{
+		SD.InitializeForUnitTests();
+		try {
+			InsertTestAddIn();
+			CommandBarCustomization.Use(FilePath);
+			object mainWindow = new();
+			MenuService.CreateMenuItems(null, mainWindow, "/SharpDevelop/Workbench/MainMenu", "Test");
+			var context = new object();
+			var menu = MenuService.CreateContextMenu(context, TestContextMenu);
+			string Open()
+			{
+				menu.RaiseEvent(new System.Windows.RoutedEventArgs(ContextMenu.OpenedEvent));
+				return string.Join(" ", menu.Items.OfType<MenuItem>().Select(i => i.Header));
+			}
+			Assert.Equal("_Four F_ive", Open());
+			CommandBarCustomization.ChangeItems(TestContextMenu, null, (items, id) => {
+				Remove(items, "Four");
+				items.Add(new CommandBarItem { Id = id, Command = "item:BarTest/Two" });
+			});
+			Assert.Equal("F_ive _Two", Open());
+			// A command of the main window runs as it does there.
+			Assert.Equal([context, mainWindow], menu.Items.OfType<MenuItem>().Select(i => i.CommandParameter));
+
+			// The removed one can be added here again, but nowhere else.
+			Assert.Contains(CommandBarCustomization.GetAddableCommands(SD.AddInTree.AddIns, TestContextMenu), c => c.Key == "item:BarTest/Four");
+			Assert.DoesNotContain(CommandBarCustomization.GetAddableCommands(SD.AddInTree.AddIns, TestBar), c => c.Key == "item:BarTest/Four");
+			Assert.Equal("item:BarTest/Four", CommandBarCustomization.GetRows(TestContextMenu, null, withRemoved: true).Single(r => r.IsRemoved).CommandKey);
+			CommandBarCustomization.Change(file => file.ResetAll());
+			Assert.Equal("_Four F_ive", Open());
+		} finally {
+			SD.TearDownForUnitTests();
+		}
+	}
 
 	[UIFact]
 	public void TheRowsOfTheDialogFollowTheChanges()
