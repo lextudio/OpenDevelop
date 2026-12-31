@@ -10,7 +10,6 @@ public class GitRepositoryTests
     static readonly LoadOptions Defaults = new();
 
     /// <summary>And cherry-pick and revert.</summary>
-    protected virtual bool HasRebase => true;
 
     [Fact]
     public async Task EmptyRepository_Loads()
@@ -162,10 +161,8 @@ public class GitRepositoryTests
         Assert.True(head.IsMerge);
         Assert.Equal("Merge branch 'feature'", repo.Git("log", "-1", "--format=%s"));
         await git.DeleteBranchAsync("feature", false);
-        if (HasRebase) {
-            await git.RevertAsync(head.Hash, 1);
-            Assert.False(File.Exists(Path.Combine(repo.Folder, "b.txt")));
-        }
+        await git.RevertAsync(head.Hash, 1);
+        Assert.False(File.Exists(Path.Combine(repo.Folder, "b.txt")));
         await git.ResetAsync(first, ResetMode.Hard);
         await git.CreateTagAsync("v1", first, "Release\nnotes");
         Assert.Equal("Release\nnotes", repo.Git("for-each-ref", "--format=%(contents)", "refs/tags/v1"));
@@ -215,13 +212,6 @@ public class GitRepositoryTests
         };
 
         var problem = await Assert.ThrowsAsync<GitException>(Start);
-        if (!HasRebase && operation != PendingOperation.Merge) {
-            // It says so, and changes nothing.
-            Assert.Contains("the built-in git cannot do this", problem.Message);
-            Assert.Equal(PendingOperation.None, (await git.LoadAsync(Defaults)).Pending);
-            Assert.Equal(before, repo.Git("rev-parse", "HEAD"));
-            return;
-        }
         Assert.Contains("a.txt", problem.Message);
         var snapshot = await git.LoadAsync(Defaults);
         Assert.Equal(operation, snapshot.Pending);

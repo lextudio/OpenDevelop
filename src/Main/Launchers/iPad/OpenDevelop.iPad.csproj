@@ -35,8 +35,9 @@
     <!-- Only what is part of the application is compiled ahead; the rest is interpreted. Roslyn is what the user waits for. -->
     <PrecompiledFromIde Include="Microsoft.CodeAnalysis;Microsoft.CodeAnalysis.CSharp;Microsoft.CodeAnalysis.Workspaces;Microsoft.CodeAnalysis.CSharp.Workspaces;Microsoft.CodeAnalysis.Features;Microsoft.CodeAnalysis.CSharp.Features" />
     <Reference Include="@(PrecompiledFromIde->'$(IdeFolder)%(Identity).dll')" />
-    <!-- The engine of the Terminal pad and git are native code, which only the build of the application can link. -->
+    <!-- The engine of the Terminal pad is native code, which only the build of the application can link. -->
     <PackageReference Include="LibGhostty.Net" />
+    <!-- git, compiled ahead with the application. -->
     <PackageReference Include="LeXtudio.EmbeddedGit" />
   </ItemGroup>
   <ItemGroup>

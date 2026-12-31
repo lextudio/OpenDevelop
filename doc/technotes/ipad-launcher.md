@@ -129,10 +129,10 @@ interpreted.
   run, and what it listens to is closed when it ends (`ProcessMembers.Listen`), because the port would stay in use.
 - **The terminal** has the web version's command line (`../Browser/Services`), as no shell can be started: `dotnet`, and commands for files. Its engine is
   LibGhostty, linked into the application as a static library by the package `LibGhostty.Net`.
-- **`git`** is libgit2 in the IDE's process, from the package `LeXtudio.EmbeddedGit`, linked like the terminal's engine: <https://github.com/lextudio/embedded-git> says
-  what it can do. `Ide/DeviceGit.cs` runs each command on a thread of its own, one after the other, for the terminal and for the add-ins; the part that the
+- **`git`** is managed code in the IDE's process: the commands of the package `LeXtudio.EmbeddedGit` over `LeXtudio.NGit`, which is JGit converted to C#: <https://github.com/lextudio/ngit>
+  says what it can do. Both are compiled ahead with the application. `Ide/DeviceGit.cs` runs each command on a thread of its own, one after the other, for the terminal and for the add-ins; the part that the
   web version has too is in `../Browser/Services/Dotnet.cs`. `Library/git/git`, first on the PATH, is an empty file that only shows the IDE that there is one.
-  It is `Git.IsComplete`: the Git Workbench and Git Changes work, and say so when a command needs what this git lacks, such as a rebase or a cherry-pick.
+  It is `Git.IsComplete`: the Git Workbench and Git Changes work, and say so when a command needs what this git lacks, such as hooks, signatures or Git LFS.
   What an add-in writes to a command is read to its end before the command starts. The settings of a user are in `Documents/.gitconfig`.
 - **GitHub** gets the token of the GitHub add-in's sign-in, which the keychain keeps. On a tablet that is the sign-in of the GitHub App "OpenDevelop Mobile", which may
   write to the repositories that the user has chosen for it; the app of a desktop only reads. Other servers are asked without a sign-in.

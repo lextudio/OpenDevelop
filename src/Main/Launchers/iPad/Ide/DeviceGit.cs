@@ -8,7 +8,7 @@ using LeXtudio.EmbeddedGit;
 
 namespace OpenDevelop.Launchers.Browser;
 
-/// <summary>`git` in the IDE's process, with libgit2 of LeXtudio.EmbeddedGit. The commands run one after the other.</summary>
+/// <summary>`git` in the IDE's process, with LeXtudio.EmbeddedGit. The commands run one after the other.</summary>
 static partial class Dotnet
 {
 	/// <summary>The commands that the IDE runs often and that change nothing.</summary>
@@ -38,7 +38,7 @@ static partial class Dotnet
 	static partial void RunGit(DotnetRun run, string[] arguments)
 	{
 		var stop = gitRuns[run.Id] = new CancellationTokenSource();
-		// With the stack of a program's main thread, which libgit2 expects.
+		// With the stack of a program's main thread.
 		new Thread(() => {
 			int code = 1;
 			try {

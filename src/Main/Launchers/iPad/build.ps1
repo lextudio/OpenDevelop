@@ -263,8 +263,6 @@ foreach ($library in $windowLibraries.Where({ $_ -cne 'Microsoft.VisualBasic.dll
 if ([IO.Directory]::Exists("$files/licenses")) { [IO.Directory]::Delete("$files/licenses", $true) }
 Copy-Folder "$repository/legal" "$files/licenses"
 foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.md') { Copy-Into "$repository/$file" "$files/licenses" }
-$gitVersion = "$(& $dotnet msbuild $project -getProperty:EmbeddedGitVersion "-p:TargetFramework=$framework")".Trim()
-Copy-Folder "$env:NUGET_PACKAGES/lextudio.embeddedgit/$gitVersion/THIRD-PARTY-NOTICES" "$files/licenses/git"
 # Those of the libraries, .NET's runtime included.
 $graphs = @($PSScriptRoot, "$PSScriptRoot/Ide", "$PSScriptRoot/Programs", "$PSScriptRoot/Windows", "$shared/Sdk").ForEach({ "$_/obj/project.assets.json" }) -join ','
 & "$shared/pack-licenses.ps1" $files $graphs ($packs.PackageDirectory -join ',') -IdeSource $IdeSource

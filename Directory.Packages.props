@@ -6,7 +6,10 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <!-- The lextudio GitHub Packages build contains native assets for every supported Terminal RID. -->
     <LibGhosttyNetVersion>1.2.0</LibGhosttyNetVersion>
-    <EmbeddedGitVersion>0.3.0</EmbeddedGitVersion>
+    <!-- The git of the iPad version: its commands, the managed git that they use, and the support library of that. -->
+    <EmbeddedGitVersion>0.4.0-preview.5</EmbeddedGitVersion>
+    <NGitVersion>8.1.0-preview.7</NGitVersion>
+    <SharpenVersion>1.0.0-preview.4</SharpenVersion>
     <AndroidGitVersion>2.98.0</AndroidGitVersion>
     <WebGitVersion>2.98.0</WebGitVersion>
     <!-- lextudio's SharpDbg build: the DAP adapter and its whole dependency closure, published by

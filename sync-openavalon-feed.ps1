@@ -96,6 +96,8 @@ if ([string]::IsNullOrWhiteSpace($sdkVersion)) { throw 'global.json does not pin
 $closureCommit = ''
 $libGhosttyVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'LibGhosttyNetVersion'
 $embeddedGitVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'EmbeddedGitVersion'
+$ngitVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'NGitVersion'
+$sharpenVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'SharpenVersion'
 $androidGitVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'AndroidGitVersion'
 $webGitVersion = Get-XmlPropertyValue (Join-Path $PSScriptRoot 'Directory.Packages.props') 'WebGitVersion'
 # The translation SDK (pinned in global.json, as MSBuild reads it) and its library (pinned with the packages) are one publish.
@@ -171,6 +173,8 @@ $packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_;
     [pscustomobject]@{ Id = 'OpenAvalon.Templates'; Version = $openAvalonTemplateVersion; Closure = '' } +
     [pscustomobject]@{ Id = 'LibGhostty.Net'; Version = $libGhosttyVersion; Closure = '' } +
     [pscustomobject]@{ Id = 'LeXtudio.EmbeddedGit'; Version = $embeddedGitVersion; Closure = '' } +
+    [pscustomobject]@{ Id = 'LeXtudio.NGit'; Version = $ngitVersion; Closure = '' } +
+    [pscustomobject]@{ Id = 'LeXtudio.Sharpen'; Version = $sharpenVersion; Closure = '' } +
     [pscustomobject]@{ Id = 'LeXtudio.AndroidGit'; Version = $androidGitVersion; Closure = '' } +
     [pscustomobject]@{ Id = 'LeXtudio.WebGit'; Version = $webGitVersion; Closure = '' } +
     [pscustomobject]@{ Id = 'LeXtudio.Translation'; Version = $translationSdkVersion; Closure = '' } +
@@ -178,7 +182,7 @@ $packages = @($openAvalonPackages | ForEach-Object { [pscustomobject]@{ Id = $_;
     @($forkPackages + $devFlowPackages + $fontPackages + $wpfHotReloadPackages + $sharpDbgPackages + $roslynLanguageServerPackages + $fsAutoCompletePackages + $nodeSdkPackages | ForEach-Object { [pscustomobject]@{ Id = $_.Id; Version = $_.Version; Closure = '' } })
 
 Write-Host "OpenAvalon local feed: $FeedPath"
-Write-Host "OpenAvalon package version: $sdkVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; LeXtudio.EmbeddedGit $embeddedGitVersion; LeXtudio.AndroidGit $androidGitVersion; LeXtudio.WebGit $webGitVersion; LeXtudio.Translation(.Sdk) $translationSdkVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages; $($fsAutoCompletePackages.Count) fsautocomplete packages; $($nodeSdkPackages.Count) Node SDK packages"
+Write-Host "OpenAvalon package version: $sdkVersion ($($openAvalonPackages.Count) packages); LibGhostty.Net $libGhosttyVersion; LeXtudio.EmbeddedGit $embeddedGitVersion; LeXtudio.NGit $ngitVersion; LeXtudio.Sharpen $sharpenVersion; LeXtudio.AndroidGit $androidGitVersion; LeXtudio.WebGit $webGitVersion; LeXtudio.Translation(.Sdk) $translationSdkVersion; $($forkPackages.Count) AvalonEdit/AvalonDock fork packages; $($devFlowPackages.Count) DevFlow packages; $($fontPackages.Count) font packages; $($sharpDbgPackages.Count) SharpDbg packages; $($roslynLanguageServerPackages.Count) Roslyn language-server packages; $($fsAutoCompletePackages.Count) fsautocomplete packages; $($nodeSdkPackages.Count) Node SDK packages"
 if ($Plan) {
     $packages | ForEach-Object { Write-Host "  $($_.Id) $($_.Version)" }
     exit 0

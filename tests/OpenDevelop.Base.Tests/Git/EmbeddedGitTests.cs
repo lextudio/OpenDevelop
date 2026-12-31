@@ -10,7 +10,6 @@ namespace OpenDevelop.Base.Tests;
 public class EmbeddedGitRepositoryTests : GitRepositoryTests
 {
     public EmbeddedGitRepositoryTests() => TemporaryRepository.Runner = EmbeddedGitStarter.Runner;
-    protected override bool HasRebase => false;
 }
 
 public class EmbeddedGitFileDiffTests : FileDiffTests
@@ -21,7 +20,6 @@ public class EmbeddedGitFileDiffTests : FileDiffTests
 public class EmbeddedGitConflictTests : ConflictTests
 {
     public EmbeddedGitConflictTests() => TemporaryRepository.Runner = EmbeddedGitStarter.Runner;
-    protected override bool HasRebase => false;
 }
 
 /// <summary>Runs LeXtudio.EmbeddedGit in this process, with the settings of the tests.</summary>
