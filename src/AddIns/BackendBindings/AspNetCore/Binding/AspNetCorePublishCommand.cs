@@ -79,9 +79,9 @@ namespace ICSharpCode.AspNetCore.AddIn
 	sealed class PublishProfileDialog : Window
 	{
 		readonly string projectDirectory;
-		readonly ComboBox profiles = new() { MinWidth = 390 };
-		readonly TextBox output = new() { MinWidth = 350 };
-		readonly TextBox configuration = new() { Width = 120, Text = "Release", HorizontalAlignment = HorizontalAlignment.Left };
+		readonly ComboBox profiles = new() { MinWidth = 390, Margin = new Thickness(0, 0, 0, 8) };
+		readonly TextBox output = new() { MinWidth = 350, Padding = new Thickness(3), Margin = new Thickness(0, 0, 0, 8) };
+		readonly TextBox configuration = new() { Width = 120, Text = "Release", HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(3), Margin = new Thickness(0, 0, 0, 8) };
 		readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
 		readonly CheckBox saveChanges = new() { Content = ResourceService.GetString("AspNetCore.Publish.SaveChanges") };
 		readonly AspNetCorePublishProfile[] savedProfiles;
@@ -101,19 +101,19 @@ namespace ICSharpCode.AspNetCore.AddIn
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 			grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 			for (var i = 0; i < 6; i++) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-			Add(grid, new TextBlock { Text = ResourceService.GetString("AspNetCore.Publish.Profile"), Margin = LabelMargin() }, 0, 0);
+			Add(grid, new TextBlock { Text = ResourceService.GetString("AspNetCore.Publish.Profile"), Margin = LabelMargin(), VerticalAlignment = VerticalAlignment.Center }, 0, 0);
 			Add(grid, profiles, 0, 1, 2);
-			Add(grid, new TextBlock { Text = ResourceService.GetString("AspNetCore.Publish.OutputFolder"), Margin = LabelMargin() }, 1, 0);
+			Add(grid, new TextBlock { Text = ResourceService.GetString("AspNetCore.Publish.OutputFolder"), Margin = LabelMargin(), VerticalAlignment = VerticalAlignment.Center }, 1, 0);
 			Add(grid, output, 1, 1);
-			var browse = new Button { Content = ResourceService.GetString("Dialog.NewProject.Browse"), Margin = new Thickness(8, 4, 0, 4), MinWidth = 80 };
+			var browse = new Button { Content = ResourceService.GetString("Dialog.NewProject.Browse"), Margin = new Thickness(8, 0, 0, 8), Padding = new Thickness(10, 2, 10, 2), MinWidth = 80 };
 			Add(grid, browse, 1, 2);
-			Add(grid, new TextBlock { Text = ResourceService.GetString("SolutionConfiguration.Configuration"), Margin = LabelMargin() }, 2, 0);
+			Add(grid, new TextBlock { Text = ResourceService.GetString("SolutionConfiguration.Configuration"), Margin = LabelMargin(), VerticalAlignment = VerticalAlignment.Center }, 2, 0);
 			Add(grid, configuration, 2, 1);
-			details.Margin = new Thickness(0, 10, 0, 6); Add(grid, details, 3, 0, 3);
-			saveChanges.Margin = new Thickness(0, 0, 0, 12); Add(grid, saveChanges, 4, 0, 3);
+			details.Margin = new Thickness(0, 8, 0, 12); Add(grid, details, 3, 0, 3);
+			saveChanges.Margin = new Thickness(0, 0, 0, 20); Add(grid, saveChanges, 4, 0, 3);
 			var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-			var publish = new Button { Content = ResourceService.GetString("AspNetCore.Publish.Publish"), IsDefault = true, MinWidth = 85, Margin = new Thickness(8, 0, 0, 0) };
-			var cancel = new Button { Content = ResourceService.GetString("Global.CancelButtonText"), IsCancel = true, MinWidth = 85 };
+			var publish = new Button { Content = ResourceService.GetString("AspNetCore.Publish.Publish"), IsDefault = true, MinWidth = 85, Padding = new Thickness(14, 4, 14, 4), Margin = new Thickness(8, 0, 0, 0) };
+			var cancel = new Button { Content = ResourceService.GetString("Global.CancelButtonText"), IsCancel = true, MinWidth = 85, Padding = new Thickness(14, 4, 14, 4) };
 			buttons.Children.Add(cancel); buttons.Children.Add(publish); Add(grid, buttons, 5, 0, 3);
 			Content = grid;
 			profiles.Items.Add(ResourceService.GetString("AspNetCore.Publish.CustomFolder"));
@@ -124,7 +124,8 @@ namespace ICSharpCode.AspNetCore.AddIn
 			profiles.SelectedIndex = savedProfiles.Length > 0 ? 1 : 0;
 		}
 
-		static Thickness LabelMargin() => new(0, 8, 12, 4);
+		// The same distance below as the field beside it.
+		static Thickness LabelMargin() => new(0, 0, 12, 8);
 
 		static void Add(Grid grid, UIElement element, int row, int column, int columnSpan = 1)
 		{
