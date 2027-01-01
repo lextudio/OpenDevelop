@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using ICSharpCode.Core.Presentation;
 using OpenDevelop.Terminal;
 using Xunit;
 
@@ -66,7 +67,14 @@ public sealed class TerminalShortcutsTests
 	{
 		var overrides = new Dictionary<string, string> { ["terminal:Copy"] = "Ctrl+Alt+C" };
 
-		Assert.Equal(TerminalShortcut.Copy, TerminalShortcuts.Match(Key.C, ModifierKeys.Control | ModifierKeys.Alt, isMac: false, overrides));
+		// The left Ctrl and Alt keys: on Windows the keyboard is asked, which only a UI thread can do.
+		var original = KeyBindingService.IsAltGrDown;
+		try {
+			KeyBindingService.IsAltGrDown = () => false;
+			Assert.Equal(TerminalShortcut.Copy, TerminalShortcuts.Match(Key.C, ModifierKeys.Control | ModifierKeys.Alt, isMac: false, overrides));
+		} finally {
+			KeyBindingService.IsAltGrDown = original;
+		}
 		Assert.Null(TerminalShortcuts.Match(Key.C, ModifierKeys.Control | ModifierKeys.Shift, isMac: false, overrides)); // the old key is free: the shell gets it
 		Assert.Equal(TerminalShortcut.Paste, TerminalShortcuts.Match(Key.V, ModifierKeys.Control | ModifierKeys.Shift, isMac: false, overrides)); // others keep theirs
 	}

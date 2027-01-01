@@ -35,9 +35,13 @@ public sealed class EditorTipsAndDialogsTests : IDisposable
 	}
 
 	/// <summary>The light bulb and a tip stayed on the screen, over another document, when a floating window was moved.</summary>
+	[Fact]
+	public void AMovedWindowClosesTheBulbAndTheTipOfItsEditor() => RunAlone();
+
 	[UIFact]
-	public void AMovedWindowClosesTheBulbAndTheTipOfItsEditor()
+	public void AMovedWindowClosesTheBulbAndTheTipOfItsEditor_Child()
 	{
+		SkipUnlessAlone();
 		using var editor = new CodeEditorView();
 		var first = new Window { Content = new Border() };
 		// As in a docking layout, the logical parent stays in the main window when the document floats.
@@ -75,9 +79,13 @@ public sealed class EditorTipsAndDialogsTests : IDisposable
 	}
 
 	/// <summary>The light bulb was drawn in the middle of the code after a floating document was docked.</summary>
+	[Fact]
+	public void TheBulbFollowsItsLineWhenTheLayoutMovesIt() => RunAlone();
+
 	[UIFact]
-	public void TheBulbFollowsItsLineWhenTheLayoutMovesIt()
+	public void TheBulbFollowsItsLineWhenTheLayoutMovesIt_Child()
 	{
+		SkipUnlessAlone();
 		using var editor = new CodeEditorView { Document = new("class C\n{\n}\n") };
 		var root = new Border { Child = editor };
 		var source = (PresentationSource)Activator.CreateInstance(typeof(PresentationSource).Assembly.GetType("System.Windows.PortablePresentationSource", true)!, true)!;
@@ -104,6 +112,16 @@ public sealed class EditorTipsAndDialogsTests : IDisposable
 			root.Arrange(new Rect(0, 0, 600 + root.Padding.Left, 400 + root.Padding.Top));
 			root.UpdateLayout();
 		}
+	}
+
+	/// <summary>The picture of the light bulb belongs to the thread that showed it first, and every test has a thread of its own.</summary>
+	static void RunAlone([CallerMemberName] string test = "") =>
+		WpfTestChild.Run("-method", "*" + nameof(EditorTipsAndDialogsTests) + "." + test + "_Child");
+
+	static void SkipUnlessAlone()
+	{
+		if (Environment.GetEnvironmentVariable("LIBREWPF_WPF_CHILD") != "1")
+			Assert.Skip("Run only by the test of the same name, in a fresh process.");
 	}
 
 	static Window Holding(Window window, UIElement place)

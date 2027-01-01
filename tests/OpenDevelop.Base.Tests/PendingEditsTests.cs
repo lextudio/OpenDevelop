@@ -114,6 +114,8 @@ public sealed class PendingEditsTests : IDisposable
 		object Blank(string name) => RuntimeHelpers.GetUninitializedObject(assembly.GetType("ICSharpCode.SharpDevelop.Workbench." + name, throwOnError: true)!);
 		object layout = Blank("AvalonDockLayout");
 		layout.GetType().GetField("workbench", Any)!.SetValue(layout, Blank("WpfWorkbench"));
+		// A new title looks for other documents of the same name.
+		layout.GetType().GetField("workbenchWindows", Any)!.SetValue(layout, new List<IWorkbenchWindow>());
 		var window = (IWorkbenchWindow)Activator.CreateInstance(assembly.GetType("ICSharpCode.SharpDevelop.Workbench.AvalonWorkbenchWindow", throwOnError: true)!, layout)!;
 		window.ViewContents.Add(view);
 		return window;

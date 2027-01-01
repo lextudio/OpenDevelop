@@ -150,7 +150,12 @@ public sealed class PropertyPadPlaceChildTests
 		Wait(100);
 		Assert.Equal("Bold", values["FontWeight"]);
 		Assert.Equal(700, Viewer().VerticalOffset);
-		// The panel moves it.
+		// The panel moves it. The place is kept for a second only, which a slow computer has used up by now: an answer that leaves the
+		// rows as they are starts it again.
+		works.SetValue(keys, true);
+		type.GetMethod("Show")!.Invoke(keys, new object[] { () => { } });
+		root.InvalidateArrange();
+		root.UpdateLayout();
 		Viewer().ScrollToVerticalOffset(733);
 		Wait(50);
 		Assert.Equal(700, Viewer().VerticalOffset);

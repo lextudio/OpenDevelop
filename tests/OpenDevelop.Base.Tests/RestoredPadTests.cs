@@ -11,8 +11,10 @@ namespace OpenDevelop.Base.Tests;
 
 /// <summary>A saved layout brings a pad back by making it visible, without Show(); the pad stayed empty then.</summary>
 [Collection(ProcessWideStateCollection.Name)]
-public sealed class RestoredPadTests
+public sealed class RestoredPadTests : IDisposable
 {
+	public void Dispose() => SD.TearDownForUnitTests();
+
 	static readonly Assembly Ide = Assembly.Load("OpenDevelop");
 
 	[UITheory]

@@ -223,7 +223,12 @@ public sealed class AspNetCoreSdkTemplateTests
             Assert.Contains("@model My.App.Pages.my_pageModel", await Add(mvc + "RazorPage", "my-page", "my-page.cshtml"));
             Assert.Contains("class my_pageModel : PageModel", File.ReadAllText(Path.Combine(pages, "my-page.cshtml.cs")));
             Assert.Contains("@namespace My.App.Pages", await Add(mvc + "ViewImports", "_ViewImports", "_ViewImports.cshtml"));
-            Assert.Contains("namespace My.App.Pages", await Add("Microsoft.AspNetCore.Components.RazorComponent", "Counter", "Counter.razor.cs", new() { ["use-code-behind"] = "true" }));
+            // The component of .NET 10, which the IDE offers where that is installed too, has no class of its own and asks for no namespace.
+            const string component = "Microsoft.AspNetCore.Components.RazorComponent";
+            if (templates.Where(t => t.GroupIdentity == component).Max(t => t.DotNetVersion) >= 11)
+                Assert.Contains("namespace My.App.Pages", await Add(component, "Counter", "Counter.razor.cs", new() { ["use-code-behind"] = "true" }));
+            else
+                Assert.DoesNotContain(templates.Single(t => t.GroupIdentity == component).TemplateParameters, parameter => parameter.Name == "namespace");
             Assert.Contains("csharp_namespace = \"My.App.Pages\"", await Add("Microsoft.Web.Grpc.Protobuf", "greet", "greet.proto"));
             Assert.Contains("namespace Mine", await Add(mvc + "ApiController", "OwnController", "OwnController.cs", new() { ["namespace"] = "Mine" }));
 

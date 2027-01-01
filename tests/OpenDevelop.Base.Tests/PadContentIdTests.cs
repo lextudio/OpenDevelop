@@ -9,8 +9,11 @@ using Xunit;
 namespace OpenDevelop.Base.Tests;
 
 /// <summary>A layout file names the pads by their ids, so an id must be the same in every language of the interface.</summary>
-public sealed class PadContentIdTests
+[Collection(ProcessWideStateCollection.Name)]
+public sealed class PadContentIdTests : IDisposable
 {
+	public void Dispose() => SD.TearDownForUnitTests();
+
 	static readonly Assembly Ide = Assembly.Load("OpenDevelop");
 
 	/// <summary>

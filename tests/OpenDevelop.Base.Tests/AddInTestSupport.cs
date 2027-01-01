@@ -29,6 +29,9 @@ static class AddInTestSupport
 		{
 			["AddInManager2.TrustedRepositories.TrustWarning"] = "Trust {0}? An add-in runs with all your rights.",
 			["AddInManager2.TrustedRepositories.AlreadyListed"] = "{0} is already in the list.",
+			["AddInManager.GitHub.NotReached"] = "GitHub could not be reached: {0}",
+			["AddInManager.GitHub.NoReleases"] = "GitHub has no public repository {0}, or it has no releases.",
+			["AddInManager.GitHub.Answered"] = "GitHub answered {0}.",
 			["AddInManager2.UnsupportedArchitecture"] = "{0} cannot be installed here: it supports only {1} processors, and this is {2}.",
 			["AddInManager2.UnsupportedOperatingSystem"] = "{0} cannot be installed here: it supports only {1}, and this is {2}.",
 		};
