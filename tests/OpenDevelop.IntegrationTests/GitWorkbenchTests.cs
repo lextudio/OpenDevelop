@@ -140,7 +140,8 @@ public sealed class GitWorkbenchTests(GitWorkbenchTests.SharedIde shared) : ICla
             => WaitAsync(Ide, what, state => state.GetProperty("success").GetBoolean() && Strings(state, "rows").SequenceEqual(rows), "od.git-workbench.diff");
         var diff = await WaitForDiffAsync("Both changes", "0: main → changed", "0: ∅ → added");
         Assert.True(diff.GetProperty("canBeSplit").GetBoolean(), diff.ToString());
-        Assert.Equal(["Stage This Change, Discard This Change…"], Strings(diff, "tools"));
+        // The buttons are placed once the lines are laid out.
+        await WaitAsync(Ide, "The buttons beside the change", state => Strings(state, "tools").SequenceEqual(["Stage This Change, Discard This Change…"]), "od.git-workbench.diff");
 
         await Ide.InvokeAsync("od.git-workbench.diff-apply", "1");
         await WaitForDiffAsync("The change that is left", "0: main → changed", "added");
@@ -261,8 +262,8 @@ public sealed class GitWorkbenchTests(GitWorkbenchTests.SharedIde shared) : ICla
 
         // Made outside the IDE; nothing asks the view to refresh.
         Assert.NotEqual(0, repository.Run("merge", "topic").Code);
-        state = await WaitAsync(Ide, "The conflict", state => state.GetProperty("pending").GetString() == "Merge");
-        Assert.StartsWith("Uncommitted changes", Subjects(state)[0]);
+        // A refresh during the merge can see the operation before the files; the next one has both.
+        await WaitAsync(Ide, "The conflict", state => state.GetProperty("pending").GetString() == "Merge" && Subjects(state)[0].StartsWith("Uncommitted changes"));
         changes = await WaitForChangesAsync(Ide, "The file in conflict", state => Strings(state, "unstaged").Contains("! a.txt"));
         Assert.Equal("", changes.GetProperty("message").GetString());
 

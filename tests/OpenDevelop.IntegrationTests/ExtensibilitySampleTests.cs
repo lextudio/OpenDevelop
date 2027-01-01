@@ -990,11 +990,13 @@ public sealed class ExtensibilitySampleTests(OpenDevelopAppFixture _app) : IClas
                 + Environment.NewLine + output + ":" + Environment.NewLine + generated);
             Assert.Contains("namespace P.Root", generated);
             string saved = "";
-            for (int i = 0; i < 100 && !saved.Contains("Notes.Designer.cs"); i++) {
+            for (int i = 0; i < 100 && !(saved.Contains("<LastGenOutput>") && saved.Contains("<DependentUpon>")); i++) {
                 await Task.Delay(100, ct);
                 saved = await System.IO.File.ReadAllTextAsync(project, ct);
             }
-            Assert.Contains("<Compile Include=\"Notes.Designer.cs\"", saved);
+            // The SDK's wildcard includes the file already, so the project only updates it.
+            Assert.Contains("<Compile Update=\"Notes.Designer.cs\"", saved);
+            Assert.DoesNotContain("Include=\"Notes.Designer.cs\"", saved);
             Assert.Contains("<DependentUpon>Notes.odsample</DependentUpon>", saved);
             Assert.Contains("<LastGenOutput>Notes.Designer.cs</LastGenOutput>", saved);
         } finally {

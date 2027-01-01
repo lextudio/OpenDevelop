@@ -2963,9 +2963,9 @@ public sealed class WorkbenchTests
             return await QueryAsync();
         }
         static string Name(JsonElement tab) => System.IO.Path.GetFileName(tab.GetProperty("file").GetString()!);
-        // The Start Page can come back while the test runs; only the tabs of the three files count.
+        // The Start Page and the files the solution had open last time can come back while the test runs; only the tabs of the three files count.
         static IEnumerable<JsonElement> FileTabs(JsonElement query) => query.GetProperty("tabs").EnumerateArray()
-            .Where(tab => tab.GetProperty("file").ValueKind == JsonValueKind.String);
+            .Where(tab => tab.GetProperty("file").ValueKind == JsonValueKind.String && Name(tab) is "Widget.cs" or "Notes.txt" or "WidgetService.cs");
         static Dictionary<string, JsonElement> ByName(JsonElement query) => FileTabs(query).ToDictionary(Name);
         static string Color(JsonElement query, string name) => ByName(query)[name].GetProperty("tabColor").GetString()!;
         // Polls until the arranged tabs satisfy the condition: an option reaches the tab items with the next layout pass.

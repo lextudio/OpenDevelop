@@ -45,8 +45,12 @@ public sealed class SdkMigrationIntegrationTests
         using var ide = await IsolatedIde.StartAsync(work.CreateConfigDirectory());
         AssertSuccess(await ide.InvokeAsync("od.open-solution", project));
         await ide.InvokeAsync("od.open-file", code);
-        // Until the restore has finished the project has no references at all, and the editor reports other errors.
-        await WaitForErrorTagsAsync(ide, "CS0246", expected: true);
+        // The restore brings the reference assemblies of WPF, so only the Windows Forms project, which is not for Windows, has errors.
+        if (kind == "winforms")
+            await WaitForErrorTagsAsync(ide, "CS0246", expected: true);
+        else
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(() => Task.FromResult(File.Exists(Path.Combine(work.Path, "obj", "project.assets.json"))),
+                TimeSpan.FromSeconds(90)), "The project was not restored.");
 
         // The user's way: edit the first line of the project file in the editor and save it.
         await ide.InvokeAsync("od.open-file", project);
@@ -58,6 +62,14 @@ public sealed class SdkMigrationIntegrationTests
 
         await ide.InvokeAsync("od.open-file", code);
         await WaitForErrorTagsAsync(ide, "CS0", expected: false);
+        if (kind == "wpf")
+        {
+            // It had no error to clear: a new one must be the only one, so the editor does report them.
+            AssertSuccess(await ide.InvokeAsync("od.file.replace-text", code, "\"Changed\"", "MissingName"));
+            await WaitForErrorTagsAsync(ide, "MissingName", expected: true);
+            await WaitForErrorTagsAsync(ide, "InitializeComponent", expected: false);
+            await WaitForErrorTagsAsync(ide, "Greeting", expected: false);
+        }
     }
 
     /// <summary>The debug information has the real path, the IDE the one with the link: the breakpoint must still be hit (issue 48).</summary>

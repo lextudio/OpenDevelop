@@ -41,6 +41,8 @@ public sealed class RuntimeUpgradeIntegrationTests : IDisposable
         // retarget would fail for a reason that is not about this scenario.
         if (!IsRuntimeInstalled("11."))
             Assert.Skip("No .NET 11 runtime is installed, so the net11.0 half of this scenario cannot run here.");
+        if (!IsRuntimeInstalled("10."))
+            Assert.Skip("No .NET 10 runtime is installed, so the net10.0 half of this scenario cannot run here.");
 
         var breakpointLine = FindLine(ProgramPath, "var message = ComputeGreeting(\"Runtime\");");
 
@@ -55,7 +57,7 @@ public sealed class RuntimeUpgradeIntegrationTests : IDisposable
         var contextMenu = await _app.InvokeAsync("od.project-context-menu", "RuntimeUpgradeApp");
         Assert.Contains(
             contextMenu.GetProperty("labels").EnumerateArray(),
-            l => l.GetString()!.Replace("&", "").Contains("Edit Project File", StringComparison.OrdinalIgnoreCase));
+            l => l.GetString()!.Replace("_", "").Contains("Edit Project File", StringComparison.OrdinalIgnoreCase));
 
         await _app.InvokeAsync("od.open-file", ProjectPath);
         File.WriteAllText(

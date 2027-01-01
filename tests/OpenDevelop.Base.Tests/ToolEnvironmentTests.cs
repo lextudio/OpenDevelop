@@ -1,3 +1,4 @@
+using Debugger.AddIn.Service.Dap;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Debugging;
 using ICSharpCode.SharpDevelop.Extensibility;
@@ -15,10 +16,17 @@ namespace OpenDevelop.Base.Tests;
 public sealed class ToolEnvironmentTests : IDisposable
 {
 	readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("od-tool-environment");
+	// The command never runs the adapter, but its place is asked for. CI has none beside the test program.
+	readonly string? ownAdapter;
 
 	public ToolEnvironmentTests()
 	{
 		SD.InitializeForUnitTests();
+		if (DapSession.FindAdapter() == null) {
+			ownAdapter = Path.Combine(AppContext.BaseDirectory, "Debugger", "SharpDbg.Cli.dll");
+			Directory.CreateDirectory(Path.GetDirectoryName(ownAdapter)!);
+			File.WriteAllBytes(ownAdapter, []);
+		}
 		SD.Services.AddService(typeof(IProjectService), FileChangeWatcherTests.Answering<IProjectService>.Create((_, _) => null)); // no solution
 		SD.Services.AddService(typeof(IWorkbench), FileChangeWatcherTests.Answering<IWorkbench>.Create((_, _) => null));
 		SD.Services.AddService(typeof(IOutputPad), FileChangeWatcherTests.Answering<IOutputPad>.Create((_, _) => null));
@@ -36,6 +44,8 @@ public sealed class ToolEnvironmentTests : IDisposable
 		DebugAdapters.DotNetAdapterPreparer = null;
 		SD.TearDownForUnitTests();
 		directory.Delete(true);
+		if (ownAdapter != null)
+			File.Delete(ownAdapter);
 	}
 
 	[Theory]
