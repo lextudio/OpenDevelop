@@ -84,6 +84,24 @@ public sealed class DocumentPlacesTests
 			windows.Select(w => new Rect(w.RootPanel.FloatingLeft, w.RootPanel.FloatingTop, w.RootPanel.FloatingWidth, w.RootPanel.FloatingHeight)));
 	}
 
+	/// <summary>Docked again while debugging, the document was gone and its empty window stayed.</summary>
+	[UIFact]
+	public void AWindowOfTheLayoutBefore_DocksItsDocumentInTheNewOne()
+	{
+		var current = new LayoutRoot { RootPanel = new LayoutPanel(Pane("a")) };
+		var floating = Pane("b");
+		current.FloatingWindows.Add(Window(10, 10, floating));
+		var document = floating.Children[0];
+		((ILayoutPreviousContainer)document).PreviousContainer = current.RootPanel.Descendents().OfType<LayoutDocumentPane>().Single();
+
+		var manager = Load(current, NewLayout(), "a", "b");
+		DocumentPlaces.ForgetPlacesOfOtherLayouts(manager.Layout);
+		document.DockAsDocument();
+
+		Assert.Equal("a b*", MainWindow(manager.Layout));
+		Assert.Empty(manager.Layout.FloatingWindows);
+	}
+
 	[UIFact]
 	public void TabGroupsSideBySide_StayInTheMainWindow_AtThePlaceTheLayoutHasForDocuments()
 	{

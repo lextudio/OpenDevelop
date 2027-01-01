@@ -35,6 +35,18 @@ static class DocumentPlaces
         }
     }
 
+    /// <summary>
+    /// A document in a window of its own stays the same entry in the new layout, and still has the tab group of the old one as the place to go
+    /// back to. Docked there, it would be in no window at all.
+    /// </summary>
+    public static void ForgetPlacesOfOtherLayouts(LayoutRoot layout)
+    {
+        foreach (ILayoutPreviousContainer document in layout.FloatingWindows.SelectMany(window => window.Descendents()).OfType<LayoutDocument>()) {
+            if (document.PreviousContainer is { } place && place.Root != layout)
+                document.PreviousContainer = null;
+        }
+    }
+
     static LayoutDocumentPaneGroup OutermostGroup(ILayoutElement element)
     {
         LayoutDocumentPaneGroup outermost = null;

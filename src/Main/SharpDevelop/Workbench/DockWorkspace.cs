@@ -383,6 +383,7 @@ internal sealed class DockWorkspace : ObservableObjectBase, ILayoutUpdateStrateg
         } finally {
             serializer.LayoutSerializationCallback -= LayoutSerializationCallback;
         }
+        DocumentPlaces.ForgetPlacesOfOtherLayouts(dockingManager.Layout);
         DockedPadSize.RepairFlatGroups(dockingManager.Layout);
         SelectTabs(selected);
         if (document != null && Layout.Descendents().OfType<LayoutDocument>().FirstOrDefault(d => ReferenceEquals(d.Content, document)) is { } restored)
