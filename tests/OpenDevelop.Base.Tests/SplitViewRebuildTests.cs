@@ -190,6 +190,8 @@ public sealed class SplitViewRebuildTests : IDisposable
 				RuntimeHelpers.GetUninitializedObject(assembly.GetType("ICSharpCode.SharpDevelop.Workbench." + name, throwOnError: true)!);
 			object layout = Blank("AvalonDockLayout");
 			layout.GetType().GetField("workbench", Any)!.SetValue(layout, Blank("WpfWorkbench"));
+			// A new name of a document asks the layout for the other windows.
+			layout.GetType().GetField("workbenchWindows", Any)!.SetValue(layout, new List<IWorkbenchWindow>());
 			instance = Activator.CreateInstance(
 				assembly.GetType("ICSharpCode.SharpDevelop.Workbench.AvalonWorkbenchWindow", throwOnError: true)!, layout)!;
 		}

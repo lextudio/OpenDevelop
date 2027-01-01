@@ -11,8 +11,8 @@ Numbers as of 2026-12-26. "Ahead" are our own commits, "behind" upstream's that 
 | Part | Upstream | Our fork, branch | Based on | Ahead / behind | Used by OpenDevelop as |
 |---|---|---|---|---|---|
 | Debug adapter | MattParkerDev/sharpdbg `main` | lextudio/sharpdbg `opendevelop` | c4a7c53c4, 2026-12-15 | 73 / 0 | `LeXtudio.SharpDbg.*` packages |
-| Text editor | icsharpcode/AvalonEdit `master` | lextudio/AvalonEdit `master` | ed0bd1490, 2025-12-04 | 61 / 0 | `ICSharpCode.AvalonEdit*.OpenAvalon` 6.3.1.143 |
-| Docking | Dirkster99/AvalonDock `master` | lextudio/AvalonDock `opendevelop` | 77f7bd551, 2026-12-12 | 24 / 0 | `Dirkster.AvalonDock*` 5.2.0-opendevelop.14 |
+| Text editor | icsharpcode/AvalonEdit `master` | lextudio/AvalonEdit `master` | ed0bd1490, 2025-12-04 | 65 / 0 | `LeXtudio.Editor*.OpenAvalon` 6.3.1.145 |
+| Docking | Dirkster99/AvalonDock `master` | lextudio/AvalonDock `opendevelop` | 77f7bd551, 2026-12-12 | 27 / 0 | `LeXtudio.Docking*` 5.2.0-opendevelop.16 |
 | WPF | wieslawsoltes/LibreWPF `progpu-rendering-port`, itself a fork of dotnet/wpf | lextudio/LibreWPF `openavalon` | 27ac08073, 2026-12-25 (dotnet/wpf: not measured since) | 438 / 0 | `OpenAvalon.*`, pinned by `OpenAvalon.Sdk` in `global.json` |
 | Windows Forms | wieslawsoltes/LibreWinForms `main`, itself a fork of dotnet/winforms | lextudio/LibreWinForms `openavalon` | e8067714e, 2026-09-30 (dotnet/winforms: 470812fec, 2026-07-08) | 317 / 0 (dotnet/winforms: 1028 behind) | the same |
 | Graphics engine | wieslawsoltes/ProGPU `main` | lextudio/ProGPU `openavalon` | ed916d29f, 2026-12-25 | 34 / 0 | the same |

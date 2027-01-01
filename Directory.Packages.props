@@ -55,16 +55,16 @@
     <PackageVersion Include="Markdig.Signed" Version="0.44.0" />
     <!-- Published by the AvalonDock fork's workflow, like the AvalonEdit package below; both replaced a vendored
          submodule that carried its own provider pins. -->
-    <PackageVersion Include="Dirkster.AvalonDock.Core" Version="5.2.0-opendevelop.14" />
-    <PackageVersion Include="Dirkster.AvalonDock.OpenAvalon" Version="5.2.0-opendevelop.14" />
-    <PackageVersion Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.2.0-opendevelop.14" />
-    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS.OpenAvalon" Version="5.2.0-opendevelop.14" />
-    <PackageVersion Include="Dirkster.AvalonDock.Themes.VS2013.OpenAvalon" Version="5.2.0-opendevelop.14" />
+    <PackageVersion Include="LeXtudio.Docking.Core" Version="5.2.0-opendevelop.16" />
+    <PackageVersion Include="LeXtudio.Docking.OpenAvalon" Version="5.2.0-opendevelop.16" />
+    <PackageVersion Include="LeXtudio.Docking.Serializer.Xml" Version="5.2.0-opendevelop.16" />
+    <PackageVersion Include="LeXtudio.Docking.Themes.VS.OpenAvalon" Version="5.2.0-opendevelop.16" />
+    <PackageVersion Include="LeXtudio.Docking.Themes.VS2013.OpenAvalon" Version="5.2.0-opendevelop.16" />
     <!-- Published by the AvalonEdit fork's own workflow (nuget.pkg.github.com/lextudio). It replaced the
          src/Libraries/AvalonEdit submodule, whose vendored global.json pinned its own WPF SDK and had to be
          bumped with every provider release; the package carries that pin instead. -->
-    <PackageVersion Include="ICSharpCode.AvalonEdit.OpenAvalon" Version="6.3.1.143" />
-    <PackageVersion Include="ICSharpCode.AvalonEdit.TextMate.OpenAvalon" Version="6.3.1.143" />
+    <PackageVersion Include="LeXtudio.Editor.OpenAvalon" Version="6.3.1.145" />
+    <PackageVersion Include="LeXtudio.Editor.TextMate.OpenAvalon" Version="6.3.1.145" />
     <!-- The lextudio/wpftoolkit fork (the community edition, Ms-PL, of the toolkit originally published by Xceed Software
          Inc.; the id carries no Xceed name because Ms-PL 3(A) grants no trademark rights, but the assembly is still
          Xceed.Wpf.Toolkit). Published by the fork's own workflow to GitHub Packages; it replaced the
@@ -73,9 +73,9 @@
     <!-- Bundled fonts, published by lextudio/fonts from the unmodified upstream releases. Their buildTransitive targets
          copy the files; SharpDevelop.csproj places them in data/fonts. Each package depends on OpenAvalon.Runtime at least the
          version it was built with, so it must not be newer than the OpenAvalon.Sdk pin in global.json. -->
-    <PackageVersion Include="LeXtudio.Fonts.OpenMono" Version="1.2.6" />
-    <PackageVersion Include="LeXtudio.Fonts.OpenMonoNerd" Version="1.2.6" />
-    <PackageVersion Include="LeXtudio.Fonts.MapleMonoCN" Version="7.9.12" />
+    <PackageVersion Include="LeXtudio.Fonts.OpenMono" Version="1.2.18" />
+    <PackageVersion Include="LeXtudio.Fonts.OpenMonoNerd" Version="1.2.18" />
+    <PackageVersion Include="LeXtudio.Fonts.MapleMonoCN" Version="7.9.24" />
     <!-- The WinUI Surface renderer and SurfaceProvisioner (microsoft/WinAppVSCE previewer PR 323), trimmed and packed by
          the lextudio/WinAppVSCE fork's release-surface workflow. No project here references it any more: the WinUI designer
          moved to the opendevelop-addins repository, which restores it from this checkout's local feed, so the pin only tells
@@ -121,7 +121,7 @@
     <PackageVersion Include="LeXtudio.Translation.Sdk" Version="$(TranslationSdkVersion)" />
     <PackageVersion Include="Porta.Pty" Version="2.2.3" />
     <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf.OpenAvalon" Version="0.3.2-preview.22" />
-    <PackageVersion Include="WpfHotReload.Runtime" Version="0.1.0-ci.5" />
+    <PackageVersion Include="WpfHotReload.Runtime" Version="0.1.0-ci.6" />
     <!-- <PackageVersion Include="LeXtudio.DevFlow.Agent.Wpf" Version="0.3.0" /> -->
     <PackageVersion Include="McMaster.Extensions.CommandLineUtils" Version="5.1.0" />
     <PackageVersion Include="MessagePack" Version="3.1.12" />

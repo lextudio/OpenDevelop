@@ -13,8 +13,8 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" />
-    <PackageReference Include="ICSharpCode.AvalonEdit.TextMate.OpenAvalon" />
+    <PackageReference Include="LeXtudio.Editor.OpenAvalon" />
+    <PackageReference Include="LeXtudio.Editor.TextMate.OpenAvalon" />
     <PackageReference Include="TextMateSharp" />
     <PackageReference Include="TextMateSharp.Grammars" />
     <!-- Private="false": OpenDevelop.VSEditorCompat (and the Microsoft.VisualStudio.Text.*

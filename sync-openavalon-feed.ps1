@@ -108,17 +108,17 @@ if ($globalJson.'msbuild-sdks'.'LeXtudio.Translation.Sdk' -ne $translationSdkVer
 # The AvalonEdit and AvalonDock forks, which used to be submodules here, publish to the same GitHub
 # Packages endpoint from their own workflows; their versions are the central pins.
 $forkPackages = @(
-    'ICSharpCode.AvalonEdit.OpenAvalon',
-    'ICSharpCode.AvalonEdit.TextMate.OpenAvalon',
+    'LeXtudio.Editor.OpenAvalon',
+    'LeXtudio.Editor.TextMate.OpenAvalon',
     'LeXtudio.Wpf.Toolkit',
     # The lextudio/WinAppVSCE fork's Surface payload (content only), used by the WinUI Surface design backend of the
     # WinUI designer add-in in opendevelop-addins, which restores it from this feed.
     'LeXtudio.WinUISurface',
     # The lextudio/clrmd fork, which the Profiler add-in in opendevelop-addins restores from this feed.
     'LeXtudio.Diagnostics.Runtime',
-    'Dirkster.AvalonDock.Core', 'Dirkster.AvalonDock.OpenAvalon', 'Dirkster.AvalonDock.Serializer.Xml',
+    'LeXtudio.Docking.Core', 'LeXtudio.Docking.OpenAvalon', 'LeXtudio.Docking.Serializer.Xml',
     # Themes.VS2013 depends on the VS theme package: synchronize the complete restore closure.
-    'Dirkster.AvalonDock.Themes.VS.OpenAvalon', 'Dirkster.AvalonDock.Themes.VS2013.OpenAvalon',
+    'LeXtudio.Docking.Themes.VS.OpenAvalon', 'LeXtudio.Docking.Themes.VS2013.OpenAvalon',
     # The lextudio/vs-editor-api fork's MIT builds of the VS editor contract assemblies (Microsoft's ids).
     'Microsoft.VisualStudio.CoreUtility', 'Microsoft.VisualStudio.Text.Data', 'Microsoft.VisualStudio.Text.Logic', 'Microsoft.VisualStudio.Text.UI'
 ) | ForEach-Object { [pscustomobject]@{ Id = $_; Version = Get-CentralPackageVersion (Join-Path $PSScriptRoot 'Directory.Packages.props') $_ } }

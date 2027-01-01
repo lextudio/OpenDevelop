@@ -12,8 +12,8 @@ and a plain family name resolve them; no OS installation is required.
 
 | Directory | Family | Package | Use |
 |---|---|---|---|
-| `OpenMono` | `OpenMono` | `LeXtudio.Fonts.OpenMono` (OpenMono 1.001) | code editor, output, decompiler |
-| `OpenMonoNerd` | `OpenMono Nerd` | `LeXtudio.Fonts.OpenMonoNerd` (OpenMono Nerd 1.001) | terminal |
+| `OpenMono` | `OpenMono` | `LeXtudio.Fonts.OpenMono` (OpenMono 1.002) | code editor, output, decompiler |
+| `OpenMonoNerd` | `OpenMono Nerd` | `LeXtudio.Fonts.OpenMonoNerd` (OpenMono Nerd 1.002) | terminal |
 | `MapleMonoCN` | `Maple Mono CN` | `LeXtudio.Fonts.MapleMonoCN` (Maple Mono CN 7.9, unhinted, non-Nerd) | CJK fallback for the built-in OpenMono defaults |
 
 Each directory holds the Regular, Bold, Italic and BoldItalic faces and the upstream licence files:

@@ -15,7 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" ExcludeAssets="runtime" />
+    <PackageReference Include="LeXtudio.Editor.OpenAvalon" ExcludeAssets="runtime" />
     <!-- The od.git-workbench.* actions the integration tests drive. -->
     <PackageReference Include="LeXtudio.DevFlow.Agent.Core" ExcludeAssets="runtime;build;buildTransitive" />
     <ProjectReference Include="..\..\..\Main\Base\Project\ICSharpCode.SharpDevelop.csproj" Private="false" />

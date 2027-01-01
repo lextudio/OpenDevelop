@@ -74,7 +74,7 @@ package as `SOURCE-LICENSES/vs-editor-api-MIT.txt`.
 
 ## Typography
 
-`OpenMono` and `OpenMono Nerd` 1.001 (Anomaly, built on Iosevka) are licensed under the SIL Open
+`OpenMono` and `OpenMono Nerd` 1.002 (Anomaly, built on Iosevka) are licensed under the SIL Open
 Font License 1.1. The font files and their upstream `OFL.txt` ship under `data/fonts/` (from the
 `LeXtudio.Fonts.*` packages, which carry the unmodified upstream release files);
 `data/fonts/OpenMonoNerd/licenses/` carries the 16 notices for the Nerd Fonts icon sets. Release

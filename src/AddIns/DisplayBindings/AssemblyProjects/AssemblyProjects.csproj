@@ -47,7 +47,7 @@
 
   <ItemGroup>
     <!-- Existing legacy launcher-based addin references (untouched). -->
-    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" />
+    <PackageReference Include="LeXtudio.Editor.OpenAvalon" />
     <!-- ICSharpCode.SharpDevelop.ViewModels.ToolPaneModel/DockWorkspace (the pads structure we
          plug ILSpy's panes into) live in the OpenDevelop workbench assembly, not in the Core
          project referenced above despite the similar name. -->
@@ -67,10 +67,10 @@
          same ILSpy Controls/TreeView source) instead of being linked a second time here - see the
          ILSpyLinkedTreeViewControl removal below. -->
     <ProjectReference Include="..\..\..\Libraries\SharpTreeView\ICSharpCode.TreeView\ICSharpCode.TreeView.csproj" />
-    <PackageReference Include="Dirkster.AvalonDock.Core" />
-    <PackageReference Include="Dirkster.AvalonDock.OpenAvalon" />
-    <PackageReference Include="Dirkster.AvalonDock.Serializer.Xml" />
-    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013.OpenAvalon" />
+    <PackageReference Include="LeXtudio.Docking.Core" />
+    <PackageReference Include="LeXtudio.Docking.OpenAvalon" />
+    <PackageReference Include="LeXtudio.Docking.Serializer.Xml" />
+    <PackageReference Include="LeXtudio.Docking.Themes.VS2013.OpenAvalon" />
   </ItemGroup>
 
   <ItemGroup>

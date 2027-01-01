@@ -51,6 +51,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ICSharpCode.AvalonEdit.OpenAvalon" />
+    <PackageReference Include="LeXtudio.Editor.OpenAvalon" />
   </ItemGroup>
 </Project>
