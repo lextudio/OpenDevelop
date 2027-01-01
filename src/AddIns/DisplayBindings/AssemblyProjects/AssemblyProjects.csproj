@@ -29,6 +29,7 @@
     <ProjectReference Include="..\..\..\Main\Extensibility\OpenDevelop.Extensibility.Build\OpenDevelop.Extensibility.Build.csproj" ReferenceOutputAssembly="false" Private="false" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\..\..\Main\ICSharpCode.Core.Presentation\DialogOwner.cs" Link="DialogOwner.cs" />
     <!-- The decompiler's panes, trees and views are ILSpy's, in the folder of the add-in that had them before. The links leave its
          folder out: XAML finds its resources by the path below the project ("/themes/generic.xaml"). -->
     <Compile Include="..\ILSpyAddIn\**\*.cs" Exclude="..\ILSpyAddIn\bin\**;..\ILSpyAddIn\obj\**;..\ILSpyAddIn\Properties\AssemblyInfo.cs" Link="%(RecursiveDir)%(Filename)%(Extension)" />

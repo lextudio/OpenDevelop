@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.ILSpy;
 using ICSharpCode.ILSpy.Views;
 using ICSharpCode.ILSpyX;
@@ -144,7 +145,7 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 			string? before = TargetFrameworks.Selected(file);
 			string current = before ?? await Task.Run(() => TargetFrameworks.Detect(file), cancellationToken).ConfigureAwait(false);
 			string? result = await SD.MainThread.InvokeAsync(() => {
-				var dialog = new SetTargetFrameworkDialog(current) { Owner = Application.Current.MainWindow };
+				var dialog = new SetTargetFrameworkDialog(current) { Owner = DialogOwner.ActiveOr(Application.Current.MainWindow) };
 				return dialog.ShowDialog() == true ? dialog.Result : null;
 			}).ConfigureAwait(false);
 			if (result == null)

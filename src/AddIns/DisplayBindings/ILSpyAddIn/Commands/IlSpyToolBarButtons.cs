@@ -189,7 +189,7 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 			// dialog is linked source in this addin (see ILSpyAddIn.csproj's Views/** items plus the
 			// ManageAssemblyListsDialog.xaml Page), so it can simply be constructed.
 			var dialog = new ICSharpCode.ILSpy.ManageAssemblyListsDialog(IlSpyWorkspaceHost.SettingsService) {
-				Owner = System.Windows.Application.Current?.MainWindow
+				Owner = ICSharpCode.Core.Presentation.DialogOwner.ActiveOr(System.Windows.Application.Current?.MainWindow)
 			};
 			dialog.ShowDialog();
 		}

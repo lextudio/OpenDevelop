@@ -54,7 +54,7 @@ namespace ICSharpCode.ILSpy.Commands
 			var current = assembly.GetTargetFrameworkIdAsync().GetAwaiter().GetResult();
 
 			var dlg = new SetTargetFrameworkDialog(current) {
-				Owner = Application.Current.MainWindow
+				Owner = ICSharpCode.Core.Presentation.DialogOwner.ActiveOr(Application.Current.MainWindow)
 			};
 			if (dlg.ShowDialog() != true)
 				return;

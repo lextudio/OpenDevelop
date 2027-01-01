@@ -46,7 +46,7 @@ namespace ICSharpCode.ILSpy.Options
 			// WPF path: set owner and show dialog synchronously as before.
 #if OPOPENDEVELOP
 			// The MainWindow of the hosted ILSpy is a stand-in that is never shown, and cannot own a dialog.
-			dlg.Owner = System.Windows.Application.Current.MainWindow;
+			dlg.Owner = ICSharpCode.Core.Presentation.DialogOwner.ActiveOr(System.Windows.Application.Current.MainWindow);
 #else
 			dlg.Owner = mainWindow;
 #endif

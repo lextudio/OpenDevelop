@@ -30,9 +30,17 @@ namespace ICSharpCode.SharpDevelop.Gui.Pads
 		public static QuickWatchWindow Open(string text)
 		{
 			if (Current == null) {
-				Current = new QuickWatchWindow();
-				Current.Owner = SD.Workbench?.MainWindow;
-				Current.Show();
+				var window = Current = new QuickWatchWindow();
+				var mainWindow = SD.Workbench?.MainWindow;
+				window.Owner = DialogOwner.ActiveOr(mainWindow);
+				if (window.Owner is { } owner && owner != mainWindow) {
+					// A floating window closes its windows with it, also when its document is docked again.
+					owner.Closing += (_, _) => {
+						if (Current == window && mainWindow is { IsLoaded: true })
+							window.Owner = mainWindow;
+					};
+				}
+				window.Show();
 			} else {
 				Current.Activate();
 			}

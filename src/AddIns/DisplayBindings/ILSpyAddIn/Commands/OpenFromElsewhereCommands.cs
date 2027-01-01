@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.ILSpy;
 using ICSharpCode.ILSpy.Views;
 using ICSharpCode.SharpDevelop;
@@ -55,7 +56,7 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 
 		private protected override string?[]? Choose()
 		{
-			var dialog = new OpenFromGacDialog { Owner = SD.Workbench.MainWindow };
+			var dialog = new OpenFromGacDialog { Owner = DialogOwner.ActiveOr(SD.Workbench.MainWindow) };
 			return dialog.ShowDialog() == true ? dialog.SelectedFileNames : null;
 		}
 	}
@@ -71,7 +72,7 @@ namespace ICSharpCode.ILSpyAddIn.Commands
 
 		private protected override string?[]? Choose()
 		{
-			var dialog = new OpenFromProcessDialog { Owner = SD.Workbench.MainWindow };
+			var dialog = new OpenFromProcessDialog { Owner = DialogOwner.ActiveOr(SD.Workbench.MainWindow) };
 			return dialog.ShowDialog() == true ? dialog.SelectedPaths : null;
 		}
 	}
