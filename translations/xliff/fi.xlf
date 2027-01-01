@@ -7695,6 +7695,18 @@ Haluatko lopettaa virheenkorjauksen?</target>
         <target>Tälle <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>lle luotavan ratkaisu<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>n nimi.</target>
       </segment>
     </unit>
+    <unit id="u-e0c808b2031f" name="Dialog.NewProject.CreateDirectoryForProject" lx:written="6d8e2c26c408" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>Luo <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk>lle &amp;kansio</target>
+      </segment>
+    </unit>
+    <unit id="u-f9e5c8669355" name="Dialog.NewProject.CreateDirectoryForProjectToolTip" lx:written="21d01e6d1dd5" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Place the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> named after it. Otherwise its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go into the location itself.</source>
+        <target>Sijoita <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekti</mrk> sen mukaan nimettyyn <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">kansio</mrk>on. Muuten sen <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">tiedosto</mrk>t tulevat suoraan sijaintiin.</target>
+      </segment>
+    </unit>
     <unit id="u-dbeeeb2cd4c0" name="Dialog.NewProject.CreateDirectoryForSolutionToolTip" lx:written="77f2f6a32e2d" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Place the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> named after the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>

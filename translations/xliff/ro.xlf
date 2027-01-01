@@ -7695,6 +7695,18 @@ Doriți să opriți depanarea?</target>
         <target>Numele fișierului <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">soluție</mrk>i creat pentru acest <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-e0c808b2031f" name="Dialog.NewProject.CreateDirectoryForProject" lx:written="0a29f224a114" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>Creează &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">director</mrk> pentru <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-f9e5c8669355" name="Dialog.NewProject.CreateDirectoryForProjectToolTip" lx:written="a244608f14ba" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Place the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> named after it. Otherwise its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go into the location itself.</source>
+        <target>Plasați <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">proiect</mrk>ul într-un <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> cu numele lui. Altfel, fișierele lui ajung direct în locație.</target>
+      </segment>
+    </unit>
     <unit id="u-dbeeeb2cd4c0" name="Dialog.NewProject.CreateDirectoryForSolutionToolTip" lx:written="d14e0ac626f5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Place the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> named after the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>

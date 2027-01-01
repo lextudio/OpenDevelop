@@ -287,6 +287,13 @@ installs every such existing folder into the engine with the SDK's packages, as 
 Purely declarative: none of the extension's code runs. The sample's "Extensibility Sample File" item template is
 exercised by `ExtensibilitySampleTests.NewFileDialog_ListsAnExtensionsTemplate`.
 
+**Projects that are not .NET.** New Project expects a template to make a project that a solution can hold. A project template with
+the tag `"opens": "folder"` makes any other: no solution is written, the dialog hides the solution's fields and offers to put the
+files into the location itself, and the new project opens as a folder. Such templates are not listed while a project is added to
+an open solution. An item template can run a command of its extension on the new file, to add it to such a project, with the post
+action `6F0B8E0B-3C0D-4B0E-9B57-7D1C2E5A9F34` and the arguments `addIn` (the identity of the extension) and `command` (the full
+name of the class).
+
 **The IDE's own templates.** `src/Main/SharpDevelop/Templates/Bundled/` holds the templates OpenDevelop ships itself, one
 folder each, copied beside the application; `TemplateDiscoveryService.BundledTemplateFolders` installs them all. Besides the
 T4 template these are the ones for writing extensions: the "OpenDevelop Extension" project (one `[Contribution]` command in

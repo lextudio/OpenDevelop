@@ -198,7 +198,10 @@ namespace ICSharpCode.SharpDevelop.Templates
                     .Concat(mapped.PrimaryOutputPaths).Distinct(), name);
             // The engine only reports post actions; adding the package references a template relies on is the host's job.
             var postActions = result.CreationResult?.PostActions ?? Array.Empty<IPostAction>();
-            mapped = mapped with { BuildAction = TemplatePostActions.ParseBuildAction(postActions.Select(a => (a.ActionId, a.Args))) };
+            mapped = mapped with {
+                BuildAction = TemplatePostActions.ParseBuildAction(postActions.Select(a => (a.ActionId, a.Args))),
+                Command = TemplatePostActions.ParseCommand(postActions.Select(a => (a.ActionId, a.Args)))
+            };
             var references = TemplatePostActions.ParsePackageReferences(postActions.Select(a => (a.ActionId, a.Args)));
             var warnings = await TemplatePostActions.RunAsync(references, mapped.OutputDirectory, cancellationToken);
             return warnings.Count == 0 ? mapped : mapped with { Warnings = warnings };

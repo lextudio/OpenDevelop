@@ -14,11 +14,14 @@ namespace ICSharpCode.SharpDevelop.Templates
     /// <summary>One "add a package reference" post action of a template.</summary>
     public sealed record PackageReferenceRequest(string Package, string? Version, string Extension);
 
+    /// <summary>A command of an extension, by the identity in its manifest and the full name of the class.</summary>
+    public sealed record ExtensionCommandRequest(string AddIn, string Command);
+
     /// <summary>
     /// The template engine only reports a template's post actions; the host runs them (<c>dotnet new</c> does). The official
     /// WinUI templates leave Microsoft.WindowsAppSDK and its build tools out of the project file and add them as
     /// "add reference" post actions that pin the latest stable version, so a project created without them does not build.
-    /// Only that one action and the IDE's own <see cref="SetBuildActionId"/> are supported; others (open a file, run a script) are ignored.
+    /// Only that one action and the IDE's own <see cref="SetBuildActionId"/> and <see cref="RunCommandId"/> are supported; others (open a file, run a script) are ignored.
     /// </summary>
     public static class TemplatePostActions
     {
@@ -37,6 +40,19 @@ namespace ICSharpCode.SharpDevelop.Templates
             actions.Where(action => action.ActionId == SetBuildActionId)
                 .Select(action => action.Args.TryGetValue("itemType", out var itemType) ? itemType.Trim() : "")
                 .FirstOrDefault(itemType => itemType.Length > 0);
+
+        /// <summary>
+        /// The IDE's own post action for item templates of an extension: the arguments <c>addIn</c> and <c>command</c> name an extension and its
+        /// command, which runs when the new file is open and active, to add it to a project that the IDE itself does not know for example.
+        /// </summary>
+        public static readonly Guid RunCommandId = new Guid("6F0B8E0B-3C0D-4B0E-9B57-7D1C2E5A9F34");
+
+        /// <summary>The command the post actions of an item template ask for, or null.</summary>
+        public static ExtensionCommandRequest? ParseCommand(IEnumerable<(Guid ActionId, IReadOnlyDictionary<string, string> Args)> actions) =>
+            actions.Where(action => action.ActionId == RunCommandId)
+                .Select(action => action.Args.TryGetValue("addIn", out var addIn) && action.Args.TryGetValue("command", out var command)
+                    ? new ExtensionCommandRequest(addIn.Trim(), command.Trim()) : null)
+                .FirstOrDefault(request => request is not null);
 
         public static IReadOnlyList<PackageReferenceRequest> ParsePackageReferences(IEnumerable<(Guid ActionId, IReadOnlyDictionary<string, string> Args)> actions)
         {

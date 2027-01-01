@@ -7942,6 +7942,18 @@ Do you want to stop debugging?</source>
         <target>Имя <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>а <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">решени</mrk>я, создаваемого для этого <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk>а.</target>
       </segment>
     </unit>
+    <unit id="u-e0c808b2031f" name="Dialog.NewProject.CreateDirectoryForProject" lx:written="c80e91b6eee1" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>Создать &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">каталог</mrk> для <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk>а</target>
+      </segment>
+    </unit>
+    <unit id="u-f9e5c8669355" name="Dialog.NewProject.CreateDirectoryForProjectToolTip" lx:written="33fd602aad9e" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Place the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> named after it. Otherwise its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go into the location itself.</source>
+        <target>Поместить <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">проект</mrk> в <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">пап</mrk>ку с его именем. Иначе его <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">файл</mrk>ы попадут прямо в указанное расположение.</target>
+      </segment>
+    </unit>
     <unit id="u-dbeeeb2cd4c0" name="Dialog.NewProject.CreateDirectoryForSolutionToolTip" lx:written="d3cdd4850bef" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Place the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> named after the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>

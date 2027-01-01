@@ -74,7 +74,7 @@ internal sealed class ProjectBrowserController : ProjectBrowserControllerBase
 
         return new NewProjectDialogOutcome(dialog.SelectedTemplate, dialog.ProjectName, dialog.Location,
             new Dictionary<string, string?>(dialog.AdditionalParameters, StringComparer.OrdinalIgnoreCase),
-            dialog.SolutionName, dialog.CreateSolutionDirectory, dialog.EnableWindowsTargeting);
+            dialog.SolutionName, dialog.CreateSolutionDirectory, dialog.EnableWindowsTargeting, dialog.CreateProjectDirectory);
     }
 
     protected override Task<AddReferenceDialogOutcome?> ShowAddReferenceDialogAsync(string projectName, IReadOnlyList<ReferenceCandidate> candidates)

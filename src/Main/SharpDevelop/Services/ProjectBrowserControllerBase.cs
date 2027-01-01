@@ -178,7 +178,7 @@ internal enum ProjectBrowserFileDrop { Cancel, BelowFile, IntoFolder }
 internal sealed record NewItemDialogOutcome(TemplateSummary SelectedTemplate, string ItemName, string TargetDirectory, IReadOnlyDictionary<string, string?> AdditionalParameters);
 
 /// <summary>Host-neutral result of the "Add New Project" dialog - see <see cref="ProjectBrowserControllerBase.ShowNewProjectDialogAsync"/>.</summary>
-internal sealed record NewProjectDialogOutcome(TemplateSummary SelectedTemplate, string ProjectName, string Location, IReadOnlyDictionary<string, string?> AdditionalParameters, string? SolutionName = null, bool CreateSolutionDirectory = true, bool EnableWindowsTargeting = false);
+internal sealed record NewProjectDialogOutcome(TemplateSummary SelectedTemplate, string ProjectName, string Location, IReadOnlyDictionary<string, string?> AdditionalParameters, string? SolutionName = null, bool CreateSolutionDirectory = true, bool EnableWindowsTargeting = false, bool CreateProjectDirectory = true);
 
 /// <summary>A solution project that can be offered by the "Add Reference" dialog.</summary>
 internal sealed record ReferenceCandidate(string Name, string ProjectPath);
@@ -407,6 +407,8 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             {
                 Host?.RefreshSolutionTree();
                 Host?.OpenFileInWorkbench(primaryOutputPaths[0]);
+                if (result.Command is { } command)
+                    RunExtensionCommand(command);
             }
         }
         catch (Exception ex)
@@ -414,6 +416,16 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             ServiceSingleton.GetRequiredService<IMessageService>()
                 .ShowException(ex, "${res:ProjectBrowser.AddItem.Failed}");
         }
+    }
+
+    /// <summary>Runs the command that the extension of a template wants for its new file, which is the active document now.</summary>
+    static void RunExtensionCommand(ExtensionCommandRequest request)
+    {
+        var addIn = SD.AddInTree.AddIns.FirstOrDefault(a => a.Enabled && a.Manifest.PrimaryIdentity == request.AddIn);
+        if (addIn?.FindType(request.Command) is { } type && ICSharpCode.Core.CommandWrapper.AddInTypeCommandCreator?.Invoke(type) is { } command)
+            command.Execute(null);
+        else
+            ICSharpCode.Core.LoggingService.Warn($"Template: no extension command {request.Command} in {request.AddIn}");
     }
 
     /// <summary>Gives new files the build action their template names, where the wildcards of the project give them another.</summary>
@@ -459,10 +471,10 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             var template = dialog.SelectedTemplate;
 
             var solutionName = string.IsNullOrWhiteSpace(dialog.SolutionName) ? projectName : dialog.SolutionName;
-            var solutionRoot = createNewSolution && dialog.CreateSolutionDirectory
+            var solutionRoot = createNewSolution && dialog.CreateSolutionDirectory && !template.OpensFolder
                 ? Path.Combine(location, solutionName)
                 : location;
-            var projectDir = Path.Combine(solutionRoot, projectName);
+            var projectDir = dialog.CreateProjectDirectory ? Path.Combine(solutionRoot, projectName) : solutionRoot;
             Directory.CreateDirectory(projectDir);
 
             var result = await service.InstantiateAsync(
@@ -482,6 +494,24 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             if (result.Warnings is { Count: > 0 })
                 ServiceSingleton.GetRequiredService<IMessageService>()
                     .ShowWarning(StringParser.Parse("${res:ProjectBrowser.Template.StepsFailed}") + Environment.NewLine + string.Join(Environment.NewLine, result.Warnings));
+
+            if (template.OpensFolder)
+            {
+                if (result.PrimaryOutputPaths.FirstOrDefault(File.Exists) is not { } file)
+                    return;
+                // The open folder stays when the project is in it. A folder that the user chose, and that may have files of others in it, is not trusted here.
+                if (!(FolderWorkspace.Root is { } root && FolderWorkspace.ContainsFile(root, file)) && FolderWorkspace.CanOpen(projectDir))
+                {
+                    if (dialog.CreateProjectDirectory)
+                        TrustCreated(FolderWorkspace.TrustAnchor(projectDir));
+                    // The user may keep the open solution, to save its files for example.
+                    if (!FolderWorkspace.Open(projectDir))
+                        return;
+                }
+                Host?.RefreshSolutionTree();
+                Host?.OpenFileInWorkbench(file);
+                return;
+            }
 
             var generatedSolutionFile = FindGeneratedSolutionFile(result, solutionRoot);
             var generatedProjectFiles = FindGeneratedProjectFiles(result, projectDir);
@@ -541,7 +571,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
             {
                 if (generatedSolutionFile is not null)
                 {
-                    TrustCreatedSolution(generatedSolutionFile);
+                    TrustCreated(generatedSolutionFile);
                     projectService.OpenSolution(FileName.Create(generatedSolutionFile));
                     Host?.RefreshSolutionTree();
                     return;
@@ -567,7 +597,7 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
                 // usable .slnx on disk.
                 newSolution.Save();
 
-                TrustCreatedSolution(solutionFileName);
+                TrustCreated(solutionFileName);
                 projectService.OpenSolution(newSolution);
                 Host?.RefreshSolutionTree();
                 Host?.OpenFileInWorkbench(result.FileToOpen(generatedProjectFiles[0], path => IsProjectFilePath(path) || IsSolutionFilePath(path)));
@@ -600,15 +630,15 @@ internal abstract class ProjectBrowserControllerBase : IProjectBrowserController
     }
 
     /// <summary>
-    /// The user just created this solution here from a template, so its folder is trusted and opening it asks
+    /// The user just created this solution or folder here from a template, so its folder is trusted and opening it asks
     /// nothing. A folder too broad to trust (a solution written straight into the home folder, say) still asks.
     /// </summary>
-    static void TrustCreatedSolution(string solutionFile)
+    static void TrustCreated(string anchor)
     {
         var trust = SD.GetService<ICSharpCode.SharpDevelop.IWorkspaceTrustService>();
         if (trust is null)
             return;
-        string root = trust.GetTrustRoot(solutionFile);
+        string root = trust.GetTrustRoot(anchor);
         if (!string.IsNullOrEmpty(root) && trust.CanTrustRoot(root))
             trust.Trust(root, "created");
     }

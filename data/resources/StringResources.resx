@@ -4070,6 +4070,12 @@ Error while starting:
   <data name="Dialog.NewProject.SolutionNameToolTip" xml:space="preserve">
     <value>Name of the solution file created for this project.</value>
   </data>
+  <data name="Dialog.NewProject.CreateDirectoryForProject" xml:space="preserve">
+    <value>Create &amp;directory for project</value>
+  </data>
+  <data name="Dialog.NewProject.CreateDirectoryForProjectToolTip" xml:space="preserve">
+    <value>Place the project in a folder named after it. Otherwise its files go into the location itself.</value>
+  </data>
   <data name="Dialog.NewProject.CreateDirectoryForSolutionToolTip" xml:space="preserve">
     <value>Place the project in a folder named after the solution.</value>
   </data>

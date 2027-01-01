@@ -145,6 +145,10 @@
                   Content="{core:Localize Dialog.NewProject.CreateDirectoryForSolution}"
                   ToolTip="{core:Localize Dialog.NewProject.CreateDirectoryForSolutionToolTip}"
                   Checked="OnSolutionDirectoryChanged" Unchecked="OnSolutionDirectoryChanged" />
+        <CheckBox x:Name="CreateProjectDirectoryBox" Margin="0,10,0,0" IsChecked="True" Visibility="Collapsed"
+                  Content="{core:Localize Dialog.NewProject.CreateDirectoryForProject}"
+                  ToolTip="{core:Localize Dialog.NewProject.CreateDirectoryForProjectToolTip}"
+                  Checked="OnSolutionDirectoryChanged" Unchecked="OnSolutionDirectoryChanged" />
 
         <TextBlock x:Name="ValidationText" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="#FFD13438" Visibility="Collapsed" />
       </StackPanel>

@@ -195,6 +195,12 @@ namespace ICSharpCode.SharpDevelop.Templates
         public string? RequiredProperty => Tags.TryGetValue(RequiresTag, out var property) ? property : null;
 
         /// <summary>
+        /// Whether the new project is opened as a folder, by the tag "opens": "folder". It is for projects that are no part of a solution, such as
+        /// a Lazarus project: no solution is made for them.
+        /// </summary>
+        public bool OpensFolder => Tags.TryGetValue("opens", out var what) && what.Equals("folder", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
         /// How well the template fits a search: 0 when its name or short name was typed, 1 when they contain the text,
         /// 2 when only its description or tags do, -1 when nothing does.
         /// </summary>

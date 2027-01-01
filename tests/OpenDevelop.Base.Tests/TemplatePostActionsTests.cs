@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using ICSharpCode.SharpDevelop.Templates;
 
@@ -38,6 +39,22 @@ public sealed class TemplatePostActionsTests
 		Assert.Equal("EmbeddedResource", TemplatePostActions.ParseBuildAction(new[] { Add("package", "X"), action }));
 		Assert.Null(TemplatePostActions.ParseBuildAction(new[] { Add("package", "X") }));
 	}
+
+	[Fact]
+	public void TheCommand_IsReadFromItsOwnAction()
+	{
+		static (Guid, IReadOnlyDictionary<string, string>) Run(params string[] names) => (TemplatePostActions.RunCommandId, names.ToDictionary(name => name, name => " My." + name));
+
+		Assert.Equal(new ExtensionCommandRequest("My.addIn", "My.command"), TemplatePostActions.ParseCommand(new[] { Add("package", "X"), Run("addIn", "command") }));
+		Assert.Null(TemplatePostActions.ParseCommand(new[] { Add("package", "X"), Run("command") }));
+	}
+
+	[Theory]
+	[InlineData("opens", "folder", true)]
+	[InlineData("opens", "solution", false)]
+	[InlineData("type", "project", false)]
+	public void OnlyATemplateThatSaysSo_OpensAsAFolder(string tag, string value, bool expected) =>
+		Assert.Equal(expected, new TemplateSummary("id", "short", "Name", null, new Dictionary<string, string> { [tag] = value }).OpensFolder);
 
 	[Fact]
 	public void StarMeansLatestStable_SoNoVersionIsPassed() =>

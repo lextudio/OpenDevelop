@@ -31,6 +31,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         const string LastCategoryKey = "Dialogs.NewProjectDialog.LastSelectedCategory";
         const string LastTemplateKey = "Dialogs.NewProjectDialog.LastSelectedTemplate";
         const string CreateSolutionDirectoryKey = "Dialogs.NewProjectDialog.CreateDirectoryForSolution";
+        const string CreateProjectDirectoryKey = "Dialogs.NewProjectDialog.CreateDirectoryForProject";
         const string RecentTemplatesKey = "Dialogs.NewProjectDialog.RecentTemplates";
         const string RecentCategory = "\u0001recent";
         const int MaxRecentTemplates = 6;
@@ -103,6 +104,12 @@ namespace ICSharpCode.SharpDevelop.Templates
         public string SolutionName => SolutionNameBox.Text.Trim();
         public bool CreateSolutionDirectory => CreateSolutionDirectoryBox.IsChecked == true;
 
+        /// <summary>False when a project that opens as a folder goes into the location itself, beside other projects.</summary>
+        public bool CreateProjectDirectory => SelectedTemplate?.OpensFolder != true || CreateProjectDirectoryBox.IsChecked == true;
+
+        // A project that opens as a folder gets no solution.
+        bool CreatesSolution => _createNewSolution && SelectedTemplate?.OpensFolder != true;
+
         /// <summary>The user wants a project for Windows to be built on this system too.</summary>
         public bool EnableWindowsTargeting { get; private set; }
 
@@ -130,13 +137,11 @@ namespace ICSharpCode.SharpDevelop.Templates
             LocationBox.Text = createNewSolution ? ProjectAndSolutionOptions.DefaultProjectCreationPath : defaultLocation;
             SolutionNameBox.Text = "";
             CreateSolutionDirectoryBox.IsChecked = SD.PropertyService.Get(CreateSolutionDirectoryKey, true);
+            CreateProjectDirectoryBox.IsChecked = SD.PropertyService.Get(CreateProjectDirectoryKey, true);
             Title = ResourceService.GetString(createNewSolution ? "NewProject.NewSolutionTitle" : "NewProject.AddNewProjectTitle");
             GetWinUITemplatesButton.ToolTip = Format("NewProject.WinUI.GetToolTip", WinUITemplatePack.PackageId);
             SearchIcon.Source = TemplateIcons.Load("Icons.16x16.Search");
-            SolutionNameLabel.Visibility = createNewSolution ? Visibility.Visible : Visibility.Collapsed;
-            SolutionNameBox.Visibility = createNewSolution ? Visibility.Visible : Visibility.Collapsed;
-            CreateSolutionDirectoryBox.Visibility = createNewSolution ? Visibility.Visible : Visibility.Collapsed;
-            UpdateCreatePath();
+            UpdateSolutionFields();
             StatusText.Text = ResourceService.GetString("NewProject.Status.LoadingTemplates");
             _recentTemplates = SD.PropertyService.Get(RecentTemplatesKey, string.Empty)
                 .Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
@@ -151,6 +156,16 @@ namespace ICSharpCode.SharpDevelop.Templates
                     e.Handled = true;
                 }
             };
+        }
+
+        void UpdateSolutionFields()
+        {
+            var visibility = CreatesSolution ? Visibility.Visible : Visibility.Collapsed;
+            SolutionNameLabel.Visibility = visibility;
+            SolutionNameBox.Visibility = visibility;
+            CreateSolutionDirectoryBox.Visibility = visibility;
+            CreateProjectDirectoryBox.Visibility = SelectedTemplate?.OpensFolder == true ? Visibility.Visible : Visibility.Collapsed;
+            UpdateCreatePath();
         }
 
         public static async Task<NewProjectWindow?> ShowAsync(
@@ -184,6 +199,8 @@ namespace ICSharpCode.SharpDevelop.Templates
             var projectTemplates = templates
                 .Where(t => !t.Tags.TryGetValue("type", out var type)
                     || !type.Equals("item", StringComparison.OrdinalIgnoreCase))
+                // Nothing that opens as a folder can be added to the open solution.
+                .Where(t => _createNewSolution || !t.OpensFolder || SD.ProjectService.CurrentSolution is null)
                 .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
@@ -245,6 +262,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             LanguageLabel.Visibility = languages;
             LanguageBox.Visibility = languages;
             NextButton.IsEnabled = choice is not null;
+            UpdateSolutionFields();
             UpdateTemplateDescription();
             RenderTemplateOptions();
             UpdateCreateButton();
@@ -265,6 +283,7 @@ namespace ICSharpCode.SharpDevelop.Templates
             if (LanguageBox.SelectedItem is not TemplateLanguageChoice choice)
                 return;
             SelectedTemplate = choice.Template;
+            UpdateSolutionFields();
             UpdateTemplateDescription();
             // Each variant has options of its own, such as the frameworks it offers.
             RenderTemplateOptions();
@@ -623,12 +642,12 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             try
             {
-            var root = _createNewSolution && CreateSolutionDirectory && !string.IsNullOrWhiteSpace(solutionName)
+            var root = CreatesSolution && CreateSolutionDirectory && !string.IsNullOrWhiteSpace(solutionName)
                     ? Path.Combine(location, solutionName)
                     : location;
-                var projectDirectory = Path.Combine(root, projectName);
+                var projectDirectory = CreateProjectDirectory ? Path.Combine(root, projectName) : root;
                 CreatePathText.Text = ResourceService.GetString("NewProject.CreateIn") + projectDirectory;
-                ShowValidation(Directory.Exists(projectDirectory) && Directory.EnumerateFileSystemEntries(projectDirectory).Any()
+                ShowValidation(CreateProjectDirectory && Directory.Exists(projectDirectory) && Directory.EnumerateFileSystemEntries(projectDirectory).Any()
                     ? Format("NewProject.FolderNotEmpty", projectDirectory)
                     : null);
                 return;
@@ -663,7 +682,7 @@ namespace ICSharpCode.SharpDevelop.Templates
 
             if (!TryValidateName(ProjectName, "project"))
                 return;
-            if (_createNewSolution && !string.IsNullOrWhiteSpace(SolutionName)
+            if (CreatesSolution && !string.IsNullOrWhiteSpace(SolutionName)
                 && !TryValidateName(SolutionName, "solution"))
                 return;
 
@@ -688,6 +707,8 @@ namespace ICSharpCode.SharpDevelop.Templates
                 .Take(MaxRecentTemplates)));
             SD.PropertyService.Set(LastTemplateKey, SelectedTemplate.Identity);
             SD.PropertyService.Set(CreateSolutionDirectoryKey, CreateSolutionDirectory);
+            if (SelectedTemplate.OpensFolder)
+                SD.PropertyService.Set(CreateProjectDirectoryKey, CreateProjectDirectory);
             SD.PropertyService.Set(LastLanguageKey, LanguageFilterBox.SelectedItem as string ?? AllLanguages);
             this.CloseDialog(true);
         }

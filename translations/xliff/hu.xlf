@@ -7695,6 +7695,18 @@ Hiba az indításkor:
         <target>A <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>hez létrehozott <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">megoldás</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk> neve.</target>
       </segment>
     </unit>
+    <unit id="u-e0c808b2031f" name="Dialog.NewProject.CreateDirectoryForProject" lx:written="bea391f480ec" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Create &amp;<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> for <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk></source>
+        <target>&amp;Könyvtár létrehozása a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>nek</target>
+      </segment>
+    </unit>
+    <unit id="u-f9e5c8669355" name="Dialog.NewProject.CreateDirectoryForProjectToolTip" lx:written="0516e7ecbdb8" its:tool="Claude Opus 5.6">
+      <segment state="translated">
+        <source>Place the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> named after it. Otherwise its <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">files</mrk> go into the location itself.</source>
+        <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk> elhelyezése a róla elnevezett <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">mapp</mrk>ában. Különben a <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>jai közvetlenül a megadott helyre kerülnek.</target>
+      </segment>
+    </unit>
     <unit id="u-dbeeeb2cd4c0" name="Dialog.NewProject.CreateDirectoryForSolutionToolTip" lx:written="b3a7826f1be1" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Place the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> in a <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> named after the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-solution">solution</mrk>.</source>
