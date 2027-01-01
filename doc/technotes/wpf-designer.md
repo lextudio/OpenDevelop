@@ -396,21 +396,11 @@ resolve a custom XAML type without the project's compiled assembly. A test that 
 requires it - `OD_WPF_GALLERY_BUILD=1` builds the Gallery once through DevFlow before the corpus
 runs, the same opt-in `WinUIGalleryDesignerTests` uses for its own Gallery checkout.
 
-**One page in the corpus is a real, reproducible outline limitation, not a build/timing gap:**
-`Views/Navigation/MenuPage.xaml`'s outline stably stops at
-`Page > ContentPagePane > PageHeader > ScrollViewer > Grid > ControlExample` and never descends into
-that `ControlExample`'s `Menu`/`MenuItem` content - held steady across 30s of polling with no
-document-level error beyond the routine GPU-fallback diagnostic above, so it is not the same
-"unbuilt project" cause as the previous finding (every other corpus page, including other
-`ItemsControl`s like `TreeView`/`ListBox`, resolved correctly against the same build). The likely
-culprit: this is the only corpus page whose `ControlExample` wraps a
-`<Style TargetType="MenuItem">` carrying an `EventSetter Event="Click" Handler="MenuItem_Click"` -
-no other page combines a `Style` resource with an `EventSetter` referencing a code-behind handler.
-Not investigated further or fixed. `WpfGalleryDesignerTests.MenuPage_OutlineStopsAtTheFirstControlExample`
-documents the current behavior explicitly (asserts the outline stops where it stops today) instead of
-either asserting a false-passing generic check or silently excluding the page - anyone fixing this
-should expect that fact to start failing, and can then move `MenuPage.xaml` into the regular
-`RenderPages` corpus with leaf `"MenuItem"`.
+**A style that WPF refuses takes the content around it out of the outline.** `Views/Navigation/MenuPage.xaml` stopped at
+`Page > ContentPagePane > PageHeader > ScrollViewer > Grid > ControlExample`, without the `Menu` and its `MenuItem`s, because its
+`<Style TargetType="MenuItem">` has an `EventSetter Event="Click" Handler="MenuItem_Click"`, and the designer could convert neither
+name. Fixed in the WpfDesigner submodule (`9bf3220`): the event is found by the target type of the style, and the design instance gets
+a handler that does nothing. The page is an ordinary row of `RenderPages` now.
 
 ### Root-caused and fixed: Microsoft-WPF backend rendered a blank canvas for every Window-rooted document (2026-09-13)
 

@@ -96,8 +96,8 @@ public sealed class WpfGalleryDesignerTests
         { "Views/Media/CanvasPage.xaml", "ContentPagePane", "Canvas" },
         { "Views/Media/ImagePage.xaml", "ContentPagePane", "Image" },
         { "Views/Navigation/TabControlPage.xaml", "ContentPagePane", "TabItem" },
-        // MenuPage.xaml is deliberately NOT here - see MenuPage_OutlineStopsAtTheFirstControlExample
-        // below for why.
+        // Its first style has an EventSetter with a handler of the page: without the style, the MenuItems are missing.
+        { "Views/Navigation/MenuPage.xaml", "ContentPagePane", "MenuItem" },
     };
 
     [Theory]
@@ -140,49 +140,6 @@ public sealed class WpfGalleryDesignerTests
             selected.TryGetProperty("success", out var ok) && ok.GetBoolean(),
             relativePage + ": could not select '" + rootName + "': " + selected);
         Assert.Equal(rootName, selected.GetProperty("selectedName").GetString());
-    }
-
-    /// <summary>
-    /// MenuPage.xaml's outline reliably stops at <c>Page &gt; ContentPagePane &gt; PageHeader &gt;
-    /// ScrollViewer &gt; Grid &gt; ControlExample</c> and never descends into the
-    /// <c>ControlExample</c>'s own <c>Menu</c>/<c>MenuItem</c> content - confirmed stable (not a slow
-    /// resolve - the exact same outline held steady for 30s of polling) and not accompanied by any
-    /// document-level error beyond the usual GPU-unavailable rendering diagnostic (see
-    /// wpf-designer.md's "Bounded portable frame rendering"). The page's first
-    /// <c>controls:ControlExample</c> wraps a <c>&lt;Style TargetType="MenuItem"&gt;</c> with an
-    /// <c>EventSetter Event="Click" Handler="MenuItem_Click"</c> - the likely culprit, since no other
-    /// corpus page combines a Style resource with an EventSetter referencing a code-behind handler.
-    /// Recorded here as a known WPF-designer limitation on this specific page shape rather than
-    /// asserted against (unlike <c>RenderPages</c>, a fixed expectation here would either mask a
-    /// regression that makes it worse or start failing the moment someone fixes it) - this fact
-    /// exists so a future fix shows up as this test starting to need updating, not as a silent
-    /// change nobody notices.
-    /// </summary>
-    [Fact]
-    public async Task MenuPage_OutlineStopsAtTheFirstControlExample()
-    {
-        if (_skip) { Assert.Skip(_skipReason); return; }
-
-        await EnsureGalleryOpenAsync();
-        var pagePath = GalleryPagePath("Views/Navigation/MenuPage.xaml");
-        var opened = await _app.InvokeAsync("od.open-file", pagePath);
-        Assert.True(opened.TryGetProperty("opened", out var isOpen) && isOpen.GetBoolean(), opened.ToString());
-
-        JsonElement status = default;
-        var loaded = await OpenDevelopAppFixture.PollUntilAsync(async () => {
-            status = await _app.InvokeAsync("od.wpf-designer.status");
-            return status.TryGetProperty("active", out var active) && active.GetBoolean()
-                && status.TryGetProperty("designerLoaded", out var dl) && dl.GetBoolean()
-                && ReadOutlineNames(status).Contains("ContentPagePane");
-        }, TimeSpan.FromSeconds(30), initialDelayMs: 100, maxDelayMs: 500);
-        Assert.True(loaded, "MenuPage.xaml never loaded. last status=" + status);
-
-        var names = ReadOutlineNames(status);
-        Assert.True(names.Contains("ControlExample"), "outlineNames=[" + string.Join(",", names) + "]");
-        Assert.False(names.Contains("MenuItem"),
-            "MenuPage.xaml's outline now contains 'MenuItem' - the known limitation this fact "
-                + "documents may be fixed; move MenuPage.xaml back into RenderPages with leaf "
-                + "\"MenuItem\" instead of leaving this assertion stale.");
     }
 
     [Fact]
