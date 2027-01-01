@@ -13,6 +13,7 @@ public sealed class GitRefusedRepositoryTests : IDisposable
 {
 	readonly TemporaryRepository good = new();
 	readonly string refused = Path.Combine(Path.GetTempPath(), "git-refused-" + Guid.NewGuid().ToString("N"));
+	readonly string plain = Path.Combine(Path.GetTempPath(), "git-none-" + Guid.NewGuid().ToString("N"));
 	readonly object session;
 
 	public GitRefusedRepositoryTests()
@@ -21,6 +22,7 @@ public sealed class GitRefusedRepositoryTests : IDisposable
 		// Git finds the folder and says that it is no repository.
 		Directory.CreateDirectory(Path.Combine(refused, ".git"));
 		File.WriteAllText(Path.Combine(refused, "b.txt"), "b");
+		Directory.CreateDirectory(plain);
 
 		AddInTestSupport.InitializeServices();
 		SD.Services.AddService(typeof(IProjectService), DispatchProxy.Create<IProjectService, Solutions>());
@@ -36,6 +38,7 @@ public sealed class GitRefusedRepositoryTests : IDisposable
 		SD.TearDownForUnitTests();
 		good.Dispose();
 		Directory.Delete(refused, recursive: true);
+		Directory.Delete(plain);
 	}
 
 	object? Get(string name) => session.GetType().GetProperty(name)!.GetValue(session);
@@ -66,6 +69,25 @@ public sealed class GitRefusedRepositoryTests : IDisposable
 		await Start(null);
 		await Assert.ThrowsAnyAsync<Exception>(() => Start(Path.Combine(refused, "b.txt")));
 		Assert.NotNull(Get("Repository"));
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task TheErrorGoesWithItsSolution(bool another)
+	{
+		Solutions.Folder = refused;
+		var error = await Assert.ThrowsAnyAsync<Exception>(() => Start(null));
+		session.GetType().GetMethod("ShowProblem")!.Invoke(session, [error.Message]);
+		Assert.NotEqual("", Get("Problem"));
+
+		Solutions.Folder = another ? plain : null;
+		session.GetType().GetMethod("WorkspaceChanged", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(session, null);
+		if (another)
+			await Start(null);
+		Assert.Equal("", Get("Problem"));
+		Assert.NotEqual("", Get("Notice"));
+		Assert.Equal(another ? plain : null, Get("FolderWithoutRepository"));
 	}
 
 	public class Solutions : DispatchProxy

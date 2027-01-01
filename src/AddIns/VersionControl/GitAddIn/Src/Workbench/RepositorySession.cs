@@ -55,13 +55,15 @@ public sealed partial class RepositorySession
 
     void WorkspaceChanged()
     {
+        // With no repository shown, the problem is one of the solution before.
+        if (Repository == null)
+            ShowProblem(null);
         if (WorkspaceFolder != null) {
             solutionIsNew = true;
             if (IsWatched)
                 Start(null);
-        } else if (FolderWithoutRepository != null) {
+        } else if (Repository == null && Git.IsComplete) {
             FolderWithoutRepository = null;
-            ShowProblem(null);
             ShowNotice(L("NothingOpen"));
         }
     }
@@ -229,6 +231,9 @@ public sealed partial class RepositorySession
             CloseRepository();
             ShowNotice("");
             throw;
+        } catch (GitException) when (start != starts) {
+            // Asked for another one meanwhile, which has its own problems.
+            return;
         }
         if (wanted == null || main == null) {
             if (start != starts)
