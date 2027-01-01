@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Markup;
 using ICSharpCode.Core;
 using ICSharpCode.Core.Presentation;
+using ICSharpCode.SharpDevelop.LanguageServices;
 using ICSharpCode.SharpDevelop.Workbench;
 using Microsoft.VisualStudio.Threading;
 
@@ -100,19 +101,19 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (rendered.Elapsed >= StableAfter)
 				restarts = 0;
 			if (restarts >= MaxRestarts) {
-				ShowError(new InvalidOperationException("The extension's process ended " + (restarts + 1) + " times in a row."));
+				ShowError(new InvalidOperationException(string.Format(ResourceText.Get("ExtensionToolWindow.EndedRepeatedly", "The extension's process ended {0} times in a row."), restarts + 1)));
 				return;
 			}
 			LoggingService.Warn("Extension tool window " + ToolWindowType.FullName + " lost its process; creating it again.");
 			Restarts++;
-			control.Content = new TextBlock { Text = "Restarting the extension...", Margin = new Thickness(8) };
+			control.Content = new TextBlock { Text = ResourceText.Get("ExtensionToolWindow.Restarting", "Restarting the extension..."), Margin = new Thickness(8) };
 			Loaded = LoadAsync(restarts + 1);
 		}
 
 		void ShowError(Exception ex)
 		{
 			LoggingService.Error("Extension tool window " + ToolWindowType.FullName + " failed to load", ex);
-			control.Content = new TextBlock { Text = "The tool window failed to load: " + ex.Message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) };
+			control.Content = new TextBlock { Text = string.Format(ResourceText.Get("ExtensionToolWindow.LoadFailed", "The tool window failed to load: {0}"), ex.Message), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) };
 		}
 
 		void OnSessionTitleChanged(object sender, EventArgs e)

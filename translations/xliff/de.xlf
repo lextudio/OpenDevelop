@@ -16324,6 +16324,144 @@ wenn Sie OK wählen.</target>
         <target>Alle <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Datei</mrk>en</target>
       </segment>
     </unit>
+    <unit id="u-a83ff4997a6b" name="Designer.Canvas.Fit" its:tool="Claude Opus 5.6" lx:written="3a35633e14d4">
+      <segment state="translated">
+        <source>Fit the design to the surface</source>
+        <target>Entwurf an die Fläche anpassen</target>
+      </segment>
+    </unit>
+    <unit id="u-1a65d3376076" name="Designer.Canvas.Gridlines" its:tool="Claude Opus 5.6" lx:written="9906d82ee30a">
+      <segment state="translated">
+        <source>Show design-space gridlines</source>
+        <target>Gitterlinien im Entwurfsbereich anzeigen</target>
+      </segment>
+    </unit>
+    <unit id="u-7560aa8da2e6" name="Designer.Canvas.RasterWhileDragging" its:tool="Claude Opus 5.6" lx:written="f8b103b687c6">
+      <segment state="translated">
+        <source>Show the raster while an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk> is dragged and snaps to it</source>
+        <target>Raster anzeigen, während ein <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">Element</mrk> gezogen wird und daran einrastet</target>
+      </segment>
+    </unit>
+    <unit id="u-c014bc00f17f" name="Designer.Canvas.Theme" its:tool="Claude Opus 5.6" lx:written="3f16d5407103">
+      <segment state="translated">
+        <source>Switch the design surface theme</source>
+        <target>Design der Entwurfsoberfläche wechseln</target>
+      </segment>
+    </unit>
+    <unit id="u-649244a1eb98" name="Designer.Canvas.Names" its:tool="Claude Opus 5.6" lx:written="6d40bff4e255">
+      <segment state="translated">
+        <source>Show control names on the selection outline</source>
+        <target>Namen der Steuerelemente am Auswahlrahmen anzeigen</target>
+      </segment>
+    </unit>
+    <unit id="u-37c9697c46df" name="Designer.Canvas.NativeLive" its:tool="Claude Opus 5.6" lx:written="0d04ffd44a27">
+      <segment state="translated">
+        <source>Show the renderer's own live window over the canvas (native live)</source>
+        <target>Das eigene Livefenster des Renderers über dem Zeichenbereich anzeigen (nativ live)</target>
+      </segment>
+    </unit>
+    <unit id="u-8778c3ce1f84" name="Designer.Canvas.LiveBindings" its:tool="Claude Opus 5.6" lx:written="8a05f568d816">
+      <segment state="translated">
+        <source>Show the app's design-time binding <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> instead of placeholders</source>
+        <target>Entwurfszeit<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">wert</mrk>e der Bindungen der App statt Platzhaltern anzeigen</target>
+      </segment>
+    </unit>
+    <unit id="u-ab1ae3d45a24" name="Designer.Canvas.SnapToRaster" its:tool="Claude Opus 5.6" lx:written="12d968a8b401">
+      <segment state="translated">
+        <source>Snap moved and resized <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elements</mrk> to the raster</source>
+        <target>Verschobene und in der Größe geänderte <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">Element</mrk>e am Raster einrasten</target>
+      </segment>
+    </unit>
+    <unit id="u-8b260052d71c" name="Designer.Canvas.SnapToGuides" its:tool="Claude Opus 5.6" lx:written="bd1d91fc518e">
+      <segment state="translated">
+        <source>Snap moved <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elements</mrk> to alignment guides</source>
+        <target>Verschobene <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">Element</mrk>e an Ausrichtungslinien einrasten</target>
+      </segment>
+    </unit>
+    <unit id="u-3e33fcf80ade" name="Designer.Canvas.RasterWidth" its:tool="Claude Opus 5.6" lx:written="fa18bbeeab0d">
+      <segment state="translated">
+        <source>Raster width in design units</source>
+        <target>Rasterweite in Entwurfseinheiten</target>
+      </segment>
+    </unit>
+    <unit id="u-ce653b191180" name="Designer.Canvas.DesignSize" its:tool="Claude Opus 5.6" lx:written="340fc04c499b">
+      <segment state="translated">
+        <source>Design canvas size preset (for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk> without an explicit size)</source>
+        <target>Voreinstellung für die Größe der Entwurfsfläche (für <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">Seite</mrk>n ohne feste Größe)</target>
+      </segment>
+    </unit>
+    <unit id="u-2de7f77055b1" name="Designer.Canvas.VisualState" its:tool="Claude Opus 5.6" lx:written="1a26c60dd4e4">
+      <segment state="translated">
+        <source>Preview a state from visual state group '<mrk id="m1" translate="no">{0}</mrk>'</source>
+        <target>Vorschau eines Zustands der visuellen Zustandsgruppe "<mrk id="m1" translate="no">{0}</mrk>"</target>
+      </segment>
+    </unit>
+    <unit id="u-85cbf9ac6999" name="Designer.Canvas.Loading" its:tool="Claude Opus 5.6" lx:written="71bfc150b7fb">
+      <segment state="translated">
+        <source>Loading design surface…</source>
+        <target>Entwurfsoberfläche wird geladen…</target>
+      </segment>
+    </unit>
+    <unit id="u-679caf6981a8" name="Designer.Canvas.RestoringState" its:tool="Claude Opus 5.6" lx:written="e66ff36df483">
+      <segment state="translated">
+        <source>Restoring the default '<mrk id="m1" translate="no">{0}</mrk>' state…</source>
+        <target>Standardzustand von "<mrk id="m1" translate="no">{0}</mrk>" wird wiederhergestellt…</target>
+      </segment>
+    </unit>
+    <unit id="u-6f3995810f0f" name="Designer.Canvas.SwitchingState" its:tool="Claude Opus 5.6" lx:written="5aa5ffb144aa">
+      <segment state="translated">
+        <source>Switching to '<mrk id="m1" translate="no">{0}</mrk>'…</source>
+        <target>Wechsel zu "<mrk id="m1" translate="no">{0}</mrk>"…</target>
+      </segment>
+    </unit>
+    <unit id="u-dd15910fd523" name="Designer.Canvas.Light" its:tool="Claude Opus 5.6" lx:written="8d586f8b60df">
+      <segment state="translated">
+        <source>Light</source>
+        <target>Hell</target>
+      </segment>
+    </unit>
+    <unit id="u-f2cdfac4d018" name="Designer.Canvas.Dark" its:tool="Claude Opus 5.6" lx:written="368b231be48a">
+      <segment state="translated">
+        <source>Dark</source>
+        <target>Dunkel</target>
+      </segment>
+    </unit>
+    <unit id="u-6bd1e497c00c" name="Designer.Canvas.ZoomFit" its:tool="Claude Opus 5.6" lx:written="6697a0f7da92">
+      <segment state="translated">
+        <source>Fit</source>
+        <target>Einpassen</target>
+      </segment>
+    </unit>
+    <unit id="u-cd2aeabbe6fa" name="Designer.Canvas.AutoSize" its:tool="Claude Opus 5.6" lx:written="4c2a3993c15d">
+      <segment state="translated">
+        <source>Auto</source>
+        <target>Automatisch</target>
+      </segment>
+    </unit>
+    <unit id="u-46b8b6563507" name="Designer.Edits.NoAnswer" its:tool="Claude Opus 5.6" lx:written="4cc4730d6c27">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> did not answer in time.</source>
+        <target>Der <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> hat nicht rechtzeitig geantwortet.</target>
+      </segment>
+    </unit>
+    <unit id="u-437973314264" name="Designer.Edits.Cancelled" its:tool="Claude Opus 5.6" lx:written="8bc5a124f54f">
+      <segment state="translated">
+        <source>The edit was cancelled.</source>
+        <target>Die Bearbeitung wurde abgebrochen.</target>
+      </segment>
+    </unit>
+    <unit id="u-6c09a1eae245" name="Designer.Edits.NotSaved" its:tool="Claude Opus 5.6" lx:written="dc26de35ce1e">
+      <segment state="translated">
+        <source>The last change in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> is not in the saved <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> yet. <mrk id="m3" translate="no">{0}</mrk> Save again when the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> has answered.</source>
+        <target>Die letzte Änderung im <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> ist noch nicht in der gespeicherten <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Datei</mrk> enthalten. <mrk id="m3" translate="no">{0}</mrk> Speichern Sie erneut, sobald der <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">Designer</mrk> geantwortet hat.</target>
+      </segment>
+    </unit>
+    <unit id="u-bfafd1073aab" name="Designer.Edits.StaysOpen" its:tool="Claude Opus 5.6" lx:written="961b84e958c4">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" stays open, because its last change could not be applied. <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>" bleibt geöffnet, weil die letzte Änderung nicht übernommen werden konnte. <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-3d93b72d665b" name="OpenLens.References" its:tool="Claude Opus 5.6" lx:written="f53bdefac9eb">
       <segment state="translated">
         <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
@@ -16490,6 +16628,204 @@ wenn Sie OK wählen.</target>
       <segment state="translated">
         <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> of the launch <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> '<mrk id="m4" translate="no">{1}</mrk>' does not exist.</source>
         <target>Das Arbeits<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">verzeichnis</mrk> <mrk id="m2" translate="no">{0}</mrk> des Start<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>s '<mrk id="m4" translate="no">{1}</mrk>' ist nicht vorhanden.</target>
+      </segment>
+    </unit>
+    <unit id="u-38d06209255c" name="ExtensionSettings.MoveUp" its:tool="Claude Opus 5.6" lx:written="ed16527abbf5">
+      <segment state="translated">
+        <source>Move up</source>
+        <target>Nach oben</target>
+      </segment>
+    </unit>
+    <unit id="u-005f59ad7131" name="ExtensionSettings.MoveDown" its:tool="Claude Opus 5.6" lx:written="54245735eed0">
+      <segment state="translated">
+        <source>Move down</source>
+        <target>Nach unten</target>
+      </segment>
+    </unit>
+    <unit id="u-c1582bf6a563" name="ExtensionSettings.LearnMore" its:tool="Claude Opus 5.6" lx:written="10a8813fc576">
+      <segment state="translated">
+        <source>Learn more</source>
+        <target>Weitere Informationen</target>
+      </segment>
+    </unit>
+    <unit id="u-d6cde7b1dafc" name="ExtensionSettings.SetAsDefault" its:tool="Claude Opus 5.6" lx:written="0026630e46e3">
+      <segment state="translated">
+        <source>Set as default</source>
+        <target>Als Standard festlegen</target>
+      </segment>
+    </unit>
+    <unit id="u-68a3cc3307d6" name="ExtensionSettings.ClearDefault" its:tool="Claude Opus 5.6" lx:written="74feb6008ddd">
+      <segment state="translated">
+        <source>Clear default</source>
+        <target>Standard löschen</target>
+      </segment>
+    </unit>
+    <unit id="u-fadfae9cbc23" name="ExtensionSettings.DefaultItem" its:tool="Claude Opus 5.6" lx:written="81f5e3cde8d3">
+      <segment state="translated">
+        <source>Default: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Standard: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-68349d105a3d" name="ExtensionSettings.NoDefaultItem" its:tool="Claude Opus 5.6" lx:written="9a2539ca3518">
+      <segment state="translated">
+        <source>Default: none</source>
+        <target>Standard: keiner</target>
+      </segment>
+    </unit>
+    <unit id="u-8b0a46a23573" name="ExtensionSettings.SelectItemFirst" its:tool="Claude Opus 5.6" lx:written="350dd6859cfd">
+      <segment state="translated">
+        <source>Select an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> first.</source>
+        <target>Wählen Sie zuerst ein <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Element</mrk> aus.</target>
+      </segment>
+    </unit>
+    <unit id="u-ca525673df50" name="ExtensionSettings.Filter" its:tool="Claude Opus 5.6" lx:written="0880d70081e5">
+      <segment state="translated">
+        <source>Filter the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> by name, description, keywords or tags</source>
+        <target>Einstellungen nach Name, Beschreibung, Schlüsselwörtern oder Tags filtern</target>
+      </segment>
+    </unit>
+    <unit id="u-50d7484dd859" name="ExtensionSettings.RestartNote" its:tool="Claude Opus 5.6" lx:written="4fa17a4b3419">
+      <segment state="translated">
+        <source>Takes effect after OpenDevelop restarts.</source>
+        <target>Wird nach einem Neustart von OpenDevelop wirksam.</target>
+      </segment>
+    </unit>
+    <unit id="u-7d95a9e69d20" name="ExtensionSettings.Example" its:tool="Claude Opus 5.6" lx:written="a16b498d8bf8">
+      <segment state="translated">
+        <source>Example: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Beispiel: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b32b84b38e38" name="ExtensionSettings.ForExample" its:tool="Claude Opus 5.6" lx:written="8d368b34d960">
+      <segment state="translated">
+        <source>For example: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>Zum Beispiel: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1152d67000f6" name="ExtensionSettings.Refused" its:tool="Claude Opus 5.6" lx:written="c064a67ca93a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-01f51f40d3d2" name="ExtensionSettings.ItemsNotEditable" its:tool="Claude Opus 5.6" lx:written="62be1217a6c7">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> cannot be edited</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Element</mrk>e können nicht bearbeitet werden</target>
+      </segment>
+    </unit>
+    <unit id="u-1ec35a38c804" name="ExtensionSettings.ItemsNotAddable" its:tool="Claude Opus 5.6" lx:written="d22f7d884cd0">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> cannot be added</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Element</mrk>e können nicht hinzugefügt werden</target>
+      </segment>
+    </unit>
+    <unit id="u-c6de8a319b3a" name="ExtensionSettings.ItemsNotRemovable" its:tool="Claude Opus 5.6" lx:written="a29b3aa1ef4b">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> cannot be removed</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Element</mrk>e können nicht entfernt werden</target>
+      </segment>
+    </unit>
+    <unit id="u-f4de428cd58e" name="ExtensionSettings.WrongCount" its:tool="Claude Opus 5.6" lx:written="f50d68d6f85d">
+      <segment state="translated">
+        <source>it takes <mrk id="m1" translate="no">{0}</mrk> to <mrk id="m2" translate="no">{1}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>, not <mrk id="m4" translate="no">{2}</mrk></source>
+        <target>Es sind <mrk id="m1" translate="no">{0}</mrk> bis <mrk id="m2" translate="no">{1}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">Element</mrk>e erforderlich, nicht <mrk id="m4" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-3c69a4951d7d" name="ExtensionSettings.TooFewItems" its:tool="Claude Opus 5.6" lx:written="7f1ee0f58b29">
+      <segment state="translated">
+        <source>it takes at least <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>, not <mrk id="m3" translate="no">{1}</mrk></source>
+        <target>Es sind mindestens <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">Element</mrk>e erforderlich, nicht <mrk id="m3" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c15e588f1bfe" name="ExtensionSettings.WrongFormat" its:tool="Claude Opus 5.6" lx:written="3e1a6a0f1c45">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" is not in the <mrk id="m2" translate="no">{1}</mrk> format</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>" hat nicht das Format <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-d82c87bf788d" name="ExtensionSettings.WrongLength" its:tool="Claude Opus 5.6" lx:written="4e6bf238e18e">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" is not <mrk id="m2" translate="no">{1}</mrk> to <mrk id="m3" translate="no">{2}</mrk> characters long</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>" ist nicht <mrk id="m2" translate="no">{1}</mrk> bis <mrk id="m3" translate="no">{2}</mrk> Zeichen lang</target>
+      </segment>
+    </unit>
+    <unit id="u-da13f3fd5e36" name="ExtensionSettings.TooShort" its:tool="Claude Opus 5.6" lx:written="6426ecbb5af6">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" has fewer than <mrk id="m2" translate="no">{1}</mrk> characters</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>" hat weniger als <mrk id="m2" translate="no">{1}</mrk> Zeichen</target>
+      </segment>
+    </unit>
+    <unit id="u-6971325c1a9e" name="ExtensionSettings.NotUnique" its:tool="Claude Opus 5.6" lx:written="ebd988f5457a">
+      <segment state="translated">
+        <source>the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> are not unique</source>
+        <target>Die <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Element</mrk>e sind nicht eindeutig</target>
+      </segment>
+    </unit>
+    <unit id="u-963868e83541" name="ExtensionSettings.SameValue" its:tool="Claude Opus 5.6" lx:written="5cadab418fc6">
+      <segment state="translated">
+        <source>two <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> have the same <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Zwei <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">Element</mrk>e haben denselben Wert für <mrk id="m2" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-c65d74e7862a" name="ExtensionSettings.NoFile" its:tool="Claude Opus 5.6" lx:written="454873695d5d">
+      <segment state="translated">
+        <source>the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> "<mrk id="m2" translate="no">{0}</mrk>" does not exist</source>
+        <target>Die <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">Datei</mrk> "<mrk id="m2" translate="no">{0}</mrk>" ist nicht vorhanden</target>
+      </segment>
+    </unit>
+    <unit id="u-9c16376e086b" name="ExtensionSettings.NoFolder" its:tool="Claude Opus 5.6" lx:written="e6c533224b1a">
+      <segment state="translated">
+        <source>the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> "<mrk id="m2" translate="no">{0}</mrk>" does not exist</source>
+        <target>Der <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">Ordner</mrk> "<mrk id="m2" translate="no">{0}</mrk>" ist nicht vorhanden</target>
+      </segment>
+    </unit>
+    <unit id="u-9ec71504e90c" name="ExtensionSettings.NoFileOrFolder" its:tool="Claude Opus 5.6" lx:written="140c46d3716d">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" does not exist</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>" ist nicht vorhanden</target>
+      </segment>
+    </unit>
+    <unit id="u-ad2e21ddf44f" name="ExtensionSettings.NotWhole" its:tool="Claude Opus 5.6" lx:written="558dc0c196cb">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" is not a whole number</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>" ist keine ganze Zahl</target>
+      </segment>
+    </unit>
+    <unit id="u-94b1f5d19b03" name="ExtensionSettings.NotNumber" its:tool="Claude Opus 5.6" lx:written="a6c010b73416">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" is not a number</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>" ist keine Zahl</target>
+      </segment>
+    </unit>
+    <unit id="u-2b382af57c23" name="ExtensionSettings.OutOfRange" its:tool="Claude Opus 5.6" lx:written="819d00698577">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is outside <mrk id="m2" translate="no">{1}</mrk> to <mrk id="m3" translate="no">{2}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> liegt nicht zwischen <mrk id="m2" translate="no">{1}</mrk> und <mrk id="m3" translate="no">{2}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-a5c16bc02e36" name="ExtensionSettings.WrongValue" its:tool="Claude Opus 5.6" lx:written="fc06e8e26d42">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> "<mrk id="m2" translate="no">{1}</mrk>" is not a valid <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk>: "<mrk id="m2" translate="no">{1}</mrk>" ist kein gültiger <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">Wert</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-63864c2a0fba" name="ExtensionToolWindow.EndedRepeatedly" its:tool="Claude Opus 5.6" lx:written="3ba1ff16a3f0">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk>'s <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> ended <mrk id="m3" translate="no">{0}</mrk> times in a row.</source>
+        <target>Der <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-process">Prozess</mrk> der <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">Erweiterung</mrk> wurde <mrk id="m3" translate="no">{0}</mrk>-mal nacheinander beendet.</target>
+      </segment>
+    </unit>
+    <unit id="u-cffab78f42d6" name="ExtensionToolWindow.Restarting" its:tool="Claude Opus 5.6" lx:written="4c612724349e">
+      <segment state="translated">
+        <source>Restarting the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">Erweiterung</mrk> wird neu gestartet...</target>
+      </segment>
+    </unit>
+    <unit id="u-2fb7e759d178" name="ExtensionToolWindow.LoadFailed" its:tool="Claude Opus 5.6" lx:written="37310ec00aa2">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> window failed to load: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>Das Toolfenster konnte nicht geladen werden: <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
   </file>

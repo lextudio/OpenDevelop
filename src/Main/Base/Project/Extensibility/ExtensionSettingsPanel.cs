@@ -523,7 +523,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					// An ordered table's rows can be moved (VS's ItemsAreOrdered); a string list is reordered by editing its lines.
 					var order = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
 					string settingId = setting.Id;
-					foreach (var (text, delta) in new[] { ("Move up", -1), ("Move down", 1) }) {
+					foreach (var (text, delta) in new[] { (T("MoveUp", "Move up"), -1), (T("MoveDown", "Move down"), 1) }) {
 						var move = new Button { Content = text, Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 0) };
 						move.Click += (_, _) => MoveSelectedRow(settingId, delta);
 						order.Children.Add(move);
@@ -540,7 +540,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				}
 				if (setting.HelpUri is { Length: > 0 } help && Uri.TryCreate(help, UriKind.Absolute, out Uri helpUri)
 					&& (helpUri.Scheme == Uri.UriSchemeHttps || helpUri.Scheme == Uri.UriSchemeHttp)) {
-					var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("Learn more")) { NavigateUri = helpUri, ToolTip = helpUri.ToString() };
+					var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(T("LearnMore", "Learn more"))) { NavigateUri = helpUri, ToolTip = helpUri.ToString() };
 					link.RequestNavigate += (_, e) => {
 						try {
 							ShellOpener.Current.OpenLink(e.Uri.ToString());
@@ -625,13 +625,13 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 					string listId = setting.Id;
 					var defaultRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
 					var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-					var pick = new Button { Content = "Set as default", Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 0) };
-					var clear = new Button { Content = "Clear default", Padding = new Thickness(8, 2, 8, 2) };
+					var pick = new Button { Content = T("SetAsDefault", "Set as default"), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 0) };
+					var clear = new Button { Content = T("ClearDefault", "Clear default"), Padding = new Thickness(8, 2, 8, 2) };
 					pick.Click += (_, _) => {
 						if (SelectedItem(listId) is { } item)
 							SetDefaultItem(listId, item);
 						else
-							warn("Select an item first.");
+							warn(T("SelectItemFirst", "Select an item first."));
 					};
 					clear.Click += (_, _) => SetDefaultItem(listId, null);
 					defaultRow.Children.Add(label);
@@ -722,7 +722,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				return;
 			string item = SelectedItem(settingId);
 			if (item == null) {
-				warn("Select an item first.");
+				warn(T("SelectItemFirst", "Select an item first."));
 				return;
 			}
 			button.IsEnabled = false;
@@ -847,9 +847,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			}
 			bool removed = remaining.Values.Any(c => c > 0);
 			if (added && setting.AllowAdditions == false)
-				return removed && setting.AllowItemEditing == false ? "items cannot be edited" : "items cannot be added";
+				return removed && setting.AllowItemEditing == false ? T("ItemsNotEditable", "items cannot be edited") : T("ItemsNotAddable", "items cannot be added");
 			if (removed && setting.AllowRemovals == false)
-				return added && setting.AllowItemEditing == false ? "items cannot be edited" : "items cannot be removed";
+				return added && setting.AllowItemEditing == false ? T("ItemsNotEditable", "items cannot be edited") : T("ItemsNotRemovable", "items cannot be removed");
 			return null;
 		}
 
@@ -927,7 +927,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (!defaultItemLabels.TryGetValue(settingId, out TextBlock label))
 				return;
 			defaultItems[settingId] = string.IsNullOrEmpty(item) ? null : item;
-			label.Text = "Default: " + (DescribeItem(editors[settingId].Setting, defaultItems[settingId]) ?? "none");
+			label.Text = DescribeItem(editors[settingId].Setting, defaultItems[settingId]) is { } shown ? T("DefaultItem", "Default: {0}", shown) : T("NoDefaultItem", "Default: none");
 			if (!loading)
 				HasUserChanges = true;
 		}
@@ -1008,7 +1008,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			set => filterBox.Text = value ?? string.Empty;
 		}
 
-		readonly TextBox filterBox = new TextBox { Margin = new Thickness(0, 0, 0, 4), ToolTip = "Filter the settings by name, description, keywords or tags" };
+		readonly TextBox filterBox = new TextBox { Margin = new Thickness(0, 0, 0, 4), ToolTip = T("Filter", "Filter the settings by name, description, keywords or tags") };
 
 		/// <summary>True when <paramref name="setting"/> matches <paramref name="filter"/> as <see cref="Filter"/> describes.</summary>
 		public static bool Matches(SettingDescription setting, string filter)
@@ -1159,7 +1159,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		}
 
 		/// <summary>The text under a setting that says a change needs a restart.</summary>
-		public const string RestartNote = "Takes effect after OpenDevelop restarts.";
+		public static string RestartNote => WorkspaceTrust.Text("ExtensionSettings.RestartNote", "Takes effect after OpenDevelop restarts.");
 
 		/// <summary>The restart note under the setting, or null.</summary>
 		public TextBlock RestartNoteOf(string settingId) => restartNotes.TryGetValue(settingId, out TextBlock note) ? note : null;
@@ -1306,7 +1306,8 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 		// Why a list of this many items breaks the setting's length limits, or null.
 		static string LengthProblem(SettingDescription setting, int count)
 			=> count < (setting.MinArrayLength ?? 0) || count > setting.MaxArrayLength
-				? "it takes " + (setting.MinArrayLength ?? 0) + " to " + (setting.MaxArrayLength?.ToString(CultureInfo.InvariantCulture) ?? "any number of") + " items, not " + count
+				? setting.MaxArrayLength is { } most ? T("WrongCount", "it takes {0} to {1} items, not {2}", setting.MinArrayLength ?? 0, most, count)
+					: T("TooFewItems", "it takes at least {0} items, not {1}", setting.MinArrayLength ?? 0, count)
 				: null;
 
 		// Why a list breaks the setting's item rules, or null.
@@ -1318,12 +1319,12 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			OpenDevelop.Extensibility.Settings.SettingStringFormat? format = Format(setting);
 			foreach (string item in items) {
 				if (format is { } f && !f.Accepts(item))
-					return "\"" + item + "\" is not in the " + f.Name + " format";
+					return T("WrongFormat", "\"{0}\" is not in the {1} format", item, f.Name);
 				if (item.Length < min || item.Length > setting.MaxStringLength)
-					return "\"" + item + "\" is not " + min + " to " + (setting.MaxStringLength?.ToString(CultureInfo.InvariantCulture) ?? "any") + " characters long";
+					return setting.MaxStringLength is { } longest ? T("WrongLength", "\"{0}\" is not {1} to {2} characters long", item, min, longest) : T("TooShort", "\"{0}\" has fewer than {1} characters", item, min);
 			}
 			if (setting.UniqueItems == true && items.Distinct(StringComparer.Ordinal).Count() != items.Length)
-				return "the items are not unique";
+				return T("NotUnique", "the items are not unique");
 			return null;
 		}
 
@@ -1360,9 +1361,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				} else {
 					column = new DataGridTextColumn { Binding = binding };
 				}
-				string hint = property.Example != null ? "Example: " + property.Example
+				string hint = property.Example != null ? T("Example", "Example: {0}", property.Example)
 					: property.Kind == EnumKind && property.AllowsFreeformInput == true
-						? "For example: " + string.Join(", ", (property.Choices ?? Array.Empty<SettingChoice>()).Select(c => c.Id)) : null;
+						? T("ForExample", "For example: {0}", string.Join(", ", (property.Choices ?? Array.Empty<SettingChoice>()).Select(c => c.Id))) : null;
 				column.Header = hint == null ? header : new TextBlock { Text = header, ToolTip = hint };
 				// Without item editing or additions the table is fixed; while additions are allowed its cells stay editable so a new row can be filled in.
 				column.IsReadOnly = property.ReadOnly == true || (setting.AllowItemEditing == false && setting.AllowAdditions == false);
@@ -1523,7 +1524,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 
 		static string ObjectsProblem(SettingDescription setting, List<object[]> rows)
 			=> LengthProblem(setting, rows.Count) ?? PropertyUniquenessProblem(setting, rows) ?? (setting.UniqueItems == true && rows.Select(r => string.Join("\u0001", r.Select(Invariant))).Distinct(StringComparer.Ordinal).Count() != rows.Count
-				? "the items are not unique" : null);
+				? T("NotUnique", "the items are not unique") : null);
 
 		// Why two rows share a value of an item property that must be unique, or null.
 		static string PropertyUniquenessProblem(SettingDescription setting, List<object[]> rows)
@@ -1535,7 +1536,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 				StringComparer comparer = properties[c].Uniqueness == "caseInsensitive" ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 				int column = c;
 				if (rows.Select(r => Invariant(r[column])).Distinct(comparer).Count() != rows.Count)
-					return "two items have the same " + ICSharpCode.Core.StringParser.Parse(properties[c].DisplayName ?? properties[c].Id);
+					return T("SameValue", "two items have the same {0}", ICSharpCode.Core.StringParser.Parse(properties[c].DisplayName ?? properties[c].Id));
 			}
 			return null;
 		}
@@ -1577,9 +1578,9 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			if (string.IsNullOrEmpty(path) || !System.IO.Path.IsPathFullyQualified(path))
 				return null;
 			return format switch {
-				"path:file" when !System.IO.File.Exists(path) => "the file \"" + path + "\" does not exist",
-				"path:folder" when !System.IO.Directory.Exists(path) => "the folder \"" + path + "\" does not exist",
-				"path:fileOrFolder" when !System.IO.Path.Exists(path) => "\"" + path + "\" does not exist",
+				"path:file" when !System.IO.File.Exists(path) => T("NoFile", "the file \"{0}\" does not exist", path),
+				"path:folder" when !System.IO.Directory.Exists(path) => T("NoFolder", "the folder \"{0}\" does not exist", path),
+				"path:fileOrFolder" when !System.IO.Path.Exists(path) => T("NoFileOrFolder", "\"{0}\" does not exist", path),
 				_ => null,
 			};
 		}
@@ -1622,6 +1623,15 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			return true;
 		}
 
+		/// <summary>A text of the page itself in the user's language; numbers in it as the settings are stored.</summary>
+		static string T(string name, string english, params object[] values)
+			=> values.Length == 0 ? LanguageServices.ResourceText.Get("ExtensionSettings." + name, english)
+				: string.Format(CultureInfo.InvariantCulture, LanguageServices.ResourceText.Get("ExtensionSettings." + name, english), values);
+
+		// "Name: why not."
+		void Refuse(SettingDescription setting, string why)
+			=> warn(T("Refused", "{0}: {1}.", ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty), why));
+
 		/// <summary>The stored text of every setting as entered; null, after a warning, when one of them is not valid.</summary>
 		List<(string Id, string Value)> EnteredValues()
 		{
@@ -1633,12 +1643,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						break;
 					case TextBox text when setting.Kind == IntegerKind:
 						if (!int.TryParse(text.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number)) {
-							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not a whole number.");
+							Refuse(setting, T("NotWhole", "\"{0}\" is not a whole number", text.Text));
 							return null;
 						}
 						if (!InRange(setting, number)) {
-							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + number.ToString(CultureInfo.InvariantCulture)
-								+ " is outside " + (setting.Minimum?.ToString(CultureInfo.InvariantCulture) ?? "...") + " to " + (setting.Maximum?.ToString(CultureInfo.InvariantCulture) ?? "...") + ".");
+							Refuse(setting, T("OutOfRange", "{0} is outside {1} to {2}", number, (object)setting.Minimum ?? "...", (object)setting.Maximum ?? "..."));
 							return null;
 						}
 						values.Add((setting.Id, number.ToString(CultureInfo.InvariantCulture)));
@@ -1647,12 +1656,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						// The invariant culture, as stored; the user's own decimal separator is accepted too.
 						if (!decimal.TryParse(text.Text.Trim(), DecimalStyle, CultureInfo.InvariantCulture, out decimal amount)
 							&& !decimal.TryParse(text.Text.Trim(), DecimalStyle, CultureInfo.CurrentCulture, out amount)) {
-							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not a number.");
+							Refuse(setting, T("NotNumber", "\"{0}\" is not a number", text.Text));
 							return null;
 						}
 						if (!InRange(setting, amount)) {
-							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + amount.ToString(CultureInfo.InvariantCulture)
-								+ " is outside " + (setting.DecimalMinimum?.ToString(CultureInfo.InvariantCulture) ?? "...") + " to " + (setting.DecimalMaximum?.ToString(CultureInfo.InvariantCulture) ?? "...") + ".");
+							Refuse(setting, T("OutOfRange", "{0} is outside {1} to {2}", amount, (object)setting.DecimalMinimum ?? "...", (object)setting.DecimalMaximum ?? "..."));
 							return null;
 						}
 						values.Add((setting.Id, amount.ToString(CultureInfo.InvariantCulture)));
@@ -1662,11 +1670,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						string[] loaded = loadedItems.TryGetValue(setting.Id, out var known) ? known : Array.Empty<string>();
 						string[] lines = text.Text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).ToArray();
 						if ((ItemProblem(setting, lines) ?? ChangeProblem(setting, loaded, lines)) is { } problem) {
-							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + problem + ".");
+							Refuse(setting, problem);
 							return null;
 						}
 						if (lines.Except(loaded).Select(line => PathProblem(setting.Format, line)).FirstOrDefault(p => p != null) is { } itemPathProblem) {
-							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + itemPathProblem + ".");
+							Refuse(setting, itemPathProblem);
 							return null;
 						}
 						values.Add((setting.Id, JsonSerializer.Serialize(lines)));
@@ -1680,8 +1688,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 								SettingDescription property = setting.ItemProperties[c];
 								object cell = view[property.Id];
 								if (Cell(property, cell is System.DBNull ? (property.Kind == BooleanKind ? (object)(property.Default == "True") : property.Default) : cell) is not { } typed) {
-									warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + ICSharpCode.Core.StringParser.Parse(property.DisplayName ?? property.Id)
-										+ " \"" + cell + "\" is not a valid value.");
+									Refuse(setting, T("WrongValue", "{0} \"{1}\" is not a valid value", ICSharpCode.Core.StringParser.Parse(property.DisplayName ?? property.Id), cell));
 									return null;
 								}
 								row[c] = typed;
@@ -1689,7 +1696,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 							rows.Add(row);
 						}
 						if (ObjectsProblem(setting, rows) is { } objectsProblem) {
-							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + objectsProblem + ".");
+							Refuse(setting, objectsProblem);
 							return null;
 						}
 						values.Add((setting.Id, WriteObjects(setting, rows)));
@@ -1698,7 +1705,7 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						// The selected entries in the declared order.
 						string[] chosen = list.Items.Cast<ListBoxItem>().Where(i => i.IsSelected).Select(i => (string)i.Tag).ToArray();
 						if (LengthProblem(setting, chosen.Length) is { } chosenProblem) {
-							warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + chosenProblem + ".");
+							Refuse(setting, chosenProblem);
 							return null;
 						}
 						values.Add((setting.Id, JsonSerializer.Serialize(chosen)));
@@ -1707,11 +1714,11 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 						values.Add((setting.Id, (combo.SelectedItem as ComboBoxItem)?.Tag as string ?? setting.Default));
 						break;
 					case TextBox text when Format(setting) is { } format && !format.Accepts(text.Text):
-						warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": \"" + text.Text + "\" is not in the " + format.Name + " format.");
+						Refuse(setting, T("WrongFormat", "\"{0}\" is not in the {1} format", text.Text, format.Name));
 						return null;
 					case TextBox text when PathProblem(setting.Format, text.Text) is { } pathProblem && text.Text != read(setting.Id):
 						// Only a path typed now: one that has gone missing since must not keep the other settings from being saved.
-						warn(ICSharpCode.Core.StringParser.Parse(setting.DisplayName ?? string.Empty) + ": " + pathProblem + ".");
+						Refuse(setting, pathProblem);
 						return null;
 					case TextBox text:
 						values.Add((setting.Id, text.Text));

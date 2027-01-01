@@ -16373,6 +16373,144 @@ when you choose OK.</source>
         <target>모든 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk></target>
       </segment>
     </unit>
+    <unit id="u-a83ff4997a6b" name="Designer.Canvas.Fit" its:tool="Claude Opus 5.6" lx:written="db0d612517de">
+      <segment state="translated">
+        <source>Fit the design to the surface</source>
+        <target>디자인을 화면에 맞추기</target>
+      </segment>
+    </unit>
+    <unit id="u-1a65d3376076" name="Designer.Canvas.Gridlines" its:tool="Claude Opus 5.6" lx:written="52a3f73c5ca8">
+      <segment state="translated">
+        <source>Show design-space gridlines</source>
+        <target>디자인 공간에 눈금선 표시</target>
+      </segment>
+    </unit>
+    <unit id="u-7560aa8da2e6" name="Designer.Canvas.RasterWhileDragging" its:tool="Claude Opus 5.6" lx:written="946c3caf709a">
+      <segment state="translated">
+        <source>Show the raster while an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">element</mrk> is dragged and snaps to it</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">요소</mrk>를 끌어 격자에 맞추는 동안 격자 표시</target>
+      </segment>
+    </unit>
+    <unit id="u-c014bc00f17f" name="Designer.Canvas.Theme" its:tool="Claude Opus 5.6" lx:written="cfc6ca76c6b0">
+      <segment state="translated">
+        <source>Switch the design surface theme</source>
+        <target>디자인 화면의 테마 전환</target>
+      </segment>
+    </unit>
+    <unit id="u-649244a1eb98" name="Designer.Canvas.Names" its:tool="Claude Opus 5.6" lx:written="692daa112c3a">
+      <segment state="translated">
+        <source>Show control names on the selection outline</source>
+        <target>선택 윤곽선에 컨트롤 이름 표시</target>
+      </segment>
+    </unit>
+    <unit id="u-37c9697c46df" name="Designer.Canvas.NativeLive" its:tool="Claude Opus 5.6" lx:written="2f4eda9893c9">
+      <segment state="translated">
+        <source>Show the renderer's own live window over the canvas (native live)</source>
+        <target>렌더러 자체의 라이브 창을 캔버스 위에 표시(네이티브 라이브)</target>
+      </segment>
+    </unit>
+    <unit id="u-8778c3ce1f84" name="Designer.Canvas.LiveBindings" its:tool="Claude Opus 5.6" lx:written="7ea264037491">
+      <segment state="translated">
+        <source>Show the app's design-time binding <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">values</mrk> instead of placeholders</source>
+        <target>자리 표시자 대신 앱의 디자인 타임 바인딩 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk> 표시</target>
+      </segment>
+    </unit>
+    <unit id="u-ab1ae3d45a24" name="Designer.Canvas.SnapToRaster" its:tool="Claude Opus 5.6" lx:written="77a5e24cd43c">
+      <segment state="translated">
+        <source>Snap moved and resized <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elements</mrk> to the raster</source>
+        <target>이동하거나 크기를 조정한 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">요소</mrk>를 격자에 맞추기</target>
+      </segment>
+    </unit>
+    <unit id="u-8b260052d71c" name="Designer.Canvas.SnapToGuides" its:tool="Claude Opus 5.6" lx:written="125f89bb300f">
+      <segment state="translated">
+        <source>Snap moved <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">elements</mrk> to alignment guides</source>
+        <target>이동한 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-element">요소</mrk>를 맞춤 안내선에 맞추기</target>
+      </segment>
+    </unit>
+    <unit id="u-3e33fcf80ade" name="Designer.Canvas.RasterWidth" its:tool="Claude Opus 5.6" lx:written="2d56886e9922">
+      <segment state="translated">
+        <source>Raster width in design units</source>
+        <target>디자인 단위의 격자 너비</target>
+      </segment>
+    </unit>
+    <unit id="u-ce653b191180" name="Designer.Canvas.DesignSize" its:tool="Claude Opus 5.6" lx:written="3c6ba05d5617">
+      <segment state="translated">
+        <source>Design canvas size preset (for <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">pages</mrk> without an explicit size)</source>
+        <target>디자인 캔버스 크기 사전 설정(크기가 명시되지 않은 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-page">페이지</mrk>용)</target>
+      </segment>
+    </unit>
+    <unit id="u-2de7f77055b1" name="Designer.Canvas.VisualState" its:tool="Claude Opus 5.6" lx:written="5d4525d75ff7">
+      <segment state="translated">
+        <source>Preview a state from visual state group '<mrk id="m1" translate="no">{0}</mrk>'</source>
+        <target>시각적 상태 그룹 '<mrk id="m1" translate="no">{0}</mrk>'의 상태 미리 보기</target>
+      </segment>
+    </unit>
+    <unit id="u-85cbf9ac6999" name="Designer.Canvas.Loading" its:tool="Claude Opus 5.6" lx:written="f50487c87693">
+      <segment state="translated">
+        <source>Loading design surface…</source>
+        <target>디자인 화면을 로드하는 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-679caf6981a8" name="Designer.Canvas.RestoringState" its:tool="Claude Opus 5.6" lx:written="fb1c86b6081f">
+      <segment state="translated">
+        <source>Restoring the default '<mrk id="m1" translate="no">{0}</mrk>' state…</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>'의 기본 상태를 복원하는 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-6f3995810f0f" name="Designer.Canvas.SwitchingState" its:tool="Claude Opus 5.6" lx:written="8ea31cef9384">
+      <segment state="translated">
+        <source>Switching to '<mrk id="m1" translate="no">{0}</mrk>'…</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>'(으)로 전환하는 중…</target>
+      </segment>
+    </unit>
+    <unit id="u-dd15910fd523" name="Designer.Canvas.Light" its:tool="Claude Opus 5.6" lx:written="eafc4a2a5f72">
+      <segment state="translated">
+        <source>Light</source>
+        <target>밝게</target>
+      </segment>
+    </unit>
+    <unit id="u-f2cdfac4d018" name="Designer.Canvas.Dark" its:tool="Claude Opus 5.6" lx:written="ad8e225df5d6">
+      <segment state="translated">
+        <source>Dark</source>
+        <target>어둡게</target>
+      </segment>
+    </unit>
+    <unit id="u-6bd1e497c00c" name="Designer.Canvas.ZoomFit" its:tool="Claude Opus 5.6" lx:written="a38873bb691a">
+      <segment state="translated">
+        <source>Fit</source>
+        <target>맞춤</target>
+      </segment>
+    </unit>
+    <unit id="u-cd2aeabbe6fa" name="Designer.Canvas.AutoSize" its:tool="Claude Opus 5.6" lx:written="ca7eb2ef0a71">
+      <segment state="translated">
+        <source>Auto</source>
+        <target>자동</target>
+      </segment>
+    </unit>
+    <unit id="u-46b8b6563507" name="Designer.Edits.NoAnswer" its:tool="Claude Opus 5.6" lx:written="e50ce612313e">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> did not answer in time.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">디자이너</mrk>가 제시간에 응답하지 않았습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-437973314264" name="Designer.Edits.Cancelled" its:tool="Claude Opus 5.6" lx:written="b5e2a8be3a15">
+      <segment state="translated">
+        <source>The edit was cancelled.</source>
+        <target>편집이 취소되었습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-6c09a1eae245" name="Designer.Edits.NotSaved" its:tool="Claude Opus 5.6" lx:written="6125465ef4ad">
+      <segment state="translated">
+        <source>The last change in the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> is not in the saved <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> yet. <mrk id="m3" translate="no">{0}</mrk> Save again when the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">designer</mrk> has answered.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-designer">디자이너</mrk>의 마지막 변경 내용이 저장된 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>에 아직 없습니다. <mrk id="m3" translate="no">{0}</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-designer">디자이너</mrk>가 응답하면 다시 저장하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-bfafd1073aab" name="Designer.Edits.StaysOpen" its:tool="Claude Opus 5.6" lx:written="29c7d52d3436">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" stays open, because its last change could not be applied. <mrk id="m2" translate="no">{1}</mrk></source>
+        <target>마지막 변경 내용을 적용할 수 없어 "<mrk id="m1" translate="no">{0}</mrk>"이(가) 열린 상태로 유지됩니다. <mrk id="m2" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
     <unit id="u-3d93b72d665b" name="OpenLens.References" its:tool="Claude Opus 5.6" lx:written="a71017ed0874">
       <segment state="translated">
         <source><mrk id="m1" translate="no">${Count}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-reference">references</mrk></source>
@@ -16539,6 +16677,204 @@ when you choose OK.</source>
       <segment state="translated">
         <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> of the launch <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> '<mrk id="m4" translate="no">{1}</mrk>' does not exist.</source>
         <target>시작 프로필 '<mrk id="m4" translate="no">{1}</mrk>'의 작업 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">디렉터리</mrk> <mrk id="m2" translate="no">{0}</mrk>이(가) 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-38d06209255c" name="ExtensionSettings.MoveUp" its:tool="Claude Opus 5.6" lx:written="75488ce181bc">
+      <segment state="translated">
+        <source>Move up</source>
+        <target>위로 이동</target>
+      </segment>
+    </unit>
+    <unit id="u-005f59ad7131" name="ExtensionSettings.MoveDown" its:tool="Claude Opus 5.6" lx:written="d0f3f70895d2">
+      <segment state="translated">
+        <source>Move down</source>
+        <target>아래로 이동</target>
+      </segment>
+    </unit>
+    <unit id="u-c1582bf6a563" name="ExtensionSettings.LearnMore" its:tool="Claude Opus 5.6" lx:written="48839f9a15ea">
+      <segment state="translated">
+        <source>Learn more</source>
+        <target>자세한 정보</target>
+      </segment>
+    </unit>
+    <unit id="u-d6cde7b1dafc" name="ExtensionSettings.SetAsDefault" its:tool="Claude Opus 5.6" lx:written="4556ebecb3e5">
+      <segment state="translated">
+        <source>Set as default</source>
+        <target>기본값으로 설정</target>
+      </segment>
+    </unit>
+    <unit id="u-68a3cc3307d6" name="ExtensionSettings.ClearDefault" its:tool="Claude Opus 5.6" lx:written="92c40d3d7bd7">
+      <segment state="translated">
+        <source>Clear default</source>
+        <target>기본값 지우기</target>
+      </segment>
+    </unit>
+    <unit id="u-fadfae9cbc23" name="ExtensionSettings.DefaultItem" its:tool="Claude Opus 5.6" lx:written="f9b64a689c74">
+      <segment state="translated">
+        <source>Default: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>기본값: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-68349d105a3d" name="ExtensionSettings.NoDefaultItem" its:tool="Claude Opus 5.6" lx:written="4ae126df9110">
+      <segment state="translated">
+        <source>Default: none</source>
+        <target>기본값: 없음</target>
+      </segment>
+    </unit>
+    <unit id="u-8b0a46a23573" name="ExtensionSettings.SelectItemFirst" its:tool="Claude Opus 5.6" lx:written="4a27ed418547">
+      <segment state="translated">
+        <source>Select an <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">item</mrk> first.</source>
+        <target>먼저 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>을 선택하세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-ca525673df50" name="ExtensionSettings.Filter" its:tool="Claude Opus 5.6" lx:written="c7c017bd662e">
+      <segment state="translated">
+        <source>Filter the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> by name, description, keywords or tags</source>
+        <target>이름, 설명, 키워드 또는 태그로 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">설정</mrk> 필터링</target>
+      </segment>
+    </unit>
+    <unit id="u-50d7484dd859" name="ExtensionSettings.RestartNote" its:tool="Claude Opus 5.6" lx:written="728cddc1603a">
+      <segment state="translated">
+        <source>Takes effect after OpenDevelop restarts.</source>
+        <target>OpenDevelop을 다시 시작한 후에 적용됩니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-7d95a9e69d20" name="ExtensionSettings.Example" its:tool="Claude Opus 5.6" lx:written="68e52eeb4847">
+      <segment state="translated">
+        <source>Example: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>예: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-b32b84b38e38" name="ExtensionSettings.ForExample" its:tool="Claude Opus 5.6" lx:written="68e52eeb4847">
+      <segment state="translated">
+        <source>For example: <mrk id="m1" translate="no">{0}</mrk></source>
+        <target>예: <mrk id="m1" translate="no">{0}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-1152d67000f6" name="ExtensionSettings.Refused" its:tool="Claude Opus 5.6" lx:written="c064a67ca93a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>: <mrk id="m2" translate="no">{1}</mrk>.</target>
+      </segment>
+    </unit>
+    <unit id="u-01f51f40d3d2" name="ExtensionSettings.ItemsNotEditable" its:tool="Claude Opus 5.6" lx:written="bfa5bcef52ff">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> cannot be edited</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>을 편집할 수 없습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-1ec35a38c804" name="ExtensionSettings.ItemsNotAddable" its:tool="Claude Opus 5.6" lx:written="9d7178cfd470">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> cannot be added</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>을 추가할 수 없습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-c6de8a319b3a" name="ExtensionSettings.ItemsNotRemovable" its:tool="Claude Opus 5.6" lx:written="db9c788564d7">
+      <segment state="translated">
+        <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> cannot be removed</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>을 제거할 수 없습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-f4de428cd58e" name="ExtensionSettings.WrongCount" its:tool="Claude Opus 5.6" lx:written="fec29dab0277">
+      <segment state="translated">
+        <source>it takes <mrk id="m1" translate="no">{0}</mrk> to <mrk id="m2" translate="no">{1}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>, not <mrk id="m4" translate="no">{2}</mrk></source>
+        <target><mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>은 <mrk id="m1" translate="no">{0}</mrk>~<mrk id="m2" translate="no">{1}</mrk>개여야 하는데 <mrk id="m4" translate="no">{2}</mrk>개입니다</target>
+      </segment>
+    </unit>
+    <unit id="u-3c69a4951d7d" name="ExtensionSettings.TooFewItems" its:tool="Claude Opus 5.6" lx:written="3ce1d6f028b1">
+      <segment state="translated">
+        <source>it takes at least <mrk id="m1" translate="no">{0}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk>, not <mrk id="m3" translate="no">{1}</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>은 <mrk id="m1" translate="no">{0}</mrk>개 이상이어야 하는데 <mrk id="m3" translate="no">{1}</mrk>개입니다</target>
+      </segment>
+    </unit>
+    <unit id="u-c15e588f1bfe" name="ExtensionSettings.WrongFormat" its:tool="Claude Opus 5.6" lx:written="55beab3bb8af">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" is not in the <mrk id="m2" translate="no">{1}</mrk> format</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>"은(는) <mrk id="m2" translate="no">{1}</mrk> 형식이 아닙니다</target>
+      </segment>
+    </unit>
+    <unit id="u-d82c87bf788d" name="ExtensionSettings.WrongLength" its:tool="Claude Opus 5.6" lx:written="6308ee9d1638">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" is not <mrk id="m2" translate="no">{1}</mrk> to <mrk id="m3" translate="no">{2}</mrk> characters long</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>"의 길이가 <mrk id="m2" translate="no">{1}</mrk>~<mrk id="m3" translate="no">{2}</mrk>자가 아닙니다</target>
+      </segment>
+    </unit>
+    <unit id="u-da13f3fd5e36" name="ExtensionSettings.TooShort" its:tool="Claude Opus 5.6" lx:written="da380502d346">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" has fewer than <mrk id="m2" translate="no">{1}</mrk> characters</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>"이(가) <mrk id="m2" translate="no">{1}</mrk>자보다 짧습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-6971325c1a9e" name="ExtensionSettings.NotUnique" its:tool="Claude Opus 5.6" lx:written="a50662f71194">
+      <segment state="translated">
+        <source>the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> are not unique</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>이 고유하지 않습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-963868e83541" name="ExtensionSettings.SameValue" its:tool="Claude Opus 5.6" lx:written="fe75f6786070">
+      <segment state="translated">
+        <source>two <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">items</mrk> have the same <mrk id="m2" translate="no">{0}</mrk></source>
+        <target>두 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-item">항목</mrk>의 <mrk id="m2" translate="no">{0}</mrk>이(가) 같습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-c65d74e7862a" name="ExtensionSettings.NoFile" its:tool="Claude Opus 5.6" lx:written="7e50426236b4">
+      <segment state="translated">
+        <source>the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> "<mrk id="m2" translate="no">{0}</mrk>" does not exist</source>
+        <target>"<mrk id="m2" translate="no">{0}</mrk>" <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>이 없습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-9c16376e086b" name="ExtensionSettings.NoFolder" its:tool="Claude Opus 5.6" lx:written="ccb7643a2cb5">
+      <segment state="translated">
+        <source>the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk> "<mrk id="m2" translate="no">{0}</mrk>" does not exist</source>
+        <target>"<mrk id="m2" translate="no">{0}</mrk>" <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>가 없습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-9ec71504e90c" name="ExtensionSettings.NoFileOrFolder" its:tool="Claude Opus 5.6" lx:written="2e2b7580bcad">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" does not exist</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>"이(가) 없습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-ad2e21ddf44f" name="ExtensionSettings.NotWhole" its:tool="Claude Opus 5.6" lx:written="b47fd8a90ac2">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" is not a whole number</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>"은(는) 정수가 아닙니다</target>
+      </segment>
+    </unit>
+    <unit id="u-94b1f5d19b03" name="ExtensionSettings.NotNumber" its:tool="Claude Opus 5.6" lx:written="84b5fa6a3357">
+      <segment state="translated">
+        <source>"<mrk id="m1" translate="no">{0}</mrk>" is not a number</source>
+        <target>"<mrk id="m1" translate="no">{0}</mrk>"은(는) 숫자가 아닙니다</target>
+      </segment>
+    </unit>
+    <unit id="u-2b382af57c23" name="ExtensionSettings.OutOfRange" its:tool="Claude Opus 5.6" lx:written="47d7ae886a11">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is outside <mrk id="m2" translate="no">{1}</mrk> to <mrk id="m3" translate="no">{2}</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk>은(는) <mrk id="m2" translate="no">{1}</mrk>~<mrk id="m3" translate="no">{2}</mrk> 범위를 벗어났습니다</target>
+      </segment>
+    </unit>
+    <unit id="u-a5c16bc02e36" name="ExtensionSettings.WrongValue" its:tool="Claude Opus 5.6" lx:written="636985f57dca">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> "<mrk id="m2" translate="no">{1}</mrk>" is not a valid <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk></source>
+        <target><mrk id="m1" translate="no">{0}</mrk> "<mrk id="m2" translate="no">{1}</mrk>"은(는) 올바른 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>이 아닙니다</target>
+      </segment>
+    </unit>
+    <unit id="u-63864c2a0fba" name="ExtensionToolWindow.EndedRepeatedly" its:tool="Claude Opus 5.6" lx:written="d9cc49410d81">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk>'s <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-process">process</mrk> ended <mrk id="m3" translate="no">{0}</mrk> times in a row.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">확장</mrk>의 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-process">프로세스</mrk>가 <mrk id="m3" translate="no">{0}</mrk>번 연속으로 종료되었습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-cffab78f42d6" name="ExtensionToolWindow.Restarting" its:tool="Claude Opus 5.6" lx:written="a3f76e3870c7">
+      <segment state="translated">
+        <source>Restarting the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">extension</mrk>...</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-extension">확장</mrk>을 다시 시작하는 중...</target>
+      </segment>
+    </unit>
+    <unit id="u-2fb7e759d178" name="ExtensionToolWindow.LoadFailed" its:tool="Claude Opus 5.6" lx:written="8bb82e9ec8e6">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">tool</mrk> window failed to load: <mrk id="m2" translate="no">{0}</mrk></source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-tool">도구</mrk> 창을 로드하지 못했습니다. <mrk id="m2" translate="no">{0}</mrk></target>
       </segment>
     </unit>
   </file>

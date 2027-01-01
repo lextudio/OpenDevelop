@@ -1126,7 +1126,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 			if (error == null || this.ViewContents.Count == 0)
 				return true;
-			SD.MessageService.ShowWarning("\"" + Title + "\" stays open, because its last change could not be applied. " + error);
+			SD.MessageService.ShowWarning(string.Format(LanguageServices.ResourceText.Get("Designer.Edits.StaysOpen", "\"{0}\" stays open, because its last change could not be applied. {1}"), Title, error));
 			return false;
 		}
 

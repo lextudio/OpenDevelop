@@ -153,26 +153,28 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			};
 			AutomationProperties.SetName(this, "Designer canvas");
 			AutomationProperties.SetName(toolbar, "Designer toolbar");
-			fitButton = CreateIconButton("Icons.16x16.FitToScreen", "Fit the design to the surface");
-			gridButton = CreateIconToggle("Icons.16x16.GridGuide", "Show design-space gridlines");
+			fitButton = CreateIconButton("Icons.16x16.FitToScreen", "Designer.Canvas.Fit");
+			gridButton = CreateIconToggle("Icons.16x16.GridGuide", "Designer.Canvas.Gridlines");
 			themeCombo = new ComboBox {
 				Width = 84,
-				Margin = new Thickness(0, 2, 4, 2),
-				ToolTip = "Switch the design surface theme"
+				Margin = new Thickness(0, 2, 4, 2)
 			};
+			SetToolTip(themeCombo, "Designer.Canvas.Theme");
 			themeCombo.Items.Add("Light");
 			themeCombo.Items.Add("Dark");
 			themeCombo.SelectedIndex = 0;
-			namesButton = CreateIconToggle("Icons.16x16.DisplayName", "Show control names on the selection outline");
-			nativeLiveButton = CreateIconToggle("Icons.16x16.Run", "Show the renderer's own live window over the canvas (native live)");
-			liveBindingsButton = CreateIconToggle("Icons.16x16.Property", "Show the app's design-time binding values instead of placeholders");
-			rasterButton = CreateIconToggle("Icons.16x16.SnapToGrid", "Snap moved and resized elements to the raster");
-			snaplinesButton = CreateIconToggle("Icons.16x16.ToggleGuides", "Snap moved elements to alignment guides");
+			namesButton = CreateIconToggle("Icons.16x16.DisplayName", "Designer.Canvas.Names");
+			nativeLiveButton = CreateIconToggle("Icons.16x16.Run", "Designer.Canvas.NativeLive");
+			liveBindingsButton = CreateIconToggle("Icons.16x16.Property", "Designer.Canvas.LiveBindings");
+			rasterButton = CreateIconToggle("Icons.16x16.SnapToGrid", "Designer.Canvas.SnapToRaster");
+			snaplinesButton = CreateIconToggle("Icons.16x16.ToggleGuides", "Designer.Canvas.SnapToGuides");
 			rasterWidthCombo = new ComboBox {
 				Width = 48,
-				Margin = new Thickness(0, 2, 4, 2),
-				ToolTip = "Raster width in design units"
+				Margin = new Thickness(0, 2, 4, 2)
 			};
+			SetToolTip(rasterWidthCombo, "Designer.Canvas.RasterWidth");
+			SetToolTip(DesignSizeCombo, "Designer.Canvas.DesignSize");
+			themeCombo.ItemTemplate = ZoomCombo.ItemTemplate = DesignSizeCombo.ItemTemplate = WordTemplate;
 			foreach (var width in RasterWidthPresets)
 				rasterWidthCombo.Items.Add(width);
 			backendLabel = new TextBlock {
@@ -437,7 +439,8 @@ namespace ICSharpCode.SharpDevelop.Widgets
 					var combo = new ComboBox {
 						Width = 132,
 						Margin = new Thickness(0, 2, 4, 2),
-						ToolTip = "Preview a state from visual state group '" + group.Name + "'",
+						ToolTip = string.Format(DesignerText.Get("Designer.Canvas.VisualState", "Preview a state from visual state group '{0}'"), group.Name),
+						ItemTemplate = StateTemplate,
 						Tag = group.Name
 					};
 					AutomationProperties.SetName(combo, "Visual State " + group.Name);
@@ -505,7 +508,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			get => showsRasterWhileDragging;
 			set {
 				showsRasterWhileDragging = value;
-				gridButton.ToolTip = value ? "Show the raster while an element is dragged and snaps to it" : "Show design-space gridlines";
+				SetToolTip(gridButton, value ? "Designer.Canvas.RasterWhileDragging" : "Designer.Canvas.Gridlines");
 				IsGridEnabled = value;
 			}
 		}
@@ -632,8 +635,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		/// <summary>Design-size preset labels ("Auto", "Phone 390x844", ...).</summary>
 		public ComboBox DesignSizeCombo { get; } = new ComboBox {
 			Width = 150,
-			Margin = new Thickness(0, 2, 4, 2),
-			ToolTip = "Design canvas size preset (for pages without an explicit size)"
+			Margin = new Thickness(0, 2, 4, 2)
 		};
 
 		DesignerCanvasCapabilities capabilities;
@@ -726,7 +728,7 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		public void SetLoading(bool isLoading, string message = null)
 		{
 			IsUnavailable = false;
-			loadingText.Text = string.IsNullOrEmpty(message) ? "Loading design surface…" : message;
+			loadingText.Text = string.IsNullOrEmpty(message) ? DesignerText.Get("Designer.Canvas.Loading", "Loading design surface…") : message;
 			loadingOverlay.Visibility = isLoading ? Visibility.Visible : Visibility.Collapsed;
 		}
 
@@ -772,8 +774,8 @@ namespace ICSharpCode.SharpDevelop.Widgets
 			loadingForVisualState = true;
 			visualStateLoadingShown++;
 			SetLoading(true, state is null
-				? $"Restoring the default '{group}' state…"
-				: $"Switching to '{state}'…");
+				? string.Format(DesignerText.Get("Designer.Canvas.RestoringState", "Restoring the default '{0}' state…"), group)
+				: string.Format(DesignerText.Get("Designer.Canvas.SwitchingState", "Switching to '{0}'…"), state));
 		}
 
 		/// <summary>Ends the VisualState switch overlay. Called when the switch's snapshot has been
@@ -1015,25 +1017,57 @@ namespace ICSharpCode.SharpDevelop.Widgets
 		static void UpdateButtonHighlight(ToggleButton button) =>
 			button.Background = button.IsChecked == true ? CheckedBackground : null;
 
-		static Button CreateIconButton(string iconKey, string toolTip)
+		/// <summary>The text follows a change of the language while the designer is open.</summary>
+		static void SetToolTip(FrameworkElement element, string resource)
+			=> element.SetValueToExtension(ToolTipProperty, new LocalizeExtension(resource) { UsesAccessors = false });
+
+		/// <summary>Shows the fixed entries of the tool bar's lists in the language of the IDE; code, commands and tests keep the English text.
+		/// Every other theme keeps its name, and so do all visual states.</summary>
+		sealed class WordConverter(bool forStates) : System.Windows.Data.IValueConverter
+		{
+			public object? Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => value switch {
+				NoVisualState => ResourceReferenceEntries.NoneEntry,
+				_ when forStates => value,
+				"Light" => DesignerText.Get("Designer.Canvas.Light", "Light"),
+				"Dark" => DesignerText.Get("Designer.Canvas.Dark", "Dark"),
+				"Fit" => DesignerText.Get("Designer.Canvas.ZoomFit", "Fit"),
+				"Auto" => DesignerText.Get("Designer.Canvas.AutoSize", "Auto"),
+				_ => value
+			};
+
+			public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
+		}
+
+		static readonly DataTemplate WordTemplate = CreateWordTemplate(false), StateTemplate = CreateWordTemplate(true);
+
+		static DataTemplate CreateWordTemplate(bool forStates)
+		{
+			var text = new FrameworkElementFactory(typeof(TextBlock));
+			text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding { Converter = new WordConverter(forStates) });
+			var template = new DataTemplate { VisualTree = text };
+			template.Seal();
+			return template;
+		}
+
+		static Button CreateIconButton(string iconKey, string toolTipResource)
 		{
 			var button = new Button {
 				Content = CreateIcon(iconKey),
 				Margin = new Thickness(0, 2, 4, 2),
-				Padding = new Thickness(4, 2, 4, 2),
-				ToolTip = toolTip
+				Padding = new Thickness(4, 2, 4, 2)
 			};
+			SetToolTip(button, toolTipResource);
 			return button;
 		}
 
-		static ToggleButton CreateIconToggle(string iconKey, string toolTip)
+		static ToggleButton CreateIconToggle(string iconKey, string toolTipResource)
 		{
 			var button = new ToggleButton {
 				Content = CreateIcon(iconKey),
 				Margin = new Thickness(0, 2, 4, 2),
-				Padding = new Thickness(4, 2, 4, 2),
-				ToolTip = toolTip
+				Padding = new Thickness(4, 2, 4, 2)
 			};
+			SetToolTip(button, toolTipResource);
 			return button;
 		}
 

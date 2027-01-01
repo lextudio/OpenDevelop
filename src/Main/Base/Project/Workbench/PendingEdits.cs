@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.LanguageServices;
 
 namespace ICSharpCode.SharpDevelop.Workbench
 {
@@ -41,11 +42,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			// Again when a view reports a new edit: a menu command of the platform is not stopped by the blocked input.
 			while (pending.Any(edits => edits.HasPendingEdits)) {
 				if (watch.Elapsed >= limit || Dispatcher.CurrentDispatcher.HasShutdownStarted)
-					return "The designer did not answer in time.";
+					return ResourceText.Get("Designer.Edits.NoAnswer", "The designer did not answer in time.");
 				Task landed = Task.WhenAll(pending.Where(edits => edits.HasPendingEdits).Select(edits => edits.WhenEditsLandedAsync()).ToArray());
 				Wait(landed, () => watch.Elapsed >= limit || !pending.Any(edits => edits.HasPendingEdits));
 				if (landed.IsFaulted || landed.IsCanceled) {
-					error ??= landed.Exception?.GetBaseException().Message ?? "The edit was cancelled.";
+					error ??= landed.Exception?.GetBaseException().Message ?? ResourceText.Get("Designer.Edits.Cancelled", "The edit was cancelled.");
 					LoggingService.Warn("A pending edit failed: " + error);
 				}
 			}
@@ -120,7 +121,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			var saved = views.Where(view => view != null).ToArray();
 			string error = Finish(saved);
 			if (error != null && saved.Any(view => view.GetService<IPendingEdits>()?.HasPendingEdits == true))
-				SD.MessageService.ShowWarning("The last change in the designer is not in the saved file yet. " + error + " Save again when the designer has answered.");
+				SD.MessageService.ShowWarning(string.Format(ResourceText.Get("Designer.Edits.NotSaved", "The last change in the designer is not in the saved file yet. {0} Save again when the designer has answered."), error));
 		}
 
 		/// <summary>Before <paramref name="file"/> is saved.</summary>
