@@ -16,16 +16,17 @@ namespace OpenDevelop.Base.Tests;
 public sealed class ToolEnvironmentTests : IDisposable
 {
 	readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("od-tool-environment");
-	// The command never runs the adapter, but its place is asked for. CI has none beside the test program.
-	readonly string? ownAdapter;
+	// The command never runs the adapter, but its place is asked for. CI has none beside the test program. The folder is taken away again:
+	// XsgHotReloadEndToEndTests puts a link to the real one in its place, and only where there is nothing.
+	readonly DirectoryInfo? ownAdapterFolder;
 
 	public ToolEnvironmentTests()
 	{
 		SD.InitializeForUnitTests();
-		if (DapSession.FindAdapter() == null) {
-			ownAdapter = Path.Combine(AppContext.BaseDirectory, "Debugger", "SharpDbg.Cli.dll");
-			Directory.CreateDirectory(Path.GetDirectoryName(ownAdapter)!);
-			File.WriteAllBytes(ownAdapter, []);
+		string place = Path.Combine(AppContext.BaseDirectory, "Debugger");
+		if (DapSession.FindAdapter() == null && !Directory.Exists(place)) {
+			ownAdapterFolder = Directory.CreateDirectory(place);
+			File.WriteAllBytes(Path.Combine(ownAdapterFolder.FullName, "SharpDbg.Cli.dll"), []);
 		}
 		SD.Services.AddService(typeof(IProjectService), FileChangeWatcherTests.Answering<IProjectService>.Create((_, _) => null)); // no solution
 		SD.Services.AddService(typeof(IWorkbench), FileChangeWatcherTests.Answering<IWorkbench>.Create((_, _) => null));
@@ -44,8 +45,7 @@ public sealed class ToolEnvironmentTests : IDisposable
 		DebugAdapters.DotNetAdapterPreparer = null;
 		SD.TearDownForUnitTests();
 		directory.Delete(true);
-		if (ownAdapter != null)
-			File.Delete(ownAdapter);
+		ownAdapterFolder?.Delete(true);
 	}
 
 	[Theory]
