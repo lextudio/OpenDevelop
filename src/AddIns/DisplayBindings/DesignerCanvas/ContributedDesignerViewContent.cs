@@ -19,6 +19,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Designer;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
@@ -1157,7 +1158,7 @@ public sealed class ContributedDesignerViewContent : AbstractViewContentHandling
 	{
 		var window = new Window {
 			Title = input.Title, Width = 760, Height = 520,
-			WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Application.Current?.MainWindow,
+			WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = DialogOwner.ActiveOr(Application.Current?.MainWindow),
 		};
 		var text = new TextBox {
 			Text = input.Default, AcceptsReturn = true, AcceptsTab = true, FontFamily = new FontFamily("Menlo, Consolas, monospace"),

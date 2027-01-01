@@ -7,6 +7,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using Xceed.Wpf.Toolkit.PropertyGrid;
 using Xceed.Wpf.Toolkit.PropertyGrid.Editors;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 
@@ -36,7 +37,7 @@ public sealed class FormsRichTextEditor : ITypeEditor
 			SD.MessageService.ShowWarning(DesignerText.Get("Designer.FormattedText.LosesData", "This RTF content cannot be edited without losing data.") + "\n\n" + ex.Message);
 			return;
 		}
-		var dialog = new Window { Title = DesignerText.Get("Designer.Edit.FormattedText", "Edit formatted text"), Owner = Window.GetWindow(owner), Width = 560, Height = 360, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+		var dialog = new Window { Title = DesignerText.Get("Designer.Edit.FormattedText", "Edit formatted text"), Owner = DialogOwner.ActiveOr(Window.GetWindow(owner)), Width = 560, Height = 360, WindowStartupLocation = WindowStartupLocation.CenterOwner };
 		var root = new DockPanel();
 		var toolbar = new ToolBar { Margin = new Thickness(8, 8, 8, 0) };
 		toolbar.Items.Add(CommandButton("B", DesignerText.Get("Designer.FormattedText.Bold", "Bold"), EditingCommands.ToggleBold, editor));

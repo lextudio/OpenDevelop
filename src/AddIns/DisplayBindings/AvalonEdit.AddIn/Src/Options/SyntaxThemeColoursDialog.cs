@@ -38,7 +38,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Options
 			Height = 620;
 			WindowStartupLocation = WindowStartupLocation.CenterOwner;
 			ShowInTaskbar = false;
-			Owner = SD.Workbench?.MainWindow;
+			Owner = DialogOwner.ActiveOr(SD.Workbench?.MainWindow);
 
 			var textMate = ThemeOf(theme);
 			var grid = new Grid { Margin = new Thickness(8) };

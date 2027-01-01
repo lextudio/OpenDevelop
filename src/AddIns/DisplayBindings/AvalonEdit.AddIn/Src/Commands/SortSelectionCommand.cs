@@ -22,6 +22,7 @@ using System.Linq;
 
 using ICSharpCode.Core;
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Editor;
@@ -52,7 +53,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.Commands
 			if (ReadOnlyProjects.RefuseChange(SD.GetActiveViewContentService<ITextEditor>()?.FileName))
 				return;
 			SortOptionsDialog dlg = new SortOptionsDialog();
-			dlg.Owner = SD.Workbench.MainWindow;
+			dlg.Owner = DialogOwner.ActiveOr(SD.Workbench.MainWindow);
 			if (dlg.ShowDialog() == true) {
 				StringComparer comparer = SortOptions.CaseSensitive ? StringComparer.CurrentCulture : StringComparer.CurrentCultureIgnoreCase;
 				if (SortOptions.IgnoreTrailingWhitespaces)

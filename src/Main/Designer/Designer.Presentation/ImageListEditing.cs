@@ -11,6 +11,7 @@ using System.Windows.Media.Imaging;
 using System.Threading.Tasks;
 
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -283,7 +284,7 @@ public static class ImageListEditing
 			var model = new ImageListEditModel(property.Images, property.ImageSize, property.ColorDepth);
 			var accepted = TestEdit != null
 				? TestEdit(model)
-				: new ImageListEditorDialog(model) { Owner = owner }.ShowDialog() == true;
+				: new ImageListEditorDialog(model) { Owner = DialogOwner.ActiveOr(owner) }.ShowDialog() == true;
 			if (accepted && model.IsChanged)
 				await host.SetImageListAsync(descriptor.Name, model.ToEntries(), model.Width + "," + model.Height, model.ColorDepth);
 		} catch (Exception exception) {

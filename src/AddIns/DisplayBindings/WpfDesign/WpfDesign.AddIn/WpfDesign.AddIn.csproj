@@ -20,6 +20,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\..\..\Main\ICSharpCode.Core.Presentation\DialogOwner.cs" Link="DialogOwner.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="LeXtudio.Wpf.Toolkit" />
     <!-- WPF DDP cutover (see doc/technotes/wpf-designer.md, "Phase 1"): the shared canvas
          presentation helpers and the out-of-process host client, mirroring how FormsDesigner/

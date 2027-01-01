@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -179,7 +180,7 @@ public static class CollectionItemsEditing
 			var propertyName = (descriptor as IItemsCollectionPropertyName)?.PropertyName ?? descriptor.Name;
 			var accepted = TestEdit != null
 				? TestEdit(model)
-				: new CollectionItemsDialog(model) { Owner = owner, Title = TitleFor(propertyName) }.ShowDialog() == true;
+				: new CollectionItemsDialog(model) { Owner = DialogOwner.ActiveOr(owner), Title = TitleFor(propertyName) }.ShowDialog() == true;
 			if (accepted && model.IsChanged) {
 				if (host is IAsyncItemsCollectionEditorHost asyncHost)
 					await asyncHost.SetItemsAsync(propertyName, model.ToEdits());

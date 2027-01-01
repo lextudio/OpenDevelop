@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -189,7 +190,7 @@ public static class BrushEditing
 			var model = target.CreateModel();
 			var accepted = TestEdit != null
 				? TestEdit(model)
-				: new BrushEditorDialog(model, descriptor.DisplayName, target.Kinds) { Owner = owner, DesignFrame = target.DesignFrame }.ShowDialog() == true;
+				: new BrushEditorDialog(model, descriptor.DisplayName, target.Kinds) { Owner = DialogOwner.ActiveOr(owner), DesignFrame = target.DesignFrame }.ShowDialog() == true;
 			if (accepted && model.IsChanged)
 				target.Commit(model.ToInfo());
 		} catch (Exception exception) {

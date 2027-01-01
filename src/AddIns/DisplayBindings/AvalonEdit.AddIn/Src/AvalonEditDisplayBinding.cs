@@ -24,6 +24,7 @@ using System.Text;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.AvalonEdit.Utils;
 using ICSharpCode.Core;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Gui;
 using ProjectService = ICSharpCode.SharpDevelop.Project.ProjectService;
@@ -67,7 +68,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 		public IViewContent CreateContentForFile(OpenedFile file)
 		{
 			ChooseEncodingDialog dlg = new ChooseEncodingDialog();
-			dlg.Owner = SD.Workbench.MainWindow;
+			dlg.Owner = DialogOwner.ActiveOr(SD.Workbench.MainWindow);
 			using (Stream stream = file.OpenRead()) {
 				using (StreamReader reader = FileReader.OpenStream(stream, SD.FileService.DefaultFileEncoding)) {
 					reader.Peek(); // force reader to auto-detect encoding

@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
@@ -35,7 +36,7 @@ namespace ICSharpCode.WpfDesign.AddIn.OutOfProcess
 			if (item.Instance is not WpfSurfaceElementPropertyAdapter adapter || item.PropertyDescriptor is not WpfSurfacePropertyDescriptor descriptor)
 				return;
 			var editor = CreateBox(descriptor.RichTextRuns);
-			var dialog = new Window { Title = DesignerText.Get("Designer.Edit.FormattedText", "Edit formatted text"), Owner = Window.GetWindow(owner), Width = 560, Height = 360, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+			var dialog = new Window { Title = DesignerText.Get("Designer.Edit.FormattedText", "Edit formatted text"), Owner = DialogOwner.ActiveOr(Window.GetWindow(owner)), Width = 560, Height = 360, WindowStartupLocation = WindowStartupLocation.CenterOwner };
 			var root = new DockPanel();
 			var toolbar = new ToolBar { Margin = new Thickness(8, 8, 8, 0) };
 			toolbar.Items.Add(Button("B", () => editor.Selection.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Bold)));

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Designer.Presentation;
 using OpenDevelop.Extensibility;
@@ -46,7 +47,7 @@ namespace ICSharpCode.FormsDesigner.Services
 		public static bool Show(Window dialog, Window owner)
 		{
 			if (TestDialog != null) return TestDialog(dialog);
-			dialog.Owner = owner;
+			dialog.Owner = DialogOwner.ActiveOr(owner);
 			dialog.Loaded += (_, _) => {
 				if (dialog.IsKeyboardFocused || !dialog.IsKeyboardFocusWithin) dialog.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
 			};

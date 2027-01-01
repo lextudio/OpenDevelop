@@ -2396,7 +2396,7 @@ namespace ICSharpCode.FormsDesigner
 			EnsureStillShown(client, control);
 			if (!source.Accepted)
 				throw new FormsDesignerLoadException(source.Error);
-			if (TableLayoutTracksDialog.Show(Application.Current?.MainWindow, source, out var rows, out var columns))
+			if (TableLayoutTracksDialog.Show(DialogOwner.ActiveOr(Application.Current?.MainWindow), source, out var rows, out var columns))
 				await ExecuteRemoteEditAsync(() => remoteClient.ApplyTableLayoutTracksAsync(remoteDocumentVersion, componentName, rows, columns, none));
 		}
 

@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -203,7 +204,7 @@ public static class TransformEditing
 			var model = new TransformEditModel(property.Transform);
 			var accepted = TestEdit != null
 				? TestEdit(model)
-				: new TransformEditorDialog(model, descriptor.DisplayName) { Owner = owner }.ShowDialog() == true;
+				: new TransformEditorDialog(model, descriptor.DisplayName) { Owner = DialogOwner.ActiveOr(owner) }.ShowDialog() == true;
 			if (accepted && model.IsChanged)
 				host.SetTransform(descriptor.Name, model.ToOps());
 		} catch (Exception exception) {

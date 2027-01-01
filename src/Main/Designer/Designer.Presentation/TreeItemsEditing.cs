@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 
 namespace ICSharpCode.SharpDevelop.Designer.Presentation;
@@ -135,7 +136,7 @@ public static class TreeItemsEditing
 			if (instance is not ITreeItemsEditorHost host || descriptor is not ITreeItemsProperty property)
 				throw new InvalidOperationException("The tree editor is not hosted by a designer Properties pad.");
 			var model = new TreeItemsEditModel(property.TreeItems);
-			var accepted = TestEdit != null ? TestEdit(model) : new TreeItemsDialog(model) { Owner = owner }.ShowDialog() == true;
+			var accepted = TestEdit != null ? TestEdit(model) : new TreeItemsDialog(model) { Owner = DialogOwner.ActiveOr(owner) }.ShowDialog() == true;
 			if (accepted && model.IsChanged) {
 				host.SetTreeItems((descriptor as IItemsCollectionPropertyName)?.PropertyName ?? descriptor.Name, model.ToEdits());
 				if (TestEdit != null) testCommitted = true;

@@ -96,19 +96,7 @@ sealed class WpfMessageService : IMessageService
 	internal MessageBoxResult ShowBox(string text, string caption, MessageBoxButton buttons, MessageBoxImage image) =>
 		Invoke(() => MessageDialogs.Show(GetDialogOwner(), text, caption, buttons, image));
 
-	Window GetDialogOwner()
-	{
-		Window owner = DialogOwner;
-		if (Application.Current != null && Application.Current.Dispatcher.CheckAccess()) {
-			foreach (Window window in Application.Current.Windows) {
-				if (window.IsActive) {
-					owner = window;
-					break;
-				}
-			}
-		}
-		return owner;
-	}
+	Window GetDialogOwner() => ICSharpCode.Core.Presentation.DialogOwner.ActiveOr(DialogOwner);
 
 	// Errors are the messages users actually need to copy (to search for, or paste into a bug
 	// report), so they get the same selectable/copyable dialog as exceptions rather than the

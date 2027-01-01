@@ -11,6 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
+using ICSharpCode.Core.Presentation;
 using ICSharpCode.SharpDevelop.Designer.Remote;
 using System.Windows.Data;
 using System.Windows.Documents;
@@ -603,7 +604,7 @@ public sealed class BrushEditorPanel : StackPanel
 	void EditTransform(string which)
 	{
 		var transformModel = new TransformEditModel(which == "Transform" ? model.Transform : model.RelativeTransform);
-		if (new TransformEditorDialog(transformModel, which) { Owner = Window.GetWindow(this) }.ShowDialog() == true && transformModel.IsChanged)
+		if (new TransformEditorDialog(transformModel, which) { Owner = DialogOwner.ActiveOr(Window.GetWindow(this)) }.ShowDialog() == true && transformModel.IsChanged)
 			Change(() => model.SetTransform(which, transformModel.ToOps()));
 	}
 
