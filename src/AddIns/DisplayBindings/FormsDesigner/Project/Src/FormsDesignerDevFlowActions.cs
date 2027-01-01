@@ -725,6 +725,9 @@ namespace ICSharpCode.FormsDesigner.DevFlow
 			=> WithRowEditorAsync<FontValueEditor>(propertyName, async (editor, viewContent) => {
 				var wasUnfolded = Unfold(editor.Toggle);
 				await System.Threading.Tasks.Task.Delay(100);
+				// The answer to the last edit replaces the rows. What is set in a row that is gone writes its old parts again.
+				if (PropertyPadGrid?.Properties?.OfType<PropertyItem>().Any(item => item.Editor == editor) != true)
+					return Failure("The Properties pad has replaced the row: " + propertyName);
 				var before = Describe();
 				string error = null, firstFamily = null, firstTypeface = null, scrolledTypeface = null;
 				int families = 0, rendered = 0;

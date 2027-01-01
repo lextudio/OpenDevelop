@@ -594,6 +594,11 @@ public abstract class WpfStripEditingTestsBase(OpenDevelopAppFixture fixture) : 
 				await ShowDesignAsync();
 			}
 			Assert.Contains("<Button x:Name=\"first\" Canvas.Left=\"21\"", await SavedAfterRightAsync(), StringComparison.Ordinal);
+
+			// The name for screen readers is no error, so the design takes it over and can be edited.
+			await app.InvokeAsync("od.design-canvas.show-source", "<Button", "<Button AutomationProperties.Name=\"First button\"");
+			await ShowDesignAsync();
+			Assert.Contains("<Button AutomationProperties.Name=\"First button\" x:Name=\"first\" Canvas.Left=\"22\"", await SavedAfterRightAsync(), StringComparison.Ordinal);
 			await app.InvokeAsync("od.close-active-view");
 		} finally {
 			await OpenDevelopAppFixture.WriteAllTextWithRetryAsync(xamlPath, originalXaml);

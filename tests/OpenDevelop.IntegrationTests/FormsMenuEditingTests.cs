@@ -444,23 +444,23 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 			await app.InvokeAsync("od.file.save-all");
 			return await File.ReadAllTextAsync(Path.Combine(directory, form + ".Designer.cs"));
 		}
-		static void AssertPasted(string source, int place)
+		static void AssertPasted(string source, int place, string panel, string button, string textBox)
 		{
-			Assert.True(source.Contains($"panel1.Location = new System.Drawing.Point({place}, {place});", StringComparison.Ordinal), source);
-			Assert.True(source.Contains("panel1.Size = new System.Drawing.Size(180, 110);", StringComparison.Ordinal), source);
-			Assert.True(source.Contains("button1.Location = new System.Drawing.Point(12, 14);", StringComparison.Ordinal), source);
-			Assert.True(source.Contains("button1.Size = new System.Drawing.Size(130, 44);", StringComparison.Ordinal), source);
-			Assert.True(source.Contains("button1.Text = \"Save\";", StringComparison.Ordinal), source);
-			Assert.Matches(@"button1\.Font = new System\.Drawing\.Font\(""Arial"", 12F, .*(Bold|1)", source);
+			Assert.True(source.Contains($"{panel}.Location = new System.Drawing.Point({place}, {place});", StringComparison.Ordinal), source);
+			Assert.True(source.Contains(panel + ".Size = new System.Drawing.Size(180, 110);", StringComparison.Ordinal), source);
+			Assert.True(source.Contains(button + ".Location = new System.Drawing.Point(12, 14);", StringComparison.Ordinal), source);
+			Assert.True(source.Contains(button + ".Size = new System.Drawing.Size(130, 44);", StringComparison.Ordinal), source);
+			Assert.True(source.Contains(button + ".Text = \"Save\";", StringComparison.Ordinal), source);
+			Assert.Matches(button + @"\.Font = new System\.Drawing\.Font\(""Arial"", 12F, .*(Bold|1)", source);
 			// The one that is on top stays on top.
-			Assert.Matches(@"(?s)panel1\.Controls\.Add\((this\.)?textBox1\).*panel1\.Controls\.Add\((this\.)?button1\)", source);
+			Assert.Matches($@"(?s){panel}\.Controls\.Add\((this\.)?{textBox}\).*{panel}\.Controls\.Add\((this\.)?{button}\)", source);
 		}
 
 		await app.InvokeAsync("od.forms-designer.select", "box");
 		await RunAsync("copy");
 		await RunAsync("paste");
-		// Beside the original, which has the same place.
-		AssertPasted(await SavedAsync("Form1"), 30);
+		// Beside the original, which has the same place and the names.
+		AssertPasted(await SavedAsync("Form1"), 30, "panel1", "button1", "textBox1");
 		Assert.True((await app.InvokeFormsHistoryAsync("od.forms-designer.undo")).GetProperty("success").GetBoolean());
 		Assert.DoesNotContain("panel1", await SavedAsync("Form1"));
 
@@ -475,8 +475,8 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 			return status.GetProperty("designerLoaded").GetBoolean();
 		}, TimeSpan.FromSeconds(120)), status.ToString());
 		await RunAsync("paste");
-		// Nothing is in the way on the empty form.
-		AssertPasted(await SavedAsync("Form2"), 20);
+		// Nothing is in the way on the empty form, and the names are free.
+		AssertPasted(await SavedAsync("Form2"), 20, "box", "ok", "name");
 
 		// What is copied later in another program takes the place of the components. Linux has no program for it that is always there.
 		if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()) {
@@ -567,8 +567,8 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		var row = await RowAsync("edit-font", "Font");
 		var font = row.GetProperty("before");
 		Assert.Equal(("Arial", "12", ""), (font.GetProperty("family").GetString(), font.GetProperty("size").GetString(), font.GetProperty("styles").GetString()));
-		// Two lines of the pad: anything taller pushes the other rows away.
-		Assert.InRange(row.GetProperty("height").GetDouble(), 30, 60);
+		// Three lines of the pad: anything taller pushes the other rows away.
+		Assert.InRange(row.GetProperty("height").GetDouble(), 50, 75);
 		Assert.True(row.GetProperty("families").GetInt32() > 5, row.ToString());
 		// Only the families in view are loaded, of hundreds.
 		Assert.InRange(row.GetProperty("rendered").GetInt32(), 1, 60);
@@ -682,7 +682,7 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
 		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.Designer.cs"));
 		await app.InvokeAsync("od.file.save", Path.Combine(directory, "Form1.cs"));
 		var code = await File.ReadAllTextAsync(Path.Combine(directory, "Form1.Designer.cs"));
-		Assert.Matches(@"ok\.Font = new System\.Drawing\.Font\(""Courier New"", 14\.5F, \(System\.Drawing\.FontStyle\)\(?5\)?, System\.Drawing\.GraphicsUnit\.Pixel\)", code);
+		Assert.Matches(@"ok\.Font = new System\.Drawing\.Font\(""Courier New"", 14\.5F, [^|;]*FontStyle\.Bold \| System\.Drawing\.FontStyle\.Underline\)*, System\.Drawing\.GraphicsUnit\.Pixel", code);
 		Assert.Matches(@"ok\.Padding = new System\.Windows\.Forms\.Padding\(8, 4, 8, 4\)", code);
 		Assert.Contains("ok.BackColor = System.Drawing.SystemColors.Highlight;", code);
 		Assert.Matches(@"ok\.ForeColor = System\.Drawing\.Color\.FromArgb\((255, )?1, 2, 3\)", code);
@@ -1266,8 +1266,9 @@ public sealed class FormsMenuEditingTests(OpenDevelopAppFixture app)
         string createdName = null;
         Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => {
             afterAdd = await app.InvokeAsync("od.forms-designer.status");
+            // A typed item is named after its text.
             createdName = afterAdd.GetProperty("controlNames").EnumerateArray().Select(name => name.GetString())
-                .FirstOrDefault(name => !beforeNames.Contains(name) && name.StartsWith("toolStripMenuItem", StringComparison.Ordinal));
+                .FirstOrDefault(name => !beforeNames.Contains(name) && name == "createdToolStripMenuItem");
             return createdName != null;
         }, TimeSpan.FromSeconds(10)), afterAdd.ToString());
         await app.InvokeAsync("od.forms-designer.select", createdName);
