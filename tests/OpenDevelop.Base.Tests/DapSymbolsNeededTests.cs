@@ -144,10 +144,13 @@ public class DapSymbolsNeededTests
 		using var session = new DapSession();
 		await session.StartRemoteAsync("127.0.0.1", adapter.Port, new JsonObject { ["sessionToken"] = "t" });
 		int exited = 0;
-		session.Exited += () => exited++;
+		var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		session.Exited += () => { exited++; ended.TrySetResult(); };
 
 		await Assert.ThrowsAsync<DapSession.DapProgramEndedException>(() => session.ConfigurationDoneAsync(TestContext.Current.CancellationToken));
 
+		// The session ends the waiting request before it raises Exited
+		await ended.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 		Assert.Equal(1, exited);
 	}
 
