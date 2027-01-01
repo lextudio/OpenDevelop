@@ -16538,6 +16538,42 @@ when you choose OK.</source>
         <target>无法打开<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">终端</mrk>。</target>
       </segment>
     </unit>
+    <unit id="u-79c9379f3324" name="ProjectStart.InvalidPath" its:tool="Claude Opus 5.6" lx:written="5f2b928c81e4">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>, so it cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 不是有效的<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">路径</mrk>，无法启动。</target>
+      </segment>
+    </unit>
+    <unit id="u-644735cc578a" name="ProjectStart.InvalidWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="2b270db81400">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> for the working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>. You can change it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>“<mrk id="m1" translate="no">{0}</mrk>”不是有效的工作<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">目录</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">路径</mrk>。可以在<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk><mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">选项</mrk>中更改。</target>
+      </segment>
+    </unit>
+    <unit id="u-99839b1b839f" name="ProjectStart.NotFound" its:tool="Claude Opus 5.6" lx:written="9ce9785e90c5">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not exist and cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> 不存在，无法启动。</target>
+      </segment>
+    </unit>
+    <unit id="u-2b43a5789d95" name="ProjectStart.NoWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="0708631d89d5">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> does not exist. You can change it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>工作<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目录</mrk> <mrk id="m2" translate="no">{0}</mrk> 不存在。可以在<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">项目</mrk><mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">选项</mrk>中更改。</target>
+      </segment>
+    </unit>
+    <unit id="u-7cd21e34591c" name="ProjectStart.InvalidLaunchSettings" its:tool="Claude Opus 5.6" lx:written="2e00d391989d">
+      <segment state="translated">
+        <source>The launch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m3" translate="no">{0}</mrk> is not valid JSON: <mrk id="m4" translate="no">{1}</mrk></source>
+        <target>启动<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">设置</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">文件</mrk> <mrk id="m3" translate="no">{0}</mrk> 不是有效的 JSON: <mrk id="m4" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-004009b75422" name="ProjectStart.NoProfileDirectory" its:tool="Claude Opus 5.6" lx:written="8e8b095a9053">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> of the launch <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> '<mrk id="m4" translate="no">{1}</mrk>' does not exist.</source>
+        <target>启动配置文件“<mrk id="m4" translate="no">{1}</mrk>”的工作<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">目录</mrk> <mrk id="m2" translate="no">{0}</mrk> 不存在。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a064a6e578e2" its:person="SharpDevelop translators">

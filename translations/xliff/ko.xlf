@@ -16487,6 +16487,42 @@ when you choose OK.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk>을 열 수 없습니다.</target>
       </segment>
     </unit>
+    <unit id="u-79c9379f3324" name="ProjectStart.InvalidPath" its:tool="Claude Opus 5.6" lx:written="a6e0b7abe073">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>, so it cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>은(는) 올바른 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">경로</mrk>가 아니므로 시작할 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-644735cc578a" name="ProjectStart.InvalidWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="9d73c28cf82a">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> for the working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>. You can change it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>'은(는) 작업 <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">디렉터리</mrk>의 올바른 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">경로</mrk>가 아닙니다. <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk>에서 변경할 수 있습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-99839b1b839f" name="ProjectStart.NotFound" its:tool="Claude Opus 5.6" lx:written="3c9d81155ca6">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not exist and cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>이(가) 없으므로 시작할 수 없습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-2b43a5789d95" name="ProjectStart.NoWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="dd33f320b243">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> does not exist. You can change it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>작업 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">디렉터리</mrk> <mrk id="m2" translate="no">{0}</mrk>이(가) 없습니다. <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">프로젝트</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">옵션</mrk>에서 변경할 수 있습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-7cd21e34591c" name="ProjectStart.InvalidLaunchSettings" its:tool="Claude Opus 5.6" lx:written="09a268f62919">
+      <segment state="translated">
+        <source>The launch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m3" translate="no">{0}</mrk> is not valid JSON: <mrk id="m4" translate="no">{1}</mrk></source>
+        <target>시작 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">설정</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> <mrk id="m3" translate="no">{0}</mrk>이(가) 올바른 JSON이 아닙니다. <mrk id="m4" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-004009b75422" name="ProjectStart.NoProfileDirectory" its:tool="Claude Opus 5.6" lx:written="9fb570782dcd">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> of the launch <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> '<mrk id="m4" translate="no">{1}</mrk>' does not exist.</source>
+        <target>시작 프로필 '<mrk id="m4" translate="no">{1}</mrk>'의 작업 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">디렉터리</mrk> <mrk id="m2" translate="no">{0}</mrk>이(가) 없습니다.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="a5d19893b7db" its:tool="Claude Opus 5.6">

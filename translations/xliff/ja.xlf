@@ -16509,6 +16509,42 @@ when you choose OK.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">ターミナル</mrk>を開けませんでした。</target>
       </segment>
     </unit>
+    <unit id="u-79c9379f3324" name="ProjectStart.InvalidPath" its:tool="Claude Opus 5.6" lx:written="f2c2c21ff2ff">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>, so it cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> は有効な<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">パス</mrk>ではないため、開始できません。</target>
+      </segment>
+    </unit>
+    <unit id="u-644735cc578a" name="ProjectStart.InvalidWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="69ca6798aa6f">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> for the working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>. You can change it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' は作業<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">ディレクトリ</mrk>の有効な<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">パス</mrk>ではありません。<mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk>で変更できます。</target>
+      </segment>
+    </unit>
+    <unit id="u-99839b1b839f" name="ProjectStart.NotFound" its:tool="Claude Opus 5.6" lx:written="38247cc2a03a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not exist and cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> は存在しないため、開始できません。</target>
+      </segment>
+    </unit>
+    <unit id="u-2b43a5789d95" name="ProjectStart.NoWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="c8dab57c47b4">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> does not exist. You can change it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>作業<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">ディレクトリ</mrk> <mrk id="m2" translate="no">{0}</mrk> は存在しません。<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">プロジェクト</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">オプション</mrk>で変更できます。</target>
+      </segment>
+    </unit>
+    <unit id="u-7cd21e34591c" name="ProjectStart.InvalidLaunchSettings" its:tool="Claude Opus 5.6" lx:written="dbb8b7d47af9">
+      <segment state="translated">
+        <source>The launch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m3" translate="no">{0}</mrk> is not valid JSON: <mrk id="m4" translate="no">{1}</mrk></source>
+        <target>起動<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">設定</mrk><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">ファイル</mrk> <mrk id="m3" translate="no">{0}</mrk> は有効な JSON ではありません: <mrk id="m4" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-004009b75422" name="ProjectStart.NoProfileDirectory" its:tool="Claude Opus 5.6" lx:written="2da81818999d">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> of the launch <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> '<mrk id="m4" translate="no">{1}</mrk>' does not exist.</source>
+        <target>起動<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">プロファイル</mrk> '<mrk id="m4" translate="no">{1}</mrk>' の作業<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">ディレクトリ</mrk> <mrk id="m2" translate="no">{0}</mrk> は存在しません。</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="e6be8e47900f" its:tool="Claude Opus 5.5">

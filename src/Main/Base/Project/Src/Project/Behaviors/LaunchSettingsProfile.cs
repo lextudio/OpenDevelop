@@ -22,6 +22,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 
+using ICSharpCode.Core;
+
 namespace ICSharpCode.SharpDevelop.Project
 {
 	/// <summary>
@@ -147,7 +149,7 @@ namespace ICSharpCode.SharpDevelop.Project
 					AllowTrailingCommas = true
 				});
 			} catch (JsonException ex) {
-				throw new ProjectStartException("The launch settings file " + path + " is not valid JSON: " + ex.Message);
+				throw new ProjectStartException(StringParser.Format("${res:ProjectStart.InvalidLaunchSettings}", path, ex.Message));
 			}
 			using (document) {
 				if (document.RootElement.ValueKind != JsonValueKind.Object
@@ -234,7 +236,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				string directory = Environment.ExpandEnvironmentVariables(WorkingDirectory);
 				directory = Path.GetFullPath(Path.IsPathRooted(directory) ? directory : Path.Combine(projectDirectory, directory));
 				if (!Directory.Exists(directory))
-					throw new ProjectStartException("Working directory " + directory + " from launch profile '" + Name + "' does not exist; the process cannot be started.");
+					throw new ProjectStartException(StringParser.Format("${res:ProjectStart.NoProfileDirectory}", directory, Name));
 				psi.WorkingDirectory = directory;
 			}
 		}

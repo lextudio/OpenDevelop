@@ -127,7 +127,7 @@ namespace ICSharpCode.SharpDevelop.Project
 		{
 			program = RemoveQuotes(program);
 			if (!FileUtility.IsValidPath(program)) {
-				throw new ProjectStartException(program + " is not a valid path; the process cannot be started.");
+				throw new ProjectStartException(StringParser.Format("${res:ProjectStart.InvalidPath}", program));
 			}
 			ProcessStartInfo psi = new ProcessStartInfo();
 			psi.FileName = Path.Combine(projectDirectory, program);
@@ -139,17 +139,17 @@ namespace ICSharpCode.SharpDevelop.Project
 				workingDir = RemoveQuotes(workingDir);
 				
 				if (!FileUtility.IsValidPath(workingDir)) {
-					throw new ProjectStartException("Working directory '" + workingDir + "' is invalid; the process cannot be started. You can specify the working directory in the project options.");
+					throw new ProjectStartException(StringParser.Format("${res:ProjectStart.InvalidWorkingDirectory}", workingDir));
 				}
 				psi.WorkingDirectory = Path.Combine(projectDirectory, workingDir);
 			}
 			psi.Arguments = StringParser.Parse(startArguments);
 			
 			if (!File.Exists(psi.FileName)) {
-				throw new ProjectStartException(psi.FileName + " does not exist and cannot be started.");
+				throw new ProjectStartException(StringParser.Format("${res:ProjectStart.NotFound}", psi.FileName));
 			}
 			if (!System.IO.Directory.Exists(psi.WorkingDirectory)) {
-				throw new ProjectStartException("Working directory " + psi.WorkingDirectory + " does not exist; the process cannot be started. You can specify the working directory in the project options.");
+				throw new ProjectStartException(StringParser.Format("${res:ProjectStart.NoWorkingDirectory}", psi.WorkingDirectory));
 			}
 			RemoveHostBuildEnvironment(psi);
 			return psi;

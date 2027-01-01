@@ -16406,6 +16406,42 @@ birlikte uygulanır.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> açılamadı.</target>
       </segment>
     </unit>
+    <unit id="u-79c9379f3324" name="ProjectStart.InvalidPath" its:tool="Claude Opus 5.6" lx:written="a606ef5fd1fe">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>, so it cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> geçerli bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">yol</mrk> olmadığından başlatılamıyor.</target>
+      </segment>
+    </unit>
+    <unit id="u-644735cc578a" name="ProjectStart.InvalidWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="8423109144dc">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> for the working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>. You can change it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' çalışma <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">dizin</mrk>i için geçerli bir <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">yol</mrk> değil. Bunu <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">seçenek</mrk>lerinde değiştirebilirsiniz.</target>
+      </segment>
+    </unit>
+    <unit id="u-99839b1b839f" name="ProjectStart.NotFound" its:tool="Claude Opus 5.6" lx:written="e8fdcafba950">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not exist and cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> yok ve başlatılamıyor.</target>
+      </segment>
+    </unit>
+    <unit id="u-2b43a5789d95" name="ProjectStart.NoWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="71df44069821">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> does not exist. You can change it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target><mrk id="m2" translate="no">{0}</mrk> çalışma <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">dizin</mrk>i yok. Bunu <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">proje</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">seçenek</mrk>lerinde değiştirebilirsiniz.</target>
+      </segment>
+    </unit>
+    <unit id="u-7cd21e34591c" name="ProjectStart.InvalidLaunchSettings" its:tool="Claude Opus 5.6" lx:written="7adbb3c1a7fb">
+      <segment state="translated">
+        <source>The launch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m3" translate="no">{0}</mrk> is not valid JSON: <mrk id="m4" translate="no">{1}</mrk></source>
+        <target><mrk id="m3" translate="no">{0}</mrk> başlatma <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">ayar</mrk>ları <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">dosya</mrk>sı geçerli JSON değil: <mrk id="m4" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-004009b75422" name="ProjectStart.NoProfileDirectory" its:tool="Claude Opus 5.6" lx:written="3a0f3314bba4">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> of the launch <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> '<mrk id="m4" translate="no">{1}</mrk>' does not exist.</source>
+        <target>'<mrk id="m4" translate="no">{1}</mrk>' başlatma <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>inin <mrk id="m2" translate="no">{0}</mrk> çalışma <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">dizin</mrk>i yok.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="96db6eec8a5b" its:person="SharpDevelop translators">

@@ -16061,6 +16061,42 @@ amikor az OK gombot választja.</target>
         <target>A <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">terminál</mrk> nem nyitható meg.</target>
       </segment>
     </unit>
+    <unit id="u-79c9379f3324" name="ProjectStart.InvalidPath" its:tool="Claude Opus 5.6" lx:written="be4f99e84487">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>, so it cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nem érvényes <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">elérési út</mrk>, ezért nem indítható el.</target>
+      </segment>
+    </unit>
+    <unit id="u-644735cc578a" name="ProjectStart.InvalidWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="ef7e7d6fa3e1">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> for the working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>. You can change it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' nem érvényes <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">elérési út</mrk> a munkakönyvtárhoz. A <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk><mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>okban módosíthatja.</target>
+      </segment>
+    </unit>
+    <unit id="u-99839b1b839f" name="ProjectStart.NotFound" its:tool="Claude Opus 5.6" lx:written="57b73a33467f">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not exist and cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> nem létezik, ezért nem indítható el.</target>
+      </segment>
+    </unit>
+    <unit id="u-2b43a5789d95" name="ProjectStart.NoWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="2e33dff32690">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> does not exist. You can change it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>A munkakönyvtár nem létezik: <mrk id="m2" translate="no">{0}</mrk>. A <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk><mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">beállítás</mrk>okban módosíthatja.</target>
+      </segment>
+    </unit>
+    <unit id="u-7cd21e34591c" name="ProjectStart.InvalidLaunchSettings" its:tool="Claude Opus 5.6" lx:written="d72e6b883633">
+      <segment state="translated">
+        <source>The launch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m3" translate="no">{0}</mrk> is not valid JSON: <mrk id="m4" translate="no">{1}</mrk></source>
+        <target>Az indítási <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">beállítás</mrk>ok <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fájl</mrk>ja (<mrk id="m3" translate="no">{0}</mrk>) nem érvényes JSON: <mrk id="m4" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-004009b75422" name="ProjectStart.NoProfileDirectory" its:tool="Claude Opus 5.6" lx:written="83c359c44c51">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> of the launch <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> '<mrk id="m4" translate="no">{1}</mrk>' does not exist.</source>
+        <target>A(z) '<mrk id="m4" translate="no">{1}</mrk>' indítási <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk> munkakönyvtára nem létezik: <mrk id="m2" translate="no">{0}</mrk>.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="3809afd3c535" its:tool="Claude Opus 5.6">

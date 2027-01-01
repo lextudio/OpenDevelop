@@ -16438,6 +16438,42 @@ wenn Sie OK wählen.</target>
         <target>Das <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> konnte nicht geöffnet werden.</target>
       </segment>
     </unit>
+    <unit id="u-79c9379f3324" name="ProjectStart.InvalidPath" its:tool="Claude Opus 5.6" lx:written="9d26a83b6507">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>, so it cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> ist kein gültiger <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">Pfad</mrk> und kann daher nicht gestartet werden.</target>
+      </segment>
+    </unit>
+    <unit id="u-644735cc578a" name="ProjectStart.InvalidWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="7b248b4430a4">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> for the working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>. You can change it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' ist kein gültiger <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">Pfad</mrk> für das Arbeits<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">verzeichnis</mrk>. Sie können es in den <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk><mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">option</mrk>en ändern.</target>
+      </segment>
+    </unit>
+    <unit id="u-99839b1b839f" name="ProjectStart.NotFound" its:tool="Claude Opus 5.6" lx:written="ccac024cf5a2">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not exist and cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> ist nicht vorhanden und kann nicht gestartet werden.</target>
+      </segment>
+    </unit>
+    <unit id="u-2b43a5789d95" name="ProjectStart.NoWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="766b3d33b3b1">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> does not exist. You can change it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>Das Arbeits<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">verzeichnis</mrk> <mrk id="m2" translate="no">{0}</mrk> ist nicht vorhanden. Sie können es in den <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">Projekt</mrk><mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">option</mrk>en ändern.</target>
+      </segment>
+    </unit>
+    <unit id="u-7cd21e34591c" name="ProjectStart.InvalidLaunchSettings" its:tool="Claude Opus 5.6" lx:written="1e5e4b8ac2ca">
+      <segment state="translated">
+        <source>The launch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m3" translate="no">{0}</mrk> is not valid JSON: <mrk id="m4" translate="no">{1}</mrk></source>
+        <target>Die <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Datei</mrk> <mrk id="m3" translate="no">{0}</mrk> mit den Starteinstellungen ist kein gültiges JSON: <mrk id="m4" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-004009b75422" name="ProjectStart.NoProfileDirectory" its:tool="Claude Opus 5.6" lx:written="cd86b12e3739">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> of the launch <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> '<mrk id="m4" translate="no">{1}</mrk>' does not exist.</source>
+        <target>Das Arbeits<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">verzeichnis</mrk> <mrk id="m2" translate="no">{0}</mrk> des Start<mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>s '<mrk id="m4" translate="no">{1}</mrk>' ist nicht vorhanden.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="f161927abe0b" its:person="SharpDevelop translators">

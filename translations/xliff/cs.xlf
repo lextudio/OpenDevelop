@@ -16532,6 +16532,42 @@ po stisknutí tlačítka OK.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminál</mrk> se nepodařilo otevřít.</target>
       </segment>
     </unit>
+    <unit id="u-79c9379f3324" name="ProjectStart.InvalidPath" its:tool="Claude Opus 5.6" lx:written="8700cab81c7a">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk>, so it cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> není platná <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">cesta</mrk>, proto nelze spustit.</target>
+      </segment>
+    </unit>
+    <unit id="u-644735cc578a" name="ProjectStart.InvalidWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="c6b81f0d9436">
+      <segment state="translated">
+        <source>'<mrk id="m1" translate="no">{0}</mrk>' is not a valid <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">path</mrk> for the working <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>. You can change it in the <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>'<mrk id="m1" translate="no">{0}</mrk>' není platná <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-path">cesta</mrk> k pracovnímu <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-directory">adresář</mrk>i. Můžete ji změnit v <mrk id="m5" type="term" ref="../OpenDevelop.tbx#c-option">možnost</mrk>ech <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u.</target>
+      </segment>
+    </unit>
+    <unit id="u-99839b1b839f" name="ProjectStart.NotFound" its:tool="Claude Opus 5.6" lx:written="3c2b8fb5be98">
+      <segment state="translated">
+        <source><mrk id="m1" translate="no">{0}</mrk> does not exist and cannot be started.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> neexistuje a nelze spustit.</target>
+      </segment>
+    </unit>
+    <unit id="u-2b43a5789d95" name="ProjectStart.NoWorkingDirectory" its:tool="Claude Opus 5.6" lx:written="e40558a30656">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> does not exist. You can change it in the <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">project</mrk> <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">options</mrk>.</source>
+        <target>Pracovní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">adresář</mrk> <mrk id="m2" translate="no">{0}</mrk> neexistuje. Můžete ho změnit v <mrk id="m4" type="term" ref="../OpenDevelop.tbx#c-option">možnost</mrk>ech <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u.</target>
+      </segment>
+    </unit>
+    <unit id="u-7cd21e34591c" name="ProjectStart.InvalidLaunchSettings" its:tool="Claude Opus 5.6" lx:written="5ad23b26f8c0">
+      <segment state="translated">
+        <source>The launch <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">settings</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> <mrk id="m3" translate="no">{0}</mrk> is not valid JSON: <mrk id="m4" translate="no">{1}</mrk></source>
+        <target><mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">Soubor</mrk> <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-setting">nastavení</mrk> spuštění <mrk id="m3" translate="no">{0}</mrk> není platný JSON: <mrk id="m4" translate="no">{1}</mrk></target>
+      </segment>
+    </unit>
+    <unit id="u-004009b75422" name="ProjectStart.NoProfileDirectory" its:tool="Claude Opus 5.6" lx:written="74767d280149">
+      <segment state="translated">
+        <source>The working <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk> <mrk id="m2" translate="no">{0}</mrk> of the launch <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profile</mrk> '<mrk id="m4" translate="no">{1}</mrk>' does not exist.</source>
+        <target>Pracovní <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-directory">adresář</mrk> <mrk id="m2" translate="no">{0}</mrk> <mrk id="m3" type="term" ref="../OpenDevelop.tbx#c-profile">profil</mrk>u spuštění '<mrk id="m4" translate="no">{1}</mrk>' neexistuje.</target>
+      </segment>
+    </unit>
   </file>
   <file id="f-d86a86601022" original="../../src/AddIns/Analysis/UnitTesting/.vsextension/string-resources.json">
     <unit id="u-9bd46b12ba37" name="ICSharpCode.NUnitPad.NUnitPadContent.PadName" lx:written="8ff78bc9ec99" its:tool="Claude Opus 5.6">
