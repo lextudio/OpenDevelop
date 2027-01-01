@@ -79,13 +79,15 @@ public sealed class AspNetCoreSdkTemplateTests
         {
             Directory.CreateDirectory(Path.Combine(package, ".template.config"));
             File.WriteAllText(Path.Combine(package, ".template.config", "template.json"), """
-                { "author": "x", "classifications": [ "Test" ], "identity": "OpenDevelop.Tests.One", "name": "One", "shortName": "one", "tags": { "type": "project" } }
+                { "author": "x", "classifications": [ "Test" ], "identity": "OpenDevelop.Tests.One", "name": "One", "shortName": "one", "tags": { "type": "project", "opens": "folder" } }
                 """);
             File.WriteAllText(Path.Combine(package, "one.txt"), "one");
             using var service = new TemplateDiscoveryService(TemplateEngineHost.Create(id, new ProductTemplatePackages(() => [package])));
             var cancellationToken = TestContext.Current.CancellationToken;
 
             var template = Assert.Single(await service.GetInstalledTemplatesAsync(cancellationToken), summary => summary.Identity == "OpenDevelop.Tests.One");
+            Assert.True(template.OpensFolder);
+            Assert.DoesNotContain(template.TemplateParameters, parameter => parameter.Name == "opens");
             var result = await service.InstantiateAsync(template, "New", Path.Combine(package, "out"), null, cancellationToken);
 
             Assert.True(result.Success, result.ErrorMessage);

@@ -106,8 +106,9 @@ namespace ICSharpCode.SharpDevelop.Templates
                     template.GroupIdentity,
                     template.Classifications?.ToArray() ?? Array.Empty<string>(),
                     template.Parameters
-                        // The engine lists each tag as an option too; this one is no choice of the user.
-                        .Where(parameter => !string.Equals(parameter.Name, TemplateSummary.RequiresTag, StringComparison.OrdinalIgnoreCase))
+                        // The engine lists each tag as an option too; these are no choice of the user.
+                        .Where(parameter => !string.Equals(parameter.Name, TemplateSummary.RequiresTag, StringComparison.OrdinalIgnoreCase)
+                            && !string.Equals(parameter.Name, TemplateSummary.OpensTag, StringComparison.OrdinalIgnoreCase))
                         .Select(parameter => new TemplateParameterSummary(
                             parameter.Name,
                             string.IsNullOrWhiteSpace(parameter.DisplayName) ? parameter.Name : parameter.DisplayName.Replace("_", string.Empty),

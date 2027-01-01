@@ -190,6 +190,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         }
 
         internal const string RequiresTag = "requires";
+        internal const string OpensTag = "opens";
 
         /// <summary>The property that a project has to set to true for this template, such as UseWPF; null when it fits every project.</summary>
         public string? RequiredProperty => Tags.TryGetValue(RequiresTag, out var property) ? property : null;
@@ -198,7 +199,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         /// Whether the new project is opened as a folder, by the tag "opens": "folder". It is for projects that are no part of a solution, such as
         /// a Lazarus project: no solution is made for them.
         /// </summary>
-        public bool OpensFolder => Tags.TryGetValue("opens", out var what) && what.Equals("folder", StringComparison.OrdinalIgnoreCase);
+        public bool OpensFolder => Tags.TryGetValue(OpensTag, out var what) && what.Equals("folder", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// How well the template fits a search: 0 when its name or short name was typed, 1 when they contain the text,
