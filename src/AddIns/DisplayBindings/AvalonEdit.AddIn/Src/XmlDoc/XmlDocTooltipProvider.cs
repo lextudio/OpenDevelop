@@ -169,6 +169,7 @@ namespace ICSharpCode.AvalonEdit.AddIn.XmlDoc
 				this.Child = border;
 				viewer.Foreground = ThemeBrush.Get(SystemColors.InfoTextBrushKey);
 				document.FontSize = CodeEditorOptions.Instance.FontSize;
+				document.TextAlignment = TextAlignment.Left; // A document is justified otherwise, with wide gaps between the words.
 			}
 
 			public bool CloseWhenMouseMovesAway {
