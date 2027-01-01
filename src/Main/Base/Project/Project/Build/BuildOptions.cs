@@ -119,6 +119,11 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// </summary>
 		public BuildDetection BuildDetection { get; set; }
 		
+		/// <summary>
+		/// The user has not asked for this build. When another build runs already, only the caller learns that this one was refused.
+		/// </summary>
+		internal bool IsStartedByDesigner { get; set; }
+
 		public BuildOptions(BuildTarget target)
 		{
 			this.projectTarget = target;

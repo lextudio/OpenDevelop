@@ -81,7 +81,7 @@ namespace ICSharpCode.SharpDevelop.Project
 				if (BuildOptions.BuildOnExecute == BuildDetection.DoNotBuild)
 					return new DesignerBuildResult(false, current.HasOutput, current.HasOutput ? null : "Designer build skipped (BuildOnExecute=DoNotBuild) and no prior output exists.");
 				report?.Invoke(string.Format(ResourceText.Get("Designer.Status.Building", "Building {0} for the designer…"), project.Name));
-				var options = new BuildOptions(BuildTarget.Build);
+				var options = new BuildOptions(BuildTarget.Build) { IsStartedByDesigner = true };
 				// Uno's resource injector is deliberately isolated in an MSBuild task host. On macOS
 				// that host can be unavailable even though the selected SDK can compile and emit the
 				// assembly (MSB4216). A designer consumes the compiled graph and source markup, not the

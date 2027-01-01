@@ -73,10 +73,13 @@ namespace ICSharpCode.SharpDevelop.Project
 				return new BuildResults { Result = BuildResultCode.Cancelled };
 			if (turn == RunningBuild.Turn.Refused) {
 				BuildResults results = new BuildResults();
-				SD.StatusBar.SetMessage(ResourceService.GetString("MainWindow.CompilerMessages.MSBuildAlreadyRunning"));
 				BuildError error = new BuildError(null, ResourceService.GetString("MainWindow.CompilerMessages.MSBuildAlreadyRunning"));
 				results.Add(error);
-				TaskService.Add(new SDTask(error));
+				// The status bar goes on with the build that runs
+				if (!options.IsStartedByDesigner) {
+					SD.StatusBar.SetMessage(ResourceService.GetString("MainWindow.CompilerMessages.MSBuildAlreadyRunning"));
+					TaskService.Add(new SDTask(error));
+				}
 				results.Result = BuildResultCode.MSBuildAlreadyRunning;
 				return results;
 			}
