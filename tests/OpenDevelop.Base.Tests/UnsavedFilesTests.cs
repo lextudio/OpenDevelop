@@ -383,6 +383,59 @@ public sealed class UnsavedFilesTests : IDisposable
 		Assert.Equal("typed", ((Editor)files.Views.Single()).Document.Text);
 	}
 
+	/// <summary>The IDE may end before the timer comes again.</summary>
+	[UIFact]
+	public async Task ACopy_GoesAtOnceWhenItsFileIsSaved()
+	{
+		string first = Write("a.txt", "old a"), second = Write("b.txt", "old b"), copies = Path.Combine(root, "copies");
+		Editor a = files.Open(first), b = files.Open(second);
+		a.Document.Text = "typed a";
+		b.Document.Text = "typed b";
+		var run = NewRun(copies);
+		await run.SaveUnsavedAsync();
+
+		a.Document.Text = "saved a";
+		files.Opened[0].IsDirty = false;
+		Assert.Equal("typed b", File.ReadAllText(Assert.Single(Directory.GetFiles(copies, "*.copy"))));
+
+		// Also while it is written.
+		b.Document.Text = "typed more";
+		Task saving = run.SaveUnsavedAsync();
+		files.Opened[1].IsDirty = false;
+		Assert.Empty(Directory.GetFiles(copies, "*.copy"));
+		await saving;
+		Assert.Empty(Directory.GetFiles(copies, "*.copy"));
+
+		// Changed again, it is copied again.
+		a.Document.Text = "typed again";
+		await run.SaveUnsavedAsync();
+		Assert.Equal("typed again", File.ReadAllText(Assert.Single(Directory.GetFiles(copies, "*.copy"))));
+	}
+
+	[UIFact]
+	public async Task ACopy_ThatTheFileHasAlready_IsNotOffered()
+	{
+		UseConfiguration();
+		var service = DispatchProxy.Create<IMessageService, Messages>();
+		var messages = (Messages)(object)service;
+		SD.Services.AddService(typeof(IMessageService), service);
+		string path = Write("a.txt", "old"), gone = Write("b.txt", "old"), unsaved = Path.Combine(root, "unsaved");
+		files.Open(path).Document.Text = "typed";
+		files.Open(gone).Document.Text = "typed too";
+		using (var last = UnsavedFiles.Folder.Create(unsaved)) {
+			Assert.True(NewRun(last.Path).SaveUnsaved());
+			File.Delete(Directory.GetFiles(last.Path, "*.copy").Single(file => File.ReadAllText(file) == "typed too"));
+		}
+		File.WriteAllText(path, "typed");
+		files.Views.Clear();
+		files.Opened.Clear();
+
+		await UnsavedFiles.OfferAsync(Task.CompletedTask);
+		Assert.Equal(0, messages.Questions);
+		Assert.Empty(files.Views);
+		Assert.Empty(Directory.GetFileSystemEntries(unsaved));
+	}
+
 	[UIFact]
 	public void NothingUnsaved_LeavesNothing()
 	{

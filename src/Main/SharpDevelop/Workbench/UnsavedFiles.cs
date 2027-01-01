@@ -185,6 +185,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			try {
 				foreach (Folder folder in Folder.TakeLeft(Root)) {
 					var session = new LastSession(folder.Path, UserFolder, SessionPart.WithUnsavedText);
+					session.ForgetSaved();
 					string[] names = session.UnsavedDocuments;
 					if (names.Length == 0) {
 						// Copies without a readable list stay for the user to find.

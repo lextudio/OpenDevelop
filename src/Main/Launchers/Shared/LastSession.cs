@@ -120,6 +120,30 @@ sealed class LastSession
 	/// <summary>The names of the documents that have a copy.</summary>
 	public string[] UnsavedDocuments => [.. (last?.Documents ?? []).Where(document => document.Copy != null).Select(document => document.File)];
 
+	/// <summary>
+	/// On a desktop: leaves out the documents that were saved after they were copied. The IDE may have ended between the two, and
+	/// a question would offer what the file has already.
+	/// </summary>
+	public void ForgetSaved()
+	{
+		if (last is { } session)
+			last = session with { Documents = [.. session.Documents.Where(document => document.Copy == null || !WasSaved(document))] };
+	}
+
+	bool WasSaved(Document document)
+	{
+		string copy = Path.Combine(folder, document.Copy!);
+		if (!File.Exists(copy))
+			return true;
+		bool same = false;
+		Try(() => {
+			same = !document.IsUntitled && File.Exists(document.File) && File.ReadAllText(document.File) == File.ReadAllText(copy);
+			if (same)
+				File.Delete(copy);
+		});
+		return same;
+	}
+
 	/// <summary>On a desktop: opens the copies, without the documents that were saved.</summary>
 	public void RestoreUnsaved()
 	{
@@ -300,7 +324,7 @@ sealed class LastSession
 			string name = file.IsUntitled ? Path.GetFileName(file.FileName) : file.FileName;
 			Draft? draft = file.IsDirty || file.IsUntitled ? TryWriteCopy(file, name) : null;
 			if (draft == null) {
-				drafts.Remove(file);
+				RemoveDraft(file);
 				if (onlyUnsaved || !File.Exists(name))
 					continue;
 			}
@@ -315,7 +339,7 @@ sealed class LastSession
 				return;
 		}
 		foreach (OpenedFile closed in drafts.Keys.Except(open).ToArray())
-			drafts.Remove(closed);
+			RemoveDraft(closed);
 
 		string? solution = SD.ProjectService.CurrentSolution is { } current
 			? new[] { current.FileName?.ToString(), current.Projects.FirstOrDefault()?.FileName?.ToString() }.FirstOrDefault(Path.Exists) : null;
@@ -373,6 +397,30 @@ sealed class LastSession
 		File.Move(path + ".new", path, overwrite: true);
 	}
 
+	Draft? RemoveDraft(OpenedFile file)
+	{
+		file.IsDirtyChanged -= DirtyChanged;
+		return drafts.Remove(file, out Draft? draft) ? draft : null;
+	}
+
+	Draft AddDraft(OpenedFile file, Draft draft)
+	{
+		if (onlyUnsaved && !drafts.ContainsKey(file))
+			file.IsDirtyChanged += DirtyChanged;
+		return drafts[file] = draft;
+	}
+
+	/// <summary>On a desktop: a copy goes at once with the save of its file, or an IDE that ends before the next pass would offer the older text.</summary>
+	void DirtyChanged(object? sender, EventArgs e)
+	{
+		if (sender is not OpenedFile { IsDirty: false, IsUntitled: false } file)
+			return;
+		// What is being written on the other thread would bring it back.
+		FinishWriting();
+		if (RemoveDraft(file) is { } draft && Path.Combine(folder, draft.Copy) is var copy && File.Exists(copy))
+			Try(() => File.Delete(copy));
+	}
+
 	/// <summary>One text that cannot be copied leaves the others alone.</summary>
 	Draft? TryWriteCopy(OpenedFile file, string name)
 	{
@@ -411,7 +459,7 @@ sealed class LastSession
 			draft ??= NewDraft();
 			Directory.CreateDirectory(folder);
 			file.SaveCopyToDisk(FileName.Create(Path.Combine(folder, draft.Copy)));
-			return drafts[file] = draft;
+			return AddDraft(file, draft);
 		} else {
 			return null;
 		}
@@ -425,7 +473,7 @@ sealed class LastSession
 			draft.Text = text;
 		}
 		draft.Version = version;
-		return drafts[file] = draft;
+		return AddDraft(file, draft);
 
 		Draft NewDraft() => new() { Copy = $"{++lastCopy}.copy", Before = file.IsUntitled ? null : HashOf(name) };
 	}
