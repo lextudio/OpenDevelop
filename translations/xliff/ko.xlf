@@ -6367,10 +6367,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target>빌드(&amp;U)</target>
       </segment>
     </unit>
-    <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="9153600f1d0f" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-7cce0fd7d577" name="XML.MainMenu.BuildMenu.AbortBuild" lx:written="9153600f1d0f" lx:current="65226d3888c4" its:person="SharpDevelop translators" its:revPerson="willowform-studio">
+      <segment state="reviewed">
         <source>Abort build</source>
-        <target>빌드 무르기</target>
+        <target>빌드 취소</target>
       </segment>
     </unit>
     <unit id="u-6cb32b7c1883" name="XML.MainMenu.BuildMenu.BuildProject" lx:written="dec8d486cfe8" its:person="SharpDevelop translators">
@@ -6385,10 +6385,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 기반 앱 빌드</target>
       </segment>
     </unit>
-    <unit id="u-e0aa7a14042b" name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" lx:written="e16c5ff2dbc0" its:tool="Claude Opus 5.5">
-      <segment state="translated">
+    <unit id="u-e0aa7a14042b" name="XML.MainMenu.BuildMenu.RebuildFileBasedApp" lx:written="e16c5ff2dbc0" lx:current="b9738b13078f" its:tool="Claude Opus 5.5" its:revPerson="willowform-studio">
+      <segment state="reviewed">
         <source>Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk>-Based App</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 기반 앱 새로 빌드</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 기반 앱 다시 빌드</target>
       </segment>
     </unit>
     <unit id="u-657650446ece" name="XML.MainMenu.BuildMenu.ConvertFileBasedApp" lx:written="0b670b28bf14" its:tool="Claude Opus 5.5">
@@ -6451,22 +6451,22 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">구성</mrk>/<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-platform">플랫폼</mrk> 편집</target>
       </segment>
     </unit>
-    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="26c5c2c04ede" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-b63ef55f2f01" name="XML.MainMenu.BuildMenu.RebuildProject" lx:written="26c5c2c04ede" lx:current="ad7137f971ff" its:person="SharpDevelop translators" its:revPerson="willowform-studio">
+      <segment state="reviewed">
         <source>R&amp;ebuild <mrk id="m1" translate="no">${CurrentProjectName}</mrk></source>
-        <target><mrk id="m1" translate="no">${CurrentProjectName}</mrk> 새로 빌드(&amp;E)</target>
+        <target><mrk id="m1" translate="no">${CurrentProjectName}</mrk> 다시 빌드(&amp;E)</target>
       </segment>
     </unit>
-    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="452ff2f6a123" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-2c6987db8f23" name="XML.MainMenu.BuildMenu.RebuildSolution" lx:written="452ff2f6a123" lx:current="d1a48704645a" its:person="SharpDevelop translators" its:revPerson="willowform-studio">
+      <segment state="reviewed">
         <source>&amp;Rebuild <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">Solution</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> 새로 빌드(&amp;R)</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-solution">솔루션</mrk> 다시 빌드(&amp;R)</target>
       </segment>
     </unit>
-    <unit id="u-e54a42dfc68f" name="XML.MainMenu.BuildMenu.SetConfiguration" lx:written="5f72dda36a34" its:person="SharpDevelop translators">
-      <segment state="translated">
+    <unit id="u-e54a42dfc68f" name="XML.MainMenu.BuildMenu.SetConfiguration" lx:written="5f72dda36a34" lx:current="d79eef866dd5" its:person="SharpDevelop translators" its:revPerson="willowform-studio">
+      <segment state="reviewed">
         <source>Set <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">configuration</mrk></source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">구성</mrk> 지정</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-configuration">구성</mrk> 설정</target>
       </segment>
     </unit>
     <unit id="u-5510ff3b46fe" name="XML.MainMenu.BuildMenu.SetPlatform" lx:written="6d56555a1e19" its:person="SharpDevelop translators">
@@ -6511,10 +6511,10 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-process">프로세스</mrk> 실행을 계속합니다.</target>
       </segment>
     </unit>
-    <unit id="u-50e024b85c36" name="XML.MainMenu.DebugMenu.Detach" lx:written="1499a1014e91" its:tool="Claude Opus 5.6">
-      <segment state="translated">
+    <unit id="u-50e024b85c36" name="XML.MainMenu.DebugMenu.Detach" lx:written="1499a1014e91" lx:current="11dc8320f152" its:tool="Claude Opus 5.6" its:revPerson="willowform-studio">
+      <segment state="reviewed">
         <source>Detach</source>
-        <target>분리</target>
+        <target>프로세스에서 분리</target>
       </segment>
     </unit>
     <unit id="u-c15e5190d16c" name="XML.MainMenu.DebugMenu.RemoveAllBreakpoints" lx:written="4f58f2773a7e" its:tool="Claude Opus 5.5">
