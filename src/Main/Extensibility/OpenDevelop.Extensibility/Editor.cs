@@ -200,6 +200,14 @@ namespace OpenDevelop.Extensibility.Editor
 		internal static Uri UriOf(string filePath)
 			=> System.IO.Path.IsPathFullyQualified(filePath) ? new Uri(filePath, UriKind.Absolute) : new Uri("untitled:" + Uri.EscapeDataString(filePath), UriKind.Absolute);
 
+		/// <summary>The document as it is now. Only a text editor tells of unsaved changes: a file open in something else counts as saved.</summary>
+		internal static async Task<TextDocumentSnapshot> ReadAsync(Hosting.IExtensibilityHost host, string path, CancellationToken cancellationToken)
+		{
+			string text = await host.GetDocumentTextAsync(path, cancellationToken).ConfigureAwait(false);
+			TextViewSnapshot? view = await host.GetTextViewAsync(path, cancellationToken).ConfigureAwait(false);
+			return new TextDocumentSnapshot(path, text) { IsDirty = view?.Document.IsDirty ?? false };
+		}
+
 		/// <summary>
 		/// Whether the document had unsaved changes when the snapshot was taken, as VisualStudio.Extensibility's
 		/// <c>ITextDocumentSnapshot.IsDirty</c>.
@@ -1094,7 +1102,7 @@ namespace OpenDevelop.Extensibility.Editor
 		async Task<TextDocumentSnapshot?> AfterAsync(string path, CancellationToken cancellationToken)
 		{
 			try {
-				return new TextDocumentSnapshot(path, await extensibility.Host.GetDocumentTextAsync(path, cancellationToken).ConfigureAwait(false));
+				return await TextDocumentSnapshot.ReadAsync(extensibility.Host, path, cancellationToken).ConfigureAwait(false);
 			} catch (System.IO.IOException) {
 				// A document closed and deleted right after the edit has no text to report.
 				return null;

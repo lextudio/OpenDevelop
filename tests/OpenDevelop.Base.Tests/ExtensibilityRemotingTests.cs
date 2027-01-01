@@ -683,7 +683,12 @@ public class ExtensibilityRemotingTests
 
 		// An open document's snapshot, by path or file URI; null for a file that is not open.
 		var open = await extensibility.Documents().GetOpenDocumentAsync(new Uri(Full("b.cs")), ct);
-		Assert.Equal((Full("b.cs"), "text of " + Full("b.cs")), (open!.FilePath, open.Text));
+		Assert.Equal((Full("b.cs"), "text of " + Full("b.cs"), false), (open!.FilePath, open.Text, open.IsDirty));
+		open = await extensibility.Documents().GetOpenDocumentAsync(Full("a.cs"), ct);
+		Assert.Equal(("text of " + Full("a.cs"), true), (open!.Text, open.IsDirty));
+		var edited = await extensibility.Editor().EditAsync(batch => batch.Insert(open, 0, "x"), ct);
+		Assert.True(edited.DocumentEditResults[open].After!.IsDirty);
+		host.Applied.Clear();
 		Assert.Null(await extensibility.Documents().GetOpenDocumentAsync(Full("c.cs"), ct));
 		Assert.Throws<ArgumentException>(() => { var t = extensibility.Documents().GetOpenDocumentAsync(new Uri("https://example.com/a.cs"), ct); });
 

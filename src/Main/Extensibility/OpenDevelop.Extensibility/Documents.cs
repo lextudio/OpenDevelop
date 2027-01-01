@@ -213,7 +213,7 @@ namespace OpenDevelop.Extensibility.Documents
 					match = candidate;
 			if (match == null)
 				return null;
-			return new Editor.TextDocumentSnapshot(match, await extensibility.Host.GetDocumentTextAsync(match, cancellationToken).ConfigureAwait(false));
+			return await Editor.TextDocumentSnapshot.ReadAsync(extensibility.Host, match, cancellationToken).ConfigureAwait(false);
 		}
 
 		/// <summary>

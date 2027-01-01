@@ -56,6 +56,9 @@ namespace ICSharpCode.GitAddIn
 		/// <summary>Whether unsaved files matter to the command, so that they are saved first.</summary>
 		protected virtual bool UsesFiles => true;
 
+		/// <summary>Whether the command on a project or solution is about the files in its folder, not only about its own file.</summary>
+		protected virtual bool TakesWholeProject => false;
+
 		/// <summary>For <see cref="GitGuiWrapper"/>, which runs it on the main thread once git exits successfully.</summary>
 		protected static Action ForgetStatus(string filename) => () => GitStatusService.ClearCachedStatus(filename);
 
@@ -76,7 +79,7 @@ namespace ICSharpCode.GitAddIn
 				return;
 			}
 			var documents = Extensibility.Documents();
-			List<string> unsavedFiles = UsesFiles ? await UnsavedFilesAsync(documents, nodeFileName, cancellationToken) : [];
+			List<string> unsavedFiles = UsesFiles ? await SD.MainThread.InvokeAsync(() => UnsavedFiles.Under(nodeFileName, TakesWholeProject)) : [];
 			if (unsavedFiles.Count > 0) {
 				var saveOrCancel = new PromptOptions<bool> { Choices = { { Texts.L("Unsaved"), true }, { Texts.L("Cancel"), false } }, DismissedReturns = false };
 				if (!await shell.ShowPromptAsync(Texts.L("UnsavedQuestion") + "\n\n"
@@ -87,19 +90,17 @@ namespace ICSharpCode.GitAddIn
 			}
 			await RunAsync(nodeFileName, cancellationToken);
 		}
+	}
 
-		/// <summary>The open files under <paramref name="nodeFileName"/> with unsaved changes.</summary>
-		static async Task<List<string>> UnsavedFilesAsync(OpenDevelop.Extensibility.Documents.DocumentsExtensibility documents, string nodeFileName, CancellationToken cancellationToken)
+	static class UnsavedFiles
+	{
+		/// <summary>The open files at or below the path of a node with unsaved changes, whatever they are open in. On the main thread.</summary>
+		/// <param name="wholeProject">Whether the node of a project or solution stands for its folder, not only for its file.</param>
+		public static List<string> Under(string nodeFileName, bool wholeProject)
 		{
-			var unsavedFiles = new List<string>();
-			foreach (string file in await documents.GetOpenDocumentPathsAsync(cancellationToken)) {
-				if (FileUtility.IsUrl(file) || !FileUtility.IsBaseDirectory(nodeFileName, file))
-					continue;
-				var snapshot = await documents.GetOpenDocumentAsync(file, cancellationToken);
-				if (snapshot != null && snapshot.IsDirty)
-					unsavedFiles.Add(file);
-			}
-			return unsavedFiles;
+			if (wholeProject && SD.ProjectService.CurrentSolution is { } solution)
+				nodeFileName = AffectedFiles.FolderOf(nodeFileName, solution.Projects.Select(project => project.FileName.ToString()).Append(solution.FileName.ToString()));
+			return AffectedFiles.Under(nodeFileName, SD.FileService.OpenedFiles.Where(file => file.IsDirty && !file.IsUntitled).Select(file => file.FileName.ToString()));
 		}
 	}
 
@@ -107,6 +108,8 @@ namespace ICSharpCode.GitAddIn
 	public sealed class GitCommitCommand : GitCommand
 	{
 		public override CommandConfiguration CommandConfiguration => Configure("Git ${res:AddIns.Subversion.Commit}...", "Svn.Commit");
+
+		protected override bool TakesWholeProject => true;
 
 		protected override Task RunAsync(string filename, CancellationToken cancellationToken)
 		{
