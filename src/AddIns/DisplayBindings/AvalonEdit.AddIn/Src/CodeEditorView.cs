@@ -88,6 +88,7 @@ namespace ICSharpCode.AvalonEdit.AddIn
 			this.MouseLeave += TextEditorMouseLeave;
 			this.PreviewKeyDown += TextEditorPreviewKeyDown;
 			this.TextChanged += TextEditorTextChanged;
+			this.GotKeyboardFocus += EditorGotKeyboardFocus;
 			this.Unloaded += OnUnloaded;
 			this.TextArea.TextView.MouseDown += TextViewMouseDown;
 			this.TextArea.TextView.MouseUp += TextViewMouseUp;
@@ -501,6 +502,14 @@ namespace ICSharpCode.AvalonEdit.AddIn
 
 		// Also a change that is not typed here, such as one of the light bulb: the tooltip is about the old code.
 		void TextEditorTextChanged(object sender, EventArgs e) => CloseToolTips();
+
+		// A box over the text, such as the one of Rename, has the keyboard now: a tooltip is a window and would cover it.
+		// The content of a tooltip is no visual child of the editor.
+		void EditorGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+		{
+			if (e.NewFocus is Visual focused && this.IsAncestorOf(focused) && focused != this.TextArea && !this.TextArea.IsAncestorOf(focused))
+				CloseToolTips();
+		}
 
 		// A dialog opens, also one from a data tip, such as a visualizer: these are windows of their own and would stay above it.
 		void EnterThreadModal(object sender, EventArgs e)

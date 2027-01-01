@@ -133,6 +133,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 			textView.VisualLinesChanged += OnPlaceChanged;
 			textView.ScrollOffsetChanged += OnPlaceChanged;
 			textView.SizeChanged += OnPlaceChanged;
+			textView.MouseHover += OnTextHover;
 			NameBox.SizeChanged += OnNameBoxSizeChanged;
 			ErrorArea.SizeChanged += OnPlaceChanged;
 			OptionsArea.SizeChanged += OnPlaceChanged;
@@ -166,6 +167,7 @@ namespace ICSharpCode.SharpDevelop.Editor
 			textView.VisualLinesChanged -= OnPlaceChanged;
 			textView.ScrollOffsetChanged -= OnPlaceChanged;
 			textView.SizeChanged -= OnPlaceChanged;
+			textView.MouseHover -= OnTextHover;
 			if (hadFocus)
 				textArea.Focus();
 			oldLayer?.Remove(this);
@@ -188,6 +190,9 @@ namespace ICSharpCode.SharpDevelop.Editor
 		// The name may be at another place now, or gone.
 		void OnDocumentChanged(object? sender, DocumentChangeEventArgs e) => input.Cancel();
 		void OnEditorGone(object? sender, EventArgs e) => input.Cancel();
+
+		// No tooltip of the code: it would be a window over the box.
+		static void OnTextHover(object sender, MouseEventArgs e) => e.Handled = true;
 
 		void OnRootKeyDown(object sender, KeyEventArgs e)
 		{
