@@ -599,8 +599,20 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
             bool addInterfaceToClass, bool includeComments, CancellationToken cancellationToken) =>
             Task.FromResult<ExtractInterfaceResult?>(null);
 
-        public Task<SymbolKindInfo?> GetSymbolKindAsync(DocumentId documentId, int offset, CancellationToken cancellationToken) =>
-            Task.FromResult<SymbolKindInfo?>(null);
+        /// <summary>
+        /// A symbol is a name the server can rename or go to the definition of. LSP does not tell its kind, so it counts as a
+        /// local one: the editor's context menu then has Go to Definition, Rename and Find References, and not the commands for
+        /// types and members that have no LSP request, such as Extract Interface.
+        /// </summary>
+        public async Task<SymbolKindInfo?> GetSymbolKindAsync(DocumentId documentId, int offset, CancellationToken cancellationToken)
+        {
+            if (!_openDocuments.TryGetValue(ToUri(documentId.FileName), out var open) || GetIdentifierAt(open.Text, offset).Length == 0)
+                return null;
+            // Without prepareRename, GetSymbolNameAsync takes any word, also a keyword.
+            bool named = _supportsPrepareRename && await GetSymbolNameAsync(documentId, offset, cancellationToken).ConfigureAwait(false) != null;
+            bool defined = named || (await GoToDefinitionAsync(documentId, offset, cancellationToken).ConfigureAwait(false)).Count > 0;
+            return defined ? new SymbolKindInfo(isMember: false, isType: false, isNamespace: false, isLocal: true, hasSourceLocation: true) : null;
+        }
 
         /// <summary>
         /// The name textDocument/rename would replace at <paramref name="offset"/>: what textDocument/prepareRename answers,
@@ -1042,6 +1054,8 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				var initializeResult = await rpc.InvokeWithParameterObjectAsync<JsonElement>("initialize", new
                 {
                     processId = Environment.ProcessId,
+                    // Optional in the protocol, but the Pascal language server (pasls) fails without it.
+                    clientInfo = new { name = "OpenDevelop", version = RevisionClass.FullVersion },
                     rootUri = _rootUri,
 						workspaceFolders = WorkspaceFolders(),
                     // Server-specific initialization options (e.g. fsautocomplete's

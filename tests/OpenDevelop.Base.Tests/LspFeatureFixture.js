@@ -12,7 +12,7 @@ function send(value) {
 const ask = (method, params) => new Promise(resolve => { waiting.set(++next, resolve); send({ id: next, method, params }); });
 const item = name => ({ name, kind: 12, uri, range: range(1, 0, 1, 6), selectionRange: range(1, 0, 1, 6), detail: 'detail' });
 const answers = {
-  initialize: p => (asked.folders = p.workspaceFolders.map(f => f.uri), { capabilities: {
+  initialize: p => (asked.folders = p.workspaceFolders.map(f => f.uri), asked.client = p.clientInfo, { capabilities: {
     textDocumentSync: { openClose: true, change: 1, save: { includeText: true } },
     completionProvider: { triggerCharacters: ['$', 'ab'], resolveProvider: true, allCommitCharacters: ['(', ';'] },
     signatureHelpProvider: { triggerCharacters: ['('], retriggerCharacters: [','] },
@@ -35,6 +35,8 @@ const answers = {
   'textDocument/inlayHint': () => [{ position: { line: 0, character: 5 }, label: 'first:', paddingRight: true }, { position: { line: 0, character: 10 }, label: [{ value: 'sec' }, { value: 'ond:' }] }],
   'textDocument/documentLink': () => [{ range: range(1, 0, 1, 6), target: 'https://example.com/' }, { range: range(2, 0, 2, 5), data: 1 }],
   'documentLink/resolve': p => ({ ...p, target: uri }),
+  // Only the second line names something with a definition.
+  'textDocument/definition': p => p.position.line === 1 ? [{ uri, range: range(1, 0, 1, 6) }] : null,
   'textDocument/implementation': () => [{ targetUri: uri, targetRange: range(1, 0, 2, 0), targetSelectionRange: range(1, 0, 1, 6) }],
   'textDocument/typeDefinition': () => ({ uri, range: range(2, 0, 2, 5) }),
   'textDocument/prepareCallHierarchy': () => [item('call')],

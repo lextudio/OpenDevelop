@@ -153,6 +153,27 @@ public sealed class LspFeatureTests : IAsyncLifetime
 		static (string, int) Place(NavigationTarget target) => (target.FileName, target.Position.Line);
 	}
 
+	/// <summary>The editor's context menu shows Go to Definition, Rename and Find References for it.</summary>
+	[Fact]
+	public async Task ANameWithADefinitionIsASymbol()
+	{
+		int second = Text.IndexOf("second", StringComparison.Ordinal);
+		var kind = await service.GetSymbolKindAsync(Document, second + 2, token);
+		Assert.Equal((true, false, false, true), (kind!.IsLocal, kind.IsMember, kind.IsType, kind.HasSourceLocation));
+		Assert.Null(await service.GetSymbolKindAsync(Document, 1, token));
+		// Between "," and the space: no word.
+		Assert.Null(await service.GetSymbolKindAsync(Document, Text.IndexOf(", ", StringComparison.Ordinal) + 1, token));
+	}
+
+	/// <summary>Optional in the protocol, but there are servers that fail without it.</summary>
+	[Fact]
+	public async Task TheServerIsToldWhoItsClientIs()
+	{
+		var client = (await AskedAsync(service)).GetProperty("client");
+		Assert.Equal("OpenDevelop", client.GetProperty("name").GetString());
+		Assert.NotEmpty(client.GetProperty("version").GetString()!);
+	}
+
 	[Fact]
 	public async Task EditsAndHover()
 	{
