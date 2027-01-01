@@ -25,6 +25,25 @@ public sealed class FolderMarkerTests
             Directory.Delete(root, recursive: true);
         }
     }
+
+    [Fact]
+    public void FindsAnExtensionAtTheRoot()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "marker-workspace-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(root, "nested"));
+        try {
+            string[] names = ["*.lpi", "pyproject.toml"];
+            File.WriteAllText(Path.Combine(root, "nested", "inner.lpi"), "");
+            File.WriteAllText(Path.Combine(root, "app.lpi.bak"), "");
+            Assert.Null(FolderWorkspace.FindMarker(root, names));
+            Assert.Null(FolderWorkspace.FindMarker(Path.Combine(root, "missing"), names));
+            File.WriteAllText(Path.Combine(root, "b.lpi"), "");
+            File.WriteAllText(Path.Combine(root, "a.LPI"), "");
+            Assert.Equal(Path.Combine(root, "a.LPI"), FolderWorkspace.FindMarker(root, names));
+        } finally {
+            Directory.Delete(root, recursive: true);
+        }
+    }
 }
 
 public sealed class FolderOpenTests

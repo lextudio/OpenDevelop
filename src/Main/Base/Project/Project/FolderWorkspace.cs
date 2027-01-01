@@ -94,17 +94,36 @@ namespace ICSharpCode.SharpDevelop.Project
 			return FindMarker(directory, names);
 		}
 
-		/// <summary>The first of <paramref name="names"/> that is a plain file name and names a file in <paramref name="directory"/>.</summary>
+		/// <summary>
+		/// The first of <paramref name="names"/> that is a plain file name and names a file in <paramref name="directory"/>, or that is
+		/// <c>*.ext</c> and one of its files has that extension.
+		/// </summary>
 		public static string FindMarker(string directory, IEnumerable<string> names)
 		{
 			foreach (string name in names ?? Enumerable.Empty<string>()) {
 				if (string.IsNullOrWhiteSpace(name) || name != Path.GetFileName(name) || name is "." or "..")
 					continue;
+				if (name.StartsWith("*.", StringComparison.Ordinal)) {
+					if (FirstWithExtension(directory, name.Substring(1)) is { } found)
+						return found;
+					continue;
+				}
 				string path = Path.Combine(directory, name);
 				if (File.Exists(path))
 					return path;
 			}
 			return null;
+		}
+
+		static string FirstWithExtension(string directory, string extension)
+		{
+			try {
+				return Directory.EnumerateFiles(directory)
+					.Where(file => string.Equals(Path.GetExtension(file), extension, StringComparison.OrdinalIgnoreCase))
+					.OrderBy(file => file, StringComparer.Ordinal).FirstOrDefault();
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				return null;
+			}
 		}
 
 		/// <summary>One entry of the Projects pad's Switch Views button: a solution, or the Folder View when <see cref="SolutionFile"/> is null.</summary>

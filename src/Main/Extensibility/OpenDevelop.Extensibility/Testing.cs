@@ -32,9 +32,9 @@ namespace OpenDevelop.Extensibility.Testing
 		public IReadOnlyList<string> ProjectExtensions { get; }
 
 		/// <summary>
-		/// File names, such as <c>pyproject.toml</c>, that make a folder opened as a workspace (File &gt; Open &gt; Folder) a
-		/// root of the Unit Tests pad when its top level has one; the provider then gets the folder's full path where it gets
-		/// a project file's otherwise. Empty: folder workspaces get no tests from this provider.
+		/// File names, such as <c>pyproject.toml</c>, or extensions, such as <c>*.lpi</c>, that make a folder opened as a
+		/// workspace (File &gt; Open &gt; Folder) a root of the Unit Tests pad when its top level has one; the provider then gets
+		/// the folder's full path where it gets a project file's otherwise. Empty: folder workspaces get no tests from this provider.
 		/// </summary>
 		public IReadOnlyList<string> FolderMarkers {
 			get => folderMarkers;

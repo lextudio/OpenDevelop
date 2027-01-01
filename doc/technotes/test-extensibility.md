@@ -24,7 +24,7 @@ its `[Contribution]` attribute.
 public sealed class TestProviderConfiguration
 {
     public TestProviderConfiguration(string displayName, params string[] projectExtensions); // "pytest", ".pyproj"
-    public IReadOnlyList<string> FolderMarkers { get; init; }   // "pyproject.toml": folder workspaces it serves
+    public IReadOnlyList<string> FolderMarkers { get; init; }   // "pyproject.toml" or "*.lpi": folder workspaces it serves
 }
 
 public abstract class TestProvider : ExtensionPart
