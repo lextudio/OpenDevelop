@@ -7,7 +7,10 @@ using System.Threading.Tasks;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
+using ICSharpCode.SharpDevelop.Dom;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.LanguageServices.Lsp;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
 using OpenDevelop.Launchers;
 using Xunit;
@@ -20,6 +23,7 @@ public sealed class UnsavedFilesTests : IDisposable
 {
 	readonly string root = Path.Combine(Path.GetTempPath(), "od-unsaved-" + Guid.NewGuid().ToString("N"));
 	readonly Files files;
+	readonly Projects projects;
 
 	public UnsavedFilesTests()
 	{
@@ -31,11 +35,14 @@ public sealed class UnsavedFilesTests : IDisposable
 		var workbench = DispatchProxy.Create<IWorkbench, Workbench>();
 		((Workbench)(object)workbench).Files = files;
 		SD.Services.AddService(typeof(IWorkbench), workbench);
-		SD.Services.AddService(typeof(ICSharpCode.SharpDevelop.Project.IProjectService), DispatchProxy.Create<ICSharpCode.SharpDevelop.Project.IProjectService, NoSolution>());
+		var projectService = DispatchProxy.Create<IProjectService, Projects>();
+		projects = (Projects)(object)projectService;
+		SD.Services.AddService(typeof(IProjectService), projectService);
 	}
 
 	public void Dispose()
 	{
+		LspServiceManager.ChangeFolder(null);
 		UnsavedFiles.Forget(); // the restored folder holds its lock, and Windows deletes no open file
 		SD.TearDownForUnitTests();
 		Directory.Delete(root, true);
@@ -66,9 +73,27 @@ public sealed class UnsavedFilesTests : IDisposable
 		Assert.Contains("\"A\"", File.ReadAllText(path));
 	}
 
-	public class NoSolution : DispatchProxy
+	public class Projects : DispatchProxy
 	{
-		protected override object? Invoke(MethodInfo? method, object?[]? args) => null;
+		public ISolution? Current;
+		protected override object? Invoke(MethodInfo? method, object?[]? args) => method!.Name == "get_CurrentSolution" ? Current : null;
+	}
+
+	public class OpenSolution : DispatchProxy
+	{
+		public string File = null!;
+		protected override object? Invoke(MethodInfo? method, object?[]? args) => method!.Name switch {
+			"get_FileName" => FileName.Create(File),
+			"get_Projects" => new NullSafeSimpleModelCollection<IProject>(),
+			_ => null
+		};
+	}
+
+	static ISolution SolutionOf(string file)
+	{
+		var solution = DispatchProxy.Create<ISolution, OpenSolution>();
+		((OpenSolution)(object)solution).File = file;
+		return solution;
 	}
 
 	public class Properties : DispatchProxy
@@ -374,12 +399,53 @@ public sealed class UnsavedFilesTests : IDisposable
 		files.Opened.Clear();
 
 		var splashClosed = new TaskCompletionSource();
-		Task offer = UnsavedFiles.OfferAsync(splashClosed.Task);
+		Task offer = UnsavedFiles.OfferAsync(splashClosed.Task, NothingToOpen);
 		Assert.Equal(0, messages.Questions);
 		splashClosed.SetResult();
 		await offer;
 
 		Assert.Equal(1, messages.Questions);
+		Assert.Equal("typed", ((Editor)files.Views.Single()).Document.Text);
+	}
+
+	static Task NothingToOpen(IReadOnlyList<string> paths)
+	{
+		Assert.Empty(paths);
+		return Task.CompletedTask;
+	}
+
+	/// <summary>After a crash the restored files belong to what was open, unless the user has opened something else.</summary>
+	[UITheory]
+	[InlineData(false, false)]
+	[InlineData(true, false)]
+	[InlineData(false, true)]
+	[InlineData(true, true)]
+	public async Task TheSolutionOrFolder_OpensBeforeItsUnsavedFiles(bool isFolder, bool isAnotherOpen)
+	{
+		UseConfiguration();
+		SD.Services.AddService(typeof(IMessageService), DispatchProxy.Create<IMessageService, Messages>());
+		string workspace = isFolder ? root : Write("App.sln", "");
+		if (isFolder)
+			LspServiceManager.ChangeFolder(new FolderWorkspace.Session(root));
+		else
+			projects.Current = SolutionOf(workspace);
+		files.Open(Write("a.txt", "old")).Document.Text = "typed";
+		using (var last = UnsavedFiles.Folder.Create(Path.Combine(root, "unsaved")))
+			Assert.True(NewRun(last.Path).SaveUnsaved());
+		files.Views.Clear();
+		files.Opened.Clear();
+		LspServiceManager.ChangeFolder(null);
+		projects.Current = isAnotherOpen ? SolutionOf(Write("Other.sln", "")) : null;
+
+		var opened = new List<string>();
+		await UnsavedFiles.OfferAsync(Task.CompletedTask, async paths => {
+			Assert.Empty(files.Views);
+			await Task.Yield(); // a solution loads in the background
+			Assert.Empty(files.Views);
+			opened.AddRange(paths);
+		});
+
+		Assert.Equal(isAnotherOpen ? [] : [workspace], opened);
 		Assert.Equal("typed", ((Editor)files.Views.Single()).Document.Text);
 	}
 
@@ -430,7 +496,7 @@ public sealed class UnsavedFilesTests : IDisposable
 		files.Views.Clear();
 		files.Opened.Clear();
 
-		await UnsavedFiles.OfferAsync(Task.CompletedTask);
+		await UnsavedFiles.OfferAsync(Task.CompletedTask, NothingToOpen);
 		Assert.Equal(0, messages.Questions);
 		Assert.Empty(files.Views);
 		Assert.Empty(Directory.GetFileSystemEntries(unsaved));

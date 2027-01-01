@@ -232,11 +232,11 @@ namespace ICSharpCode.SharpDevelop.Workbench
 					workbench.Close();
 			});
 			if (startupFiles.Count == 0) {
-				await UnsavedFiles.OfferAsync(SplashClosed);
+				await UnsavedFiles.OfferAsync(SplashClosed, OpenStartupFilesAsync);
 				return;
 			}
 			await OpenStartupFilesAsync(startupFiles);
-			await UnsavedFiles.OfferAsync(SplashClosed);
+			await UnsavedFiles.OfferAsync(SplashClosed, OpenStartupFilesAsync);
 			// If the previous solution or the files named on the command line fail to load, the user still gets the start page.
 			if (startupIsPreviousSolution ? SD.ProjectService.CurrentSolution == null : !IsAnythingLoaded())
 				RunNothingLoadedAutostart();

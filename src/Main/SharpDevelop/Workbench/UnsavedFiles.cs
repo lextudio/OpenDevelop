@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using ICSharpCode.Core;
+using ICSharpCode.SharpDevelop.Project;
 using OpenDevelop.Launchers;
 
 namespace ICSharpCode.SharpDevelop.Workbench
@@ -180,7 +181,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 
 		/// <summary>Once the main window is shown and the startup files are open.</summary>
 		/// <param name="splashClosed">The start screen is above all windows and would cover the question.</param>
-		public static async Task OfferAsync(Task splashClosed)
+		/// <param name="open">Opens a solution or a folder. It reports what goes wrong itself: the text comes back all the same.</param>
+		public static async Task OfferAsync(Task splashClosed, Func<IReadOnlyList<string>, Task> open)
 		{
 			try {
 				foreach (Folder folder in Folder.TakeLeft(Root)) {
@@ -200,6 +202,9 @@ namespace ICSharpCode.SharpDevelop.Workbench
 						StringParser.Parse("${res:UnsavedFiles.Message}") + "\n\n" + string.Join("\n", names),
 						0, 2, "${res:UnsavedFiles.Restore}", "${res:UnsavedFiles.Discard}", "${res:UnsavedFiles.Later}");
 					if (answer == 0) {
+						// Before its files, which belong to it then. What the user opened meanwhile stays.
+						if (SD.ProjectService.CurrentSolution == null && SD.ProjectService.LoadingSolution == null && FolderWorkspace.Root == null)
+							await open(session.InitialFiles);
 						session.RestoreUnsaved();
 						// Kept until the restored text is saved or given up.
 						restored.Add(folder);

@@ -13,6 +13,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.Core;
 using ICSharpCode.SharpDevelop;
 using ICSharpCode.SharpDevelop.Editor;
+using ICSharpCode.SharpDevelop.Project;
 using ICSharpCode.SharpDevelop.Workbench;
 
 namespace OpenDevelop.Launchers;
@@ -38,6 +39,7 @@ sealed class LastSession
 	/// <param name="Copy">The name of the copy of its text, for one that was not saved.</param>
 	/// <param name="Before">The hash of the file that was changed, or null if there was none.</param>
 	sealed record Document(string File, bool IsUntitled, string? Copy, string? Before, int Caret, bool IsActive);
+	/// <param name="Solution">The open solution, project or folder.</param>
 	sealed record Session(string? Solution, Document[] Documents);
 
 	sealed class Draft
@@ -92,7 +94,7 @@ sealed class LastSession
 				lastCopy = Math.Max(lastCopy, number);
 	}
 
-	/// <summary>For the IDE to open at its start: the solution. A project file that was open as text would replace it here.</summary>
+	/// <summary>For the IDE to open first: the solution or the folder. A project file that was open as text would replace it here.</summary>
 	public string[] InitialFiles => last?.Solution is { } solution && Path.Exists(solution) ? [solution] : [];
 
 	/// <summary>Whether all that this start brings back is open.</summary>
@@ -242,7 +244,7 @@ sealed class LastSession
 	}
 
 	bool IsOpened(Session session)
-		=> session.Solution == null || !Path.Exists(session.Solution) || SD.ProjectService.CurrentSolution != null && SD.ProjectService.LoadingSolution == null
+		=> session.Solution == null || !Path.Exists(session.Solution) || (SD.ProjectService.CurrentSolution != null || FolderWorkspace.Root != null) && SD.ProjectService.LoadingSolution == null
 			|| DateTime.UtcNow - start > longestWait;
 
 	void Restore()
@@ -342,7 +344,7 @@ sealed class LastSession
 			RemoveDraft(closed);
 
 		string? solution = SD.ProjectService.CurrentSolution is { } current
-			? new[] { current.FileName?.ToString(), current.Projects.FirstOrDefault()?.FileName?.ToString() }.FirstOrDefault(Path.Exists) : null;
+			? new[] { current.FileName?.ToString(), current.Projects.FirstOrDefault()?.FileName?.ToString() }.FirstOrDefault(Path.Exists) : FolderWorkspace.Root;
 		var session = new Session(solution, [.. documents]);
 		string text = JsonSerializer.Serialize(session);
 		if (text == written && texts.Count == 0)
