@@ -10,13 +10,13 @@
     <unit id="u-ccd0ee7ef67c" name="AddInManager.AddInMustHaveIdentity" lx:written="fb0d14495384" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>The AddIn must have an <mrk id="m1" translate="no">&lt;Identity</mrk>&gt; for use with the AddIn-Manager.</source>
-        <target>추가 기능은 <mrk id="m1" translate="no">&lt;Identity</mrk>&gt;를 가지고 있어야 추가 기능 관리자에서 사용할 수 있습니다.</target>
+        <target>추가 기능 관리자에서 사용하려면 추가 기능에 <mrk id="m1" translate="no">&lt;Identity</mrk>&gt;가 있어야 합니다.</target>
       </segment>
     </unit>
     <unit id="u-e84679a8e266" name="AddInManager.CannotInstallIntoApplicationDirectory" lx:written="685e0b04327f" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>You cannot install AddIns inside the <mrk id="m1" translate="no">${ProductName}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">directory</mrk>, they will be picked up as pre-installed AddIns automatically.</source>
-        <target><mrk id="m1" translate="no">${ProductName}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">디렉터리</mrk> 안에 추가 기능을 설치할 수 없습니다. 이 추가 기능들은 미리 설치된 추가 기능처럼 자동으로 선택될 것입니다.</target>
+        <target><mrk id="m1" translate="no">${ProductName}</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-directory">디렉터리</mrk> 안에는 추가 기능을 설치할 수 없습니다. 그곳에 있는 추가 기능은 미리 설치된 것으로 자동 인식됩니다.</target>
       </segment>
     </unit>
     <unit id="u-9f08c782bf66" name="AddInManager.FileAssociation" lx:written="4f028de1fae5" its:person="SharpDevelop translators">
@@ -3144,7 +3144,7 @@ You can also choose to store the <mrk id="m13" type="term" ref="../OpenDevelop.t
     <unit id="u-309631e66c2e" name="FileBasedApp.StillBuilding" its:tool="Claude Opus 5.6" lx:written="b945329e9b7d">
       <segment state="translated">
         <source><mrk id="m1" translate="no">{0}</mrk> is still building.</source>
-        <target><mrk id="m1" translate="no">{0}</mrk>을(를) 아직 빌드하는 중입니다.</target>
+        <target><mrk id="m1" translate="no">{0}</mrk>을(를) 아직 빌드 중입니다.</target>
       </segment>
     </unit>
     <unit id="u-81cbe7d198db" name="FileBasedApp.TerminalUnavailable" its:tool="Claude Opus 5.6" lx:written="c5c161ece047">
@@ -3906,7 +3906,7 @@ All changes get lost.</source>
     <unit id="u-9629de835e8d" name="ICSharpCode.SharpDevelop.Commands.SaveFile.InvalidFileNameError" lx:written="80405ba0e249" its:person="SharpDevelop translators">
       <segment state="translated">
         <source><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">File</mrk> name '<mrk id="m2" translate="no">${FileName}</mrk>' is invalid.</source>
-        <target>'<mrk id="m2" translate="no">${FileName}</mrk>' <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>명은 부적절합니다.</target>
+        <target>'<mrk id="m2" translate="no">${FileName}</mrk>'은(는) 올바른 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 이름이 아닙니다.</target>
       </segment>
     </unit>
     <unit id="u-ed22d12ca725" name="ICSharpCode.SharpDevelop.DefaultEditor.Gui.Editor.TextEditorDisplayBinding.FileAlteredMessage" lx:written="1b91063d2681" its:person="SharpDevelop translators">
@@ -3966,7 +3966,7 @@ has been changed externally. Do you want to reload it?</source>
     <unit id="u-09f91ecd85d9" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.BuildAction.Description" lx:written="84f4567c71d5" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>The build action of that <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk></source>
-        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>을 빌드합니다.</target>
+        <target>이 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk>의 빌드 작업입니다.</target>
       </segment>
     </unit>
     <unit id="u-5c7e8884859e" name="ICSharpCode.SharpDevelop.Internal.Project.ProjectFile.CopyToOutputDirectory" lx:written="34cabd5cd014" its:person="SharpDevelop translators">
@@ -6040,7 +6040,7 @@ Try using SharpDevelop 3.2 for the conversion; or create a new <mrk id="m4" type
     <unit id="u-a27b2059421e" name="Templates.File.WebForm.Description" lx:written="afbea42ce6f9" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Web Form: <mrk id="m1" translate="no">.aspx</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">page</mrk> with Code Behind.</source>
-        <target>웹 폼: 코드 비하인드 파일을 가진 <mrk id="m1" translate="no">.aspx</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">페이지</mrk>입니다.</target>
+        <target>웹 폼: 코드 숨김 파일이 있는 <mrk id="m1" translate="no">.aspx</mrk> <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-page">페이지</mrk>입니다.</target>
       </segment>
     </unit>
     <unit id="u-3da2731ffc48" name="Templates.File.WebForm.Name" lx:written="8500b9768641" its:person="SharpDevelop translators">
@@ -10359,7 +10359,7 @@ Do you want to stop debugging?</source>
     <unit id="u-a686e6954bdc" name="ProjectBrowser.Property.LastModified.Description" its:tool="Claude Opus 5.6" lx:written="d0ba2710bdd4">
       <segment state="translated">
         <source>Last write time of the <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">file</mrk> or <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">folder</mrk>.</source>
-        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 또는 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>에 마지막으로 쓴 시간입니다.</target>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-file">파일</mrk> 또는 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-folder">폴더</mrk>를 마지막으로 수정한 시각입니다.</target>
       </segment>
     </unit>
     <unit id="u-16666b4d1169" name="ProjectBrowser.Property.ReadOnly" its:tool="Claude Opus 5.6" lx:written="5c08dcf561d7">
@@ -10395,7 +10395,7 @@ Do you want to stop debugging?</source>
     <unit id="u-118dd142177e" name="ProjectBrowser.Property.Include.Description" its:tool="Claude Opus 5.6" lx:written="0e759b3c90f4">
       <segment state="translated">
         <source>The evaluated MSBuild Include <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">value</mrk>.</source>
-        <target>계산된 MSBuild Include <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>입니다.</target>
+        <target>평가된 MSBuild Include <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-value">값</mrk>입니다.</target>
       </segment>
     </unit>
     <unit id="u-42c333047e9d" name="ProjectBrowser.Property.DependentUpon" its:tool="Claude Opus 5.6" lx:written="8f6086272b42">
@@ -27126,7 +27126,7 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
     <unit id="u-009611dca1d1" name="ICSharpCode.TextEditor.Document.SearchReplaceManager.MarkAllDone" lx:written="e29ace6aba85" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Mark all done.</source>
-        <target>모두 완료된 것으로 표시합니다.</target>
+        <target>찾은 항목을 모두 표시했습니다.</target>
       </segment>
     </unit>
     <unit id="u-fb3d408a7cce" name="ICSharpCode.TextEditor.Document.SearchReplaceManager.ReplaceAllDone" lx:written="d4010e9d0632" its:tool="Claude Opus 5.5">
@@ -27278,7 +27278,7 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
     <unit id="u-13a136d94014" name="StartPage.StartMenu.ModifiedTable" lx:written="3537f0cc3ec9" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Modified</source>
-        <target>수정</target>
+        <target>수정한 날짜</target>
       </segment>
     </unit>
     <unit id="u-3aac8d5a41e6" name="StartPage.StartMenu.NewCombineButton" lx:written="e49d02a3f6b9" its:person="SharpDevelop translators">
@@ -27314,7 +27314,7 @@ Keep a copy of this <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-file">fil
     <unit id="u-fde80079d00e" name="StartPage.License" lx:written="47418436baa3" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>OpenDevelop is licensed under the MIT License.</source>
-        <target>OpenDevelop은 MIT 라이선스에 따라 사용이 허가됩니다.</target>
+        <target>OpenDevelop은 MIT 라이선스로 배포됩니다.</target>
       </segment>
     </unit>
     <unit id="u-27b5aadf3ffa" name="XML.MainMenu.ViewMenu.ShowStartPage" lx:written="5a67fd673239" its:person="SharpDevelop translators">
