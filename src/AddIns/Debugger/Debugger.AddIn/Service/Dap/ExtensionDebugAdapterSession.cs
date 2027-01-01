@@ -39,6 +39,7 @@ namespace Debugger.AddIn.Service.Dap
 		int threadId;
 		int ended;
 		int? exitCode;
+		readonly TaskCompletionSource<int?> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		ExtensionDebugAdapterSession(DebugAdapterRequest request, Process adapter, long trustEpoch)
 		{
@@ -49,7 +50,20 @@ namespace Debugger.AddIn.Service.Dap
 		}
 
 		/// <summary>Registered with <see cref="DebugAdapters.Starter"/>. Demands RunProgram before the adapter starts.</summary>
-		public static async Task StartAsync(DebugAdapterRequest request)
+		public static Task StartAsync(DebugAdapterRequest request) => StartSessionAsync(request);
+
+		/// <summary>Registered with <see cref="DebugAdapters.Runner"/>.</summary>
+		public static async Task<int?> RunAsync(DebugAdapterRequest request, CancellationToken cancellationToken)
+		{
+			var session = await StartSessionAsync(request).ConfigureAwait(false);
+			int? code;
+			using (cancellationToken.Register(session.Stop))
+				code = await session.completion.Task.ConfigureAwait(false);
+			cancellationToken.ThrowIfCancellationRequested();
+			return code;
+		}
+
+		static async Task<ExtensionDebugAdapterSession> StartSessionAsync(DebugAdapterRequest request)
 		{
 			ArgumentNullException.ThrowIfNull(request);
 			request.Validate();
@@ -59,13 +73,13 @@ namespace Debugger.AddIn.Service.Dap
 			if (Interlocked.Exchange(ref starting, 1) != 0)
 				throw new InvalidOperationException("A debug session is already starting.");
 			try {
-				await StartCoreAsync(request).ConfigureAwait(false);
+				return await StartCoreAsync(request).ConfigureAwait(false);
 			} finally {
 				Volatile.Write(ref starting, 0);
 			}
 		}
 
-		static async Task StartCoreAsync(DebugAdapterRequest request)
+		static async Task<ExtensionDebugAdapterSession> StartCoreAsync(DebugAdapterRequest request)
 		{
 			long epoch = WorkspaceTrust.CaptureEpoch();
 			var start = new ProcessStartInfo(request.Executable) {
@@ -86,6 +100,7 @@ namespace Debugger.AddIn.Service.Dap
 			var session = new ExtensionDebugAdapterSession(request, adapter, epoch);
 			try {
 				await session.ConnectAsync().ConfigureAwait(false);
+				return session;
 			} catch {
 				await session.EndAsync().ConfigureAwait(false);
 				throw;
@@ -465,6 +480,8 @@ namespace Debugger.AddIn.Service.Dap
 			client.EventReceived -= OnEvent;
 			SD.MainThread.InvokeAsyncAndForget(() => {
 				ExternalDebugSessions.Unregister(this);
+				// Only now can another session start.
+				completion.TrySetResult(exitCode);
 				SD.BookmarkManager.BookmarkAdded -= OnBookmarkAdded;
 				SD.BookmarkManager.BookmarkRemoved -= OnBookmarkRemoved;
 				foreach (var bookmark in SD.BookmarkManager.Bookmarks.OfType<IBreakpointBookmark>())

@@ -352,6 +352,12 @@ public class ExtensibilityRemotingTests
 				+ string.Join(",", (launch.Environment ?? new Dictionary<string, string>()).Select(e => e.Key + "=" + e.Value)) + " " + string.Join(",", launch.BreakpointExtensions ?? Array.Empty<string>()));
 			return Task.CompletedTask;
 		}
+		public async Task<int?> RunDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
+		{
+			if (launch.Name == "endless")
+				await Task.Delay(Timeout.Infinite, cancellationToken);
+			return launch.Name == "killed" ? null : 3;
+		}
 		public Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken)
 		{
 			lock (IdeCalls) IdeCalls.Add($"file {filePath} {debug}");
@@ -1491,6 +1497,14 @@ public class ExtensibilityRemotingTests
 		var python = new OpenDevelop.Extensibility.Shell.DebugAdapterLaunch("Python: app.py", Full("bin") + "/python", new[] { "-m", "debugpy.adapter" }, "{\"program\":\"app.py\"}") {
 			AdapterId = "python", WorkingDirectory = Full("work"), Environment = new Dictionary<string, string> { ["PYTHONUTF8"] = "1" }, BreakpointExtensions = new[] { ".py" } };
 		await extensibility.Shell().StartDebugAdapterAsync(python, ct);
+		Assert.Equal(3, await extensibility.Shell().RunDebugAdapterAsync(python, ct));
+		Assert.Null(await extensibility.Shell().RunDebugAdapterAsync(python with { Name = "killed" }, ct));
+		using (var stop = new CancellationTokenSource()) {
+			var endless = extensibility.Shell().RunDebugAdapterAsync(python with { Name = "endless" }, stop.Token);
+			stop.Cancel();
+			await Assert.ThrowsAnyAsync<OperationCanceledException>(() => endless);
+		}
+		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().RunDebugAdapterAsync(python with { Executable = "python" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { Executable = "python" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { Configuration = "[1]" }, ct); });
 		Assert.Throws<ArgumentException>(() => { _ = extensibility.Shell().StartDebugAdapterAsync(python with { Configuration = "{" }, ct); });

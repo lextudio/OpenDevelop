@@ -261,6 +261,10 @@ namespace OpenDevelop.Extensibility.Hosting
 		Task StartDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host has no debugger for debug adapters.");
 
+		/// <summary>Runs a debug session through a Debug Adapter Protocol adapter to its end; the exit code, or null when unknown.</summary>
+		Task<int?> RunDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
+			=> throw new NotSupportedException("This host has no debugger for debug adapters.");
+
 		/// <summary>Runs or debugs one file that needs no project, as Ctrl+F5 and F5 do in a folder workspace.</summary>
 		Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken)
 			=> throw new NotSupportedException("This host cannot run files.");

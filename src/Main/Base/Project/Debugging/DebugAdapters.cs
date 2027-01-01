@@ -131,6 +131,9 @@ namespace ICSharpCode.SharpDevelop.Debugging
 		/// <summary>Completes once the adapter accepted the configuration; it runs as the current <see cref="ExternalDebugSessions"/> session.</summary>
 		public static Func<DebugAdapterRequest, Task> Starter { get; set; }
 
+		/// <summary>As <see cref="Starter"/>, but completes when the session has ended, with the program's exit code if the adapter told it. Canceling stops the session.</summary>
+		public static Func<DebugAdapterRequest, System.Threading.CancellationToken, Task<int?>> Runner { get; set; }
+
 		/// <summary>Debugs a .NET program in another environment with the IDE's .NET debugger; completes once the program runs.</summary>
 		public static Func<DotNetDebugRequest, Task> DotNetStarter { get; set; }
 

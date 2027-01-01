@@ -261,7 +261,7 @@ file-based app), and a C# file-based app in the active editor still runs first. 
 them. An extension adds a type with a `[Contribution]` `DebugConfigurationProvider` (`OpenDevelop.Extensibility.Shell`)
 whose `DebugConfigurationProviderConfiguration` names the types. `LaunchAsync(DebugConfigurationContext, ct)` gets the
 workspace folder, name, type, request and the whole entry as JSON with `${workspaceFolder}`, `${workspaceFolderBasename}`,
-`${env:NAME}` and `${/}` expanded in every string, and usually calls `Shell().StartDebugAdapterAsync`; an exception is
+`${env:NAME}` and `${/}` expanded in every string, and usually calls `Shell().StartDebugAdapterAsync` (`RunDebugAdapterAsync` is the same, but waits for the end of the session); an exception is
 shown to the user. The generator writes a `DebugConfigurationProvider` codon (`/SharpDevelop/Workbench/DebugConfigurationProviders`,
 attribute `types`), which the IDE reads as an `ExtensionDebugConfigurationProvider`; `LaunchFactory` (set at startup)
 runs the class in process or in the add-in host (`IExtensionProcessRpc.LaunchDebugConfigurationWithAsync`). The `.nodeproj`

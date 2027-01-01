@@ -857,6 +857,23 @@ namespace OpenDevelop.Extensibility.Shell
 		}
 
 		/// <summary>
+		/// Starts a debug session as <see cref="StartDebugAdapterAsync"/> does, and returns when it has ended: the program ended,
+		/// the user stopped it, or the adapter ended. Another session can start then. For work that needs the whole run, such as
+		/// reading the report of a test program.
+		/// </summary>
+		/// <param name="cancellationToken">Stops the session; the task is canceled when it has ended.</param>
+		/// <returns>The program's exit code, or null when the adapter did not tell one, as for a session that the user stopped.</returns>
+		/// <exception cref="InvalidOperationException">The session could not start, as for <see cref="StartDebugAdapterAsync"/>.</exception>
+		[Experimental(ExtensibilityContract.OpenDevelopOnlyDiagnosticId, UrlFormat = ExtensibilityContract.ExperimentalUrl)]
+		public Task<int?> RunDebugAdapterAsync(DebugAdapterLaunch launch, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(launch);
+			launch.Validate();
+			cancellationToken.ThrowIfCancellationRequested();
+			return extensibility.Host.RunDebugAdapterAsync(launch, cancellationToken);
+		}
+
+		/// <summary>
 		/// Runs or debugs one file that needs no project, as Ctrl+F5 and F5 do in a folder workspace, also when a solution or
 		/// nothing is open: a C# file-based app, or a file an extension's <see cref="FileRunner"/> takes, with the launch profile
 		/// the user chose for it. The IDE saves the documents first and tells the user when the file cannot start. Completes

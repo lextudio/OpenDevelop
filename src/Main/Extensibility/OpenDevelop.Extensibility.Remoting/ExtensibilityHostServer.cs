@@ -495,6 +495,9 @@ namespace OpenDevelop.Extensibility.Remoting
 		public Task StartDebugAdapterAsync(Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
 			=> Call(() => host.StartDebugAdapterAsync(launch, cancellationToken));
 
+		public Task<int?> RunDebugAdapterAsync(Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
+			=> Call(() => host.RunDebugAdapterAsync(launch, cancellationToken));
+
 		public Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken)
 			=> Call(() => host.StartFileAsync(filePath, debug, cancellationToken));
 

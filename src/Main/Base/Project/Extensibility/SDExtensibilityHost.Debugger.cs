@@ -27,14 +27,27 @@ namespace ICSharpCode.SharpDevelop.Extensibility
 			_ = SD.Debugger;
 			var starter = ICSharpCode.SharpDevelop.Debugging.DebugAdapters.Starter
 				?? throw new InvalidOperationException("The IDE has no debugger for debug adapters.");
-			await starter(new ICSharpCode.SharpDevelop.Debugging.DebugAdapterRequest(launch.Name, launch.Executable, launch.Arguments, launch.Configuration) {
+			await starter(Request(launch)).WaitAsync(cancellationToken);
+		}
+
+		public async Task<int?> RunDebugAdapterAsync(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch, CancellationToken cancellationToken)
+		{
+			ArgumentNullException.ThrowIfNull(launch);
+			await SD.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
+			_ = SD.Debugger;
+			var runner = ICSharpCode.SharpDevelop.Debugging.DebugAdapters.Runner
+				?? throw new InvalidOperationException("The IDE has no debugger for debug adapters.");
+			return await runner(Request(launch), cancellationToken);
+		}
+
+		static ICSharpCode.SharpDevelop.Debugging.DebugAdapterRequest Request(OpenDevelop.Extensibility.Shell.DebugAdapterLaunch launch)
+			=> new(launch.Name, launch.Executable, launch.Arguments, launch.Configuration) {
 				Request = launch.Request,
 				AdapterId = launch.AdapterId,
 				WorkingDirectory = launch.WorkingDirectory,
 				Environment = launch.Environment,
 				BreakpointExtensions = launch.BreakpointExtensions,
-			}).WaitAsync(cancellationToken);
-		}
+			};
 
 		public async Task StartFileAsync(string filePath, bool debug, CancellationToken cancellationToken)
 		{

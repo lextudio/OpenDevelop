@@ -242,6 +242,7 @@ namespace ICSharpCode.SharpDevelop.Services
 		{
 			Instance = this;
 			DebugAdapters.Starter = ExtensionDebugAdapterSession.StartAsync;
+			DebugAdapters.Runner = ExtensionDebugAdapterSession.RunAsync;
 			DebugAdapters.DotNetStarter = StartElsewhereAsync;
 			DebugAdapters.DotNetAttacher = AttachElsewhereAsync;
 			DebugAdapters.DotNetAdapterPreparer = PrepareAdapterForLinuxAsync;

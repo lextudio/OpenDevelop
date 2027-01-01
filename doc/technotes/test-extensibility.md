@@ -63,7 +63,8 @@ extensibility.Testing().InvalidateTestsAsync(projectPath, ct);   // the tests ch
   added under the node whose id is the longest start of it. A selected test with no result when the run ends is failed.
 - There is no list of watched files: the provider knows which saves matter and calls `InvalidateTestsAsync`.
 - Debugging is the provider's: with `Debug = true` it starts its runner under the debug adapter API it already uses for
-  F5 (`DebugAdapterLaunch`); the IDE only waits for the run to end.
+  F5 (`DebugAdapterLaunch`), with `Shell().RunDebugAdapterAsync`, which returns when the session has ended, also when the program
+  died without a report. The IDE only waits for the run to end.
 
 ## How it reaches the pad
 
