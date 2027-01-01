@@ -142,7 +142,7 @@ public class DesignSurface : DesignerCanvas
 	Rect dragRestoreRect = Rect.Empty;
 	string? dragRestoreName;
 	string? dragRestoreLabel;
-	(DesignerLayoutInsets? Insets, Rect Selection, IReadOnlyList<DesignerBindingInfo> Bindings) dragRestoreInsets;
+	(DesignerLayoutInsets? Insets, Rect Selection, IReadOnlyList<DesignerBindingInfo> Bindings, Rect? Container) dragRestoreInsets;
 	// Inline text-edit state.
 	bool textEditing;
 	Rect textEditRect;
@@ -821,11 +821,13 @@ public class DesignSurface : DesignerCanvas
 
 	/// <summary>Shows host-measured Margin or Canvas-position values next to the primary
 	/// selection. Their L/T/R/B labels can be dragged; the backend owns the source-model
-	/// mutation because the same visible edge can be represented by different layout anchors.</summary>
-	public void SetLayoutInsets(DesignerLayoutInsets? insets, Rect selection, IReadOnlyList<DesignerBindingInfo>? bindings = null)
+	/// mutation because the same visible edge can be represented by different layout anchors. With a <paramref name="container"/>
+	/// an edge whose margin is not its distance to it (one that is not anchored) shows that distance, in gray.</summary>
+	public void SetLayoutInsets(DesignerLayoutInsets? insets, Rect selection, IReadOnlyList<DesignerBindingInfo>? bindings = null, Rect? container = null)
 	{
 		layoutInsets = insets;
 		layoutInsetSelection = selection;
+		layoutInsetContainer = container;
 		bindingTelemetry = bindings ?? Array.Empty<DesignerBindingInfo>();
 		LayoutLayoutInsets();
 	}
@@ -854,21 +856,30 @@ public class DesignSurface : DesignerCanvas
 			// relationship visible. A zero margin/position is still shown as a short outward
 			// stub, matching the old designer's distinction between a present handle and a
 			// zero-length edge without creating another hit target.
-			AddLayoutInsetStub(left, (left - layoutInsets.Left * scale), (top + bottom) / 2, horizontal: true, outward: -1);
-			AddLayoutInsetStub(right, (right + layoutInsets.Right * scale), (top + bottom) / 2, horizontal: true, outward: 1);
-			AddLayoutInsetStub(top, (top - layoutInsets.Top * scale), (left + right) / 2, horizontal: false, outward: -1);
-			AddLayoutInsetStub(bottom, (bottom + layoutInsets.Bottom * scale), (left + right) / 2, horizontal: false, outward: 1);
-			var values = new[] { ("Left", "L", layoutInsets.Left), ("Top", "T", layoutInsets.Top), ("Right", "R", layoutInsets.Right), ("Bottom", "B", layoutInsets.Bottom) };
-			foreach (var (edge, shortEdge, value) in values)
+			var selection = layoutInsetSelection;
+			var values = new[] {
+				("Left", "L", layoutInsets.Left, selection.Left - layoutInsetContainer?.Left),
+				("Top", "T", layoutInsets.Top, selection.Top - layoutInsetContainer?.Top),
+				("Right", "R", layoutInsets.Right, layoutInsetContainer?.Right - selection.Right),
+				("Bottom", "B", layoutInsets.Bottom, layoutInsetContainer?.Bottom - selection.Bottom)
+			};
+			foreach (var (edge, shortEdge, value, distance) in values)
 			{
+				var free = distance is { } measured && Math.Abs(measured - value) > 0.5;
+				var shown = free ? distance!.Value : value;
+				var brush = free ? Brushes.DimGray : Brushes.DarkOrange;
+				var horizontal = edge is "Left" or "Right";
+				var outward = edge is "Left" or "Top" ? -1 : 1;
+				var from = edge switch { "Left" => left, "Top" => top, "Right" => right, _ => bottom };
+				AddLayoutInsetStub(from, from + outward * shown * scale, horizontal ? (top + bottom) / 2 : (left + right) / 2, horizontal, outward, brush);
 				// These are operation handles, not merely annotations. A compact bordered chip keeps
 				// them discoverable against both light and dark render frames and gives the text a
 				// comfortably-sized hit target without adding a second, competing overlay control.
-				var label = new TextBlock { Text = shortEdge + " " + value.ToString("0.##", CultureInfo.InvariantCulture), FontSize = 9, Foreground = Brushes.DarkOrange };
+				var label = new TextBlock { Text = shortEdge + " " + shown.ToString("0.##", CultureInfo.InvariantCulture), FontSize = 9, Foreground = brush };
 				var handle = new Border {
 					Child = label,
 					Background = new SolidColorBrush(Color.FromArgb(0xE8, 0xFF, 0xFF, 0xFF)),
-					BorderBrush = Brushes.DarkOrange,
+					BorderBrush = brush,
 					BorderThickness = new Thickness(1),
 					CornerRadius = new CornerRadius(2),
 					Padding = new Thickness(3, 1, 3, 1),
@@ -1017,7 +1028,7 @@ public class DesignSurface : DesignerCanvas
 		return false;
 	}
 
-	void AddLayoutInsetStub(double selectionEdge, double containerEdge, double crossAxis, bool horizontal, int outward)
+	void AddLayoutInsetStub(double selectionEdge, double containerEdge, double crossAxis, bool horizontal, int outward, Brush brush)
 	{
 		// When the measured distance is exactly zero the endpoints coincide. Keep a small
 		// directional stub so the edge remains discoverable, but preserve signed non-zero
@@ -1026,7 +1037,7 @@ public class DesignSurface : DesignerCanvas
 		if (isZeroLength)
 			containerEdge = selectionEdge + outward * 6;
 		var stub = new Line {
-			Stroke = Brushes.DarkOrange,
+			Stroke = brush,
 			StrokeThickness = 1,
 			StrokeDashArray = new DoubleCollection { 2, 1 },
 			Opacity = 0.8,
@@ -1046,11 +1057,11 @@ public class DesignSurface : DesignerCanvas
 		}
 		layoutInsetStubs.Add(stub);
 		overlay.Children.Add(stub);
-		AddLayoutInsetEndpoint(selectionEdge, containerEdge, crossAxis, horizontal, isZeroLength);
+		AddLayoutInsetEndpoint(selectionEdge, containerEdge, crossAxis, horizontal, isZeroLength, brush);
 	}
 
 	void AddLayoutInsetEndpoint(double selectionEdge, double containerEdge, double crossAxis,
-		bool horizontal, bool isZeroLength)
+		bool horizontal, bool isZeroLength, Brush brush)
 	{
 		if (isZeroLength)
 		{
@@ -1060,7 +1071,7 @@ public class DesignSurface : DesignerCanvas
 				Width = 6,
 				Height = 6,
 				Fill = Brushes.White,
-				Stroke = Brushes.DarkOrange,
+				Stroke = brush,
 				StrokeThickness = 1,
 				IsHitTestVisible = false
 			};
@@ -1095,7 +1106,7 @@ public class DesignSurface : DesignerCanvas
 				: new PointCollection { new(3, 6), new(0, 0), new(6, 0) };
 		}
 		var arrow = new Polygon {
-			Fill = Brushes.DarkOrange,
+			Fill = brush,
 			Stroke = Brushes.White,
 			StrokeThickness = 0.5,
 			IsHitTestVisible = false,
@@ -1185,6 +1196,7 @@ public class DesignSurface : DesignerCanvas
 	DesignerLayoutInsets? layoutInsets;
 	IReadOnlyList<DesignerBindingInfo> bindingTelemetry = Array.Empty<DesignerBindingInfo>();
 	Rect layoutInsetSelection;
+	Rect? layoutInsetContainer;
 	bool gridGuidesHitTest;
 	string? layoutInsetDragEdge;
 	double layoutInsetDragValue;
@@ -2330,7 +2342,7 @@ public class DesignSurface : DesignerCanvas
 		else
 		{
 			ShowSelection(dragRestoreRect.X, dragRestoreRect.Y, dragRestoreRect.Width, dragRestoreRect.Height, dragRestoreName, dragRestoreLabel);
-			SetLayoutInsets(dragRestoreInsets.Insets, dragRestoreInsets.Selection, dragRestoreInsets.Bindings);
+			SetLayoutInsets(dragRestoreInsets.Insets, dragRestoreInsets.Selection, dragRestoreInsets.Bindings, dragRestoreInsets.Container);
 		}
 	}
 
@@ -2591,7 +2603,7 @@ public class DesignSurface : DesignerCanvas
 		dragRestoreRect = designSelection;
 		dragRestoreName = selectionName;
 		dragRestoreLabel = selectionLabel;
-		dragRestoreInsets = (layoutInsets, layoutInsetSelection, bindingTelemetry);
+		dragRestoreInsets = (layoutInsets, layoutInsetSelection, bindingTelemetry, layoutInsetContainer);
 		string name = null;
 		if (string.IsNullOrEmpty(dragHandle))
 		{

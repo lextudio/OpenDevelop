@@ -443,7 +443,9 @@ public sealed class DesignSurfaceController : IDisposable
 			return;
 		}
 		Surface.ShowSelection(node.X, node.Y, node.Width, node.Height, name, LabelOf(name));
-		Surface.SetLayoutInsets(node.LayoutInsets, new Rect(node.X, node.Y, node.Width, node.Height), node.Bindings);
+		var bounds = new Rect(node.X, node.Y, node.Width, node.Height);
+		parentByName.TryGetValue(name, out var parent);
+		Surface.SetLayoutInsets(node.LayoutInsets, bounds, node.Bindings, LayoutInsetPreview.Container(parent, bounds, node.LayoutInsets));
 		var gradient = PickGradientBrush(node);
 		brushHandleProperty = gradient?.Name ?? "";
 		Surface.SetBrushHandles(gradient?.Brush, new Rect(node.X, node.Y, node.Width, node.Height));
@@ -693,7 +695,9 @@ public sealed class DesignSurfaceController : IDisposable
 		{
 			var now = new Rect(rect.X, rect.Y, rect.Width, rect.Height);
 			var start = new Rect(dragStartRect.X, dragStartRect.Y, dragStartRect.Width, dragStartRect.Height);
-			Surface.SetLayoutInsets(LayoutInsetPreview.At(dragged.LayoutInsets, start, now), now, dragged.Bindings);
+			var shown = LayoutInsetPreview.At(dragged.LayoutInsets, start, now);
+			parentByName.TryGetValue(dragName, out var parent);
+			Surface.SetLayoutInsets(shown, now, dragged.Bindings, LayoutInsetPreview.Container(parent, now, shown));
 		}
 		if (dragGroup.Count > 1)
 		{

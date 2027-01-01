@@ -36,4 +36,31 @@ public class LayoutInsetPreviewTests
 
 	[Fact]
 	public void WithoutMarks_NoneAppear() => Assert.Null(LayoutInsetPreview.At(null, Start, Start));
+
+	static readonly DesignerLayoutInsets Margins = new() { Kind = "Margin", Left = 10, Top = 5 };
+
+	[Fact]
+	public void Container_IsTheParent()
+	{
+		var parent = new DesignerElementNode { X = 100, Y = 50, Width = 300, Height = 200 };
+		Assert.Equal(new Rect(100, 50, 300, 200), LayoutInsetPreview.Container(parent, new Rect(110, 55, 80, 30), Margins));
+		Assert.Null(LayoutInsetPreview.Container(null, Start, Margins));
+		Assert.Null(LayoutInsetPreview.Container(parent, Start, new DesignerLayoutInsets { Kind = "CanvasPosition" }));
+	}
+
+	[Fact]
+	public void Container_IsTheCellsOfAGrid()
+	{
+		var grid = new DesignerElementNode {
+			X = 100, Y = 50, Width = 300, Height = 200,
+			GridTracks = new DesignerGridGuides {
+				ColumnTracks = { new() { Offset = 0, Size = 100 }, new() { Offset = 100, Size = 200 } },
+				RowTracks = { new() { Offset = 0, Size = 80 }, new() { Offset = 80, Size = 120 } }
+			}
+		};
+		// The second cell of the second row.
+		Assert.Equal(new Rect(200, 130, 200, 120), LayoutInsetPreview.Container(grid, new Rect(210, 135, 80, 30), Margins));
+		// Over both columns.
+		Assert.Equal(new Rect(100, 50, 300, 80), LayoutInsetPreview.Container(grid, new Rect(110, 55, 280, 30), Margins));
+	}
 }
