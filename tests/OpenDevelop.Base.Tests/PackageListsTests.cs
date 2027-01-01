@@ -123,6 +123,10 @@ public sealed class PackageListsTests
 		=> WpfTestChild.Run("-method", "*PackageListsChildTests.TabRow_Child");
 
 	[Fact]
+	public void TheIdOfAPackageEndsInAnEllipsisWhereItIsCut()
+		=> WpfTestChild.Run("-method", "*PackageListsChildTests.IdRow_Child");
+
+	[Fact]
 	public void AnErrorIsGoneOnAnotherTab()
 	{
 		// Its constructor reads the packages of the open solution, for which there are no services here.
@@ -183,6 +187,38 @@ public sealed class PackageListsChildTests
 			// The whole name is in the tool tip when the row is too narrow for it.
 			var name = ((Grid)border.Parent).Children.OfType<StackPanel>().First().Children.OfType<TextBlock>().First();
 			Assert.Equal(("A.Package.With.A.Long.Name", "A.Package.With.A.Long.Name", TextTrimming.CharacterEllipsis), (name.Text, name.ToolTip, name.TextTrimming));
+		} finally {
+			ICSharpCode.SharpDevelop.SD.TearDownForUnitTests();
+		}
+	}
+
+	[UITheory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void IdRow_Child(bool hasPage)
+	{
+		SkipOutsideTheChild();
+		AddInTestSupport.InitializeServices();
+		try {
+			const string id = "A.Package.With.A.Long.Name.That.Does.Not.Fit.Into.The.Details";
+			var details = new ContentPresenter {
+				ContentTemplate = (DataTemplate)new PackagesView().Resources["PackageTemplate"],
+				Content = new { Id = id, HasGalleryUrl = hasPage, HasNoGalleryUrl = !hasPage, GalleryUrl = new Uri("https://example.org/") },
+			};
+			details.Measure(new Size(200, 400));
+			details.Arrange(new Rect(0, 0, 200, 400));
+			details.UpdateLayout();
+
+			var rows = (StackPanel)((ScrollViewer)System.Windows.Media.VisualTreeHelper.GetChild(details, 0)).Content;
+			var row = rows.Children.OfType<DockPanel>().Single();
+			var text = Assert.Single(row.Children.OfType<TextBlock>().Skip(1), block => block.Visibility == Visibility.Visible);
+			Assert.Equal((id, TextTrimming.CharacterEllipsis), (text.ToolTip, text.TextTrimming));
+			if (hasPage)
+				Assert.Equal(id, Assert.IsType<System.Windows.Documents.Run>(Assert.IsType<System.Windows.Documents.Hyperlink>(text.Inlines.FirstInline).Inlines.FirstInline).Text);
+			else
+				Assert.Equal(id, text.Text);
+			// Only text that is given less room than it needs is cut by the ellipsis, not by the edge of the row.
+			Assert.InRange(text.TranslatePoint(new Point(text.ActualWidth, 0), row).X, 50, row.ActualWidth + 0.5);
 		} finally {
 			ICSharpCode.SharpDevelop.SD.TearDownForUnitTests();
 		}

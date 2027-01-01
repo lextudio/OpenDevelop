@@ -19,7 +19,7 @@
 		<BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
 		
 		<DataTemplate x:Key="PackageSourceComboBoxItemTemplate">
-			<TextBlock Text="{Binding Path=Name}"/>
+			<TextBlock Text="{Binding Path=Name}" TextTrimming="CharacterEllipsis"/>
 		</DataTemplate>
 		
 		<DataTemplate x:Key="PackageDependencySetItemTemplate">
@@ -219,24 +219,27 @@
 							Margin="4, 0"
 							ItemsSource="{Binding Path=Authors}"/>
 					</StackPanel>
-					<StackPanel
-						Orientation="Horizontal"
-						Margin="0, 4">
+					<DockPanel Margin="0, 4">
 						<TextBlock
 							Text="{od:Localize PackageManagement.Id}"
 							FontWeight="Bold"
 							Margin="0, 0, 4, 0"/>
-						<TextBlock Visibility="{Binding Path=HasGalleryUrl, Converter={StaticResource BoolToVisibility}}">
+						<TextBlock
+							Visibility="{Binding Path=HasGalleryUrl, Converter={StaticResource BoolToVisibility}}"
+							ToolTip="{Binding Path=Id}"
+							TextTrimming="CharacterEllipsis">
 							<Hyperlink
 								Command="{StaticResource OpenHyperlinkCommand}"
 								CommandParameter="{Binding Path=GalleryUrl}">
-								<TextBlock Text="{Binding Path=Id}"/>
+								<Run Text="{Binding Path=Id, Mode=OneWay}"/>
 							</Hyperlink>
 						</TextBlock>
 						<TextBlock
 							Visibility="{Binding Path=HasNoGalleryUrl, Converter={StaticResource BoolToVisibility}}"
+							ToolTip="{Binding Path=Id}"
+							TextTrimming="CharacterEllipsis"
 							Text="{Binding Path=Id}"/>
-					</StackPanel>
+					</DockPanel>
 					<StackPanel
 						Orientation="Horizontal"
 						Margin="0, 4">
@@ -453,6 +456,7 @@
 					SelectedItem="{Binding Path=SelectedPackageSource}"
 					ItemsSource="{Binding Path=PackageSources}"
 					ItemTemplate="{StaticResource PackageSourceComboBoxItemTemplate}"
+					ToolTip="{Binding Path=SelectedPackageSource.Name}"
 					Visibility="{Binding Path=ShowPackageSources, Converter={StaticResource BoolToVisibility}}"/>
 				<TextBox
 					x:Name="packageSearchTextBox"

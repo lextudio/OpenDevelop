@@ -143,6 +143,8 @@ namespace ICSharpCode.SharpDevelop.Workbench
 				Foreground = Brushes.White,
 				Background = Brushes.DarkOrange,
 			};
+			// The theme's button template takes this brush under the pointer; the light theme's own is no ground for white text.
+			trustBadge.Resources["HoverBackground"] = Brushes.Chocolate;
 			trustBadge.Click += (_, _) => new ICSharpCode.SharpDevelop.Commands.WorkspaceTrustCommand().Run();
 			trustStatusBarPanel.Content = trustBadge;
 			LocalizeTrustBadge();
