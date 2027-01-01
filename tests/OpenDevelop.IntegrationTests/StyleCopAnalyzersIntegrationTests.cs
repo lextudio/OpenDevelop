@@ -344,12 +344,25 @@ public sealed class StyleCopAnalyzersIntegrationTests
                 (tag.GetProperty("toolTip").GetString() ?? "").StartsWith("SA1300:", StringComparison.Ordinal)), seconds: 30);
             Assert.Contains(errorTags.GetProperty("tags").EnumerateArray(), tag =>
                 (tag.GetProperty("toolTip").GetString() ?? "").StartsWith("SA1300:", StringComparison.Ordinal));
-            var restoreLog = await ide.InvokeAsync("od.output-text", "Restore");
-            var restoreText = restoreLog.GetProperty("text").GetString() ?? "";
+            var restoreText = await CompletedRestoreLogAsync(ide);
             Assert.Contains("Background restore started:", restoreText);
             Assert.Contains("Restore completed:", restoreText);
         }
         finally { ide.Dispose(); await TestFolder.TryDeleteAsync(work); }
+    }
+
+    /// <summary>The diagnostics can come before the restore has said that it is done, when an earlier restore left the packages in place.</summary>
+    static async Task<string> CompletedRestoreLogAsync(IsolatedIde ide)
+    {
+        string text = "";
+        for (var attempt = 0; attempt < 120; attempt++)
+        {
+            text = (await ide.InvokeAsync("od.output-text", "Restore")).GetProperty("text").GetString() ?? "";
+            if (text.Contains("Restore completed:"))
+                break;
+            await Task.Delay(500);
+        }
+        return text;
     }
 
     [Fact]
@@ -373,8 +386,7 @@ public sealed class StyleCopAnalyzersIntegrationTests
             var (ids, raw) = await DiagnosticsAsync(ide, file, i => StyleCopIds(i).Length > 0, seconds: 150);
             Assert.Contains("SA1300", StyleCopIds(ids));
             Assert.True(File.Exists(Path.Combine(work, "project", "obj", "project.assets.json")), raw);
-            var restoreLog = await ide.InvokeAsync("od.output-text", "Restore");
-            var restoreText = restoreLog.GetProperty("text").GetString() ?? "";
+            var restoreText = await CompletedRestoreLogAsync(ide);
             // The request must name the project the menu was opened on, not the solution.
             Assert.Contains("Requested restore started: " + Path.Combine(Path.GetDirectoryName(solution)!, "App.csproj"), restoreText);
             Assert.Contains("Restore completed:", restoreText);

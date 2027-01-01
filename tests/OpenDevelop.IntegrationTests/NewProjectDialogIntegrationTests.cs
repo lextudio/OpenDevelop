@@ -599,7 +599,13 @@ public sealed class NewProjectDialogIntegrationTests
     {
         for (var attempt = 0; attempt < 80; attempt++)
         {
-            if (File.Exists(path)) return;
+            // It exists before its text is in it: whoever writes it has it open until then.
+            try
+            {
+                using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    return;
+            }
+            catch (IOException) { }
             await Task.Delay(250);
         }
         Assert.Fail($"Expected generated file was not created: {path}");

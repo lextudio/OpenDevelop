@@ -918,7 +918,8 @@ public sealed class TerminalPadTests
 			Assert.Equal("echo multi-a\necho multi-b", selected.GetProperty("selectedText").GetString());
 			var selection = await SendToTerminalAsync();
 			Assert.True(selection.GetProperty("ran").GetBoolean(), selection.ToString());
-			await WaitForLineAsync("multi-a");
+			// The terminal echoes the second line before or after the first one has run: "echo multi-b" can stand before its output.
+			await WaitForLineAsync("multi-a", "echo multi-bmulti-a");
 			// The shell gets both lines at once. One without a line editor (dash) prints its prompt after the first and shows the output of
 			// the second behind it.
 			await WaitForLineAsync("multi-b", "$ multi-b");
