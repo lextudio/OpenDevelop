@@ -4,7 +4,7 @@
 		"rollForward": "latestMinor"
 	},
 	"msbuild-sdks": {
-		"OpenAvalon.Sdk": "12.0.0-preview.245",
+		"OpenAvalon.Sdk": "12.0.0-preview.246",
 		"LeXtudio.Translation.Sdk": "0.1.0-preview.22.1"
 	},
 	"test": {
