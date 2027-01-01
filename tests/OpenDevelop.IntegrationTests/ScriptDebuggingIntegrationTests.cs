@@ -350,7 +350,9 @@ public sealed class ScriptDebuggingIntegrationTests : IDisposable
 
         await WaitForTopFrameAsync(tool, 2);
         Assert.Contains(await LocalsAsync(), l => Text(l, "Name") == "argument" && Text(l, "Value").Contains("from-launch-json"));
-        Assert.False((await ide!.InvokeAsync("od.toolbar.click", "Run")).GetProperty("visible").GetBoolean(), "Run is still shown while debugging");
+        // A moment after the stop. Until then a click on it does nothing: it asks first whether something is being debugged.
+        await WaitUntilAsync(async () => !(await ide!.InvokeAsync("od.toolbar.click", "Run")).GetProperty("visible").GetBoolean(), TimeSpan.FromSeconds(15),
+            () => "Run is still shown while debugging");
         await ClickToolBarAsync("Stop");
         await WaitUntilAsync(() => Task.FromResult(NodeProcessesFor(tool).Count == 0), TimeSpan.FromSeconds(30),
             () => "Stop did not end the node process of " + tool);

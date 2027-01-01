@@ -1628,9 +1628,13 @@ public sealed class DebuggerFeatureIntegrationTests
             // The other windows follow the program chosen.
             var selected = await _app.InvokeAsync("od.debug.select-process", shown);
             Assert.Equal(shown, selected.GetProperty("current").GetInt32());
-            var stack = (await _app.InvokeAsync("od.debug.pad-snapshot", "CallStackPad")).GetProperty("items").EnumerateArray().ToArray();
+            // Continue answers before this program runs again, so the wait above can have seen its old stop: it may be between two stops now.
+            System.Text.Json.JsonElement[] stack = [];
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
+                (stack = (await _app.InvokeAsync("od.debug.pad-snapshot", "CallStackPad")).GetProperty("items").EnumerateArray().ToArray()).Length > 0
+                    && (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32() == line, TimeSpan.FromSeconds(15)),
+                "The program chosen is not shown at its breakpoint: " + string.Join(", ", stack) + "\n" + await _app.InvokeAsync("od.debug.location"));
             Assert.Contains("Work", stack[0].GetProperty("Name").GetString());
-            Assert.Equal(line, (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32());
 
             // The toolbar's list shows the same program, and choosing there works as in the window.
             var list = await _app.InvokeAsync("od.debug.process-list");
@@ -1647,7 +1651,8 @@ public sealed class DebuggerFeatureIntegrationTests
             (shown == first.Id ? first : second).Kill();
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => (await ProcessesAsync()).Length == 1, TimeSpan.FromSeconds(15)), "The ended program is still listed.");
             Assert.Equal(other, await CurrentAsync());
-            Assert.False((await _app.InvokeAsync("od.debug.process-list")).GetProperty("visible").GetBoolean(), "One program needs no list.");
+            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => !(await _app.InvokeAsync("od.debug.process-list")).GetProperty("visible").GetBoolean(),
+                TimeSpan.FromSeconds(15)), "One program needs no list.");
             Assert.True((await _app.InvokeAsync("od.debug.service-info")).GetProperty("isDebugging").GetBoolean());
 
             await _app.InvokeAsync("od.debug.stop");
