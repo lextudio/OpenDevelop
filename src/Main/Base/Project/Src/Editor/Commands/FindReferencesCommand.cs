@@ -26,9 +26,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.Core;
-using ICSharpCode.SharpDevelop.Editor.Dialogs;
 using ICSharpCode.SharpDevelop.Editor.Search;
 using ICSharpCode.SharpDevelop.LanguageServices;
 using SemanticLanguageService = ICSharpCode.SharpDevelop.LanguageServices.ILanguageService;
@@ -189,48 +189,41 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			var registry = SD.GetService<LanguageServiceRegistry>();
 			if (registry == null || !registry.TryGetService(editor.FileName, out var service))
 				return;
-
-			var id = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(editor.FileName.ToString());
-			string oldName;
-			SymbolKindInfo kind;
-			try {
-				await service.UpsertDocumentAsync(id, editor.Document.Text, CancellationToken.None);
-				oldName = await service.GetSymbolNameAsync(id, editor.Caret.Offset, CancellationToken.None);
-				kind = await service.GetSymbolKindAsync(id, editor.Caret.Offset, CancellationToken.None);
-			} catch (Exception ex) {
-				SD.MessageService.ShowException(ex, "${res:SharpDevelop.Refactoring.RenameError}");
+			if (editor.GetService(typeof(TextArea)) is not TextArea textArea)
+				return;
+			if (RenameBox.Of(textArea) is { } openBox) {
+				openBox.FocusName();
 				return;
 			}
-			if (oldName == null)
-				return;
 
-			// Per-keystroke validation must not call the language service: RenameSymbolDialog's
-			// validator is synchronous, so awaiting there means blocking the UI thread on every
-			// character typed - and a cross-process round trip once the service moves out
-			// (doc/technotes/roslyn-host-process.md §5.1). Shape is checked locally as you type;
-			// the authoritative check happens once, below, before anything is renamed.
-			var dialog = new RenameSymbolDialog(name => IsIdentifierShaped(name, oldName)) {
-				Owner = SD.Workbench.MainWindow,
-				OldSymbolName = oldName,
-				NewSymbolName = oldName,
-				HasOverloadChoice = CanHaveOverloads(kind)
-			};
-			if (dialog.ShowDialog() != true)
-				return;
-
-			// The real check, once, off the keystroke path: this is what rejects a language keyword
-			// or anything else the local shape test cannot know about.
-			if (!await IsValidIdentifierAsync(service, id, dialog.NewSymbolName)) {
-				SD.MessageService.ShowError(StringParser.Parse("${res:SharpDevelop.Refactoring.InvalidIdentifier}", new StringTagPair("Name", dialog.NewSymbolName)));
+			var id = new ICSharpCode.SharpDevelop.LanguageServices.DocumentId(editor.FileName.ToString());
+			string text = editor.Document.Text;
+			int offset = editor.Caret.Offset;
+			RenameInput input;
+			try {
+				await service.UpsertDocumentAsync(id, text, CancellationToken.None);
+				string oldName = await service.GetSymbolNameAsync(id, offset, CancellationToken.None);
+				var kind = await service.GetSymbolKindAsync(id, offset, CancellationToken.None);
+				// Nothing to rename, or the user typed on while the language service was starting.
+				if (oldName == null || editor.Document.Text != text || RenameBox.Of(textArea) != null)
+					return;
+				input = new RenameInput(oldName, offset, CanHaveOverloads(kind), name => IsValidIdentifierAsync(service, id, name));
+				var (start, length) = RenameInput.FindName(text, offset, oldName);
+				if (!new RenameBox(textArea, input, start, length).Open())
+					return;
+				if (!await input.Completion)
+					return;
+			} catch (Exception ex) {
+				SD.MessageService.ShowException(ex, "${res:SharpDevelop.Refactoring.RenameError}");
 				return;
 			}
 
 			try {
 				var editsByFile = await service.RenameSymbolAsync(
-					id, editor.Caret.Offset, dialog.NewSymbolName, CancellationToken.None,
-					dialog.RenameOverloads, dialog.RenameInStrings, dialog.RenameInComments);
+					id, input.Offset, input.NewName, CancellationToken.None,
+					input.RenameOverloads, input.RenameInStrings, input.RenameInComments);
 				if (editsByFile.Count == 0)
-					SD.StatusBar.SetMessage(StringParser.Format("${res:SharpDevelop.Refactoring.RenameNoChanges}", oldName), highlighted: true);
+					SD.StatusBar.SetMessage(StringParser.Format("${res:SharpDevelop.Refactoring.RenameNoChanges}", input.OldName), highlighted: true);
 				foreach (var pair in editsByFile)
 					ApplyEdits(pair.Key, pair.Value);
 			} catch (Exception ex) {
@@ -240,10 +233,10 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 
 		/// <summary>
 		/// Whether <paramref name="name"/> has the shape of an identifier, decided locally so the
-		/// rename dialog can validate on every keystroke without calling the language service.
+		/// rename box can validate on every keystroke without calling the language service.
 		///
 		/// Deliberately not the full answer: it accepts language keywords, which the service-side
-		/// check above rejects. That split is the point - this one is on the typing path and must
+		/// check rejects. That split is the point - this one is on the typing path and must
 		/// be instant, while the exact answer is needed only once, before the rename runs.
 		///
 		/// "-" and "." are part of a name only where <paramref name="oldName"/> has them (CSS, Dockerfile stages).

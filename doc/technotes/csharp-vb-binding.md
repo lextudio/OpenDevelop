@@ -597,8 +597,8 @@ calls `ILanguageService.FindReferencesAsync`; C#/VB implement it with Roslyn `Sy
 LSP languages use `textDocument/references`. Only backend-neutral symbol names and navigation
 ranges cross into the Search Results UI.
 
-`RenameSymbolCommand` now resolves through `GetSymbolNameAsync` (dialog prefill),
-`IsValidIdentifierAsync` (live validation - C#/VB check `SyntaxFacts.IsValidIdentifier` per
+`RenameSymbolCommand` now resolves through `GetSymbolNameAsync` (the name in the box),
+`IsValidIdentifierAsync` (validation at Enter; while typing only the shape is checked - C#/VB check `SyntaxFacts.IsValidIdentifier` per
 language; LSP falls back to a generic ASCII-identifier shape), and `RenameSymbolAsync`, which grew
 `renameOverloads`/`renameInStrings`/`renameInComments` parameters so the old Roslyn-specific
 `SymbolRenameOptions` have a home in the shared contract instead of leaking a raw `ISymbol` to the
