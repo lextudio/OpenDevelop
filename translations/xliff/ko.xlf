@@ -20485,6 +20485,42 @@ Then mark this step as done.</source>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">식</mrk>을 계산할 수 없습니다.</target>
       </segment>
     </unit>
+    <unit id="u-e034df8eb637" name="Debugger.WaitingForRuntime" its:tool="Claude Opus 5.6" lx:written="790ddc24a15d">
+      <segment state="translated">
+        <source>Still waiting for <mrk id="m1" translate="no">{0}</mrk> to load the .NET runtime. Debugging starts when it does; press Stop to cancel.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk>이(가) .NET 런타임을 로드하기를 아직 기다리고 있습니다. 로드되면 디버깅이 시작됩니다. 취소하려면 중지를 누르세요.</target>
+      </segment>
+    </unit>
+    <unit id="u-1444362c8f19" name="Debugger.ProgramEndedWithCode" its:tool="Claude Opus 5.6" lx:written="9b2ac0128359">
+      <segment state="translated">
+        <source>The program ended with code <mrk id="m1" translate="no">{0}</mrk> before it could be debugged.</source>
+        <target>디버그하기 전에 프로그램이 코드 <mrk id="m1" translate="no">{0}</mrk>(으)로 종료되었습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-60fc3c176a48" name="Debugger.ProgramEndedInTerminal" its:tool="Claude Opus 5.6" lx:written="c22707ef3639">
+      <segment state="translated">
+        <source>The program ended before it could be debugged. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> window shows what it wrote.</source>
+        <target>디버그하기 전에 프로그램이 종료되었습니다. 프로그램의 출력은 <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">터미널</mrk> 창에 표시됩니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-9e9da55d5764" name="Debugger.RequestRefused" its:tool="Claude Opus 5.6" lx:written="6e948f398eae">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> refused the request.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">디버거</mrk>가 요청을 거부했습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-02d7a008cbe5" name="Debugger.NoInstructionBreakpoints" its:tool="Claude Opus 5.6" lx:written="6662450af254">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> does not support <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk> on instructions.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">디버거</mrk>가 명령에 대한 <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 지원하지 않습니다.</target>
+      </segment>
+    </unit>
+    <unit id="u-f01b7572f106" name="Debugger.BreakpointNotSet" its:tool="Claude Opus 5.6" lx:written="93f5f3e292ad">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> could not be set.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">중단점</mrk>을 설정할 수 없습니다.</target>
+      </segment>
+    </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="50a0ea7ff603" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced debugging</source>

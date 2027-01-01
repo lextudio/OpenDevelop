@@ -680,8 +680,7 @@ namespace Debugger.AddIn.Service.Dap
 				using (var noticeCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)) {
 					var notice = Task.Delay(RuntimeLoadNoticeDelay, noticeCts.Token);
 					if (await Task.WhenAny(configurationDone, notice).ConfigureAwait(false) == notice && notice.Status == TaskStatus.RanToCompletion) {
-						OutputReceived?.Invoke("Still waiting for " + Path.GetFileName(launchTarget) +
-							" to load the .NET runtime. Debugging starts when it does; press Stop to cancel." + Environment.NewLine);
+						OutputReceived?.Invoke(string.Format(ICSharpCode.Core.StringParser.Parse("${res:Debugger.WaitingForRuntime}"), Path.GetFileName(launchTarget)) + Environment.NewLine);
 						// Nothing above says WHY it has not happened. The adapter knows - it is the one
 						// that launched the host and is waiting on its runtime - so quote it here rather
 						// than let the session sit silent until someone guesses.
@@ -734,7 +733,7 @@ namespace Debugger.AddIn.Service.Dap
 						await WaitForEndAsync(process).ConfigureAwait(false);
 						// A program the terminal started is not this process's child: its exit code cannot be read
 						throw new DapStartFailedException(TerminalLauncher == null
-							? "The debuggee exited with code " + process.ExitCode + " before it could be resumed." : EndedInTerminal);
+							? string.Format(ICSharpCode.Core.StringParser.Parse("${res:Debugger.ProgramEndedWithCode}"), process.ExitCode) : EndedInTerminal);
 					}
 					if (DateTime.UtcNow >= deadline)
 						throw;
@@ -823,7 +822,7 @@ namespace Debugger.AddIn.Service.Dap
 		/// </summary>
 		public Func<string, IReadOnlyList<string>, string, IReadOnlyDictionary<string, string>, ITerminalProcessStarter, Task<int?>> TerminalLauncher { get; set; }
 
-		const string EndedInTerminal = "The program ended before it could be debugged. The Terminal window shows what it wrote.";
+		static string EndedInTerminal => ICSharpCode.Core.StringParser.Parse("${res:Debugger.ProgramEndedInTerminal}");
 
 		/// <summary>As <see cref="LaunchDebuggeeSuspended"/>, but in the terminal of <see cref="TerminalLauncher"/>.</summary>
 		async Task<Process> LaunchDebuggeeInTerminalAsync(string dotnetHost, string targetDll, string workingDirectory, IEnumerable<string> arguments,
@@ -1136,7 +1135,7 @@ namespace Debugger.AddIn.Service.Dap
 
 		/// <summary>The message of an error answer; null for any other.</summary>
 		internal static string ErrorMessage(JsonObject response)
-			=> response?["success"] is { } success && !success.GetValue<bool>() ? response["message"]?.GetValue<string>() ?? "The debug adapter refused the request." : null;
+			=> response?["success"] is { } success && !success.GetValue<bool>() ? response["message"]?.GetValue<string>() ?? ICSharpCode.Core.StringParser.Parse("${res:Debugger.RequestRefused}") : null;
 
 		/// <summary>
 		/// Replaces the full set of breakpoints for a single source file (DAP semantics: this is
@@ -1275,7 +1274,7 @@ namespace Debugger.AddIn.Service.Dap
 		public async Task<string> ToggleInstructionBreakpointAsync(string address)
 		{
 			if (client == null || !SupportsInstructionBreakpoints)
-				return "The debug adapter does not support breakpoints on instructions.";
+				return ICSharpCode.Core.StringParser.Parse("${res:Debugger.NoInstructionBreakpoints}");
 			bool added = !instructionBreakpoints.Remove(address);
 			if (added)
 				instructionBreakpoints.Add(address);
@@ -1286,7 +1285,7 @@ namespace Debugger.AddIn.Service.Dap
 					["breakpoints"] = new JsonArray(instructionBreakpoints.Select(a => (JsonNode)new JsonObject { ["instructionReference"] = a }).ToArray())
 				}).ConfigureAwait(true);
 				if (added && ((body?["breakpoints"] as JsonArray)?.ElementAtOrDefault(index) is not JsonObject answer || !ReadBreakpoint(answer).Verified))
-					problem = ((body?["breakpoints"] as JsonArray)?.ElementAtOrDefault(index) as JsonObject)?["message"]?.GetValue<string>() ?? "The breakpoint could not be set.";
+					problem = ((body?["breakpoints"] as JsonArray)?.ElementAtOrDefault(index) as JsonObject)?["message"]?.GetValue<string>() ?? ICSharpCode.Core.StringParser.Parse("${res:Debugger.BreakpointNotSet}");
 			} catch (Exception ex) when (ex is InvalidOperationException or TimeoutException) {
 				problem = ex.Message;
 			}

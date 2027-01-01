@@ -20401,6 +20401,42 @@ Ardından bu adımı tamamlandı olarak işaretleyin.</target>
         <target>İfade değerlendirilemedi.</target>
       </segment>
     </unit>
+    <unit id="u-e034df8eb637" name="Debugger.WaitingForRuntime" its:tool="Claude Opus 5.6" lx:written="f56185a23231">
+      <segment state="translated">
+        <source>Still waiting for <mrk id="m1" translate="no">{0}</mrk> to load the .NET runtime. Debugging starts when it does; press Stop to cancel.</source>
+        <target><mrk id="m1" translate="no">{0}</mrk> programının .NET çalışma zamanını yüklemesi bekleniyor. Hata ayıklama bundan sonra başlar; iptal etmek için Durdur'a basın.</target>
+      </segment>
+    </unit>
+    <unit id="u-1444362c8f19" name="Debugger.ProgramEndedWithCode" its:tool="Claude Opus 5.6" lx:written="0abee115b9c8">
+      <segment state="translated">
+        <source>The program ended with code <mrk id="m1" translate="no">{0}</mrk> before it could be debugged.</source>
+        <target>Program, hata ayıklaması yapılamadan <mrk id="m1" translate="no">{0}</mrk> koduyla sona erdi.</target>
+      </segment>
+    </unit>
+    <unit id="u-60fc3c176a48" name="Debugger.ProgramEndedInTerminal" its:tool="Claude Opus 5.6" lx:written="a2a5338f8d5b">
+      <segment state="translated">
+        <source>The program ended before it could be debugged. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> window shows what it wrote.</source>
+        <target>Program, hata ayıklaması yapılamadan sona erdi. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> penceresi programın yazdıklarını gösterir.</target>
+      </segment>
+    </unit>
+    <unit id="u-9e9da55d5764" name="Debugger.RequestRefused" its:tool="Claude Opus 5.6" lx:written="8576c2cec841">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> refused the request.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">Hata ayıklayıcı</mrk> isteği reddetti.</target>
+      </segment>
+    </unit>
+    <unit id="u-02d7a008cbe5" name="Debugger.NoInstructionBreakpoints" its:tool="Claude Opus 5.6" lx:written="755a379c0c32">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> does not support <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk> on instructions.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">Hata ayıklayıcı</mrk>, yönergelerde <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">kesme nokta</mrk>larını desteklemiyor.</target>
+      </segment>
+    </unit>
+    <unit id="u-f01b7572f106" name="Debugger.BreakpointNotSet" its:tool="Claude Opus 5.6" lx:written="ea54c98b913e">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> could not be set.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">Kesme noktası</mrk> ayarlanamadı.</target>
+      </segment>
+    </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="0779aa2fba37" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced debugging</source>

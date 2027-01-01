@@ -20435,6 +20435,42 @@ Then mark this step as done.</source>
         <target>Не удалось вычислить <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">выражение</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-e034df8eb637" name="Debugger.WaitingForRuntime" its:tool="Claude Opus 5.6" lx:written="3f143f7c0ef7">
+      <segment state="translated">
+        <source>Still waiting for <mrk id="m1" translate="no">{0}</mrk> to load the .NET runtime. Debugging starts when it does; press Stop to cancel.</source>
+        <target>Ожидание загрузки среды выполнения .NET программой <mrk id="m1" translate="no">{0}</mrk>. Затем начнётся отладка; чтобы отменить, нажмите "Остановить".</target>
+      </segment>
+    </unit>
+    <unit id="u-1444362c8f19" name="Debugger.ProgramEndedWithCode" its:tool="Claude Opus 5.6" lx:written="fa1d243411b8">
+      <segment state="translated">
+        <source>The program ended with code <mrk id="m1" translate="no">{0}</mrk> before it could be debugged.</source>
+        <target>Программа завершилась с кодом <mrk id="m1" translate="no">{0}</mrk> до начала отладки.</target>
+      </segment>
+    </unit>
+    <unit id="u-60fc3c176a48" name="Debugger.ProgramEndedInTerminal" its:tool="Claude Opus 5.6" lx:written="b4a60c9d2a4e">
+      <segment state="translated">
+        <source>The program ended before it could be debugged. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> window shows what it wrote.</source>
+        <target>Программа завершилась до начала отладки. В окне "<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Терминал</mrk>" показано, что она вывела.</target>
+      </segment>
+    </unit>
+    <unit id="u-9e9da55d5764" name="Debugger.RequestRefused" its:tool="Claude Opus 5.6" lx:written="49b23643b8ac">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> refused the request.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">Отладчик</mrk> отклонил запрос.</target>
+      </segment>
+    </unit>
+    <unit id="u-02d7a008cbe5" name="Debugger.NoInstructionBreakpoints" its:tool="Claude Opus 5.6" lx:written="b72b54be0e24">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> does not support <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk> on instructions.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">Отладчик</mrk> не поддерживает точки останова на инструкциях.</target>
+      </segment>
+    </unit>
+    <unit id="u-f01b7572f106" name="Debugger.BreakpointNotSet" its:tool="Claude Opus 5.6" lx:written="f0d0f76727df">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> could not be set.</source>
+        <target>Не удалось установить точку останова.</target>
+      </segment>
+    </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="a84f18fa0c0b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced debugging</source>

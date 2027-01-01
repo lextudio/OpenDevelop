@@ -20397,6 +20397,42 @@ Después marque este paso como hecho.</target>
         <target>No se pudo evaluar la <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">expresión</mrk>.</target>
       </segment>
     </unit>
+    <unit id="u-e034df8eb637" name="Debugger.WaitingForRuntime" its:tool="Claude Opus 5.6" lx:written="25f1fb713784">
+      <segment state="translated">
+        <source>Still waiting for <mrk id="m1" translate="no">{0}</mrk> to load the .NET runtime. Debugging starts when it does; press Stop to cancel.</source>
+        <target>Todavía se espera a que <mrk id="m1" translate="no">{0}</mrk> cargue el runtime de .NET. La depuración empieza después; presione Detener para cancelar.</target>
+      </segment>
+    </unit>
+    <unit id="u-1444362c8f19" name="Debugger.ProgramEndedWithCode" its:tool="Claude Opus 5.6" lx:written="719a018abf30">
+      <segment state="translated">
+        <source>The program ended with code <mrk id="m1" translate="no">{0}</mrk> before it could be debugged.</source>
+        <target>El programa terminó con el código <mrk id="m1" translate="no">{0}</mrk> antes de que se pudiera depurar.</target>
+      </segment>
+    </unit>
+    <unit id="u-60fc3c176a48" name="Debugger.ProgramEndedInTerminal" its:tool="Claude Opus 5.6" lx:written="08452a709317">
+      <segment state="translated">
+        <source>The program ended before it could be debugged. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> window shows what it wrote.</source>
+        <target>El programa terminó antes de que se pudiera depurar. La ventana <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> muestra lo que escribió.</target>
+      </segment>
+    </unit>
+    <unit id="u-9e9da55d5764" name="Debugger.RequestRefused" its:tool="Claude Opus 5.6" lx:written="a3e8739b749a">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> refused the request.</source>
+        <target>El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> rechazó la solicitud.</target>
+      </segment>
+    </unit>
+    <unit id="u-02d7a008cbe5" name="Debugger.NoInstructionBreakpoints" its:tool="Claude Opus 5.6" lx:written="d221bcf15e0a">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> does not support <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk> on instructions.</source>
+        <target>El <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">depurador</mrk> no admite <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">puntos de interrupción</mrk> en instrucciones.</target>
+      </segment>
+    </unit>
+    <unit id="u-f01b7572f106" name="Debugger.BreakpointNotSet" its:tool="Claude Opus 5.6" lx:written="dc0fcb62d781">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> could not be set.</source>
+        <target>No se pudo establecer el <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">punto de interrupción</mrk>.</target>
+      </segment>
+    </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="b94bbb41bd6b" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced debugging</source>

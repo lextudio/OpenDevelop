@@ -20041,6 +20041,42 @@ Markera sedan steget som klart.</target>
         <target>Det gick inte att utvärdera <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">uttryck</mrk>et.</target>
       </segment>
     </unit>
+    <unit id="u-e034df8eb637" name="Debugger.WaitingForRuntime" its:tool="Claude Opus 5.6" lx:written="69b28e21629a">
+      <segment state="translated">
+        <source>Still waiting for <mrk id="m1" translate="no">{0}</mrk> to load the .NET runtime. Debugging starts when it does; press Stop to cancel.</source>
+        <target>Väntar fortfarande på att <mrk id="m1" translate="no">{0}</mrk> ska läsa in .NET-körningen. Felsökningen börjar sedan; tryck på Stoppa för att avbryta.</target>
+      </segment>
+    </unit>
+    <unit id="u-1444362c8f19" name="Debugger.ProgramEndedWithCode" its:tool="Claude Opus 5.6" lx:written="b744f3cd5f84">
+      <segment state="translated">
+        <source>The program ended with code <mrk id="m1" translate="no">{0}</mrk> before it could be debugged.</source>
+        <target>Programmet avslutades med koden <mrk id="m1" translate="no">{0}</mrk> innan det kunde felsökas.</target>
+      </segment>
+    </unit>
+    <unit id="u-60fc3c176a48" name="Debugger.ProgramEndedInTerminal" its:tool="Claude Opus 5.6" lx:written="6c88b977f056">
+      <segment state="translated">
+        <source>The program ended before it could be debugged. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> window shows what it wrote.</source>
+        <target>Programmet avslutades innan det kunde felsökas. <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk>fönstret visar vad det skrev.</target>
+      </segment>
+    </unit>
+    <unit id="u-9e9da55d5764" name="Debugger.RequestRefused" its:tool="Claude Opus 5.6" lx:written="1157edb73186">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> refused the request.</source>
+        <target>Felsökaren avvisade begäran.</target>
+      </segment>
+    </unit>
+    <unit id="u-02d7a008cbe5" name="Debugger.NoInstructionBreakpoints" its:tool="Claude Opus 5.6" lx:written="8edcff43990b">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> does not support <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk> on instructions.</source>
+        <target>Felsökaren stöder inte <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">brytpunkt</mrk>er på instruktioner.</target>
+      </segment>
+    </unit>
+    <unit id="u-f01b7572f106" name="Debugger.BreakpointNotSet" its:tool="Claude Opus 5.6" lx:written="f75ef4decffe">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> could not be set.</source>
+        <target>Det gick inte att ange <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">brytpunkt</mrk>en.</target>
+      </segment>
+    </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="99966a166783" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced debugging</source>

@@ -20476,6 +20476,42 @@ Then mark this step as done.</source>
         <target>無法評估該<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">運算式</mrk>。</target>
       </segment>
     </unit>
+    <unit id="u-e034df8eb637" name="Debugger.WaitingForRuntime" its:tool="Claude Opus 5.6" lx:written="4e5fd016cec8">
+      <segment state="translated">
+        <source>Still waiting for <mrk id="m1" translate="no">{0}</mrk> to load the .NET runtime. Debugging starts when it does; press Stop to cancel.</source>
+        <target>仍在等候 <mrk id="m1" translate="no">{0}</mrk> 載入 .NET 執行階段。載入後即開始偵錯；按 [停止] 可取消。</target>
+      </segment>
+    </unit>
+    <unit id="u-1444362c8f19" name="Debugger.ProgramEndedWithCode" its:tool="Claude Opus 5.6" lx:written="43a2c25a71b6">
+      <segment state="translated">
+        <source>The program ended with code <mrk id="m1" translate="no">{0}</mrk> before it could be debugged.</source>
+        <target>程式在能夠偵錯之前已結束，代碼為 <mrk id="m1" translate="no">{0}</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-60fc3c176a48" name="Debugger.ProgramEndedInTerminal" its:tool="Claude Opus 5.6" lx:written="ce6de98bf2f1">
+      <segment state="translated">
+        <source>The program ended before it could be debugged. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> window shows what it wrote.</source>
+        <target>程式在能夠偵錯之前已結束。<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">終端機</mrk>視窗中會顯示其輸出。</target>
+      </segment>
+    </unit>
+    <unit id="u-9e9da55d5764" name="Debugger.RequestRefused" its:tool="Claude Opus 5.6" lx:written="e090e4e77fd5">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> refused the request.</source>
+        <target>偵錯工具拒絕了該要求。</target>
+      </segment>
+    </unit>
+    <unit id="u-02d7a008cbe5" name="Debugger.NoInstructionBreakpoints" its:tool="Claude Opus 5.6" lx:written="1ff706d486d8">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> does not support <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk> on instructions.</source>
+        <target>偵錯工具不支援在指令上設定<mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。</target>
+      </segment>
+    </unit>
+    <unit id="u-f01b7572f106" name="Debugger.BreakpointNotSet" its:tool="Claude Opus 5.6" lx:written="da5bfc727272">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> could not be set.</source>
+        <target>無法設定<mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">中斷點</mrk>。</target>
+      </segment>
+    </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="fbe5cf2698b5" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced debugging</source>

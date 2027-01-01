@@ -20041,6 +20041,42 @@ Apoi marcați acest pas ca terminat.</target>
         <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-expression">Expresi</mrk>a nu a putut fi evaluată.</target>
       </segment>
     </unit>
+    <unit id="u-e034df8eb637" name="Debugger.WaitingForRuntime" its:tool="Claude Opus 5.6" lx:written="ad3b05ec817e">
+      <segment state="translated">
+        <source>Still waiting for <mrk id="m1" translate="no">{0}</mrk> to load the .NET runtime. Debugging starts when it does; press Stop to cancel.</source>
+        <target>Se așteaptă încă încărcarea mediului de execuție .NET de către <mrk id="m1" translate="no">{0}</mrk>. Depanarea începe după aceea; apăsați Oprire pentru a anula.</target>
+      </segment>
+    </unit>
+    <unit id="u-1444362c8f19" name="Debugger.ProgramEndedWithCode" its:tool="Claude Opus 5.6" lx:written="0d31b32bd2a5">
+      <segment state="translated">
+        <source>The program ended with code <mrk id="m1" translate="no">{0}</mrk> before it could be debugged.</source>
+        <target>Programul s-a încheiat cu codul <mrk id="m1" translate="no">{0}</mrk> înainte de a putea fi depanat.</target>
+      </segment>
+    </unit>
+    <unit id="u-60fc3c176a48" name="Debugger.ProgramEndedInTerminal" its:tool="Claude Opus 5.6" lx:written="a8f4db96b01e">
+      <segment state="translated">
+        <source>The program ended before it could be debugged. The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> window shows what it wrote.</source>
+        <target>Programul s-a încheiat înainte de a putea fi depanat. Fereastra <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-terminal">Terminal</mrk> arată ce a scris.</target>
+      </segment>
+    </unit>
+    <unit id="u-9e9da55d5764" name="Debugger.RequestRefused" its:tool="Claude Opus 5.6" lx:written="c4bfa58750c1">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> refused the request.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">Depanator</mrk>ul a refuzat solicitarea.</target>
+      </segment>
+    </unit>
+    <unit id="u-02d7a008cbe5" name="Debugger.NoInstructionBreakpoints" its:tool="Claude Opus 5.6" lx:written="fa372e665e5b">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">debugger</mrk> does not support <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoints</mrk> on instructions.</source>
+        <target><mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-debugger">Depanator</mrk>ul nu acceptă puncte de întrerupere pe instrucțiuni.</target>
+      </segment>
+    </unit>
+    <unit id="u-f01b7572f106" name="Debugger.BreakpointNotSet" its:tool="Claude Opus 5.6" lx:written="6bdc9f323ba4">
+      <segment state="translated">
+        <source>The <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-breakpoint">breakpoint</mrk> could not be set.</source>
+        <target>Punctul de întrerupere nu a putut fi setat.</target>
+      </segment>
+    </unit>
     <unit id="u-7f94a3e2a3ed" name="Walkthrough.Debugging.Title" lx:written="f38a2e37f509" its:tool="Claude Opus 5.6">
       <segment state="translated">
         <source>Advanced debugging</source>
