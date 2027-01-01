@@ -233,6 +233,8 @@ namespace ICSharpCode.SharpDevelop.Templates
         {
             TemplateOptionsPanel.Children.Clear();
             _templateOptionValues.Clear();
+            // It keeps its place, so that the list of templates does not change its size with each selection.
+            TemplateOptionsLabel.Visibility = SelectedTemplate?.TemplateParameters.Any(IsUserVisibleTemplateOption) == true ? Visibility.Visible : Visibility.Hidden;
             if (SelectedTemplate is null)
                 return;
 

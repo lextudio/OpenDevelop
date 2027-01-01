@@ -502,6 +502,7 @@ namespace ICSharpCode.SharpDevelop.Templates
         {
             TemplateOptionsPanel.Children.Clear();
             _templateOptionValues.Clear();
+            TemplateOptionsLabel.Visibility = SelectedTemplate?.TemplateParameters.Any(IsUserVisibleTemplateOption) == true ? Visibility.Visible : Visibility.Hidden;
             if (SelectedTemplate is null)
                 return;
 

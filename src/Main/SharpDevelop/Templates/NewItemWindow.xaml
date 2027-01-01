@@ -59,7 +59,7 @@
                  TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
     </DockPanel>
     <StackPanel Grid.Row="3" Margin="0,0,0,6">
-      <Label Content="{core:Localize Dialog.NewItem.TemplateOptionsLabel}" Target="{Binding ElementName=TemplateOptionsPanel}" Padding="0,0,0,3" />
+      <Label x:Name="TemplateOptionsLabel" Visibility="Hidden" Content="{core:Localize Dialog.NewItem.TemplateOptionsLabel}" Target="{Binding ElementName=TemplateOptionsPanel}" Padding="0,0,0,3" />
       <ScrollViewer Height="95" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="TemplateOptionsPanel" /></ScrollViewer>
     </StackPanel>
     <Label Grid.Row="4" Content="{core:Localize Dialog.NewItem.AdvancedTemplateOptionsLabel}" Target="{Binding ElementName=ParametersBox}" />

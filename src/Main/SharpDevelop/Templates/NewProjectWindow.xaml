@@ -157,7 +157,7 @@
         <StackPanel DockPanel.Dock="Top">
           <Label x:Name="LanguageLabel" Style="{StaticResource FieldLabel}" Content="{core:Localize Dialog.NewProject.LanguageLabel}" Target="{Binding ElementName=LanguageBox}" />
           <ComboBox x:Name="LanguageBox" ToolTip="{core:Localize Dialog.NewProject.LanguageToolTip}" SelectionChanged="OnLanguageChanged" />
-          <Label Style="{StaticResource FieldLabel}" Content="{core:Localize Dialog.NewProject.TemplateOptionsLabel}" Target="{Binding ElementName=TemplateOptionsPanel}" />
+          <Label x:Name="TemplateOptionsLabel" Visibility="Hidden" Style="{StaticResource FieldLabel}" Content="{core:Localize Dialog.NewProject.TemplateOptionsLabel}" Target="{Binding ElementName=TemplateOptionsPanel}" />
         </StackPanel>
         <Expander DockPanel.Dock="Bottom" Margin="0,8,0,0" Header="{core:Localize Dialog.NewProject.AdvancedTemplateOptionsLabel}">
           <TextBox x:Name="ParametersBox" Margin="0,4,0,0" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas, Menlo, monospace"
