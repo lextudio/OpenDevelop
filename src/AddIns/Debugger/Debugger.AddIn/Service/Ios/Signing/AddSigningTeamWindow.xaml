@@ -21,6 +21,9 @@
       <Setter Property="Margin" Value="0,0,6,0" />
     </Style>
   </Window.Resources>
+  <Window.InputBindings>
+    <KeyBinding Key="Escape" Command="xctk:WizardCommands.Cancel" CommandTarget="{Binding ElementName=wizard}" />
+  </Window.InputBindings>
   <xctk:Wizard x:Name="wizard" BorderThickness="0" HelpButtonVisibility="Collapsed" FinishButtonClosesWindow="False"
                BackButtonContent="{core:Localize Global.BackButtonText}" NextButtonContent="{core:Localize Debugger.IosSigning.Next}"
                FinishButtonContent="{core:Localize Debugger.IosSigning.Finish}" CancelButtonContent="{core:Localize Global.CancelButtonText}"

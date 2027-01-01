@@ -16,6 +16,9 @@
       <Setter Property="Foreground" Value="{DynamicResource MutedForeground}" />
     </Style>
   </Window.Resources>
+  <Window.InputBindings>
+    <KeyBinding Key="Escape" Command="xctk:WizardCommands.Cancel" CommandTarget="{Binding ElementName=wizard}" />
+  </Window.InputBindings>
   <xctk:Wizard x:Name="wizard" BorderThickness="0" HelpButtonVisibility="Collapsed"
                BackButtonContent="{core:Localize Global.BackButtonText}" NextButtonContent="{core:Localize Publishing.Next}"
                FinishButtonContent="{core:Localize Publishing.Finish}" CancelButtonContent="{core:Localize Global.CancelButtonText}"
