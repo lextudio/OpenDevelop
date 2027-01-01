@@ -157,9 +157,9 @@ namespace ICSharpCode.AvalonEdit.AddIn.XmlDoc
 			public FlowDocumentTooltip(FlowDocument document)
 			{
 				TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
-				viewer = new FlowDocumentScrollViewer();
+				viewer = new FlowDocumentScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
 				viewer.Document = document;
-				Border border = new Border {
+				Border border = new DocumentBorder {
 					Background = ThemeBrush.Get(SystemColors.InfoBrushKey),
 					BorderBrush = ThemeBrush.Get(SystemColors.InfoTextBrushKey),
 					BorderThickness = new Thickness(1),
