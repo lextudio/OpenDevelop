@@ -1059,8 +1059,10 @@ namespace ICSharpCode.SharpDevelop.Services
 				target.Thread = null;
 				target.Frame = null;
 				TargetsChanged?.Invoke();
-				if (!ReferenceEquals(CurrentTarget, target))
+				if (!ReferenceEquals(CurrentTarget, target)) {
+					focus.RanOn(target);
 					return;
+				}
 				OnIsProcessRunningChanged(EventArgs.Empty);
 				RemoveCurrentLineMarker();
 				if (ExternalDebugSessions.Current is IExternalDebugSession { IsPaused: true } external) {
@@ -1069,8 +1071,13 @@ namespace ICSharpCode.SharpDevelop.Services
 				}
 				ActiveStatementReadOnly.Clear();
 				RefreshPads();
-				ShowWaitingTarget();
-				if (Targets.Count > 1)
+				var (next, chosenAgain) = focus.RanOn(target);
+				if (next != null) {
+					System.Threading.Interlocked.Increment(ref currentStopSequence);
+					ShowStop(next);
+				}
+				// Chosen again by the user: what was left for it must not take its place a moment later either.
+				if (Targets.Count > 1 && !chosenAgain)
 					ShowWaitingTargetLaterAsync().FireAndForget();
 			});
 		}

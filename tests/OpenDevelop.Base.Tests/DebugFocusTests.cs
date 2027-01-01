@@ -103,6 +103,41 @@ public class DebugFocusTests
 	}
 
 	[Fact]
+	public void ChosenAgainBeforeTheContinueIsAnswered_TheProgramKeepsTheFocus()
+	{
+		Stop(a);
+		Stop(b);
+		Assert.Same(b, focus.Continuing());
+		// The adapter has not said yet that a runs, so it still counts as stopped.
+		Assert.True(focus.Select(a));
+		a.IsStopped = false;
+		Assert.Equal((null, true), focus.RanOn(a));
+		Assert.Same(a, focus.Current);
+	}
+
+	[Fact]
+	public void ChosenAgainBeforeTheContinueIsAnswered_AProgramThatStopsLaterIsStillShown()
+	{
+		Stop(a);
+		Stop(b);
+		focus.Continuing();
+		focus.Select(a);
+		Assert.False(Stop(c));
+		a.IsStopped = false;
+		Assert.Equal((c, true), focus.RanOn(a));
+		Assert.Same(c, focus.Current);
+	}
+
+	[Fact]
+	public void AProgramThatRunsOnByItself_GivesWayToTheWaitingOne()
+	{
+		Stop(a);
+		Stop(b);
+		a.IsStopped = false;
+		Assert.Equal((b, false), focus.RanOn(a));
+	}
+
+	[Fact]
 	public void AProgramLeftStopped_WaitsForItsTurnAgain()
 	{
 		Stop(a);

@@ -26,6 +26,10 @@ namespace Debugger.AddIn.Service
 		readonly object gate = new();
 		readonly List<T> items = new();
 		readonly List<T> waiting = new();
+		/// <summary>Let run on by Continue; they still count as stopped until they say that they run.</summary>
+		readonly HashSet<T> unanswered = new();
+		T chosenAgain;
+		T[] leftFor = Array.Empty<T>();
 		readonly Func<DateTime> now;
 		volatile T current;
 		DateTime stepUntil;
@@ -61,6 +65,7 @@ namespace Debugger.AddIn.Service
 				if (!items.Remove(item))
 					return (false, false);
 				waiting.Remove(item);
+				unanswered.Remove(item);
 				bool wasCurrent = ReferenceEquals(current, item);
 				if (wasCurrent) {
 					stepUntil = default;
@@ -76,6 +81,10 @@ namespace Debugger.AddIn.Service
 			lock (gate) {
 				if (!items.Contains(item))
 					return false;
+				// Stopped again: nothing is unanswered any more.
+				unanswered.Remove(item);
+				if (ReferenceEquals(chosenAgain, item))
+					chosenAgain = null;
 				if (ReferenceEquals(current, item)) {
 					stepUntil = default;
 					return true;
@@ -106,6 +115,9 @@ namespace Debugger.AddIn.Service
 		{
 			lock (gate) {
 				stepUntil = default;
+				if (current != null)
+					unanswered.Add(current);
+				unanswered.UnionWith(others);
 				waiting.RemoveAll(others.Contains);
 				T next = TakeWaiting();
 				if (next != null)
@@ -127,6 +139,31 @@ namespace Debugger.AddIn.Service
 			}
 		}
 
+		/// <summary>
+		/// A program says that it runs. When the user had let it run on and chose it again before that was said, what was waiting at
+		/// that time stays waiting: it was left for this one. A program that stopped since then is shown as usual.
+		/// </summary>
+		/// <returns>The program to show now, null when the current one stays; and whether this one was chosen again.</returns>
+		public (T Next, bool CameBack) RanOn(T item)
+		{
+			lock (gate) {
+				unanswered.Remove(item);
+				bool cameBack = ReferenceEquals(chosenAgain, item);
+				T[] passedBy = cameBack ? leftFor : Array.Empty<T>();
+				if (cameBack)
+					chosenAgain = null;
+				if (!ReferenceEquals(current, item) || IsBusy())
+					return (null, cameBack);
+				waiting.RemoveAll(i => !i.IsStopped);
+				T next = waiting.FirstOrDefault(i => !passedBy.Contains(i));
+				if (next != null) {
+					waiting.Remove(next);
+					current = next;
+				}
+				return (next, cameBack);
+			}
+		}
+
 		/// <summary>The user chose a program. One that is left stopped waits for its turn again.</summary>
 		public bool Select(T item)
 		{
@@ -138,6 +175,9 @@ namespace Debugger.AddIn.Service
 				waiting.Remove(item);
 				stepUntil = default;
 				current = item;
+				chosenAgain = unanswered.Contains(item) ? item : null;
+				if (chosenAgain != null)
+					leftFor = waiting.ToArray();
 				return true;
 			}
 		}
