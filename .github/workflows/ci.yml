@@ -142,6 +142,9 @@ jobs:
       - name: Verify the release-grade marker contract and the workflow files
         shell: pwsh
         run: ./.github/ci/tests/verify-release-grade-marker.ps1
+      - name: Verify the list of failed observed tests
+        shell: pwsh
+        run: ./.github/ci/tests/verify-failed-tests-list.ps1
       - name: Verify what the packaged app's start-up check reports
         shell: pwsh
         run: ./.github/ci/tests/verify-startup-diagnostics.ps1
@@ -213,6 +216,10 @@ jobs:
     needs: [plan, windows, macos, linux-x64, linux-arm64]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # The list of failed observed tests is compared with the one of an earlier run.
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -229,5 +236,36 @@ jobs:
         with:
           name: release-grade
           path: release-grade.txt
+          if-no-files-found: ignore
+          retention-days: 90
+      # Only a report (list-failed-tests.ps1): nothing below may fail the job.
+      - uses: actions/download-artifact@v8
+        if: always()
+        continue-on-error: true
+        with:
+          pattern: failed-tests-*
+          path: failed-tests
+      - name: List the failed observed tests, the new ones first
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force failed-tests | Out-Null
+          # The last completed push run of master that has the list. A dispatched run may have run only a part of the plan.
+          $runs = gh run list --workflow ci.yml --branch master --event push --status completed --limit 10 --json databaseId --jq '.[].databaseId'
+          foreach ($run in $runs | Where-Object { [long]$_ -lt [long]$env:GITHUB_RUN_ID }) {
+              gh run download $run --name failed-tests --dir previous 2>$null
+              if ($LASTEXITCODE -eq 0) { "Compared with run $run."; break }
+          }
+          ./.github/ci/list-failed-tests.ps1 -Current failed-tests -Previous previous/failed-tests.json -Output failed-tests.json
+          exit 0
+      - uses: actions/upload-artifact@v7
+        if: always()
+        continue-on-error: true
+        with:
+          name: failed-tests
+          path: failed-tests.json
           if-no-files-found: ignore
           retention-days: 90

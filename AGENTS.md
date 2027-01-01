@@ -445,7 +445,8 @@ release only; every other push is asked for as before.
    DMG set `OD_MAC_SIGN_TEAM` (Team ID) and `OD_MAC_NOTARY_PROFILE` (`build/macos/sign-application.ps1` says what they need). Put the resulting
    `OpenDevelop.app` into `/Applications` and check the DMG with the packaged-app checks.
 6. **Documentation.** The docs session checks the app in `/Applications` and updates the manual for this version.
-7. **Push the tag**, only when the local checks and CI have both passed. This starts `release.yml`, which builds and
+7. **Push the tag**, only when the local checks and CI have both passed. Go through "Failed observed tests" in the summary of the
+   `Release grade` job before that, each `NEW` one above all. This starts `release.yml`, which builds and
    checks Windows and Linux and leaves a draft. The freeze ends here.
 8. **Complete the draft:** upload the DMG of step 5, compare its SHA-256, remove the sentence that macOS is missing, and
    correct the notes in the draft itself.

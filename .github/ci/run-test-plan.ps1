@@ -75,6 +75,13 @@ function Test-SkipsForbidden($entry, [int]$skipped) {
     return $entry.PSObject.Properties['noSkips'] -and [bool]$entry.noSkips -and $skipped -gt 0
 }
 
+# The names of the failed tests in the TRX file of an entry. An entry that was killed or never started has no readable one.
+function Get-FailedTests([string]$trx) {
+    if (-not (Test-Path -LiteralPath $trx)) { return }
+    try { $document = [xml](Get-Content -LiteralPath $trx -Raw) } catch { return }
+    $document.SelectNodes("//*[local-name()='UnitTestResult'][@outcome='Failed']") | ForEach-Object { $_.testName } | Sort-Object -Unique
+}
+
 # An entry's budget: its own timeoutMinutes, else the lane's entryTimeoutMinutes, else none (0).
 function Get-EntryTimeoutSeconds($entry, $laneDefinition) {
     if ($entry.PSObject.Properties['timeoutMinutes']) { return [int]([double]$entry.timeoutMinutes * 60) }
@@ -375,6 +382,13 @@ $lines = @("### $Lane on $Platform (through batch $ThroughBatch)", '', '| Entry 
 foreach ($r in $results) { $lines += "| $($r.Id) | $($r.Status) | $($r.Outcome) | $($r.Seconds) | $(Format-Tests $r.Tests) | $($r.Planned) | $($r.Note) |" }
 $lines | ForEach-Object { Write-Host $_ }
 if ($env:GITHUB_STEP_SUMMARY) { $lines | Add-Content -Path $env:GITHUB_STEP_SUMMARY }
+
+# For the list of failed observed tests at the end of the run (list-failed-tests.ps1): every entry of this lane, also those that passed.
+$report = foreach ($r in $results) {
+    $failed = @(if ($r.Outcome -ne 'passed') { Get-FailedTests (Join-Path $resultsDirectory "$($r.Id).trx") })
+    [pscustomobject]@{ platform = $Platform; entry = $r.Id; mode = $r.Status; outcome = $r.Outcome; note = $r.Note; failed = $failed }
+}
+ConvertTo-Json @($report) -Depth 4 | Set-Content -LiteralPath (Join-Path $resultsDirectory "$Lane.failed-tests.json")
 
 $requiredFailures = @($results | Where-Object { $_.Status -eq 'required' -and $_.Outcome -ne 'passed' })
 if ($requiredFailures.Count -gt 0) {

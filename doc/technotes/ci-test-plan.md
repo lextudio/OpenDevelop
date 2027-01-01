@@ -407,7 +407,9 @@ classes 10 and 12, WPF Hot Reload 8, LibreWPF editing 35, MewUI 10, GTK journeys
 the safety net: the slowest preparation (about 21 minutes) plus the lane's measured tests plus one budget.
 
 `observe` means an individual failure does not fail the job; a lane with `allowAllFailures` can also stay green when no
-entry passes.
+entry passes. So read "Failed observed tests" in the summary of the `Release grade` job (`list-failed-tests.ps1`): `NEW` did not
+fail in the run before, `again` did, and `no comparison` means that its entry did not run there. Look at each `NEW` first; one can
+hide in an entry that was red already. The list never fails the job.
 
 Jobs run on separate fresh machines, so they cannot interfere through ports (the DevFlow port), config directories, temp
 files or a shared IDE instance. Inside a job the lanes, and inside a lane the entries, run one after another on the one

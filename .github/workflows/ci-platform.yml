@@ -602,3 +602,11 @@ jobs:
           path: ${{ runner.temp }}/od-test-logs
           if-no-files-found: ignore
           retention-days: 3
+      # Small and apart from the results, for the list that the release-grade job of ci.yml makes of all platforms.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: failed-tests-${{ matrix.job }}-${{ matrix.platform }}
+          path: TestResults/*.failed-tests.json
+          if-no-files-found: ignore
+          retention-days: 3
