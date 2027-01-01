@@ -396,9 +396,14 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 		public async Task<IReadOnlyList<SemanticToken>> GetSemanticTokensAsync(DocumentId documentId, CancellationToken cancellationToken)
 		{
 			var uri = ToUri(documentId.FileName);
-			if (_unavailable || _rpc is null || !_openDocuments.TryGetValue(uri, out var open)
-			    || _semanticTokenTypes.Length == 0)
+			if (_unavailable || _rpc is null || !_openDocuments.TryGetValue(uri, out var open))
 				return Array.Empty<SemanticToken>();
+			var tokens = new List<SemanticToken>();
+			// A server may report inactive regions and have no semantic tokens, as the Pascal one.
+			if (_semanticTokenTypes.Length == 0) {
+				AddInactiveRegions(tokens, uri, open.Text);
+				return tokens;
+			}
 
 			JsonElement result;
 			try {
@@ -413,7 +418,6 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Lsp
 				return Array.Empty<SemanticToken>();
 
 			var values = data.EnumerateArray().Select(value => value.GetInt32()).ToArray();
-			var tokens = new List<SemanticToken>();
 			var line = 0;
 			var character = 0;
 			for (var i = 0; i + 4 < values.Length; i += 5) {

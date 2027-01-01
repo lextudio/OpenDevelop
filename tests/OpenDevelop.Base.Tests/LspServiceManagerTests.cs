@@ -148,6 +148,22 @@ public sealed class LspServiceManagerTests
 		Assert.Equal(new[] { "keyword" }, (await service.GetSemanticTokensAsync(document, token)).Select(t => t.Type));
 	}
 
+	// pasls has no semantic tokens, but it reports what {$IFDEF} leaves out.
+	[Fact]
+	public async Task InactiveRegionsNeedNoSemanticTokens()
+	{
+		var token = TestContext.Current.CancellationToken;
+		await using var service = StartFixture("edits");
+		var document = new DocumentId(Path.Combine(Path.GetTempPath(), "inactive-" + Guid.NewGuid().ToString("N") + ".pas"));
+		await service.UpsertDocumentAsync(document, "{$IFDEF X}\nA;\n{$ENDIF}\n", token);
+		Assert.Empty(await service.GetSemanticTokensAsync(document, token));
+		service.PublishInactiveRegions(JsonSerializer.SerializeToElement(new {
+			textDocument = new { uri = new Uri(document.FileName).AbsoluteUri },
+			regions = new[] { new { start = new { line = 0, character = 10 }, end = new { line = 2, character = 0 } } } }));
+		var excluded = Assert.Single(await service.GetSemanticTokensAsync(document, token));
+		Assert.Equal(("excludedCode", 1, 11, 3, 1), (excluded.Type, excluded.Span.Start.Line, excluded.Span.Start.Column, excluded.Span.End.Line, excluded.Span.End.Column));
+	}
+
 	// Roslyn's and Razor's servers give diagnostics only when asked (LSP 3.17 pull diagnostics) and ask the client to
 	// fetch them and the semantic tokens again once the project has loaded.
 	[Fact]
