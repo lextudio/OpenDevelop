@@ -338,7 +338,8 @@ public class RoslynHostProcessTests
             Assert.Contains(helper, service.GetWorkspaceDocumentInfo(id)!.SiblingFilePaths);
             var offset = source.IndexOf("Target", StringComparison.Ordinal);
             Assert.Equal("Target", await service.GetSymbolNameAsync(id, offset, token));
-            Assert.NotNull(await service.GetSymbolKindAsync(id, offset, token));
+            // The type that declares the member, not the one around the caret.
+            Assert.Equal("Helper", (await service.GetSymbolKindAsync(id, offset, token))?.ContainingTypeName);
             Assert.NotEmpty(await service.GetSemanticTokensAsync(id, token));
             Assert.Contains(await service.GoToDefinitionAsync(id, offset, token), target => target.FileName == helper);
             Assert.False(await service.IsValidIdentifierAsync(id, "not valid", token));

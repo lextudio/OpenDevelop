@@ -1248,7 +1248,10 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             bool isNamespace = symbol is INamespaceSymbol;
             bool isLocal = symbol is ILocalSymbol or IParameterSymbol;
             bool hasSourceLocation = !symbol.Locations.IsEmpty && symbol.Locations[0].IsInSource;
-            return new SymbolKindInfo(isMember, isType, isNamespace, isLocal, hasSourceLocation);
+            return new SymbolKindInfo(isMember, isType, isNamespace, isLocal, hasSourceLocation)
+            {
+                ContainingTypeName = isMember ? symbol.ContainingType?.Name : null
+            };
         }
 
         /// <summary>

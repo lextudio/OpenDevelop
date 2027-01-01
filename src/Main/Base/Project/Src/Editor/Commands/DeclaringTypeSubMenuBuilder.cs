@@ -128,10 +128,8 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				var id = new DocumentId(key.FileName);
 				await service.UpsertDocumentAsync(id, text, CancellationToken.None).ConfigureAwait(false);
 				var kind = await service.GetSymbolKindAsync(id, key.Offset, CancellationToken.None).ConfigureAwait(false);
-				var typeName = kind?.IsMember == true
-					? await service.GetContainingTypeNameAsync(id, key.Offset, CancellationToken.None).ConfigureAwait(false)
-					: null;
-				return string.IsNullOrEmpty(typeName) ? null : new DeclaringTypeMenuContext(typeName, kind);
+				// Not the type around the caret: in Console.WriteLine it is Console that declares the member.
+				return string.IsNullOrEmpty(kind?.ContainingTypeName) ? null : new DeclaringTypeMenuContext(kind.ContainingTypeName, kind);
 			} catch (Exception ex) {
 				LoggingService.Debug("DeclaringTypeSubMenu: language-service query failed. " + ex.Message);
 				return null;

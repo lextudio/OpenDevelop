@@ -430,6 +430,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices
         /// <summary>Whether the symbol has at least one declaration in source (vs. only in a
         /// referenced assembly) - e.g. to gate a "project only" menu condition.</summary>
         public bool HasSourceLocation { get; }
+
+        /// <summary>The name of the type that declares a member, or null when it is no member.</summary>
+        public string? ContainingTypeName { get; init; }
     }
 
     public sealed class DocumentId : IEquatable<DocumentId>
