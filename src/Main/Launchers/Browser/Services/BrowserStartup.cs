@@ -56,6 +56,7 @@ public static partial class BrowserStartup
 				log("core started");
 				startup.ShowWorkbench();
 				DialogKeys.Connect();
+				StillProgressBars.Connect();
 				session.Start();
 				TestActions.ConnectIfWanted();
 				_ = OpenRepository.Start();
