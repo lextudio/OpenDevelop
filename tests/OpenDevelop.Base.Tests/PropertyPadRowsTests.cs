@@ -28,6 +28,10 @@ public sealed class PropertyPadRowsTests
 	[Fact]
 	public void The_place_stays_while_new_rows_get_their_height()
 		=> WpfTestChild.Run("-method", "*PropertyPadRowsChildTests.The_place_stays_while_new_rows_get_their_height");
+
+	[Fact]
+	public void A_list_shows_its_value_in_full_height()
+		=> WpfTestChild.Run("-method", "*PropertyPadRowsChildTests.A_list_shows_its_value_in_full_height");
 }
 
 public sealed class PropertyPadRowsChildTests
@@ -122,6 +126,28 @@ public sealed class PropertyPadRowsChildTests
 
 		grid.ViewMode = PropertyGridMode.Properties;
 		Assert.Empty(Shown());
+	}
+
+	[UIFact]
+	public void A_list_shows_its_value_in_full_height()
+	{
+		OnlyInChild();
+		foreach (var theme in new[] { "Light", "Dark" }) {
+			var box = new ComboBox { ItemsSource = new[] { "NoWrap" }, SelectedIndex = 0, FontSize = 12 };
+			var root = new Border { Child = box, Width = 120, Height = PropertyPadLook.RowHeight };
+			root.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/OpenDevelop;component/Themes/Theme." + theme + ".xaml", UriKind.Relative) });
+			PropertyPadLook.FitCells(box);
+			root.Measure(new Size(120, PropertyPadLook.RowHeight));
+			root.Arrange(new Rect(0, 0, 120, PropertyPadLook.RowHeight));
+			root.UpdateLayout();
+			var shown = Assert.IsType<ContentPresenter>(box.Template.FindName("contentPresenter", box));
+			var line = new TextBlock { Text = "NoWrap", FontSize = 12, FontFamily = box.FontFamily };
+			line.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+			Assert.Equal(PropertyPadLook.CellHeight, box.ActualHeight);
+			// What is cut off still counts in the height of the element itself.
+			var room = box.ActualHeight - shown.Margin.Top - shown.Margin.Bottom;
+			Assert.True(line.DesiredSize.Height > 0 && room >= line.DesiredSize.Height, theme + ": the text has " + room + " of " + line.DesiredSize.Height);
+		}
 	}
 
 	[UIFact]

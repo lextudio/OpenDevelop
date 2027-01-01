@@ -252,6 +252,8 @@ public static class PropertyPadLook
 			cell.SetResourceReference(Control.BackgroundProperty, "ControlBackground");
 			cell.SetResourceReference(Control.ForegroundProperty, "Foreground");
 			if (cell is TextBoxBase or ButtonBase) cell.Padding = new Thickness(2, 0, 2, 0);
+			// The space at the sides is the theme's. Its space above and below leaves no room for a whole line in a cell.
+			else if (cell is ComboBox) cell.Padding = new Thickness(6, 0, 5, 0);
 			return;
 		}
 		if (editor is Panel or Decorator)
