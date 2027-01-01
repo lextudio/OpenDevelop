@@ -2108,7 +2108,7 @@ namespace ICSharpCode.SharpDevelop.DevFlow
 			}
 		}
 
-		[DevFlowAction("od.rename-symbol", Description = "Renames the symbol at file:line/column across the whole solution via the shared ILanguageService.RenameSymbolAsync contract (bypasses RenameSymbolDialog, which the WPF-embedded DevFlow agent can't drive since it's modal - same reasoning as od.open-solution bypassing the native Open dialog)")]
+		[DevFlowAction("od.rename-symbol", Description = "Renames the symbol at file:line/column across the whole solution via the shared ILanguageService.RenameSymbolAsync contract (takes the new name as an argument and does not open the box that the Rename command shows in the editor)")]
 		public static async Task<string> RenameSymbolAsync(string fileName, int line, int column, string newName, bool renameOverloads = false, bool renameInStrings = false, bool renameInComments = false)
 		{
 			try {
