@@ -207,6 +207,10 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 				// Nothing to rename, or the user typed on while the language service was starting.
 				if (oldName == null || editor.Document.Text != text || RenameBox.Of(textArea) != null)
 					return;
+				if (!CanRename(kind)) {
+					SD.StatusBar.SetMessage(StringParser.Format("${res:ProjectBrowser.Rename.Failed}", oldName), highlighted: true);
+					return;
+				}
 				input = new RenameInput(oldName, offset, CanHaveOverloads(kind), name => IsValidIdentifierAsync(service, id, name));
 				var (start, length) = RenameInput.FindName(text, offset, oldName);
 				if (!new RenameBox(textArea, input, start, length).Open())
@@ -253,6 +257,9 @@ namespace ICSharpCode.SharpDevelop.Editor.Commands
 			}
 			return true;
 		}
+
+		/// <summary>Not a name of the framework or a package. Where the language tells no kind, it has said itself that the name can be renamed.</summary>
+		internal static bool CanRename(SymbolKindInfo kind) => kind is not { HasSourceLocation: false };
 
 		/// <summary>Not a local variable, a parameter or a type. A language server tells no kinds, and does not take the choice either.</summary>
 		internal static bool CanHaveOverloads(SymbolKindInfo kind) => kind is { IsMember: true };

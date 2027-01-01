@@ -1247,7 +1247,9 @@ namespace ICSharpCode.SharpDevelop.LanguageServices.Roslyn
             bool isType = symbol is INamedTypeSymbol;
             bool isNamespace = symbol is INamespaceSymbol;
             bool isLocal = symbol is ILocalSymbol or IParameterSymbol;
-            bool hasSourceLocation = !symbol.Locations.IsEmpty && symbol.Locations[0].IsInSource;
+            // A symbol of a project in the other language comes from metadata here, and has its source there.
+            bool hasSourceLocation = !symbol.Locations.IsEmpty && symbol.Locations[0].IsInSource
+                || await SymbolFinder.FindSourceDefinitionAsync(symbol, found.Value.Document.Project.Solution, cancellationToken) != null;
             return new SymbolKindInfo(isMember, isType, isNamespace, isLocal, hasSourceLocation)
             {
                 ContainingTypeName = isMember ? symbol.ContainingType?.Name : null

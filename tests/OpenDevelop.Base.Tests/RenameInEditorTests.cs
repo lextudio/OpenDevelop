@@ -200,6 +200,38 @@ public sealed class RenameInEditorTests : IDisposable
 		}
 	}
 
+	[Theory]
+	[InlineData("Sample", true)]
+	[InlineData("Run", true)]
+	[InlineData("local", true)]
+	[InlineData("String", false)]
+	[InlineData("Format", false)]
+	[InlineData("System", false)]
+	public async Task ANameOfTheFrameworkCannotBeRenamed(string name, bool expected)
+	{
+		const string source = "class Sample { void Run() { var local = System.String.Format(\"\"); } }";
+		string directory = Directory.CreateTempSubdirectory("RenameInEditor").FullName;
+		try {
+			var token = TestContext.Current.CancellationToken;
+			var id = new DocumentId(Path.Combine(directory, "Sample.cs"));
+			File.WriteAllText(id.FileName, source);
+			using var service = new CSharpVBLanguageService();
+			await service.LoadProjectAsync(new LanguageServiceProjectSnapshot(Path.Combine(directory, "Sample.csproj"), "C#", [id.FileName],
+				ManagedReferences.TrustedPlatform().ToArray(), [], [], null, null), token);
+			await service.UpsertDocumentAsync(id, source, token);
+			int offset = source.IndexOf(name, StringComparison.Ordinal);
+			Assert.Equal(name, await service.GetSymbolNameAsync(id, offset, token));
+			var kind = await service.GetSymbolKindAsync(id, offset, token);
+			Assert.NotNull(kind);
+			Assert.Equal(expected, RenameSymbolCommand.CanRename(kind));
+		} finally {
+			Directory.Delete(directory, recursive: true);
+		}
+	}
+
+	[Fact]
+	public void ANameOfAnUnknownKindCanBeRenamed() => Assert.True(RenameSymbolCommand.CanRename(null));
+
 	/// <summary>A language server tells no kinds, and does not take this choice.</summary>
 	[Fact]
 	public void ASymbolOfAnUnknownKindHasNoChoice() => Assert.False(RenameSymbolCommand.CanHaveOverloads(null));
