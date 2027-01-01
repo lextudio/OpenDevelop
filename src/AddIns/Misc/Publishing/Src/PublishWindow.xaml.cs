@@ -240,6 +240,9 @@ namespace ICSharpCode.Publishing
 		async Task<int> RunDotNetAsync(IReadOnlyList<string> arguments, IReadOnlyDictionary<string, string>? environment)
 		{
 			closing.Token.ThrowIfCancellationRequested();
+			// It would write the same files in obj
+			if (SD.GetService<IWorkspaceRestoreService>() is { } restore)
+				await restore.WaitBeforeBuildAsync(closing.Token);
 			var choice = DotNetSdkService.ResolveSdkForProject(project!) ?? throw new PublishException(Text("Error.NoSdk"));
 			using var runner = new ProcessRunner { WorkingDirectory = project!.Directory };
 			// Like a build: without the IDE's settings for its own MSBuild. They turn off the workloads, which browser, Android and iOS need

@@ -23,6 +23,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
+using ICSharpCode.AvalonEdit.Highlighting;
 using ICSharpCode.Core;
 
 namespace ICSharpCode.SharpDevelop.Project
@@ -96,6 +97,16 @@ namespace ICSharpCode.SharpDevelop.Project
 					// the build as it runs (Activate switches CurrentCategory, and with
 					// bringPadToFront: true also docks/brings the pad to the front).
 					SD.OutputPad.BuildCategory.Activate(bringPadToFront: true);
+					var sink = new UIBuildFeedbackSink(SD.OutputPad.BuildCategory, SD.StatusBar);
+					if (!await WaitForRestoreAsync(sink, build.Token)) {
+						var cancelled = new BuildResults { Result = BuildResultCode.Cancelled };
+						sink.ReportMessage(new RichText(cancelled.StatusText));
+						SD.StatusBar.SetLocalizedMessage(() => cancelled.StatusText);
+						trackedFeature.EndTracking();
+						BuildFinished?.Invoke(this, new BuildEventArgs(projectsList, options, cancelled));
+						return cancelled;
+					}
+					projectsList = projectsList.ConvertAll(Current);
 					IBuildable buildable;
 					if (projectsList.Count == 1)
 						buildable = projectsList[0];
@@ -104,7 +115,6 @@ namespace ICSharpCode.SharpDevelop.Project
 					
 					buildable = buildModifiedProjectsOnly.WrapBuildable(buildable, options.BuildDetection);
 
-					var sink = new UIBuildFeedbackSink(SD.OutputPad.BuildCategory, SD.StatusBar);
 					// Actually run the build:
 					// [TimingDiag] ad-hoc instrumentation (integration-test rebuild-overhead
 					// investigation, 2026-08-11) - remove once that's resolved.
@@ -126,6 +136,33 @@ namespace ICSharpCode.SharpDevelop.Project
 			}
 		}
 		
+		/// <summary>Waits until no restore runs in the background, and says so. False when the build was cancelled meanwhile.</summary>
+		static async Task<bool> WaitForRestoreAsync(IBuildFeedbackSink sink, CancellationToken cancellationToken)
+		{
+			if (SD.GetService<IWorkspaceRestoreService>() is not { } restoreService)
+				return true;
+			var restore = restoreService.WaitBeforeBuildAsync(cancellationToken);
+			if (!restore.IsCompleted) {
+				string message = StringParser.Parse("${res:MainWindow.CompilerMessages.RestoringPackages}");
+				SD.StatusBar.SetMessage(message);
+				sink.ReportMessage(new RichText(message));
+			}
+			try {
+				await restore;
+			} catch (OperationCanceledException) {
+				return false;
+			}
+			SD.StatusBar.SetMessage(StringParser.Parse("${res:MainWindow.CompilerMessages.BuildVerb}..."));
+			return !cancellationToken.IsCancellationRequested;
+		}
+
+		/// <summary>After a restore, a project that could not be loaded before may have been replaced by the loaded one.</summary>
+		static IProject Current(IProject project)
+		{
+			var projects = SD.ProjectService.CurrentSolution?.Projects;
+			return projects == null || projects.Contains(project) ? project : projects.FirstOrDefault(p => p.FileName == project.FileName) ?? project;
+		}
+
 		public Task<BuildResults> BuildAsync(IProject project, BuildOptions options)
 		{
 			if (project != null)

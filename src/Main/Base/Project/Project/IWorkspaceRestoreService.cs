@@ -20,5 +20,11 @@ namespace ICSharpCode.SharpDevelop.Project
 		/// for this: both write project.assets.json, and a restore that ends in between makes the build fail with NETSDK1047.
 		/// </summary>
 		Task WaitForRestoreAsync(CancellationToken cancellationToken);
+
+		/// <summary>
+		/// For code that starts a build or a publish: as <see cref="WaitForRestoreAsync"/>, but a restore that takes longer than five
+		/// minutes is stopped, so that it does not hold up the build for ever. The build then restores by itself.
+		/// </summary>
+		Task WaitBeforeBuildAsync(CancellationToken cancellationToken);
 	}
 }

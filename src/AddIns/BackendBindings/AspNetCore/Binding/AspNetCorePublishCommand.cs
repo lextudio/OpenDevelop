@@ -59,6 +59,9 @@ namespace ICSharpCode.AspNetCore.AddIn
 				runner.EnvironmentVariables["DOTNET_ROOT"] = choice.Sdk.RootPath;
 				runner.EnvironmentVariables["DOTNET_HOST_PATH"] = choice.Sdk.DotnetExecutablePath;
 				var (executable, arguments) = VisualStudioBuildTools.GetProgram(choice, command.ArgumentList.ToArray(), runner.EnvironmentVariables);
+				// It would write the same files in obj
+				if (SD.GetService<IWorkspaceRestoreService>() is { } restore)
+					await restore.WaitBeforeBuildAsync(cancellationToken);
 				var exitCode = await runner.RunInOutputPadAsync(TaskService.BuildMessageViewCategory, executable, arguments.ToArray());
 				if (exitCode == 0) {
 					var output = AspNetCorePublishCommand.GetOutputDirectory(project.Path, profile.Profile);

@@ -132,6 +132,10 @@ namespace ICSharpCode.SharpDevelop.Project
 			} while (current != lastRestore);
 		}
 
+		public Task WaitBeforeBuildAsync(CancellationToken cancellationToken)
+			=> RestoreBeforeBuild.WaitAsync(WaitForRestoreAsync, () => SD.MainThread.InvokeIfRequired(CancelRestore),
+				RestoreBeforeBuild.Limit, RestoreBeforeBuild.StopLimit, cancellationToken);
+
 		void CancelRestore()
 		{
 			++generation;

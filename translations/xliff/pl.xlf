@@ -7455,6 +7455,12 @@ Czy chcesz zatrzymać debugowanie?</target>
         <target>Nie można określić zestawu <mrk id="m1" translate="no">.NET</mrk> SDK do zbudowania tego <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">projekt</mrk>u: <mrk id="m3" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-5e1efabaec95" name="MainWindow.CompilerMessages.RestoringPackages" its:tool="Claude Opus 5.6" lx:written="b5f3f53dd0ce">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>
+        <target>Przywracanie <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pakiet</mrk>ów...</target>
+      </segment>
+    </unit>
     <unit id="u-4bf124235824" name="SharpReport.Wizard.Welcome" lx:written="fc6423862379" its:tool="Claude Opus 5.5">
       <segment state="translated">
         <source>Welcome to the SharpReport Wizard</source>

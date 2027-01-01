@@ -7494,6 +7494,12 @@ Vuoi fermare il debug?</target>
         <target>Impossibile determinare il <mrk id="m1" translate="no">.NET</mrk> SDK con cui compilare questo <mrk id="m2" type="term" ref="../OpenDevelop.tbx#c-project">progetto</mrk>: <mrk id="m3" translate="no">{0}</mrk></target>
       </segment>
     </unit>
+    <unit id="u-5e1efabaec95" name="MainWindow.CompilerMessages.RestoringPackages" its:tool="Claude Opus 5.6" lx:written="90231940672b">
+      <segment state="translated">
+        <source>Restoring <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">packages</mrk>...</source>
+        <target>Ripristino dei <mrk id="m1" type="term" ref="../OpenDevelop.tbx#c-package">pacchett</mrk>i...</target>
+      </segment>
+    </unit>
     <unit id="u-4bf124235824" name="SharpReport.Wizard.Welcome" lx:written="2f1f98c430ea" its:person="SharpDevelop translators">
       <segment state="translated">
         <source>Welcome to the SharpReport Wizard</source>

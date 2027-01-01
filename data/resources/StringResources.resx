@@ -3829,6 +3829,9 @@ Error while starting:
   <data name="MainWindow.CompilerMessages.SdkNotFound" xml:space="preserve">
     <value>The .NET SDK to build this project with could not be determined: {0}</value>
   </data>
+  <data name="MainWindow.CompilerMessages.RestoringPackages" xml:space="preserve">
+    <value>Restoring packages...</value>
+  </data>
   <data name="SharpReport.Wizard.Welcome" xml:space="preserve">
     <value>Welcome to the SharpReport Wizard</value>
   </data>
