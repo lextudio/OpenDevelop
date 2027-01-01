@@ -414,7 +414,7 @@ public sealed class NewProjectDialogIntegrationTests
             Assert.True(File.Exists(Path.Combine(output, projectName + ".addin")), "No generated manifest in " + output);
 
             ide = await IsolatedIde.StartAsync(Path.Combine(root, "config"), new Dictionary<string, string?>(), "-addindir:" + output);
-            foreach (var command in new[] { "My_Extension.HelloCommand", "MyExtension.AddedCommand" })
+            foreach (var command in new[] { "My_Extension.HelloCommand", "My_Extension.AddedCommand" })
             {
                 await ide.InvokeAsync("od.test.suppressed-dialogs", true);
                 var ran = await ide.InvokeAsync("od.menu.invoke-path", "/SharpDevelop/Workbench/MainMenu/Tools", command);
