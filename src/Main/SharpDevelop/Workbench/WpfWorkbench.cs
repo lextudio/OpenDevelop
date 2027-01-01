@@ -109,6 +109,7 @@ namespace ICSharpCode.SharpDevelop.Workbench
 			}
 			administratorBadge.Visibility = IsRunningAsAdministrator()
 				? Visibility.Visible : Visibility.Collapsed;
+			languagePlace.Child = new LanguageButton();
 			notificationBar.DataContext = notificationBanner;
 			InitFocusTrackingEvents();
 			InitWorkbenchWindowCommandBindings();
