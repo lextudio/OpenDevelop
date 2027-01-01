@@ -1597,6 +1597,12 @@ public sealed class DebuggerFeatureIntegrationTests
             }, TimeSpan.FromSeconds(30));
             Assert.True(stopped, "Both programs should have stopped: " + string.Join(", ", await ProcessesAsync()));
         }
+        // A program that stops while another is shown is announced, each time it does: the only sign of a new stop at the same line.
+        async Task<int> AnnouncedStopsAsync()
+            => (await _app.InvokeAsync("od.debug.output")).GetProperty("text").GetString()!.Split(". It is shown when ").Length - 1;
+        async Task WaitForAnnouncedStopAsync(int count)
+            => Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await AnnouncedStopsAsync() >= count, TimeSpan.FromSeconds(30)),
+                "The program that is not shown did not stop: " + await _app.InvokeAsync("od.debug.output"));
 
         const string options = "Debugger.AddIn.Options.DebuggingOptionsProvider";
         using var first = Start();
@@ -1615,26 +1621,26 @@ public sealed class DebuggerFeatureIntegrationTests
             }
             Assert.Equal(new[] { first.Id, second.Id }, (await ProcessesAsync()).Select(p => int.Parse(p.GetProperty("ID").GetString()!)));
 
+            int announced = await AnnouncedStopsAsync();
             await _app.InvokeAsync("od.debug.set-breakpoint", program, line);
             await WaitForBothStoppedAsync();
+            await WaitForAnnouncedStopAsync(announced + 1);
             Assert.Equal(line, (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32());
 
             // The one shown runs on and the other, which has waited, is shown.
             int shown = await CurrentAsync(), other = shown == first.Id ? second.Id : first.Id;
             await _app.InvokeAsync("od.debug.continue");
             Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () => await CurrentAsync() == other, TimeSpan.FromSeconds(15)), "The other program was not shown.");
+            // Until its adapter reports that it runs, the program counts as stopped where it was; it has to stop again before it is chosen.
+            await WaitForAnnouncedStopAsync(announced + 2);
             await WaitForBothStoppedAsync();
 
             // The other windows follow the program chosen.
             var selected = await _app.InvokeAsync("od.debug.select-process", shown);
             Assert.Equal(shown, selected.GetProperty("current").GetInt32());
-            // Continue answers before this program runs again, so the wait above can have seen its old stop: it may be between two stops now.
-            System.Text.Json.JsonElement[] stack = [];
-            Assert.True(await OpenDevelopAppFixture.PollUntilAsync(async () =>
-                (stack = (await _app.InvokeAsync("od.debug.pad-snapshot", "CallStackPad")).GetProperty("items").EnumerateArray().ToArray()).Length > 0
-                    && (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32() == line, TimeSpan.FromSeconds(15)),
-                "The program chosen is not shown at its breakpoint: " + string.Join(", ", stack) + "\n" + await _app.InvokeAsync("od.debug.location"));
+            var stack = (await _app.InvokeAsync("od.debug.pad-snapshot", "CallStackPad")).GetProperty("items").EnumerateArray().ToArray();
             Assert.Contains("Work", stack[0].GetProperty("Name").GetString());
+            Assert.Equal(line, (await _app.InvokeAsync("od.debug.location")).GetProperty("currentLine").GetInt32());
 
             // The toolbar's list shows the same program, and choosing there works as in the window.
             var list = await _app.InvokeAsync("od.debug.process-list");
